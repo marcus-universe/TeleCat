@@ -18,259 +18,60 @@
     z-index: 97
     pointer-events: none
 
-.SettingsBar
-    position: fixed
-    top: calc( var(--navIconSize) + var(--navPadding) * 2)
-    right: -100vw
-    opacity: 0
-    width: calc(100vw - 6rem)
-    transition: right 0.3s ease, opacity 0.3s ease
-    height: 100%
-    background: rgba(var(--prompt_bg), 0.6)
-    backdrop-filter: blur(10px)
-    z-index: 98
-    padding: 2rem
-    border-left: calc(var(--navPadding) / 2) solid var(--color_p)
-
-    h1
-        font-size: 3rem
-        color: var(--color_p)
-        text-align: center
-        margin: 0rem 0 1rem 0
-        font-weight: 800
-        border-bottom: var(--color_p) 0.2rem solid
-
-    @include media(">phone", "<=tablet")
-        width: calc(50vw - 6rem)
-        right: -50vw
-    @include media("<=phone")
-        width: calc(100vw - 6rem)
-        right: calc(-100vw)
-    @include media(">=tablet")
-        width: calc(40vw - 6rem)
-        right: -40vw
-
-    &.show
-        right: 0
-        opacity: 1
-
-.SettingsBar,
 .control-settings-panel
-    .settingsTabs
-        flex-direction: row
-        justify-content: space-between
-        align-items: center
-        margin: 0 0 0 0
-        padding: 0
-       
-        li
-            margin: 0 0 00
-            list-style: none
-            font-size: 1.5rem
-            width: 100%
-            text-align: center
-            border: 0.25rem solid var(--color_p)
-            font-weight: 800
-            padding: 0.5rem
-            // border-radius: 0.5rem
-            color: var(--color_p)
-            cursor: pointer
-            transition: color 0.3s ease, background 0.3s ease
-            &:first-child
-                border-top-left-radius: 0.5rem
-                border-bottom-left-radius: 0.5rem
-                border-right: none
-            &:last-child
-                border-top-right-radius: 0.5rem
-                border-bottom-right-radius: 0.5rem
-                border-left: none
-        
-            &.active
-                background: var(--color_p)
-                color: rgb(var(--color_bg))
-                font-weight: 800
-
-    p
-        font-size: 1.5rem
-        color: var(--color_p)
-        text-align: center
-
-    .option
-        display: flex
-        // width: 100%
-        height: var(--SettingsIconSize)
-        cursor: pointer
-        padding: 0.5rem
-        border-radius: 1rem
-        border: 2px solid var(--color_p)
-        margin: 1rem 0
-        &.button
-            width:  var(--SettingsIconSize)
-            height:  var(--SettingsIconSize)
-
-
-        .color-picker, .color-fillpicker, .color-themepicker, .color-highlightpicker 
-            position: absolute
-            width:  var(--SettingsIconSize)
-            height:  var(--SettingsIconSize)
-            opacity: 0
-            cursor: pointer
-        .sidePadding
-            transform: rotate(90deg)
-        svg
-            width:  var(--SettingsIconSize)
-            height:  var(--SettingsIconSize)
-            fill: var(--color_p)
-        .mirrorY
-            transform: rotate(90deg)
-        &.active
-            background: var(--color_p)
-            stroke: var(--color_bg)
-            svg
-                fill: var(--color_bg)
-                stroke: var(--color_bg)
-                fill: var(--color_bg)
-            
-        label
-            font-size: 1.5rem
-            color: var(--color_p)
-            margin: 0
-            min-width: 7rem
-            text-align: left
-        input
-            width: 2rem
-            min-height: 2rem
-            &.slider, &.text, &.number
-                appearance: none
-                -webkit-appearance: none
-                -moz-appearance: none
-                height: 1rem
-                border-radius: 10rem
-                border: none
-                opacity: 0.9
-                background: var(--color_p)
-                cursor: pointer
-                outline: none
-                transition: opacity 0.2s ease
-            &.slider::-webkit-slider-thumb
-                appearance: none
-                -webkit-appearance: none
-                -moz-appearance: none
-                appearance: none
-                width: 2.5rem
-                height: 2.5rem
-                border: 0.5rem solid rgb(var(--color_bg))
-                border-radius: 50%
-                background: var(--color_p)
-                cursor: pointer
-            &.slider::-moz-range-thumb
-                appearance: none
-                -webkit-appearance: none
-                -moz-appearance: none
-                width: 2.5rem
-                height: 2.5rem
-                border: 0.5rem solid rgb(var(--color_bg))
-                border-radius: 50%
-                background: var(--color_p)
-                cursor: pointer
-            &.text, &.number
-                border-radius: 0.5rem
-                cursor: text  
-                font-family: var(--mainFont)
-                font-weight: 600
-            &.number
-                width: 10%
-                min-width: 4rem
-
-            &.slider:hover
-                opacity: 1
-
-.control-settings-panel
-    position: relative
-    right: auto
-    opacity: 1
-    width: 100%
-    height: auto
-    margin-top: 1.5rem
-    padding: 1.5rem
-    border-radius: 10px
-    border: 1px solid rgba(255, 255, 255, 0.1)
-    background: rgba(255, 255, 255, 0.05)
-    backdrop-filter: blur(10px)
-    z-index: 1
+    display: flex
+    flex-direction: column
+    gap: var(--space-4)
+    padding: var(--space-5)
+    border: 0.1rem solid var(--ui-border-subtle)
+    border-radius: var(--radius-l)
+    background: var(--ui-surface)
 
     h2
-        font-size: 2rem
-        color: var(--color_p)
-        text-align: center
-        margin: 0 0 0.5rem
-        font-weight: 800
-        border-bottom: var(--color_p) 0.2rem solid
-
-    .control-settings-hint
-        margin: 0 0 1rem
-        font-size: 1.3rem
-        opacity: 0.75
-        text-align: center
+        margin: 0
+        font-size: var(--fs-xl)
 
 .aboutSection
-    margin-top: calc( var(--navIconSize) + var(--navPadding) * 2)
-    padding: 2rem
-    width: calc( 100% - 4rem )
+    display: flex
+    flex-direction: column
+    align-items: center
+    gap: var(--space-3)
+    margin-block-start: var(--navHeight)
+    padding: var(--space-6) var(--space-5)
     text-align: center
-    background: rgba(var(--prompt_bg), 1)
-    .linksAbout
-        svg
-            fill: var(--color_p)
-            transform: scale(1)
-            transition: fill 0.3s ease, transform 0.3s ease
-            &:hover
-                fill: var(--text_color)
-                transform: scale(1.2)
-    svg
-        fill: var(--color_p)
-        width: var(--SettingsIconSize)
-        height: auto
-    img
-        width: var(--imageSizeN)
-        height: auto
-    h1
-        font-size: 4rem
-        color: var(--color_p)
-        margin: 0 0 0rem 0
-    p
-        margin: 0 0
-        padding: 0
-        font-size: 2rem
-        color: var(--text_color)
-        a
-            color: var(--color_p)
-            text-decoration: none
-            transition: all 0.3s ease
-            &:hover
-                color: var(--text_color)
-        b
-            color: var(--color_p)
-            font-size: 2rem
-            margin: 0 0 1rem 0
-    .backButton
-        display: block
-        font-size: 2rem
-        color: var(--color_p)
-        border: 0.2rem solid var(--color_p)
-        margin: 3rem 0 !important
-        padding: 0.5rem 1rem
-        border-radius: 0.5rem
-        text-decoration: none
-        text-align: center
-        width: fit-content
-        transition: all 0.3s ease
-        font-weight: 600
-        &:hover
-            background: var(--color_p)
-            color: rgb(var(--color_bg))
-            
+    color: var(--ui-text)
+    font-size: var(--fs-lg)
 
+    img
+        inline-size: var(--imageSizeN)
+        block-size: auto
+
+    p
+        margin: 0
+
+    a
+        color: var(--ui-accent)
+
+    b
+        color: var(--ui-accent)
+
+    .linksAbout
+        display: flex
+        gap: var(--space-2)
+
+        a
+            --icon-size: 3.2rem
+            display: inline-grid
+            place-items: center
+            min-inline-size: 4.8rem
+            min-block-size: 4.8rem
+            border-radius: var(--radius-m)
+            color: var(--ui-text)
+
+            @media (hover: hover)
+                &:hover
+                    background: var(--ui-hover)
+                    color: var(--ui-accent)
 
 .mt-1
     margin-top: 1rem

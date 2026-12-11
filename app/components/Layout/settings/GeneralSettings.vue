@@ -1,0 +1,58 @@
+<template>
+	<div class="settings-section">
+		<UiSlider
+			:model-value="store.speed"
+			:label="t('settings.speed')"
+			icon="speed"
+			:min="1"
+			:max="150"
+			:step="0.5"
+			@update:model-value="store.setSpeed($event)"
+		/>
+		<UiSlider
+			v-model="store.settings.fontScale"
+			:label="t('settings.fontScale')"
+			icon="textsize"
+			unit="×"
+			:min="0.5"
+			:max="7"
+			:step="0.1"
+		/>
+		<UiSlider
+			v-model="store.settings.sidePadding"
+			:label="t('settings.sidePadding')"
+			icon="padding"
+			unit="rem"
+			:min="0.4"
+			:max="50"
+			:step="0.1"
+		/>
+
+		<fieldset class="ui-fieldset">
+			<legend>{{ t("settings.scrolling") }}</legend>
+			<UiSwitch
+				:model-value="!store.settings.direction"
+				:label="t('settings.reverse')"
+				@update:model-value="store.settings.direction = !$event"
+			/>
+		</fieldset>
+
+		<fieldset class="ui-fieldset">
+			<legend>{{ t("settings.mirroring") }}</legend>
+			<UiSwitch v-model="store.settings.mirroredX" :label="t('settings.mirrorX')" />
+			<UiSwitch v-model="store.settings.mirroredY" :label="t('settings.mirrorY')" />
+			<p class="ui-hint">
+				{{ t("settings.mirrorHint") }}
+			</p>
+		</fieldset>
+
+		<LayoutLanguageDropdown show-label />
+	</div>
+</template>
+
+<script lang="ts" setup>
+	import { useStore } from "@/stores/store";
+
+	const { t } = useI18n();
+	const store = useStore();
+</script>

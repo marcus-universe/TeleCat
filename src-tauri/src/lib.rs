@@ -2,7 +2,41 @@
 use tauri::{
     menu::{Menu, MenuItem},
     tray::TrayIconBuilder,
+    Manager,
 };
+
+/// WebView2 has no permission prompt UI inside Tauri, so `navigator.requestMIDIAccess()`
+/// would hang forever. Grant Web MIDI (used for MIDI controller bindings) and nothing else;
+/// every other permission request keeps WebView2's default behaviour.
+#[cfg(windows)]
+fn allow_web_midi(window: &tauri::WebviewWindow) {
+    let _ = window.with_webview(|webview| unsafe {
+        use webview2_com::Microsoft::Web::WebView2::Win32::*;
+        use webview2_com::PermissionRequestedEventHandler;
+
+        let core = match webview.controller().CoreWebView2() {
+            Ok(core) => core,
+            Err(e) => {
+                eprintln!("[telecat] MIDI permission hook: no CoreWebView2 ({e})");
+                return;
+            }
+        };
+        let handler = PermissionRequestedEventHandler::create(Box::new(|_sender, args| {
+            let Some(args) = args else { return Ok(()) };
+            let mut kind = COREWEBVIEW2_PERMISSION_KIND::default();
+            args.PermissionKind(&mut kind)?;
+            // Plain Web MIDI is reported under the SysEx kind; all other kinds stay default.
+            if kind == COREWEBVIEW2_PERMISSION_KIND_MIDI_SYSTEM_EXCLUSIVE_MESSAGES {
+                args.SetState(COREWEBVIEW2_PERMISSION_STATE_ALLOW)?;
+            }
+            Ok(())
+        }));
+        let mut token = 0i64;
+        if let Err(e) = core.add_PermissionRequested(&handler, &mut token) {
+            eprintln!("[telecat] MIDI permission hook failed: {e}");
+        }
+    });
+}
 
 pub fn run() {
     tauri::Builder::default()
@@ -24,6 +58,11 @@ pub fn run() {
                     }
                 })
                 .build(app)?;
+
+            #[cfg(windows)]
+            if let Some(main) = app.get_webview_window("main") {
+                allow_web_midi(&main);
+            }
 
             Ok(())
         })

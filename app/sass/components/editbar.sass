@@ -1,63 +1,65 @@
 // #####################################
-// --- EditBar Styles ---
+// --- EditBar (formatting toolbar in editor mode) ---
 // #####################################
-$editbar-height: 48px
 
 .tc-editbar
     position: fixed
-    top: 6rem
-    left: 0
-    right: 0
-    height: $editbar-height
+    inset-block-start: var(--navHeight)
+    inset-inline: 0
     z-index: 4
     display: flex
     align-items: center
-    gap: 0.5rem
-    padding: 0.5rem 0.75rem
-    background: rgba(var(--prompt_bg), 0.7)
-    backdrop-filter: blur(6px)
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08)
+    gap: var(--space-2)
+    padding: var(--space-2) var(--space-4)
+    background: color-mix(in oklab, var(--ui-surface) 94%, transparent)
+    backdrop-filter: blur(0.6rem)
+    border-block-end: 0.1rem solid var(--ui-border-subtle)
+    font-family: var(--ui-font)
 
     .button-group
         display: flex
         flex-wrap: wrap
         align-items: center
-        gap: 0.25rem
+        gap: var(--space-1)
 
-    .button-group button
-        appearance: none
-        border: 1px solid rgba(255, 255, 255, 0.12)
-        background: rgba(255, 255, 255, 0.04)
-        color: #eee
-        padding: 0.35rem 0.6rem
-        border-radius: 6px
-        font-size: 1.5rem
-        line-height: 1
+    .button-group button,
+    .image-dropdown > button
+        --icon-size: 1.8rem
+        display: inline-grid
+        place-items: center
+        min-inline-size: var(--control-min)
+        min-block-size: var(--control-min)
+        padding: 0 var(--space-2)
+        border: 0.1rem solid transparent
+        border-radius: var(--radius-s)
+        background: transparent
+        color: var(--ui-text)
+        font: inherit
+        font-size: var(--fs-md)
+        font-weight: 700
         cursor: pointer
 
-    .button-group button:hover
-        background: rgba(255, 255, 255, 0.08)
+    @media (hover: hover)
+        .button-group button:not(:disabled):hover
+            background: var(--ui-hover)
 
     .button-group button.is-active
-        background: var(--color_p)
-        color: rgb(var(--color_bg))
-        border-color: var(--color_p)
-
-    .button-group .icon
-        width: 1em
-        height: 1em
-        vertical-align: middle
-        fill: currentColor
+        background: var(--ui-accent-soft)
+        border-color: var(--ui-accent)
 
     .button-group button:disabled
-        opacity: 0.5
+        opacity: 0.45
         cursor: not-allowed
 
     .divider
-        width: 0.2rem
-        height: 3rem
-        margin: 0 0.25rem
-        background: rgba(255, 255, 255, 0.12)
+        inline-size: 0.1rem
+        block-size: 2.8rem
+        margin-inline: var(--space-1)
+        background: var(--ui-border-subtle)
+
 .tc-editbar-spacer
-        height: $editbar-height
-        width: 100%
+    block-size: 6.4rem
+    inline-size: 100%
+
+.image-dropdown
+    display: inline-flex

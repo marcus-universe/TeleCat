@@ -18,9 +18,10 @@
 	// import * as Y from "yjs";
 	import EditBar from "~/components/Markdown/EditBar.vue";
 	import ImageResizer from "~/components/Markdown/ImageResizer.vue";
-	import { tiptapEditorKey } from "~/composables/useTiptapEditor";
 	import { onAppEvent } from "~/composables/useAppEvents";
+	import { plainTextToHtml, splitBreakParagraphs } from "~/composables/useDocumentImport";
 	import { useFileConverter } from "~/composables/useFileConverter";
+	import { tiptapEditorKey } from "~/composables/useTiptapEditor";
 
 	const store = useStore();
 	// const websocketServer = computed(() => store.settings.websocketServer);
@@ -78,6 +79,21 @@
 			})
 		],
 		content: store.textContent,
+		editorProps: {
+			// Double line breaks from mail/web/chat sources become real paragraphs
+			transformPastedHTML: (html) => splitBreakParagraphs(html),
+			// Plain text with line breaks: keep its paragraphs (blank lines) and line breaks
+			handlePaste: (view, event) => {
+				const data = event.clipboardData;
+				if (!data || data.types.includes("text/html") || data.files.length) return false;
+				const text = data.getData("text/plain");
+				if (!text.includes("\n") || view.state.selection.$from.parent.type.spec.code) return false;
+				const html = plainTextToHtml(text);
+				if (!html || !editor.value) return false;
+				editor.value.chain().insertContent(html).scrollIntoView().run();
+				return true;
+			}
+		},
 		editable: !previewState.value && !store.isClientMode,
 		autofocus: !previewState.value && !store.isClientMode,
 		onUpdate: ({ editor }) => {
@@ -147,6 +163,16 @@
 		}
 	}
 
+	// Imported document (File → Import): replace everything or insert at the cursor; both can be undone
+	const disposeImport = onAppEvent("file:importContent", ({ detail }) => {
+		if (!editor.value || store.isClientMode) return;
+		if (detail.mode === "replace") {
+			editor.value.chain().setContent(detail.content, { emitUpdate: true }).setTextSelection(0).run();
+		} else {
+			editor.value.chain().focus().insertContent(detail.content).scrollIntoView().run();
+		}
+	});
+
 	const disposeExportMd = onAppEvent("file:export:md", () => {
 		handleExport("md");
 	});
@@ -170,6 +196,7 @@
 		// 	} catch {}
 		// 	provider = null;
 		// }
+		disposeImport();
 		try {
 			disposeExportMd();
 		} catch {}
