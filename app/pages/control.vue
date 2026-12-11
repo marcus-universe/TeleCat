@@ -7,13 +7,14 @@
 
 		<section class="control-section client-tabs-section">
 			<div class="client-tabs-row">
-				<div class="client-tabs-scroll">
+				<div class="client-tabs-scroll" role="group" :aria-label="t('control.selectClient')">
 					<button
 						v-for="client in displayClients"
 						:key="client.instanceId"
 						type="button"
 						class="client-tab"
-						:class="{ active: selectedClientId === client.instanceId, offline: !client.online }"
+						:class="{ offline: !client.online }"
+						:aria-pressed="selectedClientId === client.instanceId"
 						@click="selectClient(client.instanceId)"
 					>
 						<span class="client-tab-name">{{ client.instanceName }}</span>
@@ -21,15 +22,13 @@
 						<span class="client-tab-status">{{ client.online ? t("control.online") : t("control.offline") }}</span>
 					</button>
 				</div>
-				<button type="button" class="client-refresh option button flex_c_h" :title="t('control.refresh')" @click="refreshClients">
-					<DesignIcons icon="refresh-rounded" customclass="refresh-rounded" />
-				</button>
+				<UiIconButton icon="refresh-rounded" variant="solid" :label="t('control.refresh')" @click="refreshClients" />
 			</div>
 		</section>
 
 		<section v-if="selectedClient" class="control-section">
 			<label for="switch-project">{{ t("control.switchProject") }}</label>
-			<select id="switch-project" v-model="switchProjectId" @change="onSwitchProject">
+			<select id="switch-project" v-model="switchProjectId" class="ui-select" @change="onSwitchProject">
 				<option value="" disabled>
 					{{ t("control.selectProject") }}
 				</option>
@@ -39,41 +38,44 @@
 			</select>
 		</section>
 
-		<section v-if="selectedClient" class="control-buttons">
+		<section v-if="selectedClient" class="control-buttons" :aria-label="t('nav.playback')">
 			<div class="control-row">
-				<button type="button" class="control-btn" :title="t('control.scrollUp')" @click="send('scrollUp')">
-					<DesignIcons icon="direction" customclass="direction" />
+				<button type="button" class="control-btn" @click="send('scrollUp')">
+					<DesignIcons icon="scrollup" />
 					<span>{{ t("control.scrollUp") }}</span>
 				</button>
-				<button type="button" class="control-btn" :title="t('control.scrollDown')" @click="send('scrollDown')">
-					<DesignIcons icon="direction" customclass="direction" />
+				<button type="button" class="control-btn" @click="send('scrollDown')">
+					<DesignIcons icon="scrolldown" />
 					<span>{{ t("control.scrollDown") }}</span>
 				</button>
 			</div>
 
 			<div class="control-row">
 				<button type="button" class="control-btn play" @click="send('play')">
-					<DesignIcons icon="play" customclass="play" />
+					<DesignIcons icon="play" />
 					<span>{{ t("control.play") }}</span>
 				</button>
 				<button type="button" class="control-btn stop" @click="send('stop')">
-					<DesignIcons icon="stop" customclass="stop" />
+					<DesignIcons icon="stop" />
 					<span>{{ t("control.stop") }}</span>
 				</button>
 			</div>
 
 			<div class="control-row">
 				<button type="button" class="control-btn" @click="send('jumpStart')">
-					{{ t("control.jumpStart") }}
+					<DesignIcons icon="jumpstart" />
+					<span>{{ t("control.jumpStart") }}</span>
 				</button>
 				<button type="button" class="control-btn" @click="send('jumpEnd')">
-					{{ t("control.jumpEnd") }}
+					<DesignIcons icon="jumpend" />
+					<span>{{ t("control.jumpEnd") }}</span>
 				</button>
 			</div>
 
 			<div class="control-row">
 				<button type="button" class="control-btn direction-btn" @click="send('toggleDirection')">
-					{{ t("control.toggleDirection") }}
+					<DesignIcons icon="direction" />
+					<span>{{ t("control.toggleDirection") }}</span>
 				</button>
 			</div>
 		</section>
@@ -94,12 +96,12 @@
 <script lang="ts" setup>
 	import type { ClientStyleModel } from "~/components/Layout/ControlClientStyling.vue";
 	import type { ControlCommand } from "~/composables/useTelecatServer";
+	import { useNetworkStore } from "@/stores/network";
 	import ControlClientStyling from "~/components/Layout/ControlClientStyling.vue";
 	import {
 		loadControlClientStyle,
 		persistControlClientStyle
 	} from "~/composables/useClientStylePersistence";
-	import { useNetworkStore } from "@/stores/network";
 
 	definePageMeta({ layout: "home" });
 
@@ -147,11 +149,11 @@
 	const clientStyle = ref<ClientStyleModel>(defaultClientStyle());
 
 	const displayClients = computed(() =>
-		network.connectedClients.filter(c => c.online !== false)
+		network.connectedClients.filter((c) => c.online !== false)
 	);
 
 	const selectedClient = computed(() =>
-		displayClients.value.find(c => c.instanceId === selectedClientId.value) ?? null
+		displayClients.value.find((c) => c.instanceId === selectedClientId.value) ?? null
 	);
 
 	function applyPayloadToStyle(payload: Record<string, unknown>) {
@@ -182,7 +184,7 @@
 
 	function selectClient(instanceId: string) {
 		selectedClientId.value = instanceId;
-		const client = displayClients.value.find(c => c.instanceId === instanceId);
+		const client = displayClients.value.find((c) => c.instanceId === instanceId);
 		switchProjectId.value = client?.projectId ?? "";
 
 		const savedStyle = loadControlClientStyle(instanceId);
@@ -278,7 +280,7 @@
 			selectedClientId.value = "";
 			return;
 		}
-		if (!clients.some(c => c.instanceId === selectedClientId.value)) {
+		if (!clients.some((c) => c.instanceId === selectedClientId.value)) {
 			selectClient(clients[0].instanceId);
 		}
 	}, { immediate: true });

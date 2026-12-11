@@ -11,10 +11,13 @@
 </template>
 
 <script lang="ts" setup>
+	import { applyThemeFromStore } from "@/composables/applyThemeFromStore";
+	import { useInputRouter } from "@/composables/controls/useInputRouter";
+	import { loadPersistedClientOverrides } from "@/composables/useClientStylePersistence";
+	import { isLocalProjectId, useLocalProjects } from "@/composables/useLocalProjects";
+	import { useProjectorSync } from "@/composables/useProjector";
 	import { useNetworkStore } from "@/stores/network";
 	import { useStore } from "@/stores/store";
-	import { applyThemeFromStore } from "@/composables/applyThemeFromStore";
-	import { loadPersistedClientOverrides } from "@/composables/useClientStylePersistence";
 
 	definePageMeta({ layout: "home" });
 
@@ -35,6 +38,9 @@
 		sendClientStateResponse
 	} = useTelecatServer();
 	const { handleControlCommand } = useScrollEngine();
+	const { getLocalProject, saveLocalProject } = useLocalProjects();
+	useProjectorSync();
+	useInputRouter();
 
 	const previewState = computed(() => store.previewState);
 	const direction = computed(() => store.settings.direction);
@@ -42,7 +48,11 @@
 	const isHost = computed(() => !isLocal.value && network.projectRole === "host");
 
 	const projectId = computed(() => route.params.id as string);
-	const isLocal = computed(() => projectId.value === "local" || route.query.mode === "local");
+	const isLocal = computed(() =>
+		projectId.value === "local" || isLocalProjectId(projectId.value) || route.query.mode === "local"
+	);
+	const isStoredLocal = computed(() => isLocalProjectId(projectId.value));
+	let localProjectLoaded = false;
 
 	function buildSyncPayload() {
 		const { mirroredX: _mx, mirroredY: _my, ...settings } = store.exportSettings();
@@ -72,6 +82,18 @@
 	let broadcastTimer: ReturnType<typeof setTimeout> | null = null;
 
 	function scheduleLiveSave() {
+		if (isStoredLocal.value) {
+			if (!localProjectLoaded) return;
+			if (saveTimer) clearTimeout(saveTimer);
+			saveTimer = setTimeout(async () => {
+				try {
+					await saveLocalProject(projectId.value, store.exportSettings());
+				} catch (e) {
+					console.error("Local save failed:", e);
+				}
+			}, 400);
+			return;
+		}
 		if (isLocal.value || network.projectRole !== "host") return;
 		if (saveTimer) clearTimeout(saveTimer);
 		saveTimer = setTimeout(async () => {
@@ -166,7 +188,20 @@
 		if (isLocal.value) {
 			network.setConnectionMode("local");
 			store.setClientMode(false);
-			network.setProjectContext("local", "host");
+			network.setProjectContext(projectId.value, "host");
+			if (isStoredLocal.value) {
+				const project = await getLocalProject(projectId.value);
+				if (!project) {
+					console.warn("Local project not found:", projectId.value);
+					await goToDashboard();
+					return;
+				}
+				store.applyDefaultProjectData();
+				store.importSettings(project.data);
+				applyThemeFromStore(store);
+				await nextTick();
+				localProjectLoaded = true;
+			}
 			return;
 		}
 
@@ -196,7 +231,7 @@
 				pushFullStateToClients();
 			}
 		} catch (e) {
-			const err = e as Error & { status?: number; canJoinAsClient?: boolean; existingHost?: string };
+			const err = e as Error & { status?: number, canJoinAsClient?: boolean, existingHost?: string };
 			if (err.status === 409 && err.canJoinAsClient) {
 				console.warn("Host already active:", err.existingHost ?? err.message);
 				await goToDashboard();
@@ -206,20 +241,19 @@
 		}
 	}
 
-	function preventSpaceScroll(event: KeyboardEvent) {
-		if (event.key === " " && store.previewState) {
-			event.preventDefault();
-		}
-	}
-
 	onMounted(async () => {
-		window.addEventListener("keydown", preventSpaceScroll);
 		await initProject();
 	});
 
 	onUnmounted(() => {
-		window.removeEventListener("keydown", preventSpaceScroll);
-		if (saveTimer) clearTimeout(saveTimer);
+		store.playState = false;
+		if (saveTimer) {
+			clearTimeout(saveTimer);
+			if (isStoredLocal.value && localProjectLoaded) {
+				// Flush pending edits so leaving the project never loses changes
+				saveLocalProject(projectId.value, store.exportSettings()).catch((e) => console.error("Local save failed:", e));
+			}
+		}
 		if (broadcastTimer) clearTimeout(broadcastTimer);
 		if (!isLocal.value) {
 			leaveSession();
@@ -247,14 +281,15 @@
 <style scoped>
 .client-mode-banner {
 	position: fixed;
-	top: calc(var(--navIconSize, 3rem) + 0.5rem);
+	top: calc(var(--navHeight) + var(--space-2));
 	left: 50%;
 	transform: translateX(-50%);
-	padding: 0.4rem 1rem;
-	border-radius: 999px;
-	background: rgba(56, 200, 255, 0.15);
-	color: #7dd3fc;
-	font-size: 0.8rem;
+	padding: var(--space-1) var(--space-3);
+	border-radius: var(--radius-pill);
+	border: 0.1rem solid var(--ui-border);
+	background: var(--ui-surface);
+	color: var(--ui-text);
+	font-size: var(--fs-sm);
 	z-index: 50;
 	pointer-events: none;
 }

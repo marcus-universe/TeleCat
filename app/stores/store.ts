@@ -28,11 +28,6 @@ export const useStore = defineStore("store", {
 					connected: false,
 					host: "192.168.20.100:6969"
 				},
-				tabs: [
-					{ name: "General", active: true },
-					{ name: "Styling", active: false },
-					{ name: "Controls", active: false }
-				],
 				mirroredX: false,
 				mirroredY: false,
 				colorText: "#eeeeee",
@@ -48,15 +43,7 @@ export const useStore = defineStore("store", {
 				pLineHeight: 1.5,
 				pSpacing: 1,
 				editFontScale: 1.5,
-				sidePadding: 6.4,
-				keyboardControls: [
-					{ keyStroke: "Enter", action: "ChangeScrollDirection" },
-					{ keyStroke: " ", action: "Play/Pause" },
-					{ keyStroke: "Tab", action: "Preview/Editor" },
-					{ keyStroke: "F11", action: "fullscreen" },
-					{ keyStroke: "PageDown", action: "decreaseSpeed" },
-					{ keyStroke: "PageUp", action: "increaseSpeed" }
-				]
+				sidePadding: 6.4
 			}
 		};
 	},
@@ -69,6 +56,11 @@ export const useStore = defineStore("store", {
 		},
 		togglePlayState() {
 			this.playState = !this.playState;
+		},
+		/** Play/stop as triggered by the user: playing always switches to the preview. */
+		togglePlayback() {
+			this.playState = !this.playState;
+			if (!this.previewState) this.previewState = true;
 		},
 		setSpeed(newSpeed: number) {
 			this.speed = Math.min(Math.max(Math.round(newSpeed), 1), 150);
@@ -104,27 +96,6 @@ export const useStore = defineStore("store", {
 		toggleWebsocketServer() {
 			this.settings.websocketServer.active
 				= !this.settings.websocketServer.active;
-		},
-		setShortcutAction(index: number) {
-			if (this.previewState) {
-				if (index === 0) {
-					this.toggleDirection();
-				} else if (index === 1) {
-					this.togglePlayState();
-				} else if (index === 2) {
-					this.switchPreviewState();
-				} else if (index === 3) {
-					this.toggleFullscreen();
-				} else if (index === 4) {
-					this.setSpeed(this.speed - 10);
-				} else if (index === 5) {
-					this.setSpeed(this.speed + 10);
-				}
-			} else {
-				if (index === 2) {
-					this.switchPreviewState();
-				}
-			}
 		},
 		exportSettings() {
 			return {
@@ -179,7 +150,7 @@ export const useStore = defineStore("store", {
 			if (data.sidePadding !== undefined) this.settings.sidePadding = data.sidePadding as number;
 		},
 
-		importSettings(data: any, options?: { syncPlayback?: boolean; applyMirror?: boolean }) {
+		importSettings(data: any, options?: { syncPlayback?: boolean, applyMirror?: boolean }) {
 			if (!data || typeof data !== "object") return;
 
 			if (data.speed !== undefined) this.speed = data.speed;

@@ -39,7 +39,7 @@ export default defineNuxtConfig({
 			title: "TeleCat",
 			charset: "utf-8",
 			viewport: "width=device-width, initial-scale=1",
-			meta: [{ name: "format-detection", content: "no" }, { name: "description", content: "Open Source Telepromter App for you and your cat." }, { name: "theme-color", content: "#1B1F3A" }, { name: "msapplication-TileColor", content: "#ffffff" }],
+			meta: [{ name: "color-scheme", content: "dark light" }, { name: "format-detection", content: "no" }, { name: "description", content: "Open Source Telepromter App for you and your cat." }, { name: "theme-color", content: "#1B1F3A" }, { name: "msapplication-TileColor", content: "#ffffff" }],
 			link: [
 				{ rel: "apple-touch-icon", type: "image/png", sizes: "180x180", href: "/favicon/apple-icon-180x180.png" },
 				{ rel: "icon", type: "image/png", sizes: "32x32", href: "/favicon/favicon-32x32.png" },
@@ -58,7 +58,7 @@ export default defineNuxtConfig({
 			mode: "out-in"
 		}
 	},
-	css: ["@/assets/css/main.css", "@/sass/main.sass"],
+	css: ["@/assets/css/main.css", "@/assets/css/themes.css", "@/sass/main.sass"],
 
 	svgo: {
 		autoImportPath: "@/assets/"

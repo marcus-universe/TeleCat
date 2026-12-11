@@ -1,123 +1,114 @@
 <template>
-	<div ref="root" class="file-menu">
-		<button class="fileMenuButton" type="button" @click="toggleDropdown" @keydown.escape.prevent="closeDropdown">
+	<div class="file-menu">
+		<button
+			type="button"
+			class="ui-btn ui-btn--ghost nav-text-btn"
+			v-bind="triggerAttrs"
+			@click="onTriggerClick"
+		>
 			{{ t("nav.file") }}
+			<DesignIcons icon="chevron" />
 		</button>
-		<ul class="fileMenuDropdown" :class="{ open }" @click.stop>
-			<li>
-				<button type="button" @click="onNew">
-					{{ t("fileMenu.new") }}
+		<div
+			:id="popoverId"
+			ref="popoverEl"
+			popover
+			class="ui-popover"
+			focusgroup="menu nomemory"
+			:aria-labelledby="triggerId"
+			@toggle="onToggle"
+		>
+			<button type="button" class="ui-menu-item" @click="run(onNew)">
+				<DesignIcons icon="plus" />{{ t("fileMenu.new") }}
+			</button>
+			<button type="button" class="ui-menu-item" @click="run(onOpen)">
+				<DesignIcons icon="folder" />{{ t("fileMenu.open") }}
+			</button>
+			<button type="button" class="ui-menu-item" @click="run(onImport)">
+				<DesignIcons icon="download" />{{ t("fileMenu.import") }}
+			</button>
+			<button type="button" class="ui-menu-item" @click="run(onSaveAs)">
+				<DesignIcons icon="save" />{{ t("fileMenu.saveAs") }}
+			</button>
+			<hr>
+			<p :id="exportLabelId" class="ui-menu-label">
+				{{ t("fileMenu.export") }}
+			</p>
+			<div role="group" :aria-labelledby="exportLabelId">
+				<button v-for="fmt in exportFormats" :key="fmt.id" type="button" class="ui-menu-item" @click="run(() => onExport(fmt.id))">
+					<DesignIcons icon="upload" />{{ fmt.label }}
 				</button>
-			</li>
-			<li>
-				<button type="button" @click="onOpen">
-					{{ t("fileMenu.open") }}
-				</button>
-			</li>
-			<li>
-				<button type="button" @click="onSaveAs">
-					{{ t("fileMenu.saveAs") }}
-				</button>
-			</li>
-			<li class="has-sub">
-				<button type="button">
-					{{ t("fileMenu.export") }}
-				</button>
-				<ul class="fileSubMenu">
-					<li>
-						<button type="button" @click="onExport('docx')">
-							{{ t("fileMenu.word") }}
-						</button>
-					</li>
-					<li>
-						<button type="button" @click="onExport('pdf')">
-							{{ t("fileMenu.pdf") }}
-						</button>
-					</li>
-					<li>
-						<button type="button" @click="onExport('odt')">
-							{{ t("fileMenu.odt") }}
-						</button>
-					</li>
-					<li>
-						<button type="button" @click="onExport('md')">
-							{{ t("fileMenu.markdown") }}
-						</button>
-					</li>
-				</ul>
-			</li>
-		</ul>
+			</div>
+		</div>
 
-		<ConfirmDialog
-			:show="showNewConfirm"
-			:title="t('fileMenu.newProjectTitle')"
-			:message="t('fileMenu.newProjectMessage')"
-			:confirm-text="t('fileMenu.remote')"
-			:cancel-text="t('fileMenu.local')"
-			@confirm="confirmNewRemote"
-			@cancel="confirmNewLocal"
+		<ImportDialog
+			:state="importState"
+			:file-name="importFileName"
+			:error="importError"
+			@cancel="resetImport"
+			@replace="applyImport('replace')"
+			@insert="applyImport('insert')"
 		/>
-
-		<ConfirmDialog
-			:show="showClearConfirm"
-			:title="t('fileMenu.localProjectTitle')"
-			:message="t('fileMenu.localProjectMessage')"
-			:confirm-text="t('fileMenu.continue')"
-			:cancel-text="t('fileMenu.cancel')"
-			@confirm="startLocalProject"
-			@cancel="showClearConfirm = false"
+		<NewProjectDialog
+			:show="showNewDialog"
+			@remote="confirmNewRemote"
+			@local="startLocalProject"
+			@cancel="showNewDialog = false"
 		/>
 	</div>
 </template>
 
 <script lang="ts" setup>
-	import ConfirmDialog from "~/components/Layout/ConfirmDialog.vue";
 	import { useNetworkStore } from "@/stores/network";
 	import { getDefaultProjectData, useStore } from "@/stores/store";
+	import ImportDialog from "~/components/Layout/ImportDialog.vue";
+	import NewProjectDialog from "~/components/Layout/NewProjectDialog.vue";
 	import { emitAppEvent } from "~/composables/useAppEvents";
+	import { importDocument, pickImportFile, UnsupportedImportError } from "~/composables/useDocumentImport";
+	import { useLocalProjects } from "~/composables/useLocalProjects";
+	import { usePopoverMenu } from "~/composables/usePopoverMenu";
 	import { useTelecatFileHandler } from "~/composables/useTelecatFileHandler";
 
+	type ExportFormat = "docx" | "pdf" | "odt" | "md";
+
 	const { t } = useI18n();
-	const { saveTelecatFile, openTelecatFile } = useTelecatFileHandler();
+	const { saveTelecatFile } = useTelecatFileHandler();
+	const { createLocalProject } = useLocalProjects();
 	const network = useNetworkStore();
 	const router = useRouter();
 	const { createProject, initServerUrl } = useTelecatServer();
+	const { triggerId, popoverId, popoverEl, triggerAttrs, onTriggerClick, onToggle, close } = usePopoverMenu();
 
-	const open = ref(false);
-	const root = ref<HTMLElement | null>(null);
-	const showNewConfirm = ref(false);
-	const showClearConfirm = ref(false);
+	const route = useRoute();
+	const exportLabelId = useId();
+	const importState = ref<"idle" | "loading" | "choose" | "error">("idle");
+	const importFileName = ref("");
+	const importError = ref("");
+	let importedHtml = "";
+	const showNewDialog = ref(false);
 
-	function toggleDropdown() {
-		open.value = !open.value;
-	}
-	function closeDropdown() {
-		open.value = false;
-	}
-	function onDocumentClick(e: MouseEvent) {
-		const el = root.value;
-		if (!el) return;
-		const target = e.target as Node | null;
-		if (target && !el.contains(target)) {
-			open.value = false;
-		}
-	}
+	const exportFormats = computed<Array<{ id: ExportFormat, label: string }>>(() => [
+		{ id: "docx", label: t("fileMenu.word") },
+		{ id: "pdf", label: t("fileMenu.pdf") },
+		{ id: "odt", label: t("fileMenu.odt") },
+		{ id: "md", label: t("fileMenu.markdown") }
+	]);
 
 	onMounted(() => {
-		document.addEventListener("click", onDocumentClick, { capture: true });
 		initServerUrl();
 	});
-	onUnmounted(() => {
-		document.removeEventListener("click", onDocumentClick, { capture: true } as any);
-	});
+
+	function run(action: () => void) {
+		close(false);
+		action();
+	}
 
 	function onNew() {
-		showNewConfirm.value = true;
-		closeDropdown();
+		showNewDialog.value = true;
 	}
 
 	async function confirmNewRemote() {
-		showNewConfirm.value = false;
+		showNewDialog.value = false;
 		try {
 			network.setConnectionMode("remote");
 			const project = await createProject(undefined, getDefaultProjectData());
@@ -127,19 +118,22 @@
 		}
 	}
 
-	function confirmNewLocal() {
-		showNewConfirm.value = false;
-		showClearConfirm.value = true;
-	}
-
-	function startLocalProject() {
-		showClearConfirm.value = false;
+	async function openStoredLocalProject(id: string) {
 		const store = useStore();
 		network.setConnectionMode("local");
-		store.applyDefaultProjectData();
 		store.setClientMode(false);
-		emitAppEvent("file:new", undefined);
-		router.push("/project/local?role=host&mode=local");
+		await router.push(`/project/${id}?role=host&mode=local`);
+	}
+
+	async function startLocalProject() {
+		showNewDialog.value = false;
+		try {
+			const project = await createLocalProject(undefined, getDefaultProjectData());
+			emitAppEvent("file:new", undefined);
+			await openStoredLocalProject(project.id);
+		} catch (e) {
+			console.error("Local project creation failed:", e);
+		}
 	}
 
 	function onOpen() {
@@ -148,28 +142,60 @@
 		input.accept = ".telecat,.json,application/json";
 		input.onchange = async (event) => {
 			const file = (event.target as HTMLInputElement)?.files?.[0];
-			if (file) {
-				network.setConnectionMode("local");
-				await openTelecatFile(file);
-				const store = useStore();
-				store.setClientMode(false);
-				await router.push("/project/local?role=host&mode=local");
+			if (!file) return;
+			try {
+				const data = JSON.parse(await file.text());
+				const name = file.name.replace(/\.(?:telecat|json)$/i, "");
+				const project = await createLocalProject(name, { ...getDefaultProjectData(), ...data });
+				await openStoredLocalProject(project.id);
+			} catch (err) {
+				console.error("Failed to open .telecat/.json file:", err);
 			}
 		};
 		input.click();
-		closeDropdown();
+	}
+
+	function resetImport() {
+		importState.value = "idle";
+		importedHtml = "";
+	}
+
+	/** In an open project the document goes into the editor; on the dashboard it becomes a new local project */
+	async function onImport() {
+		const file = await pickImportFile();
+		if (!file) return;
+		importFileName.value = file.name;
+		importState.value = "loading";
+		try {
+			const doc = await importDocument(file);
+			if (!doc.html.trim()) throw new Error("empty");
+			if (route.path.startsWith("/project")) {
+				importedHtml = doc.html;
+				importState.value = "choose";
+				return;
+			}
+			const project = await createLocalProject(doc.name, { ...getDefaultProjectData(), textContent: doc.html });
+			resetImport();
+			await openStoredLocalProject(project.id);
+		} catch (err) {
+			console.error("Import failed:", err);
+			importError.value = err instanceof UnsupportedImportError
+				? t("import.unsupported")
+				: (err as Error)?.message === "empty" ? t("import.empty", { name: file.name }) : t("import.failed", { name: file.name });
+			importState.value = "error";
+		}
+	}
+
+	function applyImport(mode: "replace" | "insert") {
+		emitAppEvent("file:importContent", { content: importedHtml, mode });
+		resetImport();
 	}
 
 	function onSaveAs() {
 		saveTelecatFile();
-		closeDropdown();
 	}
 
-	function onExport(fmt: "docx" | "md" | "pdf" | "odt") {
-		if (fmt === "docx") emitAppEvent("file:export:docx", undefined);
-		else if (fmt === "pdf") emitAppEvent("file:export:pdf", undefined);
-		else if (fmt === "odt") emitAppEvent("file:export:odt", undefined);
-		else emitAppEvent("file:export:md", undefined);
-		closeDropdown();
+	function onExport(fmt: ExportFormat) {
+		emitAppEvent(`file:export:${fmt}` as const, undefined);
 	}
 </script>
