@@ -49,13 +49,13 @@
 
 		<section v-if="selectedClient" class="control-buttons" :aria-label="t('nav.playback')">
 			<div class="control-row">
-				<button type="button" class="control-btn" @click="send('scrollUp')">
+				<button type="button" class="control-btn control-btn--up" @click="send('scrollUp')">
 					<DesignIcons icon="scrollup" />
-					<span>{{ t("control.scrollUp") }}</span>
+					<span class="control-btn__label">{{ t("control.scrollUp") }}</span>
 				</button>
-				<button type="button" class="control-btn" @click="send('scrollDown')">
+				<button type="button" class="control-btn control-btn--down" @click="send('scrollDown')">
 					<DesignIcons icon="scrolldown" />
-					<span>{{ t("control.scrollDown") }}</span>
+					<span class="control-btn__label">{{ t("control.scrollDown") }}</span>
 				</button>
 			</div>
 
@@ -71,20 +71,20 @@
 			</div>
 
 			<div class="control-row">
-				<button type="button" class="control-btn" @click="send('jumpStart')">
+				<button type="button" class="control-btn control-btn--start" @click="send('jumpStart')">
 					<DesignIcons icon="jumpstart" />
-					<span>{{ t("control.jumpStart") }}</span>
+					<span class="control-btn__label">{{ t("control.jumpStart") }}</span>
 				</button>
-				<button type="button" class="control-btn" @click="send('jumpEnd')">
+				<button type="button" class="control-btn control-btn--end" @click="send('jumpEnd')">
 					<DesignIcons icon="jumpend" />
-					<span>{{ t("control.jumpEnd") }}</span>
+					<span class="control-btn__label">{{ t("control.jumpEnd") }}</span>
 				</button>
 			</div>
 
 			<div class="control-row">
 				<button type="button" class="control-btn direction-btn" @click="send('toggleDirection')">
 					<DesignIcons icon="direction" />
-					<span>{{ t("control.toggleDirection") }}</span>
+					<span class="control-btn__label">{{ t("control.toggleDirection") }}</span>
 				</button>
 			</div>
 		</section>

@@ -49,20 +49,30 @@ $font: 'Assistant', sans-serif
   --highlight_color: #fff59e
   --editFontSize: 1.5
   --pScale: 2rem
-  --pSize: calc(var(--pScale) * var(--fontSize))
+  // Scales the prompter text and side padding down on small screens, so a page
+  // styled for a big monitor stays readable on a phone (1 = as configured)
+  --promptFit: 1
+  --pSize: calc(var(--pScale) * var(--fontSize) * var(--promptFit))
   --MarkdownFontSize: calc(2rem * var(--editFontSize))
   --h1Scale: 5rem
   --h2Scale: 3rem
   --h3Scale: 2.5rem
-  --h1Size: calc(var(--h1Scale) * var(--fontSize))
-  --h2Size: calc(var(--h2Scale) * var(--fontSize))
-  --h3Size: calc(var(--h3Scale) * var(--fontSize))
+  --h1Size: calc(var(--h1Scale) * var(--fontSize) * var(--promptFit))
+  --h2Size: calc(var(--h2Scale) * var(--fontSize) * var(--promptFit))
+  --h3Size: calc(var(--h3Scale) * var(--fontSize) * var(--promptFit))
   --sidePadding: 2rem
   --navIconSize: #{$navIconSize}
   --navPadding: #{$navPadding}
   --SettingsIconSize: #{$SettingsIconSize}
   --mainFont: #{$font}
+@media screen and (max-width: 1100px)
+  :root
+    --promptFit: 0.75
 @media screen and (max-width: $phone)
   :root
     --imageSizeN: clamp(200px, 50vw, 100%)
+    --promptFit: 0.5
+@media screen and (max-width: 430px)
+  :root
+    --promptFit: 0.4
 

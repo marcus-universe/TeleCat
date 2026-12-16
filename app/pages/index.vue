@@ -209,44 +209,47 @@
 			<div v-if="network.networkSessions.length === 0" class="dashboard-empty">
 				{{ t("dashboard.noSessions") }}
 			</div>
-			<table v-else class="sessions-table">
-				<thead>
-					<tr>
-						<th>{{ t("dashboard.instance") }}</th>
-						<th>{{ t("dashboard.project") }}</th>
-						<th>{{ t("dashboard.ipAddress") }}</th>
-						<th>{{ t("dashboard.role") }}</th>
-						<th>{{ t("dashboard.opened") }}</th>
-						<th>{{ t("dashboard.actions") }}</th>
-					</tr>
-				</thead>
-				<tbody>
-					<tr v-for="session in network.networkSessions" :key="session.connectionId">
-						<td>
-							{{ session.instanceName }}
-							<span v-if="session.instanceId === network.instanceId" class="ui-badge">{{ t("dashboard.you") }}</span>
-						</td>
-						<td>{{ session.projectName || "—" }}</td>
-						<td>{{ session.ip || "—" }}</td>
-						<td>
-							<span class="ui-badge" :class="{ 'ui-badge--accent': session.role === 'host' }">
-								{{ roleLabel(session.role) }}
-							</span>
-						</td>
-						<td>{{ formatDate(session.openedAt) }}</td>
-						<td>
-							<UiIconButton
-								v-if="session.instanceId !== network.instanceId"
-								icon="kick"
-								size="sm"
-								variant="danger"
-								:label="`${t('dashboard.kickSession')}: ${session.instanceName}`"
-								@click="onKickSession(session.instanceId, session.instanceName)"
-							/>
-						</td>
-					</tr>
-				</tbody>
-			</table>
+			<!-- Wide table scrolls inside its own region on phones instead of widening the page -->
+			<div v-else class="table-scroll" role="region" tabindex="0" aria-labelledby="sessions-heading">
+				<table class="sessions-table">
+					<thead>
+						<tr>
+							<th>{{ t("dashboard.instance") }}</th>
+							<th>{{ t("dashboard.project") }}</th>
+							<th>{{ t("dashboard.ipAddress") }}</th>
+							<th>{{ t("dashboard.role") }}</th>
+							<th>{{ t("dashboard.opened") }}</th>
+							<th>{{ t("dashboard.actions") }}</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr v-for="session in network.networkSessions" :key="session.connectionId">
+							<td>
+								{{ session.instanceName }}
+								<span v-if="session.instanceId === network.instanceId" class="ui-badge">{{ t("dashboard.you") }}</span>
+							</td>
+							<td>{{ session.projectName || "—" }}</td>
+							<td>{{ session.ip || "—" }}</td>
+							<td>
+								<span class="ui-badge" :class="{ 'ui-badge--accent': session.role === 'host' }">
+									{{ roleLabel(session.role) }}
+								</span>
+							</td>
+							<td>{{ formatDate(session.openedAt) }}</td>
+							<td>
+								<UiIconButton
+									v-if="session.instanceId !== network.instanceId"
+									icon="kick"
+									size="sm"
+									variant="danger"
+									:label="`${t('dashboard.kickSession')}: ${session.instanceName}`"
+									@click="onKickSession(session.instanceId, session.instanceName)"
+								/>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
 		</section>
 
 		<UiDialog :open="!!passwordServer" :title="t('auth.title')" @close="passwordServer = null">

@@ -41,7 +41,7 @@
 		</div>
 
 		<div
-			v-if="showEditorControls"
+			v-if="showEditorControls && !isNarrow"
 			class="nav-top__group nav-top__group--center"
 			role="toolbar"
 			:aria-label="t('nav.playback')"
@@ -70,7 +70,7 @@
 			/>
 		</div>
 
-		<div v-if="showEditorControls" class="nav-top__group nav-top__group--end" role="toolbar" :aria-label="t('nav.view')">
+		<div v-if="showEditorControls && !isNarrow" class="nav-top__group nav-top__group--end" role="toolbar" :aria-label="t('nav.view')">
 			<UiIconButton
 				size="lg"
 				icon="preview"
@@ -103,6 +103,58 @@
 	>
 		<DesignIcons icon="chevron" />
 	</button>
+	<!-- Phones: playback and view controls sit in a bottom bar within thumb reach -->
+	<div
+		v-if="showEditorControls && isNarrow"
+		class="nav-dock"
+		role="toolbar"
+		:aria-label="t('nav.playback')"
+	>
+		<UiIconButton
+			size="lg"
+			icon="preview"
+			class="nav-dock__preview"
+			:label="t('nav.preview')"
+			:pressed="previewState"
+			@click="store.switchPreviewState()"
+		/>
+		<UiIconButton
+			size="lg"
+			icon="direction"
+			class="nav-dock__direction"
+			:icon-class="direction ? '' : 'is-flipped'"
+			:label="t('nav.reverse')"
+			:pressed="!direction"
+			@click="store.toggleDirection()"
+		/>
+		<UiIconButton
+			size="lg"
+			variant="solid"
+			class="nav-dock__play"
+			:icon="playState ? 'stop' : 'play'"
+			:label="t('nav.play')"
+			:pressed="playState"
+			@click="store.togglePlayback()"
+		/>
+		<UiIconButton
+			v-if="canFullscreen"
+			size="lg"
+			class="nav-dock__fullscreen"
+			:icon="isFullscreen ? 'minimize' : 'fullscreen'"
+			:label="t('nav.fullscreen')"
+			:pressed="isFullscreen"
+			@click="store.toggleFullscreen()"
+		/>
+		<UiIconButton
+			size="lg"
+			icon="settings"
+			class="nav-dock__settings settingsButton"
+			:icon-class="settingsOpen ? 'is-rotated' : ''"
+			:label="t('settings.title')"
+			:aria-expanded="settingsOpen"
+			@click="store.settings.open ? store.setSettingsClosed() : store.setSettingsOpen()"
+		/>
+	</div>
 </template>
 
 <script lang="ts" setup>
@@ -118,6 +170,10 @@
 	const { goToDashboard } = useTelecatServer();
 	const { navCollapsed, toggleNav } = useNavCollapse();
 	const navId = useId();
+	// Same breakpoint as the narrow nav styles in navbar.sass
+	const isNarrow = useMediaQuery("(max-width: 739.98px)");
+	// iPhone Safari has no element fullscreen; Tauri always can (window API)
+	const canFullscreen = import.meta.client && (document.fullscreenEnabled || "__TAURI_INTERNALS__" in window);
 
 	const store = useStore();
 	const playState = computed(() => store.playState);

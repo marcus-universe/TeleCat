@@ -159,3 +159,101 @@ nav.nav-top
 
     .ui-icon-btn
         box-shadow: var(--ui-shadow)
+
+// #####################################
+// Phones: bottom dock with the playback + view controls (thumb zone)
+// #####################################
+
+// Space the dock takes from the bottom edge; 0 when there is no dock.
+// Used by the prompter padding, the settings sheet and the direction arrow.
+:root
+    --dockHeight: 0px
+
+:root:has(.nav-dock)
+    --dockHeight: calc(var(--nav-btn-size) + var(--space-2) * 2 + env(safe-area-inset-bottom, 0px))
+    // Focused elements are scrolled clear of the dock (WCAG 2.4.11)
+    scroll-padding-block-end: var(--dockHeight)
+
+    // The logo already leads to the dashboard; the floating button would sit on the dock
+    .nav-bottom
+        display: none
+
+.nav-dock
+    position: fixed
+    inset-inline: 0
+    inset-block-end: 0
+    z-index: 99
+    box-sizing: border-box
+    display: grid
+    // Fixed slots keep Play in the middle even when fullscreen is unavailable
+    grid-template-columns: repeat(2, minmax(0, 1fr)) auto repeat(2, minmax(0, 1fr))
+    align-items: center
+    justify-items: center
+    min-block-size: var(--dockHeight)
+    padding-block: var(--space-2) max(var(--space-2), env(safe-area-inset-bottom, 0px))
+    padding-inline: max(var(--space-3), env(safe-area-inset-left, 0px)) max(var(--space-3), env(safe-area-inset-right, 0px))
+    background: color-mix(in oklab, var(--ui-surface) 92%, transparent)
+    border-block-start: 0.1rem solid var(--ui-border-subtle)
+    backdrop-filter: blur(1rem)
+    font-family: var(--ui-font)
+
+.nav-dock__preview
+    grid-column: 1
+.nav-dock__direction
+    grid-column: 2
+.nav-dock__play
+    grid-column: 3
+.nav-dock__fullscreen
+    grid-column: 4
+.nav-dock__settings
+    grid-column: 5
+
+// Play is the primary action: larger and filled with the accent colour
+.nav-dock .nav-dock__play
+    --icon-size: 3rem
+    min-inline-size: 6.4rem
+    min-block-size: var(--nav-btn-size)
+    border-radius: var(--radius-pill)
+    background: var(--ui-accent)
+    border-color: var(--ui-accent)
+    color: var(--ui-accent-text)
+
+    &[aria-pressed="true"]
+        background: var(--ui-accent)
+        color: var(--ui-accent-text)
+
+    @media (hover: hover)
+        &:not(:disabled):hover,
+        &[aria-pressed="true"]:hover
+            background: color-mix(in oklab, var(--ui-accent) 85%, var(--ui-bg))
+
+// Compact top bar on phones: the brand and menu labels give up spacing, not tap size
+@media (max-width: 739.98px)
+    nav.nav-top
+        padding-block: max(var(--space-2), env(safe-area-inset-top, 0px)) var(--space-2)
+        padding-inline: max(var(--space-2), env(safe-area-inset-left, 0px)) max(var(--space-2), env(safe-area-inset-right, 0px))
+
+    .nav-top__group
+        min-inline-size: 0
+
+    .nav-top__brand
+        margin-inline-end: 0
+
+    .nav-text-btn
+        padding-inline: var(--space-2)
+        font-size: var(--fs-md)
+
+    // "Add page" is also inside the page menu
+    .nav-top .page-menu__add
+        display: none
+
+    .nav-bottom
+        inset-block-end: max(var(--space-4), env(safe-area-inset-bottom, 0px))
+
+// Content can scroll clear of the floating dashboard button
+:root:has(.nav-bottom):not(:has(.nav-dock)) main
+    padding-block-end: calc(var(--nav-btn-size) + var(--space-4) * 2 + env(safe-area-inset-bottom, 0px))
+@media (max-width: 739.98px)
+    // Remote control page: the dashboard button sits at the top there
+    :root:has(.is-control-page .nav-bottom) main
+        padding-block-end: 0

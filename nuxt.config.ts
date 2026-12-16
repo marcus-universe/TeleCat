@@ -45,7 +45,7 @@ export default defineNuxtConfig({
 		head: {
 			title: "TeleCat",
 			charset: "utf-8",
-			viewport: "width=device-width, initial-scale=1",
+			viewport: "width=device-width, initial-scale=1, viewport-fit=cover",
 			meta: [{ name: "color-scheme", content: "dark light" }, { name: "format-detection", content: "no" }, { name: "description", content: "Open Source Telepromter App for you and your cat." }, { name: "theme-color", content: "#1B1F3A" }, { name: "msapplication-TileColor", content: "#ffffff" }],
 			link: [
 				{ rel: "apple-touch-icon", type: "image/png", sizes: "180x180", href: "/favicon/apple-icon-180x180.png" },

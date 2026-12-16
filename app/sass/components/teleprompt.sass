@@ -1,5 +1,7 @@
 .teleprommt_wrapper
     margin-top: var(--navHeight)
+    // The last lines can scroll above the phone dock
+    padding-block-end: var(--dockHeight, 0px)
 #teleprompter
     background: rgb(var(--prompt_bg))
     color: var(--text_color)
@@ -14,8 +16,8 @@
     outline: none
     padding: 2rem 2rem
 .tiptap
-    width: calc( 100% - var(--sidePadding) * 2)
-    padding: 0 var(--sidePadding)
+    width: calc( 100% - var(--sidePadding) * var(--promptFit) * 2)
+    padding: 0 calc(var(--sidePadding) * var(--promptFit))
     // Mirror transforms are handled via classes added from the component
     // (mirror-x / mirror-y). This avoids inline style binding issues.
     font-size: var(--MarkdownFontSize)
@@ -109,8 +111,9 @@
 $scrollArrowSize: 7rem
 .directionArrow
     position: fixed
-    bottom: 2rem
+    bottom: calc(2rem + var(--dockHeight, 0px))
     left: 2rem
+    pointer-events: none
     opacity: 0.5
     transform: rotate(0deg)
     transition: transform 0.3s ease
@@ -120,3 +123,7 @@ $scrollArrowSize: 7rem
         fill: var(--color_p)
     &.up
         transform: rotate(180deg)
+@media (max-width: 739.98px)
+    .directionArrow .scrollarrow
+        width: 4rem
+        height: 4rem
