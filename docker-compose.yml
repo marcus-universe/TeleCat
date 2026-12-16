@@ -37,3 +37,12 @@ services:
 
 volumes:
   telecat-db:
+
+# Fixed subnet for the project network. Without it Docker picks a free pool on its own; on hosts
+# where 172.16/12 is used up that lands in 192.168.x.0/20 and can shadow real LAN subnets
+# (e.g. 192.168.48.0/20 covers 192.168.60.0/24). Override with TELECAT_SUBNET if needed.
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${TELECAT_SUBNET:-10.66.61.0/24}
