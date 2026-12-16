@@ -92,6 +92,42 @@ export default defineNuxtConfig({
 	vite: {
 		clearScreen: false,
 		envPrefix: ["VITE_", "TAURI_"],
+		// Pre-bundle everything the project/editor pages import at dev start.
+		// Otherwise Vite discovers them on first project open, re-optimizes and
+		// reloads several times in a row (aborted requests, Tauri seems to hang).
+		optimizeDeps: {
+			include: [
+				"yjs",
+				"y-websocket",
+				"y-indexeddb",
+				"y-protocols/awareness",
+				"@tiptap/core",
+				"@tiptap/vue-3",
+				"@tiptap/starter-kit",
+				"@tiptap/extension-image",
+				"@tiptap/extension-highlight",
+				"@tiptap/extension-collaboration",
+				"@tiptap/extension-collaboration-caret",
+				"@tiptap/y-tiptap",
+				"@tauri-apps/api/core",
+				"@tauri-apps/api/app",
+				"@tauri-apps/api/event",
+				"@tauri-apps/api/window",
+				"@tauri-apps/api/webviewWindow",
+				"@tauri-apps/plugin-store",
+				"@tauri-apps/plugin-fs",
+				"@tauri-apps/plugin-os",
+				"@tauri-apps/plugin-shell",
+				"@tauri-apps/plugin-notification",
+				"marked",
+				"mammoth",
+				"docx",
+				"fflate",
+				"pdf-lib",
+				"@pdf-lib/fontkit",
+				"pdfjs-dist"
+			]
+		},
 		server: {
 			strictPort: true,
 			proxy: {
