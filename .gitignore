@@ -13,3 +13,4 @@ data/
 dist
 src-tauri/target
 ci_design
+crates/*/target
