@@ -1,12 +1,14 @@
 node_modules
 .nuxt
 .output
-.dist
+.data
+data
 dist
 src-tauri/target
-backend/node_modules
+src-tauri/gen
+crates/*/target
 .DS_Store
 .git
-.gitignore
 .vscode
 .idea
+*.sqlite

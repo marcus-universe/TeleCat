@@ -15,8 +15,28 @@ fn env(key: &str) -> Option<String> {
     std::env::var(key).ok().filter(|v| !v.trim().is_empty())
 }
 
+/// `telecat-server healthcheck`: exit 0 if the local server answers /api/health (Docker HEALTHCHECK
+/// in a scratch image without curl)
+async fn healthcheck() -> ! {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    let port: u16 = env("TELECAT_PORT").and_then(|p| p.parse().ok()).unwrap_or(4000);
+    let ok = async {
+        let mut stream = tokio::net::TcpStream::connect(("127.0.0.1", port)).await.ok()?;
+        stream.write_all(b"GET /api/health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n").await.ok()?;
+        let mut buf = [0u8; 12];
+        stream.read_exact(&mut buf).await.ok()?;
+        Some(buf.ends_with(b"200"))
+    };
+    let healthy = tokio::time::timeout(std::time::Duration::from_secs(3), ok).await.ok().flatten().unwrap_or(false);
+    std::process::exit(if healthy { 0 } else { 1 });
+}
+
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
+    if std::env::args().nth(1).as_deref() == Some("healthcheck") {
+        healthcheck().await;
+    }
+
     tracing_subscriber::fmt()
         .with_env_filter(tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()))
         .init();

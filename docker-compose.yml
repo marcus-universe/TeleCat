@@ -1,10 +1,38 @@
+# TeleCat sync server with Postgres.
+#   docker compose up -d   →  web UI + sync on http://<host>:4000
+# Desktop apps find the server via "Im Netzwerk suchen" (HTTP scan). For mDNS announcements use
+# `network_mode: host` on the telecat service (Linux only) and set TELECAT_MDNS=1.
 services:
   telecat:
     build: .
+    image: telecat:latest
+    restart: unless-stopped
     ports:
-      - "3003:80"
-    volumes:
-      - ./data:/app/data
+      - "4000:4000"
     environment:
-      TELECAT_DB_PATH: /app/data/sb.sqlite
-      TELECAT_PORT: "4000"
+      DATABASE_URL: postgres://telecat:${POSTGRES_PASSWORD:-telecat}@db:5432/telecat
+      TELECAT_NAME: ${TELECAT_NAME:-TeleCat Server}
+      # Optional: protect the server (clients are asked once)
+      TELECAT_PASSWORD: ${TELECAT_PASSWORD:-}
+      TELECAT_MDNS: ${TELECAT_MDNS:-0}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: telecat
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-telecat}
+      POSTGRES_DB: telecat
+    volumes:
+      - telecat-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U telecat -d telecat"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  telecat-db:
