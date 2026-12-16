@@ -8,7 +8,8 @@ services:
     image: telecat:latest
     restart: unless-stopped
     ports:
-      - "4000:4000"
+      # Host port (Portainer: set TELECAT_PORT under "Environment variables")
+      - "${TELECAT_PORT:-4000}:4000"
     environment:
       DATABASE_URL: postgres://telecat:${POSTGRES_PASSWORD:-telecat}@db:5432/telecat
       TELECAT_NAME: ${TELECAT_NAME:-TeleCat Server}
