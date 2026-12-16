@@ -73,10 +73,6 @@ function getBackend() {
 
 const localProjects = ref<LocalProjectSummary[]>([]);
 
-
-	return !!id && id.startsWith(LOCAL_PROJECT_PREFIX);
-}
-
 export function useLocalProjects() {
 	async function readIndex() {
 		const backend = await getBackend();
