@@ -160,7 +160,11 @@ export default defineNuxtConfig({
 		}
 	},
 	experimental: {
-		typedPages: true
+		typedPages: true,
+		// SPA without route rules: the build manifest is not needed (and not emitted by generate)
+		appManifest: false,
+		// No server-rendered data: don't fetch _payload.json for prerendered routes
+		payloadExtraction: false
 	},
 	future: {
 		compatibilityVersion: 4
