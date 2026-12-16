@@ -8,7 +8,8 @@ use std::collections::{HashMap, HashSet};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
-use tokio::sync::{mpsc, Mutex};
+use tokio::sync::Mutex;
+pub use crate::outbox::Outgoing;
 use yrs::encoding::read::Cursor;
 use yrs::sync::{Awareness, AwarenessUpdate, Message, MessageReader, SyncMessage};
 use yrs::updates::decoder::{Decode, DecoderV1};
@@ -20,12 +21,7 @@ const COMPACT_EVERY: usize = 400;
 /// Keep an idle room in memory this long after the last peer left
 const UNLOAD_AFTER: Duration = Duration::from_secs(60);
 
-pub enum Outgoing {
-    Binary(Vec<u8>),
-    Close,
-}
-
-pub type PeerTx = mpsc::UnboundedSender<Outgoing>;
+pub type PeerTx = crate::outbox::Outbox;
 
 struct Peer {
     tx: PeerTx,

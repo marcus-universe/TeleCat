@@ -18,8 +18,7 @@ use serde_json::json;
 use std::collections::HashMap;
 use std::net::SocketAddr;
 use std::sync::Arc;
-use std::time::Duration;
-use tokio::sync::mpsc;
+use std::time::{Duration, Instant};
 use tower_http::cors::CorsLayer;
 use tower_http::services::{ServeDir, ServeFile};
 
@@ -238,8 +237,44 @@ async fn sync_ws(
     Ok(ws.on_upgrade(move |socket| run_sync_socket(socket, state, addr, id)))
 }
 
+/// Server pings this often; browsers answer automatically
+const PING_EVERY: Duration = Duration::from_secs(20);
+/// Nothing received for this long (not even a pong): the connection is dead (sleep, Wi-Fi lost)
+const IDLE_TIMEOUT: Duration = Duration::from_secs(65);
+/// A single frame that cannot be written for this long means the peer stopped reading
+const SEND_TIMEOUT: Duration = Duration::from_secs(15);
+
+struct Keepalive {
+    interval: tokio::time::Interval,
+    last_seen: Instant,
+}
+
+impl Keepalive {
+    fn new() -> Self {
+        let mut interval = tokio::time::interval_at(tokio::time::Instant::now() + PING_EVERY, PING_EVERY);
+        interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+        Keepalive { interval, last_seen: Instant::now() }
+    }
+    fn seen(&mut self) {
+        self.last_seen = Instant::now();
+    }
+    async fn tick(&mut self) {
+        self.interval.tick().await;
+    }
+    fn timed_out(&self) -> bool {
+        self.last_seen.elapsed() > IDLE_TIMEOUT
+    }
+}
+
+async fn send_frame<S>(sink: &mut S, msg: WsMessage) -> bool
+where
+    S: futures_util::Sink<WsMessage> + Unpin,
+{
+    matches!(tokio::time::timeout(SEND_TIMEOUT, sink.send(msg)).await, Ok(Ok(())))
+}
+
 async fn run_sync_socket(socket: WebSocket, state: Arc<AppState>, addr: SocketAddr, project_id: String) {
-    let (tx, mut rx) = mpsc::unbounded_channel::<Outgoing>();
+    let (tx, mut rx) = crate::outbox::channel();
     let (room, peer_id) = match state.rooms.join(&project_id, tx).await {
         Ok(joined) => joined,
         Err(e) => {
@@ -250,29 +285,41 @@ async fn run_sync_socket(socket: WebSocket, state: Arc<AppState>, addr: SocketAd
     let (mut sink, mut stream) = socket.split();
     let mut lan_closed = state.lan_epoch.subscribe();
     let remote = !addr.ip().is_loopback();
+    let mut keepalive = Keepalive::new();
+    let overflow = rx.overflow();
     loop {
         tokio::select! {
             out = rx.recv() => match out {
                 Some(Outgoing::Binary(data)) => {
-                    if sink.send(WsMessage::Binary(Bytes::from(data))).await.is_err() { break; }
+                    if !send_frame(&mut sink, WsMessage::Binary(Bytes::from(data))).await { break; }
                 }
                 Some(Outgoing::Close) | None => break,
             },
-            incoming = stream.next() => match incoming {
-                Some(Ok(WsMessage::Binary(data))) => {
-                    if let Err(e) = state.rooms.handle(&room, peer_id, &data).await {
-                        tracing::error!("sync message for {project_id} failed: {e:#}");
+            incoming = stream.next() => {
+                keepalive.seen();
+                match incoming {
+                    Some(Ok(WsMessage::Binary(data))) => {
+                        if let Err(e) = state.rooms.handle(&room, peer_id, &data).await {
+                            tracing::error!("sync message for {project_id} failed: {e:#}");
+                        }
                     }
+                    Some(Ok(WsMessage::Ping(p))) => { if !send_frame(&mut sink, WsMessage::Pong(p)).await { break; } }
+                    Some(Ok(WsMessage::Close(_))) | None | Some(Err(_)) => break,
+                    _ => {}
                 }
-                Some(Ok(WsMessage::Ping(p))) => { let _ = sink.send(WsMessage::Pong(p)).await; }
-                Some(Ok(WsMessage::Close(_))) | None | Some(Err(_)) => break,
-                _ => {}
+            },
+            _ = keepalive.tick() => {
+                if keepalive.timed_out() || !send_frame(&mut sink, WsMessage::Ping(Bytes::new())).await { break; }
+            },
+            _ = overflow.wait() => {
+                tracing::warn!("{addr} is not reading ({project_id}); closing its connection");
+                break;
             },
             // Sharing switched off: LAN peers are disconnected, local ones stay
             _ = lan_closed.changed(), if remote => break,
         }
     }
-    let _ = sink.send(WsMessage::Close(None)).await;
+    let _ = tokio::time::timeout(SEND_TIMEOUT, sink.send(WsMessage::Close(None))).await;
     state.rooms.leave(&room, peer_id).await;
 }
 
@@ -292,29 +339,41 @@ async fn session_ws(
 }
 
 async fn run_session_socket(socket: WebSocket, state: Arc<AppState>, addr: SocketAddr, ip: String) {
-    let (tx, mut rx) = mpsc::unbounded_channel::<Outgoing>();
+    let (tx, mut rx) = crate::outbox::channel();
     let conn_id = state.sessions.connect(tx, ip).await;
     let (mut sink, mut stream) = socket.split();
     let mut lan_closed = state.lan_epoch.subscribe();
     let remote = !addr.ip().is_loopback();
+    let mut keepalive = Keepalive::new();
+    let overflow = rx.overflow();
     loop {
         tokio::select! {
             out = rx.recv() => match out {
                 Some(Outgoing::Binary(data)) => {
                     let text = String::from_utf8(data).unwrap_or_default();
-                    if sink.send(WsMessage::Text(text.into())).await.is_err() { break; }
+                    if !send_frame(&mut sink, WsMessage::Text(text.into())).await { break; }
                 }
                 Some(Outgoing::Close) | None => break,
             },
-            incoming = stream.next() => match incoming {
-                Some(Ok(WsMessage::Text(text))) => state.sessions.handle(conn_id, text.as_str()).await,
-                Some(Ok(WsMessage::Ping(p))) => { let _ = sink.send(WsMessage::Pong(p)).await; }
-                Some(Ok(WsMessage::Close(_))) | None | Some(Err(_)) => break,
-                _ => {}
+            incoming = stream.next() => {
+                keepalive.seen();
+                match incoming {
+                    Some(Ok(WsMessage::Text(text))) => state.sessions.handle(conn_id, text.as_str()).await,
+                    Some(Ok(WsMessage::Ping(p))) => { if !send_frame(&mut sink, WsMessage::Pong(p)).await { break; } }
+                    Some(Ok(WsMessage::Close(_))) | None | Some(Err(_)) => break,
+                    _ => {}
+                }
+            },
+            _ = keepalive.tick() => {
+                if keepalive.timed_out() || !send_frame(&mut sink, WsMessage::Ping(Bytes::new())).await { break; }
+            },
+            _ = overflow.wait() => {
+                tracing::warn!("{addr} is not reading its session channel; closing it");
+                break;
             },
             _ = lan_closed.changed(), if remote => break,
         }
     }
-    let _ = sink.send(WsMessage::Close(None)).await;
+    let _ = tokio::time::timeout(SEND_TIMEOUT, sink.send(WsMessage::Close(None))).await;
     state.sessions.disconnect(conn_id).await;
 }

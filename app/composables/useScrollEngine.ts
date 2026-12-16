@@ -52,6 +52,15 @@ let currentAnchor: ScrollAnchor | null = null;
 let contentReady = false;
 const appliedSeq = new Map<number, number>();
 let resizeObserver: ResizeObserver | null = null;
+/** Editor element currently watched for size changes (released on page switch, else the old DOM leaks) */
+let observedEl: HTMLElement | null = null;
+
+function observeContent(el: HTMLElement | null) {
+	if (observedEl === el) return;
+	if (observedEl) resizeObserver?.unobserve(observedEl);
+	observedEl = el;
+	if (el) resizeObserver?.observe(el);
+}
 
 function contentEl(): HTMLElement | null {
 	return document.querySelector(".markdown-editor .ProseMirror");
@@ -261,7 +270,8 @@ function afterRender(fn: () => void) {
 }
 
 /** A remote window published its view */
-function onAwarenessChange({ added, updated }: { added: number[], updated: number[], removed: number[] }) {
+function onAwarenessChange({ added, updated, removed }: { added: number[], updated: number[], removed: number[] }) {
+	for (const id of removed) appliedSeq.delete(id);
 	const a = awareness();
 	const { state } = session();
 	if (!a || !state.pageId) return;
@@ -398,6 +408,7 @@ function install() {
 
 	onBeforeProjectClose(() => {
 		if (state.pageId) leavePage(state.pageId);
+		observeContent(null);
 	});
 
 	effectScope(true).run(() => {
@@ -409,6 +420,7 @@ function install() {
 
 		watch(() => state.pageId, (pageId, oldPageId) => {
 			if (oldPageId) leavePage(oldPageId);
+			observeContent(null);
 			contentReady = false;
 			currentAnchor = null;
 			followTarget = null;
@@ -438,14 +450,38 @@ function install() {
 	});
 }
 
+const readyWaiters = new Set<{ pageId: string, resolve: () => void }>();
+
 /** Called by the editor once the content of the current page is in the DOM */
 export function notifyContentReady() {
 	afterRender(() => {
 		const el = contentEl();
 		if (!el) return;
 		contentReady = true;
-		resizeObserver?.observe(el);
+		observeContent(el);
 		restorePosition();
+		const pageId = session().state.pageId;
+		for (const waiter of readyWaiters) {
+			if (waiter.pageId === pageId) waiter.resolve();
+		}
+	});
+}
+
+/** Resolves once the page is rendered and its saved position restored (or after a timeout) */
+export function whenContentReady(pageId: string, timeoutMs = 4000): Promise<void> {
+	if (contentReady && session().state.pageId === pageId) return Promise.resolve();
+	return new Promise((resolve) => {
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		const waiter = {
+			pageId,
+			resolve: () => {
+				clearTimeout(timer);
+				readyWaiters.delete(waiter);
+				resolve();
+			}
+		};
+		timer = setTimeout(waiter.resolve, timeoutMs);
+		readyWaiters.add(waiter);
 	});
 }
 
@@ -504,7 +540,24 @@ export function useScrollEngine() {
 		}
 	}
 
+	/** Layout-independent position at a document y (default: the current scroll position) */
+	function anchorAt(y = window.scrollY) {
+		return anchorFromY(y);
+	}
+
+	/** Jump like a manual scroll: persisted for the page and followed by the other windows */
+	function jumpToY(y: number) {
+		manualJump(y);
+	}
+
+	function jumpToAnchor(anchor: ScrollAnchor) {
+		manualJump(yFromAnchor(anchor));
+	}
+
 	return {
+		anchorAt,
+		jumpToY,
+		jumpToAnchor,
 		scrollStep,
 		jumpToStart,
 		jumpToEnd,

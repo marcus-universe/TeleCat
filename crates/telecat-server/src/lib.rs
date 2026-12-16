@@ -6,6 +6,7 @@
 pub mod auth;
 pub mod discovery;
 mod http;
+pub mod outbox;
 pub mod rooms;
 pub mod sessions;
 pub mod store;

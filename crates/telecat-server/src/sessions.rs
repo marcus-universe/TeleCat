@@ -9,9 +9,9 @@ use serde_json::{json, Map, Value};
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
-use tokio::sync::{mpsc, Mutex};
+use tokio::sync::Mutex;
 
-pub type SessionTx = mpsc::UnboundedSender<Outgoing>;
+pub type SessionTx = crate::outbox::Outbox;
 
 #[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]

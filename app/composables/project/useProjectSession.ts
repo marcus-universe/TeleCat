@@ -252,7 +252,19 @@ export async function openProject(projectId: string, options: { serverUrl?: stri
 		role: state.role,
 		view: { pageId: null, anchor: null, seq: 0, preview: true }
 	});
+	// Awareness changes 20×/s while a page plays (scroll anchors). The UI only
+	// cares about who is where, so only re-render when that actually changed.
+	let awarenessSignature = "";
 	const onAwareness = () => {
+		const parts: string[] = [];
+		for (const [id, s] of awareness.getStates()) {
+			const view = s?.view as { pageId?: string, visible?: boolean } | undefined;
+			const user = s?.user as { name?: string, color?: string } | undefined;
+			parts.push(`${id}:${view?.pageId ?? ""}:${view?.visible ?? ""}:${s?.role ?? ""}:${user?.name ?? ""}:${user?.color ?? ""}`);
+		}
+		const signature = parts.sort().join("|");
+		if (signature === awarenessSignature) return;
+		awarenessSignature = signature;
 		state.awarenessTick++;
 	};
 	awareness.on("change", onAwareness);

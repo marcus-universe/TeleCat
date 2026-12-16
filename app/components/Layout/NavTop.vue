@@ -28,6 +28,7 @@
 			</NuxtLink>
 			<FileMenu v-if="showFileMenu" />
 			<PageMenu v-if="showEditorControls" />
+			<BookmarkMenu v-if="showEditorControls" />
 			<ProjectorMenu v-if="showEditorControls" />
 			<NuxtLink
 				v-if="showControlLink"
@@ -160,6 +161,7 @@
 <script lang="ts" setup>
 	import { getCurrentWindow } from "@tauri-apps/api/window";
 	import { useStore } from "@/stores/store";
+	import BookmarkMenu from "~/components/Layout/BookmarkMenu.vue";
 	import FileMenu from "~/components/Layout/FileMenu.vue";
 	import PageMenu from "~/components/Layout/PageMenu.vue";
 	import ProjectorMenu from "~/components/Layout/ProjectorMenu.vue";

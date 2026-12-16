@@ -1,24 +1,29 @@
 <template>
-	<div class="markdown-editor" :class="{ 'is-preview': previewState }" :style="{ '--tc-highlight': store.settings.colorHighlight }">
+	<div
+		class="markdown-editor"
+		:class="{ 'is-preview': previewState }"
+		:style="{ '--tc-highlight': store.settings.colorHighlight }"
+		@contextmenu="onContextMenu"
+	>
 		<EditBar v-if="!readonly" :editor="editor" :show="!previewState && !isClientMode" />
 		<EditorContent :class="tiptapClasses" :editor="editor" />
 		<ImageResizer v-if="!readonly" />
+		<EditorContextMenu v-if="!readonly" ref="contextMenu" :editor="editor" :editable="!previewState && !isClientMode" />
 	</div>
 </template>
 
 <script lang="ts" setup>
-	import type { ExportFormat } from "~/composables/useFileConverter";
 	import Collaboration from "@tiptap/extension-collaboration";
-	import CollaborationCaret from "@tiptap/extension-collaboration-caret";
 	import { EditorContent, useEditor } from "@tiptap/vue-3";
 	import EditBar from "~/components/Markdown/EditBar.vue";
+	import EditorContextMenu from "~/components/Markdown/EditorContextMenu.vue";
 	import ImageResizer from "~/components/Markdown/ImageResizer.vue";
-	import { contentExtensions } from "~/composables/project/editorExtensions";
+	import { CollaborationCarets, contentExtensions, createEditorUndoManager } from "~/composables/project/editorExtensions";
 	import { contentFragment } from "~/composables/project/projectDoc";
+	import { registerBookmarkEditor } from "~/composables/project/useBookmarks";
 	import { useProjectSession } from "~/composables/project/useProjectSession";
 	import { onAppEvent } from "~/composables/useAppEvents";
 	import { plainTextToHtml, splitBreakParagraphs } from "~/composables/useDocumentImport";
-	import { useFileConverter } from "~/composables/useFileConverter";
 	import { notifyContentReady } from "~/composables/useScrollEngine";
 	import { tiptapEditorKey } from "~/composables/useTiptapEditor";
 
@@ -55,12 +60,15 @@
 	const userAwareness = awareness.value;
 	const localUser = (userAwareness?.getLocalState()?.user as Record<string, unknown> | undefined) ?? { name: "TeleCat", color: "#6038ff" };
 
+	const fragment = contentFragment(doc.value!, props.pageId);
+	const undoHistory = createEditorUndoManager(fragment);
+
 	const editor = useEditor({
 		extensions: [
 			...contentExtensions({ collaborative: true }),
-			Collaboration.configure({ fragment: contentFragment(doc.value!, props.pageId) }),
+			Collaboration.configure({ fragment, yUndoOptions: { undoManager: undoHistory.undoManager } }),
 			...(userAwareness && !props.readonly
-				? [CollaborationCaret.configure({ provider: { awareness: userAwareness }, user: localUser })]
+				? [CollaborationCarets.configure({ provider: { awareness: userAwareness }, user: localUser })]
 				: [])
 		],
 		editorProps: {
@@ -85,52 +93,23 @@
 
 	provide(tiptapEditorKey, editor);
 
+	// Bookmarks (nav menu, right click) work on the editor of the main view
+	let unregisterBookmarks: (() => void) | null = null;
+	watch(editor, (ed) => {
+		unregisterBookmarks?.();
+		unregisterBookmarks = ed && !props.readonly ? registerBookmarkEditor(ed, props.pageId) : null;
+	}, { immediate: true });
+
+	const contextMenu = ref<InstanceType<typeof EditorContextMenu> | null>(null);
+	function onContextMenu(event: MouseEvent) {
+		if (props.readonly || !(event.target as Element | null)?.closest(".ProseMirror")) return;
+		contextMenu.value?.open(event);
+	}
+
 	// Toggle editability with preview / client mode
 	watch([previewState, isClientMode], () => {
 		editor.value?.setEditable(canEdit());
 	});
-
-	// BubbleMenu removed in favor of resize handle on the node itself
-
-	// Handle export events
-	const { convert } = useFileConverter();
-
-	async function saveBlobWithDialog(blob: Blob, suggestedName: string, mime: string) {
-		// Try File System Access API
-		const anyWin = window as any;
-		if (anyWin.showSaveFilePicker) {
-			try {
-				const handle = await anyWin.showSaveFilePicker({
-					suggestedName,
-					types: [{ description: mime, accept: { [mime]: [`.${suggestedName.split(".").pop()}`] } }]
-				});
-				const writable = await handle.createWritable();
-				await writable.write(blob);
-				await writable.close();
-				return;
-			} catch {}
-		}
-		// Fallback: trigger download
-		const url = URL.createObjectURL(blob);
-		const a = document.createElement("a");
-		a.href = url;
-		a.download = suggestedName;
-		document.body.appendChild(a);
-		a.click();
-		document.body.removeChild(a);
-		URL.revokeObjectURL(url);
-	}
-
-	async function handleExport(format: ExportFormat) {
-		if (!editor.value) return;
-		const html = editor.value.getHTML();
-		try {
-			const result = await convert(html, format);
-			await saveBlobWithDialog(result.blob, result.defaultFileName, result.mime);
-		} catch (e) {
-			console.warn("Export failed:", e);
-		}
-	}
 
 	// Imported document (File → Import): replace everything or insert at the cursor; both can be undone
 	const disposeImport = onAppEvent("file:importContent", ({ detail }) => {
@@ -142,36 +121,12 @@
 		}
 	});
 
-	const disposeExportMd = onAppEvent("file:export:md", () => {
-		handleExport("md");
-	});
-
-	const disposeExportDocx = onAppEvent("file:export:docx", () => {
-		handleExport("docx");
-	});
-	const disposeExportOdt = onAppEvent("file:export:odt", () => {
-		handleExport("odt" as any);
-	});
-
-	const disposeExportPdf = onAppEvent("file:export:pdf", () => {
-		handleExport("pdf" as any);
-	});
-
 	// Clean up on unmount
 	onUnmounted(() => {
+		// After useEditor destroyed the view: release the undo history (see createEditorUndoManager)
+		undoHistory.dispose();
+		unregisterBookmarks?.();
 		disposeImport();
-		try {
-			disposeExportMd();
-		} catch {}
-		try {
-			disposeExportDocx();
-		} catch {}
-		try {
-			disposeExportOdt();
-		} catch {}
-		try {
-			disposeExportPdf();
-		} catch {}
 	});
 </script>
 

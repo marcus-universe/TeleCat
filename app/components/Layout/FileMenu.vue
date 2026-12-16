@@ -27,20 +27,16 @@
 			<button type="button" class="ui-menu-item" @click="run(onImport)">
 				<DesignIcons icon="download" />{{ t("fileMenu.import") }}
 			</button>
+			<button v-if="canExport" type="button" class="ui-menu-item" aria-haspopup="dialog" @click="run(openExport)">
+				<DesignIcons icon="export" />{{ t("fileMenu.exportEllipsis") }}
+			</button>
+			<hr>
 			<button type="button" class="ui-menu-item" @click="run(onSaveAs)">
 				<DesignIcons icon="save" />{{ t("fileMenu.saveAs") }}
 			</button>
-			<hr>
-			<p :id="exportLabelId" class="ui-menu-label">
-				{{ t("fileMenu.export") }}
-			</p>
-			<div role="group" :aria-labelledby="exportLabelId">
-				<button v-for="fmt in exportFormats" :key="fmt.id" type="button" class="ui-menu-item" @click="run(() => onExport(fmt.id))">
-					<DesignIcons icon="upload" />{{ fmt.label }}
-				</button>
-			</div>
 		</div>
 
+		<ExportDialog v-if="canExport" :open="exportOpen" @close="exportOpen = false" />
 		<ImportDialog
 			:state="importState"
 			:file-name="importFileName"
@@ -53,16 +49,16 @@
 </template>
 
 <script lang="ts" setup>
+	import ExportDialog from "~/components/Layout/ExportDialog.vue";
 	import ImportDialog from "~/components/Layout/ImportDialog.vue";
 	import { createProjectFromData, createProjectFromFile } from "~/composables/project/projectFiles";
+	import { useProjectSession } from "~/composables/project/useProjectSession";
 	import { emitAppEvent } from "~/composables/useAppEvents";
 	import { importDocument, pickImportFile, UnsupportedImportError } from "~/composables/useDocumentImport";
 	import { usePopoverMenu } from "~/composables/usePopoverMenu";
 	import { useTelecatFileHandler } from "~/composables/useTelecatFileHandler";
 	import { useNetworkStore } from "~/stores/network";
 	import { useStore } from "~/stores/store";
-
-	type ExportFormat = "docx" | "pdf" | "odt" | "md";
 
 	const { t } = useI18n();
 	const { saveTelecatFile } = useTelecatFileHandler();
@@ -72,18 +68,19 @@
 	const { triggerId, popoverId, popoverEl, triggerAttrs, onTriggerClick, onToggle, close } = usePopoverMenu();
 
 	const route = useRoute();
-	const exportLabelId = useId();
 	const importState = ref<"idle" | "loading" | "choose" | "error">("idle");
 	const importFileName = ref("");
 	const importError = ref("");
 	let importedHtml = "";
 
-	const exportFormats = computed<Array<{ id: ExportFormat, label: string }>>(() => [
-		{ id: "docx", label: t("fileMenu.word") },
-		{ id: "pdf", label: t("fileMenu.pdf") },
-		{ id: "odt", label: t("fileMenu.odt") },
-		{ id: "md", label: t("fileMenu.markdown") }
-	]);
+	const { state: session } = useProjectSession();
+	/** Export works on the open project (all its pages) */
+	const canExport = computed(() => route.path.startsWith("/project") && session.synced && !useStore().isClientMode);
+	const exportOpen = ref(false);
+
+	function openExport() {
+		exportOpen.value = true;
+	}
 
 	onMounted(() => {
 		initServerUrl();
@@ -174,9 +171,5 @@
 	function onSaveAs() {
 		const name = network.projects.find((p) => p.id === route.params.id)?.name ?? "TeleCat";
 		saveTelecatFile(name);
-	}
-
-	function onExport(fmt: ExportFormat) {
-		emitAppEvent(`file:export:${fmt}` as const, undefined);
 	}
 </script>

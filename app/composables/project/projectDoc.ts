@@ -11,6 +11,7 @@ import { contentExtensions } from "./editorExtensions";
  *   Y.Map    "pages"              pageId → Y.Map { name, speed, direction, typography… }
  *   XmlFrag  "content:<pageId>"   TipTap content of the page
  *   Y.Map    "playback"           pageId → { anchor, playing, driver, updatedAt }
+ *   Y.Map    "bookmarks"          bookmarkId → Bookmark (named jump targets per page)
  */
 
 export const PAGE_KEYS = [
@@ -73,6 +74,49 @@ export function pageOrder(doc: Y.Doc) {
 
 export function playbackMap(doc: Y.Doc) {
 	return doc.getMap<PlaybackState>("playback");
+}
+
+export interface Bookmark {
+	id: string
+	pageId: string
+	name: string
+	/** "text": a spot in the text (right click) · "scroll": a remembered scroll position */
+	kind: "text" | "scroll"
+	/**
+	 * Yjs relative position (base64) of the text spot, or of the start of the top block for
+	 * scroll bookmarks. It moves with the text when others edit above it.
+	 */
+	rel: string | null
+	/** Scroll bookmarks: fraction scrolled into the top block (0…1) */
+	offset: number
+	/** Fallback when the text at `rel` was deleted */
+	anchor: ScrollAnchor
+	createdAt: number
+}
+
+export function bookmarksMap(doc: Y.Doc) {
+	return doc.getMap<Bookmark>("bookmarks");
+}
+
+export function listBookmarks(doc: Y.Doc, pageId?: string): Bookmark[] {
+	const all = [...bookmarksMap(doc).values()].filter((b) => !pageId || b.pageId === pageId);
+	return all.sort((a, b) => a.createdAt - b.createdAt);
+}
+
+export function addBookmark(doc: Y.Doc, bookmark: Omit<Bookmark, "id" | "createdAt">): string {
+	const id = newId();
+	bookmarksMap(doc).set(id, { ...bookmark, id, createdAt: Date.now() });
+	return id;
+}
+
+export function renameBookmark(doc: Y.Doc, id: string, name: string) {
+	const map = bookmarksMap(doc);
+	const bookmark = map.get(id);
+	if (bookmark) map.set(id, { ...bookmark, name });
+}
+
+export function deleteBookmark(doc: Y.Doc, id: string) {
+	bookmarksMap(doc).delete(id);
 }
 
 export function contentFragment(doc: Y.Doc, pageId: string) {
@@ -179,6 +223,10 @@ export function duplicatePage(doc: Y.Doc, pageId: string, name: string): string 
 		prosemirrorJSONToYXmlFragment(schema(), json, contentFragment(doc, id));
 		const playback = playbackMap(doc).get(pageId);
 		if (playback) playbackMap(doc).set(id, { ...playback, playing: false, driver: null });
+		for (const bookmark of listBookmarks(doc, pageId)) {
+			const copyId = newId();
+			bookmarksMap(doc).set(copyId, { ...bookmark, id: copyId, pageId: id, rel: null });
+		}
 	});
 	return id;
 }
@@ -191,6 +239,7 @@ export function deletePage(doc: Y.Doc, pageId: string) {
 	doc.transact(() => {
 		pagesMap(doc).delete(pageId);
 		playbackMap(doc).delete(pageId);
+		for (const bookmark of listBookmarks(doc, pageId)) bookmarksMap(doc).delete(bookmark.id);
 		const order = pageOrder(doc);
 		for (let i = order.length - 1; i >= 0; i--) {
 			if (order.get(i) === pageId) order.delete(i, 1);
