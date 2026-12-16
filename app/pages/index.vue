@@ -96,31 +96,31 @@
 							{{ t("share.browserHint") }}
 						</p>
 					</div>
-					<div class="server-field">
-						<label :for="shareNameId">{{ t("share.name") }}</label>
-						<input :id="shareNameId" v-model="shareName" name="serverName" class="ui-input" type="text" maxlength="60" @change="saveShareName">
-					</div>
-					<form class="server-field" @submit.prevent="saveSharePassword">
-						<label :for="passwordFieldId">{{ embedded.auth ? t("share.passwordSet") : t("share.password") }}</label>
-						<div class="server-row">
-							<input
-								:id="passwordFieldId"
-								v-model="sharePassword"
-								name="password"
-								class="ui-input"
-								type="password"
-								autocomplete="new-password"
-								:aria-describedby="passwordHintId"
-							>
-							<button type="submit" class="ui-btn" :disabled="shareBusy">
-								{{ t("share.savePassword") }}
-							</button>
-							<button v-if="embedded.auth" type="button" class="ui-btn ui-btn--ghost" :disabled="shareBusy" @click="removeSharePassword">
-								{{ t("share.removePassword") }}
-							</button>
+					<div class="share-credentials">
+						<div class="server-field">
+							<label :for="shareNameId">{{ t("share.name") }}</label>
+							<input :id="shareNameId" v-model="shareName" name="serverName" class="ui-input" type="text" maxlength="60" @change="saveShareName">
 						</div>
-						<span :id="passwordHintId" class="ui-hint">{{ embedded.auth ? t("share.firewallHint") : `${t("share.passwordPlaceholder")}. ${t("share.firewallHint")}` }}</span>
-					</form>
+						<form class="server-field" @submit.prevent="saveSharePassword">
+							<label :for="passwordFieldId">{{ embedded.auth ? t("share.passwordSet") : t("share.password") }}</label>
+							<div class="server-row server-row--tight">
+								<input
+									:id="passwordFieldId"
+									v-model="sharePassword"
+									name="password"
+									class="ui-input"
+									type="password"
+									autocomplete="new-password"
+									:aria-describedby="passwordHintId"
+								>
+								<UiIconButton type="submit" icon="save" variant="solid" :label="t('share.savePassword')" :disabled="shareBusy" />
+								<UiIconButton v-if="embedded.auth" icon="trash" variant="danger" :label="t('share.removePassword')" :disabled="shareBusy" @click="removeSharePassword" />
+							</div>
+						</form>
+					</div>
+					<p :id="passwordHintId" class="ui-hint share-hint">
+						{{ embedded.auth ? t("share.firewallHint") : `${t("share.passwordPlaceholder")}. ${t("share.firewallHint")}` }}
+					</p>
 					<p v-if="shareError" class="share-error" role="alert">
 						{{ shareError }}
 					</p>
