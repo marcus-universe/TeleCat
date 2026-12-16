@@ -68,7 +68,22 @@
 		"localBadge": "本地",
 		"newLocalProjectTitle": "新建本地项目",
 		"localHint": "保存在此计算机上，无需服务器即可使用。",
-		"remoteHint": "保存在网络中的 TeleCat 服务器上，其他设备可以加入。"
+		"remoteHint": "保存在网络中的 TeleCat 服务器上，其他设备可以加入。",
+		"server": "同步服务器",
+		"scanning": "正在搜索 …",
+		"connectedTo": "已连接到 {name}",
+		"clientName": "此客户端的名称（对他人可见）",
+		"projectsOn": "{server} 上的项目",
+		"openAsClient": "以客户端身份打开（仅跟随）",
+		"openWindows": "{n} 个已打开",
+		"copyTo": "复制到 …",
+		"copied": "“{name}”已复制到 {server}。",
+		"you": "你",
+		"controlRole": "仪表板",
+		"thisComputer": "此电脑",
+		"thisBrowser": "此浏览器（离线）",
+		"offlineMode": "离线 – 仅限此浏览器",
+		"connecting": "正在连接 …"
 	},
 	"roleDialog": {
 		"title": "打开项目",
@@ -109,7 +124,8 @@
 		"tabs": {
 			"general": "常规",
 			"styling": "样式"
-		}
+		},
+		"switchPage": "切换页面"
 	},
 	"fileMenu": {
 		"new": "新建",
@@ -143,10 +159,15 @@
 		"open": "打开全屏投影",
 		"move": "移至显示器",
 		"close": "关闭",
-		"hint": "显示当前提词画面，包括滚动位置和样式。关闭：按 Esc 或在投影窗口中双击。",
+		"hint": "每个投影窗口显示各自的页面，并与显示同一页面的所有窗口同步滚动。关闭：按 Esc 或在投影窗口中双击。",
 		"live": "直播",
 		"mirroring": "镜像",
-		"waiting": "TeleCat 投影 – 正在等待主窗口…"
+		"waiting": "TeleCat 投影 – 正在等待主窗口…",
+		"numbered": "投影 {n}",
+		"remove": "移除投影",
+		"followMain": "与主窗口相同",
+		"add": "添加投影",
+		"closeAll": "全部关闭"
 	},
 	"import": {
 		"title": "导入文档",
@@ -342,7 +363,53 @@
 			"toggleMirrorY": "垂直镜像",
 			"toggleProjector": "打开 / 关闭投影",
 			"toggleSettings": "打开 / 关闭设置",
-			"toggleNav": "显示 / 隐藏导航"
+			"toggleNav": "显示 / 隐藏导航",
+			"nextPage": "下一页",
+			"prevPage": "上一页"
 		}
+	},
+	"pages": {
+		"title": "页面",
+		"page": "页面",
+		"defaultName": "页面 {n}",
+		"add": "添加页面",
+		"rename": "重命名页面",
+		"renameMessage": "页面的新名称",
+		"namePlaceholder": "页面名称",
+		"duplicate": "复制",
+		"delete": "删除页面",
+		"deleteMessage": "确定删除“{name}”及其文本？这会影响所有已连接的客户端。",
+		"moveUp": "上移",
+		"moveDown": "下移",
+		"viewers": "在 {n} 个屏幕上显示",
+		"playing": "正在播放"
+	},
+	"project": {
+		"connecting": "正在连接同步服务器 …",
+		"disconnected": "与同步服务器的连接已断开 – 恢复后将发送更改。",
+		"unauthorized": "此服务器需要密码。请在仪表板中登录。",
+		"notFound": "服务器上不存在（或已不再存在）此项目。"
+	},
+	"share": {
+		"title": "将此电脑用作同步服务器",
+		"enable": "在网络中共享",
+		"enableHint": "局域网中的其他 TeleCat 客户端和浏览器可以打开此电脑上的项目并实时编辑。",
+		"addresses": "访问地址",
+		"browserHint": "在浏览器中打开此地址，即可无需安装将 TeleCat 用作客户端。",
+		"name": "服务器名称",
+		"password": "密码（可选）",
+		"passwordSet": "已设置密码 – 新密码",
+		"passwordPlaceholder": "不设密码时服务器对所有人开放",
+		"savePassword": "保存密码",
+		"removePassword": "移除密码",
+		"firewallHint": "首次共享时，Windows 可能会请求为专用网络添加防火墙例外（端口 4000）– 请允许。"
+	},
+	"auth": {
+		"title": "需要密码",
+		"message": "同步服务器 {server} 受密码保护。",
+		"password": "密码",
+		"login": "登录",
+		"wrong": "密码错误。",
+		"required": "需要密码"
 	}
 }

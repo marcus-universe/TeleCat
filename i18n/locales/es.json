@@ -68,7 +68,22 @@
 		"localBadge": "Local",
 		"newLocalProjectTitle": "Nuevo proyecto local",
 		"localHint": "Se guarda en este equipo. Funciona sin servidor.",
-		"remoteHint": "Se guarda en el servidor TeleCat de tu red. Otros dispositivos pueden unirse."
+		"remoteHint": "Se guarda en el servidor TeleCat de tu red. Otros dispositivos pueden unirse.",
+		"server": "Servidor de sincronización",
+		"scanning": "Buscando …",
+		"connectedTo": "Conectado a {name}",
+		"clientName": "Nombre de este cliente (visible para los demás)",
+		"projectsOn": "Proyectos en {server}",
+		"openAsClient": "Abrir como cliente (solo seguir)",
+		"openWindows": "{n} abierto(s)",
+		"copyTo": "Copiar a …",
+		"copied": "«{name}» se ha copiado a {server}.",
+		"you": "Tú",
+		"controlRole": "Panel",
+		"thisComputer": "Este equipo",
+		"thisBrowser": "Este navegador (sin conexión)",
+		"offlineMode": "Sin conexión – solo este navegador",
+		"connecting": "Conectando …"
 	},
 	"roleDialog": {
 		"title": "Abrir proyecto",
@@ -109,7 +124,8 @@
 		"tabs": {
 			"general": "General",
 			"styling": "Estilo"
-		}
+		},
+		"switchPage": "Cambiar de página"
 	},
 	"fileMenu": {
 		"new": "Nuevo",
@@ -143,10 +159,15 @@
 		"open": "Abrir proyector a pantalla completa",
 		"move": "Mover al monitor",
 		"close": "Cerrar",
-		"hint": "Muestra la imagen actual del teleprompter, incl. posición de desplazamiento y estilo. Cerrar: Esc o doble clic en el proyector.",
+		"hint": "Cada proyector muestra su propia página y se desplaza en sincronía con todas las ventanas que muestran la misma página. Cerrar: Esc o doble clic en el proyector.",
 		"live": "En directo",
 		"mirroring": "Espejo",
-		"waiting": "Proyector TeleCat – esperando la ventana principal…"
+		"waiting": "Proyector TeleCat – esperando la ventana principal…",
+		"numbered": "Proyector {n}",
+		"remove": "Quitar proyector",
+		"followMain": "Igual que la ventana principal",
+		"add": "Añadir proyector",
+		"closeAll": "Cerrar todos"
 	},
 	"import": {
 		"title": "Importar documento",
@@ -342,7 +363,53 @@
 			"toggleMirrorY": "Espejo vertical",
 			"toggleProjector": "Abrir / cerrar proyector",
 			"toggleSettings": "Abrir / cerrar ajustes",
-			"toggleNav": "Mostrar / ocultar navegación"
+			"toggleNav": "Mostrar / ocultar navegación",
+			"nextPage": "Página siguiente",
+			"prevPage": "Página anterior"
 		}
+	},
+	"pages": {
+		"title": "Páginas",
+		"page": "Página",
+		"defaultName": "Página {n}",
+		"add": "Añadir página",
+		"rename": "Renombrar página",
+		"renameMessage": "Nuevo nombre de la página",
+		"namePlaceholder": "Nombre de la página",
+		"duplicate": "Duplicar",
+		"delete": "Eliminar página",
+		"deleteMessage": "¿Eliminar realmente «{name}» y su texto? Esto afecta a todos los clientes conectados.",
+		"moveUp": "Subir",
+		"moveDown": "Bajar",
+		"viewers": "Mostrada en {n} pantalla(s)",
+		"playing": "En reproducción"
+	},
+	"project": {
+		"connecting": "Conectando con el servidor de sincronización …",
+		"disconnected": "Se perdió la conexión con el servidor de sincronización – los cambios se enviarán cuando vuelva.",
+		"unauthorized": "Este servidor requiere una contraseña. Inicia sesión en el panel.",
+		"notFound": "Este proyecto no existe (ya) en el servidor."
+	},
+	"share": {
+		"title": "Este equipo como servidor de sincronización",
+		"enable": "Compartir en la red",
+		"enableHint": "Otros clientes de TeleCat y navegadores de la red local pueden abrir los proyectos de este equipo y editarlos en directo.",
+		"addresses": "Accesible en",
+		"browserHint": "Abre esta dirección en un navegador para usar TeleCat como cliente sin instalarlo.",
+		"name": "Nombre del servidor",
+		"password": "Contraseña (opcional)",
+		"passwordSet": "Contraseña establecida – nueva contraseña",
+		"passwordPlaceholder": "Sin contraseña, el servidor está abierto",
+		"savePassword": "Guardar contraseña",
+		"removePassword": "Quitar contraseña",
+		"firewallHint": "Al compartir por primera vez, Windows puede pedir una excepción del firewall para redes privadas (puerto 4000); permítela."
+	},
+	"auth": {
+		"title": "Contraseña requerida",
+		"message": "El servidor de sincronización {server} está protegido con contraseña.",
+		"password": "Contraseña",
+		"login": "Iniciar sesión",
+		"wrong": "Contraseña incorrecta.",
+		"required": "Se necesita contraseña"
 	}
 }

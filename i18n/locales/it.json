@@ -68,7 +68,22 @@
 		"localBadge": "Locale",
 		"newLocalProjectTitle": "Nuovo progetto locale",
 		"localHint": "Salvato su questo computer. Funziona senza server.",
-		"remoteHint": "Salvato sul server TeleCat della tua rete. Altri dispositivi possono partecipare."
+		"remoteHint": "Salvato sul server TeleCat della tua rete. Altri dispositivi possono partecipare.",
+		"server": "Server di sincronizzazione",
+		"scanning": "Ricerca …",
+		"connectedTo": "Connesso a {name}",
+		"clientName": "Nome di questo client (visibile agli altri)",
+		"projectsOn": "Progetti su {server}",
+		"openAsClient": "Apri come client (solo seguire)",
+		"openWindows": "{n} aperti",
+		"copyTo": "Copia in …",
+		"copied": "«{name}» è stato copiato su {server}.",
+		"you": "Tu",
+		"controlRole": "Dashboard",
+		"thisComputer": "Questo computer",
+		"thisBrowser": "Questo browser (offline)",
+		"offlineMode": "Offline – solo questo browser",
+		"connecting": "Connessione …"
 	},
 	"roleDialog": {
 		"title": "Apri progetto",
@@ -109,7 +124,8 @@
 		"tabs": {
 			"general": "Generale",
 			"styling": "Stile"
-		}
+		},
+		"switchPage": "Cambia pagina"
 	},
 	"fileMenu": {
 		"new": "Nuovo",
@@ -143,10 +159,15 @@
 		"open": "Apri proiettore a schermo intero",
 		"move": "Sposta sul monitor",
 		"close": "Chiudi",
-		"hint": "Mostra l’immagine attuale del teleprompter, incl. posizione di scorrimento e stile. Chiudi: Esc o doppio clic nel proiettore.",
+		"hint": "Ogni proiettore mostra la propria pagina e scorre in sincronia con tutte le finestre che mostrano la stessa pagina. Chiudi: Esc o doppio clic nel proiettore.",
 		"live": "Live",
 		"mirroring": "Specchiatura",
-		"waiting": "Proiettore TeleCat – in attesa della finestra principale…"
+		"waiting": "Proiettore TeleCat – in attesa della finestra principale…",
+		"numbered": "Proiettore {n}",
+		"remove": "Rimuovi proiettore",
+		"followMain": "Come la finestra principale",
+		"add": "Aggiungi proiettore",
+		"closeAll": "Chiudi tutti"
 	},
 	"import": {
 		"title": "Importa documento",
@@ -342,7 +363,53 @@
 			"toggleMirrorY": "Specchia verticalmente",
 			"toggleProjector": "Apri / chiudi proiettore",
 			"toggleSettings": "Apri / chiudi impostazioni",
-			"toggleNav": "Mostra / nascondi navigazione"
+			"toggleNav": "Mostra / nascondi navigazione",
+			"nextPage": "Pagina successiva",
+			"prevPage": "Pagina precedente"
 		}
+	},
+	"pages": {
+		"title": "Pagine",
+		"page": "Pagina",
+		"defaultName": "Pagina {n}",
+		"add": "Aggiungi pagina",
+		"rename": "Rinomina pagina",
+		"renameMessage": "Nuovo nome della pagina",
+		"namePlaceholder": "Nome della pagina",
+		"duplicate": "Duplica",
+		"delete": "Elimina pagina",
+		"deleteMessage": "Eliminare davvero «{name}» e il suo testo? Questo riguarda tutti i client connessi.",
+		"moveUp": "Sposta su",
+		"moveDown": "Sposta giù",
+		"viewers": "Mostrata su {n} schermo/i",
+		"playing": "In riproduzione"
+	},
+	"project": {
+		"connecting": "Connessione al server di sincronizzazione …",
+		"disconnected": "Connessione al server di sincronizzazione persa – le modifiche verranno inviate al ripristino.",
+		"unauthorized": "Questo server richiede una password. Accedi dalla dashboard.",
+		"notFound": "Questo progetto non esiste (più) sul server."
+	},
+	"share": {
+		"title": "Questo computer come server di sincronizzazione",
+		"enable": "Condividi in rete",
+		"enableHint": "Altri client TeleCat e browser nella LAN possono aprire i progetti di questo computer e modificarli in tempo reale.",
+		"addresses": "Raggiungibile a",
+		"browserHint": "Apri questo indirizzo in un browser per usare TeleCat come client senza installarlo.",
+		"name": "Nome del server",
+		"password": "Password (facoltativa)",
+		"passwordSet": "Password impostata – nuova password",
+		"passwordPlaceholder": "Senza password il server è aperto",
+		"savePassword": "Salva password",
+		"removePassword": "Rimuovi password",
+		"firewallHint": "Alla prima condivisione Windows potrebbe chiedere un’eccezione del firewall per le reti private (porta 4000): consentila."
+	},
+	"auth": {
+		"title": "Password richiesta",
+		"message": "Il server di sincronizzazione {server} è protetto da password.",
+		"password": "Password",
+		"login": "Accedi",
+		"wrong": "Password errata.",
+		"required": "Password necessaria"
 	}
 }

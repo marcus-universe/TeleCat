@@ -68,7 +68,22 @@
 		"localBadge": "Local",
 		"newLocalProjectTitle": "Nouveau projet local",
 		"localHint": "Enregistré sur cet ordinateur. Fonctionne sans serveur.",
-		"remoteHint": "Enregistré sur le serveur TeleCat du réseau. D’autres appareils peuvent le rejoindre."
+		"remoteHint": "Enregistré sur le serveur TeleCat du réseau. D’autres appareils peuvent le rejoindre.",
+		"server": "Serveur de synchronisation",
+		"scanning": "Recherche …",
+		"connectedTo": "Connecté à {name}",
+		"clientName": "Nom de ce client (visible par les autres)",
+		"projectsOn": "Projets sur {server}",
+		"openAsClient": "Ouvrir en tant que client (suivre uniquement)",
+		"openWindows": "{n} ouvert(s)",
+		"copyTo": "Copier vers …",
+		"copied": "« {name} » a été copié vers {server}.",
+		"you": "Vous",
+		"controlRole": "Tableau de bord",
+		"thisComputer": "Cet ordinateur",
+		"thisBrowser": "Ce navigateur (hors ligne)",
+		"offlineMode": "Hors ligne – ce navigateur uniquement",
+		"connecting": "Connexion …"
 	},
 	"roleDialog": {
 		"title": "Ouvrir le projet",
@@ -109,7 +124,8 @@
 		"tabs": {
 			"general": "Général",
 			"styling": "Style"
-		}
+		},
+		"switchPage": "Changer de page"
 	},
 	"fileMenu": {
 		"new": "Nouveau",
@@ -143,10 +159,15 @@
 		"open": "Ouvrir le projecteur plein écran",
 		"move": "Déplacer vers l’écran",
 		"close": "Fermer",
-		"hint": "Affiche l’image actuelle du prompteur, position de défilement et style compris. Fermer : Échap ou double-clic dans le projecteur.",
+		"hint": "Chaque projecteur affiche sa propre page et défile en synchronisation avec toutes les fenêtres qui affichent la même page. Fermer : Échap ou double-clic dans le projecteur.",
 		"live": "En direct",
 		"mirroring": "Miroir",
-		"waiting": "Projecteur TeleCat – en attente de la fenêtre principale…"
+		"waiting": "Projecteur TeleCat – en attente de la fenêtre principale…",
+		"numbered": "Projecteur {n}",
+		"remove": "Retirer le projecteur",
+		"followMain": "Comme la fenêtre principale",
+		"add": "Ajouter un projecteur",
+		"closeAll": "Tout fermer"
 	},
 	"import": {
 		"title": "Importer un document",
@@ -342,7 +363,53 @@
 			"toggleMirrorY": "Miroir vertical",
 			"toggleProjector": "Ouvrir / fermer le projecteur",
 			"toggleSettings": "Ouvrir / fermer les paramètres",
-			"toggleNav": "Afficher / masquer la navigation"
+			"toggleNav": "Afficher / masquer la navigation",
+			"nextPage": "Page suivante",
+			"prevPage": "Page précédente"
 		}
+	},
+	"pages": {
+		"title": "Pages",
+		"page": "Page",
+		"defaultName": "Page {n}",
+		"add": "Ajouter une page",
+		"rename": "Renommer la page",
+		"renameMessage": "Nouveau nom de la page",
+		"namePlaceholder": "Nom de la page",
+		"duplicate": "Dupliquer",
+		"delete": "Supprimer la page",
+		"deleteMessage": "Supprimer vraiment « {name} » et son texte ? Cela concerne tous les clients connectés.",
+		"moveUp": "Monter",
+		"moveDown": "Descendre",
+		"viewers": "Affichée sur {n} écran(s)",
+		"playing": "En cours"
+	},
+	"project": {
+		"connecting": "Connexion au serveur de synchronisation …",
+		"disconnected": "Connexion au serveur de synchronisation perdue – les modifications seront envoyées dès son retour.",
+		"unauthorized": "Ce serveur nécessite un mot de passe. Connectez-vous dans le tableau de bord.",
+		"notFound": "Ce projet n’existe pas (ou plus) sur le serveur."
+	},
+	"share": {
+		"title": "Cet ordinateur comme serveur de synchronisation",
+		"enable": "Partager sur le réseau",
+		"enableHint": "Les autres clients TeleCat et navigateurs du réseau local peuvent ouvrir les projets de cet ordinateur et les modifier en direct.",
+		"addresses": "Accessible à",
+		"browserHint": "Ouvrez cette adresse dans un navigateur pour utiliser TeleCat comme client sans l’installer.",
+		"name": "Nom du serveur",
+		"password": "Mot de passe (facultatif)",
+		"passwordSet": "Mot de passe défini – nouveau mot de passe",
+		"passwordPlaceholder": "Sans mot de passe, le serveur est ouvert",
+		"savePassword": "Enregistrer le mot de passe",
+		"removePassword": "Supprimer le mot de passe",
+		"firewallHint": "Lors du premier partage, Windows peut demander une exception de pare-feu pour les réseaux privés (port 4000) – veuillez l’autoriser."
+	},
+	"auth": {
+		"title": "Mot de passe requis",
+		"message": "Le serveur de synchronisation {server} est protégé par un mot de passe.",
+		"password": "Mot de passe",
+		"login": "Se connecter",
+		"wrong": "Mot de passe incorrect.",
+		"required": "Mot de passe nécessaire"
 	}
 }

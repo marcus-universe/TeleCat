@@ -68,7 +68,22 @@
 		"localBadge": "Lokalny",
 		"newLocalProjectTitle": "Nowy projekt lokalny",
 		"localHint": "Zapisywany na tym komputerze. Działa bez serwera.",
-		"remoteHint": "Zapisywany na serwerze TeleCat w Twojej sieci. Inne urządzenia mogą dołączyć."
+		"remoteHint": "Zapisywany na serwerze TeleCat w Twojej sieci. Inne urządzenia mogą dołączyć.",
+		"server": "Serwer synchronizacji",
+		"scanning": "Wyszukiwanie …",
+		"connectedTo": "Połączono z {name}",
+		"clientName": "Nazwa tego klienta (widoczna dla innych)",
+		"projectsOn": "Projekty na {server}",
+		"openAsClient": "Otwórz jako klient (tylko podążanie)",
+		"openWindows": "Otwarte: {n}",
+		"copyTo": "Kopiuj do …",
+		"copied": "Skopiowano „{name}” na {server}.",
+		"you": "Ty",
+		"controlRole": "Pulpit",
+		"thisComputer": "Ten komputer",
+		"thisBrowser": "Ta przeglądarka (offline)",
+		"offlineMode": "Offline – tylko ta przeglądarka",
+		"connecting": "Łączenie …"
 	},
 	"roleDialog": {
 		"title": "Otwórz projekt",
@@ -109,7 +124,8 @@
 		"tabs": {
 			"general": "Ogólne",
 			"styling": "Wygląd"
-		}
+		},
+		"switchPage": "Zmień stronę"
 	},
 	"fileMenu": {
 		"new": "Nowy",
@@ -143,10 +159,15 @@
 		"open": "Otwórz projektor pełnoekranowy",
 		"move": "Przenieś na monitor",
 		"close": "Zamknij",
-		"hint": "Pokazuje bieżący obraz promptera wraz z pozycją przewijania i wyglądem. Zamknij: Esc lub dwukrotne kliknięcie w projektorze.",
+		"hint": "Każdy projektor pokazuje własną stronę i przewija się synchronicznie ze wszystkimi oknami, które pokazują tę samą stronę. Zamknij: Esc lub dwukrotne kliknięcie w projektorze.",
 		"live": "Na żywo",
 		"mirroring": "Odbicie",
-		"waiting": "Projektor TeleCat – oczekiwanie na okno główne…"
+		"waiting": "Projektor TeleCat – oczekiwanie na okno główne…",
+		"numbered": "Projektor {n}",
+		"remove": "Usuń projektor",
+		"followMain": "Jak okno główne",
+		"add": "Dodaj projektor",
+		"closeAll": "Zamknij wszystkie"
 	},
 	"import": {
 		"title": "Importuj dokument",
@@ -342,7 +363,53 @@
 			"toggleMirrorY": "Odbij w pionie",
 			"toggleProjector": "Otwórz / zamknij projektor",
 			"toggleSettings": "Otwórz / zamknij ustawienia",
-			"toggleNav": "Pokaż / ukryj nawigację"
+			"toggleNav": "Pokaż / ukryj nawigację",
+			"nextPage": "Następna strona",
+			"prevPage": "Poprzednia strona"
 		}
+	},
+	"pages": {
+		"title": "Strony",
+		"page": "Strona",
+		"defaultName": "Strona {n}",
+		"add": "Dodaj stronę",
+		"rename": "Zmień nazwę strony",
+		"renameMessage": "Nowa nazwa strony",
+		"namePlaceholder": "Nazwa strony",
+		"duplicate": "Duplikuj",
+		"delete": "Usuń stronę",
+		"deleteMessage": "Na pewno usunąć „{name}” wraz z tekstem? Dotyczy to wszystkich połączonych klientów.",
+		"moveUp": "W górę",
+		"moveDown": "W dół",
+		"viewers": "Wyświetlana na ekranach: {n}",
+		"playing": "Odtwarzana"
+	},
+	"project": {
+		"connecting": "Łączenie z serwerem synchronizacji …",
+		"disconnected": "Utracono połączenie z serwerem synchronizacji – zmiany zostaną wysłane po jego przywróceniu.",
+		"unauthorized": "Ten serwer wymaga hasła. Zaloguj się na pulpicie.",
+		"notFound": "Ten projekt nie istnieje (już) na serwerze."
+	},
+	"share": {
+		"title": "Ten komputer jako serwer synchronizacji",
+		"enable": "Udostępnij w sieci",
+		"enableHint": "Inni klienci TeleCat i przeglądarki w sieci LAN mogą otwierać projekty tego komputera i edytować je na żywo.",
+		"addresses": "Dostępny pod adresem",
+		"browserHint": "Otwórz ten adres w przeglądarce, aby używać TeleCat jako klienta bez instalacji.",
+		"name": "Nazwa serwera",
+		"password": "Hasło (opcjonalnie)",
+		"passwordSet": "Hasło jest ustawione – nowe hasło",
+		"passwordPlaceholder": "Bez hasła serwer jest otwarty",
+		"savePassword": "Zapisz hasło",
+		"removePassword": "Usuń hasło",
+		"firewallHint": "Przy pierwszym udostępnieniu Windows może poprosić o wyjątek zapory dla sieci prywatnych (port 4000) – zezwól na to."
+	},
+	"auth": {
+		"title": "Wymagane hasło",
+		"message": "Serwer synchronizacji {server} jest chroniony hasłem.",
+		"password": "Hasło",
+		"login": "Zaloguj się",
+		"wrong": "Nieprawidłowe hasło.",
+		"required": "Potrzebne hasło"
 	}
 }

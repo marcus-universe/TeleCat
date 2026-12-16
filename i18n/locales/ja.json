@@ -68,7 +68,22 @@
 		"localBadge": "ローカル",
 		"newLocalProjectTitle": "新規ローカルプロジェクト",
 		"localHint": "このコンピューターに保存されます。サーバーなしで動作します。",
-		"remoteHint": "ネットワーク内の TeleCat サーバーに保存されます。他のデバイスも参加できます。"
+		"remoteHint": "ネットワーク内の TeleCat サーバーに保存されます。他のデバイスも参加できます。",
+		"server": "同期サーバー",
+		"scanning": "検索中 …",
+		"connectedTo": "{name} に接続済み",
+		"clientName": "このクライアントの名前（他のユーザーに表示）",
+		"projectsOn": "{server} のプロジェクト",
+		"openAsClient": "クライアントとして開く（追従のみ）",
+		"openWindows": "{n} 個を表示中",
+		"copyTo": "コピー先 …",
+		"copied": "「{name}」を {server} にコピーしました。",
+		"you": "あなた",
+		"controlRole": "ダッシュボード",
+		"thisComputer": "このコンピューター",
+		"thisBrowser": "このブラウザー（オフライン）",
+		"offlineMode": "オフライン – このブラウザーのみ",
+		"connecting": "接続中 …"
 	},
 	"roleDialog": {
 		"title": "プロジェクトを開く",
@@ -109,7 +124,8 @@
 		"tabs": {
 			"general": "一般",
 			"styling": "スタイル"
-		}
+		},
+		"switchPage": "ページを切り替え"
 	},
 	"fileMenu": {
 		"new": "新規",
@@ -143,10 +159,15 @@
 		"open": "全画面プロジェクターを開く",
 		"move": "モニターへ移動",
 		"close": "閉じる",
-		"hint": "スクロール位置とスタイルを含む現在のプロンプター画面を表示します。閉じる：Esc またはプロジェクター内でダブルクリック。",
+		"hint": "各プロジェクターは独自のページを表示し、同じページを表示しているすべてのウィンドウと同期してスクロールします。閉じる：Esc またはプロジェクター内でダブルクリック。",
 		"live": "ライブ",
 		"mirroring": "ミラー",
-		"waiting": "TeleCat プロジェクター – メインウィンドウを待機中…"
+		"waiting": "TeleCat プロジェクター – メインウィンドウを待機中…",
+		"numbered": "プロジェクター {n}",
+		"remove": "プロジェクターを削除",
+		"followMain": "メインウィンドウと同じ",
+		"add": "プロジェクターを追加",
+		"closeAll": "すべて閉じる"
 	},
 	"import": {
 		"title": "ドキュメントをインポート",
@@ -342,7 +363,53 @@
 			"toggleMirrorY": "上下反転",
 			"toggleProjector": "プロジェクターを開く / 閉じる",
 			"toggleSettings": "設定を開く / 閉じる",
-			"toggleNav": "ナビゲーションの表示 / 非表示"
+			"toggleNav": "ナビゲーションの表示 / 非表示",
+			"nextPage": "次のページ",
+			"prevPage": "前のページ"
 		}
+	},
+	"pages": {
+		"title": "ページ",
+		"page": "ページ",
+		"defaultName": "ページ {n}",
+		"add": "ページを追加",
+		"rename": "ページ名を変更",
+		"renameMessage": "ページの新しい名前",
+		"namePlaceholder": "ページ名",
+		"duplicate": "複製",
+		"delete": "ページを削除",
+		"deleteMessage": "「{name}」とそのテキストを削除しますか？接続中のすべてのクライアントに影響します。",
+		"moveUp": "上へ移動",
+		"moveDown": "下へ移動",
+		"viewers": "{n} 台の画面に表示中",
+		"playing": "再生中"
+	},
+	"project": {
+		"connecting": "同期サーバーに接続中 …",
+		"disconnected": "同期サーバーとの接続が切断されました。変更は再接続後に送信されます。",
+		"unauthorized": "このサーバーにはパスワードが必要です。ダッシュボードでログインしてください。",
+		"notFound": "このプロジェクトはサーバー上に存在しません（削除された可能性があります）。"
+	},
+	"share": {
+		"title": "このコンピューターを同期サーバーにする",
+		"enable": "ネットワークで共有",
+		"enableHint": "LAN 内の他の TeleCat クライアントやブラウザーから、このコンピューターのプロジェクトを開いてリアルタイムで編集できます。",
+		"addresses": "アクセス先",
+		"browserHint": "このアドレスをブラウザーで開くと、インストールせずに TeleCat をクライアントとして使用できます。",
+		"name": "サーバー名",
+		"password": "パスワード（任意）",
+		"passwordSet": "パスワード設定済み – 新しいパスワード",
+		"passwordPlaceholder": "パスワードなしの場合、サーバーは誰でも利用できます",
+		"savePassword": "パスワードを保存",
+		"removePassword": "パスワードを削除",
+		"firewallHint": "初めて共有する際、Windows がプライベートネットワーク用のファイアウォール例外（ポート 4000）を求める場合があります。許可してください。"
+	},
+	"auth": {
+		"title": "パスワードが必要です",
+		"message": "同期サーバー {server} はパスワードで保護されています。",
+		"password": "パスワード",
+		"login": "ログイン",
+		"wrong": "パスワードが違います。",
+		"required": "パスワードが必要"
 	}
 }
