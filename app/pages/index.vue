@@ -406,8 +406,7 @@
 	}
 
 	function formatDate(value: string) {
-		const localeCode = locale.value === "de" ? "de-DE" : "en-US";
-		return new Date(value).toLocaleString(localeCode);
+		return new Date(value).toLocaleString(locale.value);
 	}
 
 	function hasHost(projectId: string) {

@@ -1,5 +1,6 @@
 <template>
 	<div class="settings-section">
+		<LayoutLanguageDropdown show-label class="settings-span" />
 		<UiSlider
 			:model-value="store.speed"
 			:label="t('settings.speed')"
@@ -45,8 +46,6 @@
 				{{ t("settings.mirrorHint") }}
 			</p>
 		</fieldset>
-
-		<LayoutLanguageDropdown show-label />
 	</div>
 </template>
 

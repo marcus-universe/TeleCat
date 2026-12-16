@@ -102,7 +102,7 @@ export function useLocalProjects() {
 		const now = new Date().toISOString();
 		const summary: LocalProjectSummary = {
 			id: `${LOCAL_PROJECT_PREFIX}${crypto.randomUUID()}`,
-			name: name?.trim() || `Lokales Projekt ${new Date().toLocaleString("de-DE")}`,
+			name: name?.trim() || `${useNuxtApp().$i18n.t("dashboard.localProjectDefaultName")} ${new Date().toLocaleString(useNuxtApp().$i18n.locale.value)}`,
 			created_at: now,
 			updated_at: now
 		};

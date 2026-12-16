@@ -15,6 +15,7 @@
 		"about": "About TeleCat"
 	},
 	"dashboard": {
+		"localProjectDefaultName": "Local project",
 		"title": "TeleCat Dashboard",
 		"subtitle": "Manage projects and monitor network sessions",
 		"serverUrl": "Server",

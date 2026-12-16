@@ -1,5 +1,5 @@
 <template>
-	<Html class="overflow-x-hidden">
+	<Html class="overflow-x-hidden" :lang="head.htmlAttrs?.lang" :dir="head.htmlAttrs?.dir">
 		<Body>
 			<NuxtLayout>
 				<NuxtPage />
@@ -13,4 +13,7 @@
 
 	// Applies the persisted theme (UI colours on <html>) as early as possible
 	initThemes();
+
+	// <html lang/dir> follow the chosen UI language (fonts, hyphenation, screen readers)
+	const head = useLocaleHead();
 </script>

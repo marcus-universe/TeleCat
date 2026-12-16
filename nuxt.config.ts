@@ -14,8 +14,15 @@ export default defineNuxtConfig({
 	],
 	i18n: {
 		locales: [
-			{ code: "en", name: "English", file: "en.json" },
-			{ code: "de", name: "Deutsch", file: "de.json" }
+			{ code: "en", language: "en-US", name: "English", file: "en.json" },
+			{ code: "de", language: "de-DE", name: "Deutsch", file: "de.json" },
+			{ code: "fr", language: "fr-FR", name: "Français", file: "fr.json" },
+			{ code: "es", language: "es-ES", name: "Español", file: "es.json" },
+			{ code: "it", language: "it-IT", name: "Italiano", file: "it.json" },
+			{ code: "pl", language: "pl-PL", name: "Polski", file: "pl.json" },
+			{ code: "ru", language: "ru-RU", name: "Русский", file: "ru.json" },
+			{ code: "ja", language: "ja-JP", name: "日本語", file: "ja.json" },
+			{ code: "zh", language: "zh-CN", name: "中文（简体）", file: "zh.json" }
 		],
 		defaultLocale: "en",
 		lazy: true,
