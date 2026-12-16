@@ -70,6 +70,7 @@
 		"localHint": "Se guarda en este equipo. Funciona sin servidor.",
 		"remoteHint": "Se guarda en el servidor TeleCat de tu red. Otros dispositivos pueden unirse.",
 		"server": "Servidor de sincronización",
+		"connection": "Conexión",
 		"scanning": "Buscando …",
 		"connectedTo": "Conectado a {name}",
 		"clientName": "Nombre de este cliente (visible para los demás)",

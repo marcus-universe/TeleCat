@@ -70,6 +70,7 @@
 		"localHint": "Stored on this computer. Works without a server.",
 		"remoteHint": "Stored on the TeleCat server in your network. Other devices can join.",
 		"server": "Sync server",
+		"connection": "Connection",
 		"scanning": "Searching …",
 		"connectedTo": "Connected to {name}",
 		"clientName": "Name of this client (visible to others)",

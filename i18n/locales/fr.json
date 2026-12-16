@@ -70,6 +70,7 @@
 		"localHint": "Enregistré sur cet ordinateur. Fonctionne sans serveur.",
 		"remoteHint": "Enregistré sur le serveur TeleCat du réseau. D’autres appareils peuvent le rejoindre.",
 		"server": "Serveur de synchronisation",
+		"connection": "Connexion",
 		"scanning": "Recherche …",
 		"connectedTo": "Connecté à {name}",
 		"clientName": "Nom de ce client (visible par les autres)",

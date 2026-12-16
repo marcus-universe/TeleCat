@@ -1,147 +1,148 @@
 <template>
 	<div class="dashboard">
-		<header class="dashboard-header">
-			<h1>{{ t("dashboard.title") }}</h1>
-			<p class="dashboard-subtitle">
-				{{ t("dashboard.subtitle") }}
-			</p>
-		</header>
+		<!-- Where the projects live + this computer as sync server: one panel -->
+		<section class="server-panel" aria-labelledby="server-heading">
+			<header class="server-panel__head">
+				<h1 id="server-heading">
+					{{ t("dashboard.server") }}
+				</h1>
+				<span class="ui-badge" :class="statusBadge.class" role="status">
+					{{ statusBadge.text }}
+				</span>
+			</header>
 
-		<!-- Where the projects live -->
-		<section class="dashboard-section" aria-labelledby="server-heading">
-			<h2 id="server-heading">
-				{{ t("dashboard.server") }}
-			</h2>
-			<div class="dashboard-toolbar">
-				<div class="server-config">
-					<template v-if="target.kind !== 'origin'">
+			<div class="server-panel__groups">
+				<fieldset class="server-group">
+					<legend>{{ t("dashboard.connection") }}</legend>
+					<div v-if="target.kind !== 'origin'" class="server-field">
 						<label for="server-select">{{ t("dashboard.serverUrl") }}</label>
-						<select
-							id="server-select"
-							:value="selectValue"
-							class="ui-select server-select"
-							@change="onServerSelect(($event.target as HTMLSelectElement).value)"
-						>
-							<option value="">
-								{{ localLabel }}
-							</option>
-							<option v-for="server in knownServers" :key="server.url" :value="server.url">
-								{{ server.auth ? "🔒 " : "" }}{{ server.label }}
-							</option>
-							<option :value="CUSTOM_SERVER_OPTION">
-								{{ t("dashboard.customServerUrl") }}
-							</option>
-						</select>
-						<template v-if="selectValue === CUSTOM_SERVER_OPTION">
+						<div class="server-row">
+							<select
+								id="server-select"
+								:value="selectValue"
+								class="ui-select"
+								@change="onServerSelect(($event.target as HTMLSelectElement).value)"
+							>
+								<option value="">
+									{{ localLabel }}
+								</option>
+								<option v-for="server in knownServers" :key="server.url" :value="server.url">
+									{{ server.auth ? "🔒 " : "" }}{{ server.label }}
+								</option>
+								<option :value="CUSTOM_SERVER_OPTION">
+									{{ t("dashboard.customServerUrl") }}
+								</option>
+							</select>
+							<button type="button" class="ui-btn" :class="{ spinning: scanning }" :disabled="scanning" @click="onScanServers">
+								<DesignIcons icon="refresh" />
+								{{ scanning ? t("dashboard.scanning") : t("dashboard.scanServers") }}
+							</button>
+						</div>
+					</div>
+					<p v-else class="server-origin">
+						{{ t("dashboard.connectedTo", { name: target.info?.serverName ?? "TeleCat" }) }}
+					</p>
+					<form v-if="selectValue === CUSTOM_SERVER_OPTION" class="server-field" @submit.prevent="applyCustomServerUrl">
+						<label for="server-custom-url">{{ t("dashboard.customServerUrl") }}</label>
+						<div class="server-row">
 							<input
 								id="server-custom-url"
 								v-model="customServerUrl"
+								name="serverUrl"
 								type="url"
-								class="ui-input server-custom-url"
-								:aria-label="t('dashboard.customServerUrl')"
-								:placeholder="t('dashboard.customServerUrlPlaceholder', { port: scanPort })"
-								@keydown.enter.prevent="applyCustomServerUrl"
-							>
-							<button type="button" class="ui-btn ui-btn--small" :disabled="validatingCustomUrl" @click="applyCustomServerUrl">
-								{{ validatingCustomUrl ? t("dashboard.customServerUrlChecking") : t("dashboard.customServerUrlApply") }}
-							</button>
-						</template>
-						<button type="button" class="ui-btn" :class="{ spinning: scanning }" :disabled="scanning" @click="onScanServers">
-							<DesignIcons icon="refresh" />
-							{{ scanning ? t("dashboard.scanning") : t("dashboard.scanServers") }}
-						</button>
-					</template>
-					<span v-else class="ui-badge ui-badge--accent">
-						{{ t("dashboard.connectedTo", { name: target.info?.serverName ?? "TeleCat" }) }}
-					</span>
-					<span class="ui-badge" :class="statusBadge.class" role="status">
-						{{ statusBadge.text }}
-					</span>
-				</div>
-				<div class="dashboard-actions">
-					<button type="button" class="ui-btn ui-btn--primary" @click="onNewProject">
-						<DesignIcons icon="plus" />
-						{{ t("dashboard.newProject") }}
-					</button>
-					<button type="button" class="ui-btn" @click="refreshAll">
-						{{ t("dashboard.refresh") }}
-					</button>
-				</div>
-			</div>
-			<label class="ui-field client-name-field">
-				<span>{{ t("dashboard.clientName") }}</span>
-				<input
-					v-model="clientName"
-					class="ui-input"
-					type="text"
-					maxlength="60"
-					@change="saveClientName"
-				>
-			</label>
-		</section>
-
-		<!-- Desktop: this computer as sync server -->
-		<section v-if="target.kind === 'embedded' && embedded" class="dashboard-section" aria-labelledby="share-heading">
-			<h2 id="share-heading">
-				{{ t("share.title") }}
-			</h2>
-			<div class="share-card">
-				<UiSwitch
-					:model-value="embedded.shared"
-					:label="t('share.enable')"
-					:hint="t('share.enableHint')"
-					:disabled="shareBusy"
-					@update:model-value="onShareToggle"
-				/>
-				<div v-if="embedded.shared" class="share-card__addresses">
-					<span class="share-card__label">{{ t("share.addresses") }}</span>
-					<ul>
-						<li v-for="address in shareAddresses" :key="address">
-							<code>{{ address }}</code>
-						</li>
-					</ul>
-					<p class="ui-hint">
-						{{ t("share.browserHint") }}
-					</p>
-				</div>
-				<div class="share-card__fields">
-					<label class="ui-field">
-						<span>{{ t("share.name") }}</span>
-						<input v-model="shareName" class="ui-input" type="text" maxlength="60" @change="saveShareName">
-					</label>
-					<form class="ui-field share-card__password" @submit.prevent="saveSharePassword">
-						<label :for="passwordFieldId">{{ embedded.auth ? t("share.passwordSet") : t("share.password") }}</label>
-						<div class="share-card__password-row">
-							<input
-								:id="passwordFieldId"
-								v-model="sharePassword"
 								class="ui-input"
-								type="password"
-								autocomplete="new-password"
-								:placeholder="embedded.auth ? '••••••' : t('share.passwordPlaceholder')"
+								autocomplete="url"
+								autocorrect="off"
+								autocapitalize="none"
+								spellcheck="false"
+								:placeholder="t('dashboard.customServerUrlPlaceholder', { port: scanPort })"
 							>
-							<button type="submit" class="ui-btn" :disabled="!sharePassword || shareBusy">
-								{{ t("share.savePassword") }}
-							</button>
-							<button v-if="embedded.auth" type="button" class="ui-btn" :disabled="shareBusy" @click="removeSharePassword">
-								{{ t("share.removePassword") }}
+							<button type="submit" class="ui-btn" :disabled="validatingCustomUrl">
+								{{ validatingCustomUrl ? t("dashboard.customServerUrlChecking") : t("dashboard.customServerUrlApply") }}
 							</button>
 						</div>
 					</form>
-				</div>
-				<p class="ui-hint">
-					{{ t("share.firewallHint") }}
-				</p>
-				<p v-if="shareError" class="share-card__error" role="alert">
-					{{ shareError }}
-				</p>
+					<div class="server-field">
+						<label :for="clientNameId">{{ t("dashboard.clientName") }}</label>
+						<input
+							:id="clientNameId"
+							v-model="clientName"
+							name="clientName"
+							class="ui-input"
+							type="text"
+							maxlength="60"
+							@change="saveClientName"
+						>
+					</div>
+				</fieldset>
+
+				<fieldset v-if="target.kind === 'embedded' && embedded" class="server-group">
+					<legend>{{ t("share.title") }}</legend>
+					<UiSwitch
+						:model-value="embedded.shared"
+						:label="t('share.enable')"
+						:hint="t('share.enableHint')"
+						:disabled="shareBusy"
+						@update:model-value="onShareToggle"
+					/>
+					<div v-if="embedded.shared" class="server-field">
+						<span class="server-label">{{ t("share.addresses") }}</span>
+						<ul class="share-addresses">
+							<li v-for="address in shareAddresses" :key="address">
+								<code>{{ address }}</code>
+							</li>
+						</ul>
+						<p class="ui-hint">
+							{{ t("share.browserHint") }}
+						</p>
+					</div>
+					<div class="server-field">
+						<label :for="shareNameId">{{ t("share.name") }}</label>
+						<input :id="shareNameId" v-model="shareName" name="serverName" class="ui-input" type="text" maxlength="60" @change="saveShareName">
+					</div>
+					<form class="server-field" @submit.prevent="saveSharePassword">
+						<label :for="passwordFieldId">{{ embedded.auth ? t("share.passwordSet") : t("share.password") }}</label>
+						<div class="server-row">
+							<input
+								:id="passwordFieldId"
+								v-model="sharePassword"
+								name="password"
+								class="ui-input"
+								type="password"
+								autocomplete="new-password"
+								:aria-describedby="passwordHintId"
+							>
+							<button type="submit" class="ui-btn" :disabled="shareBusy">
+								{{ t("share.savePassword") }}
+							</button>
+							<button v-if="embedded.auth" type="button" class="ui-btn ui-btn--ghost" :disabled="shareBusy" @click="removeSharePassword">
+								{{ t("share.removePassword") }}
+							</button>
+						</div>
+						<span :id="passwordHintId" class="ui-hint">{{ embedded.auth ? t("share.firewallHint") : `${t("share.passwordPlaceholder")}. ${t("share.firewallHint")}` }}</span>
+					</form>
+					<p v-if="shareError" class="share-error" role="alert">
+						{{ shareError }}
+					</p>
+				</fieldset>
 			</div>
 		</section>
 
 		<section class="dashboard-section" aria-labelledby="projects-heading">
-			<h2 id="projects-heading">
-				{{ t("dashboard.projectsOn", { server: currentServerLabel }) }}
-			</h2>
+			<div class="section-head">
+				<h2 id="projects-heading">
+					{{ t("dashboard.projectsOn", { server: currentServerLabel }) }}
+				</h2>
+				<div class="dashboard-actions">
+					<button type="button" class="ui-btn" @click="refreshAll">
+						{{ t("dashboard.refresh") }}
+					</button>
+					<button type="button" class="ui-btn ui-btn--primary" @click="onNewProject">
+						<DesignIcons icon="plus" />
+						{{ t("dashboard.newProject") }}
+					</button>
+				</div>
+			</div>
 			<div v-if="loading && projects.length === 0" class="dashboard-empty">
 				{{ t("dashboard.loading") }}
 			</div>
@@ -255,7 +256,7 @@
 					<span>{{ t("auth.password") }}</span>
 					<input v-model="passwordInput" class="ui-input" type="password" autocomplete="current-password" autofocus required>
 				</label>
-				<p v-if="passwordError" class="share-card__error" role="alert">
+				<p v-if="passwordError" class="share-error" role="alert">
 					{{ passwordError }}
 				</p>
 			</form>
@@ -364,6 +365,9 @@
 	const passwordError = ref("");
 	const passwordFormId = useId();
 	const passwordFieldId = useId();
+	const passwordHintId = useId();
+	const clientNameId = useId();
+	const shareNameId = useId();
 
 	const showDeleteDialog = ref(false);
 	const deleteMessage = ref("");
@@ -689,7 +693,10 @@
 	}
 
 	function saveSharePassword() {
-		if (!sharePassword.value) return;
+		if (!sharePassword.value) {
+			document.getElementById(passwordFieldId)?.focus();
+			return;
+		}
 		const password = sharePassword.value;
 		sharePassword.value = "";
 		runShare(() => invoke<EmbeddedInfo>("server_configure", { settings: { password } }));

@@ -5,7 +5,7 @@
 .control-page
     max-inline-size: 110rem
     margin-inline: auto
-    padding: calc(var(--navHeight) + var(--space-4)) var(--space-5) var(--space-6)
+    padding: calc(var(--navHeight) + var(--space-4)) var(--space-4) var(--space-6)
     color: var(--ui-text)
     font-family: var(--ui-font)
     font-size: var(--fs-md)
@@ -35,7 +35,7 @@
 
 .dashboard-section,
 .control-section
-    margin-block-end: var(--space-6)
+    margin-block-end: var(--space-5)
     overflow: visible
 
     h2
@@ -297,33 +297,118 @@
     font-size: var(--fs-xs)
     color: var(--ui-text-muted)
 
-// ---------- Server / sharing ----------
+// ---------- Server panel (connection + sharing) ----------
 
-.client-name-field
-    max-inline-size: 36rem
-    margin-block-start: var(--space-3)
-
-.share-card
+.section-head
     display: flex
-    flex-direction: column
-    gap: var(--space-3)
+    flex-wrap: wrap
+    align-items: center
+    justify-content: space-between
+    gap: var(--space-2) var(--space-3)
+    margin-block-end: var(--space-3)
+
+    h2
+        margin: 0
+
+.server-panel
+    container-type: inline-size
+    margin-block-end: var(--space-5)
     padding: var(--space-4)
     border: 0.1rem solid var(--ui-border-subtle)
     border-radius: var(--radius-l)
     background: var(--ui-surface)
 
-.share-card__addresses
+.server-panel__head
+    display: flex
+    align-items: center
+    gap: var(--space-2)
+    margin-block-end: var(--space-3)
+
+    h1
+        margin: 0
+        font-size: var(--fs-xl)
+        font-weight: 600
+        line-height: 1.2
+
+// Stacked in narrow panels; connection | sharing side by side when there is room
+.server-panel__groups
+    display: grid
+    gap: var(--space-4)
+
+@container (min-width: 760px)
+    .server-panel__groups:has(> .server-group + .server-group)
+        grid-template-columns: 1fr 1fr
+        gap: 0
+
+        > .server-group + .server-group
+            padding-inline-start: var(--space-4)
+            margin-inline-start: var(--space-4)
+            border-inline-start: 0.1rem solid var(--ui-border-subtle)
+
+@container (max-width: 759.98px)
+    .server-group + .server-group
+        padding-block-start: var(--space-4)
+        border-block-start: 0.1rem solid var(--ui-border-subtle)
+
+.server-group
+    display: flex
+    flex-direction: column
+    gap: var(--space-3)
+    min-inline-size: 0
+    margin: 0
+    padding: 0
+    border: 0
+
+    legend
+        float: left
+        inline-size: 100%
+        margin: 0
+        padding: 0
+        color: var(--ui-text-muted)
+        font-size: var(--fs-xs)
+        font-weight: 600
+        letter-spacing: 0.06em
+        text-transform: uppercase
+
+        + *
+            clear: both
+
+// Label sits closer to its control than to the next field (proximity)
+.server-field
     display: flex
     flex-direction: column
     gap: var(--space-1)
+    min-inline-size: 0
 
-    ul
-        display: flex
-        flex-wrap: wrap
-        gap: var(--space-2)
-        margin: 0
-        padding: 0
-        list-style: none
+    > label,
+    .server-label
+        color: var(--ui-text-muted)
+        font-size: var(--fs-sm)
+
+.server-row
+    display: flex
+    flex-wrap: wrap
+    gap: var(--space-2)
+
+    .ui-select,
+    .ui-input
+        flex: 1 1 16rem
+        min-inline-size: 0
+
+    .ui-btn
+        flex: none
+
+.server-origin
+    margin: 0
+    font-weight: 600
+
+.share-addresses
+    display: flex
+    flex-wrap: wrap
+    gap: var(--space-2)
+    margin: 0
+    padding: 0
+    list-style: none
 
     code
         padding: 0.2rem 0.6rem
@@ -332,25 +417,7 @@
         font-size: var(--fs-sm)
         user-select: all
 
-.share-card__label
-    color: var(--ui-text-muted)
-    font-size: var(--fs-sm)
-
-.share-card__fields
-    display: grid
-    grid-template-columns: repeat(auto-fit, minmax(min(28rem, 100%), 1fr))
-    gap: var(--space-3)
-
-.share-card__password-row
-    display: flex
-    flex-wrap: wrap
-    gap: var(--space-2)
-
-    .ui-input
-        flex: 1
-        min-inline-size: 14rem
-
-.share-card__error
+.share-error
     margin: 0
     color: var(--ui-danger)
     font-size: var(--fs-sm)

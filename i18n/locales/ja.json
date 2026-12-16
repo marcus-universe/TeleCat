@@ -70,6 +70,7 @@
 		"localHint": "このコンピューターに保存されます。サーバーなしで動作します。",
 		"remoteHint": "ネットワーク内の TeleCat サーバーに保存されます。他のデバイスも参加できます。",
 		"server": "同期サーバー",
+		"connection": "接続",
 		"scanning": "検索中 …",
 		"connectedTo": "{name} に接続済み",
 		"clientName": "このクライアントの名前（他のユーザーに表示）",

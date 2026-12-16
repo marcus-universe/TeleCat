@@ -70,6 +70,7 @@
 		"localHint": "保存在此计算机上，无需服务器即可使用。",
 		"remoteHint": "保存在网络中的 TeleCat 服务器上，其他设备可以加入。",
 		"server": "同步服务器",
+		"connection": "连接",
 		"scanning": "正在搜索 …",
 		"connectedTo": "已连接到 {name}",
 		"clientName": "此客户端的名称（对他人可见）",
