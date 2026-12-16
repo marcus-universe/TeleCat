@@ -10,7 +10,6 @@
 	import type { ExportFormat } from "~/composables/useFileConverter";
 	// import Collaboration from "@tiptap/extension-collaboration";
 
-	// import { HocuspocusProvider } from "@hocuspocus/provider";
 	import Highlight from "@tiptap/extension-highlight";
 	import Image from "@tiptap/extension-image";
 	import StarterKit from "@tiptap/starter-kit";
@@ -50,7 +49,6 @@
 	// 	return `ws://${host}`;
 	// });
 
-	// const provider = new HocuspocusProvider({
 	// 	url: wsUrl.value,
 	// 	name: "telecat",
 	// 	document: ydoc
