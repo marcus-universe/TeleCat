@@ -1,34 +1,46 @@
 <template>
-	<div class="markdown-editor" :style="{ '--tc-highlight': store.settings.colorHighlight }">
-		<EditBar :editor="editor" :show="!previewState && !isClientMode" />
+	<div class="markdown-editor" :class="{ 'is-preview': previewState }" :style="{ '--tc-highlight': store.settings.colorHighlight }">
+		<EditBar v-if="!readonly" :editor="editor" :show="!previewState && !isClientMode" />
 		<EditorContent :class="tiptapClasses" :editor="editor" />
-		<ImageResizer />
+		<ImageResizer v-if="!readonly" />
 	</div>
 </template>
 
 <script lang="ts" setup>
 	import type { ExportFormat } from "~/composables/useFileConverter";
-	// import Collaboration from "@tiptap/extension-collaboration";
-
-	import Highlight from "@tiptap/extension-highlight";
-	import Image from "@tiptap/extension-image";
-	import StarterKit from "@tiptap/starter-kit";
+	import Collaboration from "@tiptap/extension-collaboration";
+	import CollaborationCaret from "@tiptap/extension-collaboration-caret";
 	import { EditorContent, useEditor } from "@tiptap/vue-3";
-	// import * as Y from "yjs";
 	import EditBar from "~/components/Markdown/EditBar.vue";
 	import ImageResizer from "~/components/Markdown/ImageResizer.vue";
+	import { contentExtensions } from "~/composables/project/editorExtensions";
+	import { contentFragment } from "~/composables/project/projectDoc";
+	import { useProjectSession } from "~/composables/project/useProjectSession";
 	import { onAppEvent } from "~/composables/useAppEvents";
 	import { plainTextToHtml, splitBreakParagraphs } from "~/composables/useDocumentImport";
 	import { useFileConverter } from "~/composables/useFileConverter";
+	import { notifyContentReady } from "~/composables/useScrollEngine";
 	import { tiptapEditorKey } from "~/composables/useTiptapEditor";
 
-	const store = useStore();
-	// const websocketServer = computed(() => store.settings.websocketServer);
+	/**
+	 * Editor/teleprompter view of ONE page. The parent re-creates it (`:key`)
+	 * when the page changes; the content lives in the page's Yjs fragment.
+	 */
+	const props = defineProps<{
+		pageId: string
+		/** Projector: never editable, own mirroring */
+		readonly?: boolean
+		mirror?: { x: boolean, y: boolean } | null
+	}>();
 
-	const previewState = computed(() => store.previewState);
+	const store = useStore();
+	const { doc, awareness } = useProjectSession();
+
+	const previewState = computed(() => props.readonly || store.previewState);
 	const isClientMode = computed(() => store.isClientMode);
-	const mirrorX = computed(() => store.settings.mirroredX);
-	const mirrorY = computed(() => store.settings.mirroredY);
+	const mirrorX = computed(() => props.mirror ? props.mirror.x : store.settings.mirroredX);
+	const mirrorY = computed(() => props.mirror ? props.mirror.y : store.settings.mirroredY);
+	const canEdit = () => !props.readonly && !previewState.value && !store.isClientMode;
 
 	// Compute classes for the EditorContent so CSS can handle mirroring in SASS
 	const tiptapClasses = computed(() => {
@@ -40,43 +52,17 @@
 		return classes;
 	});
 
-	// --- WebSocket Provider handling (conditionally enabled) ---
-	// Keep a mutable reference to the provider so we can connect/disconnect based on settings
-	// const ydoc = new Y.Doc();
-	// const wsUrl = computed(() => {
-	// 	const host = store.settings.websocketServer.host?.trim() || "";
-	// 	if (host.startsWith("ws://") || host.startsWith("wss://")) return host;
-	// 	return `ws://${host}`;
-	// });
-
-	// 	url: wsUrl.value,
-	// 	name: "telecat",
-	// 	document: ydoc
-	// });
+	const userAwareness = awareness.value;
+	const localUser = (userAwareness?.getLocalState()?.user as Record<string, unknown> | undefined) ?? { name: "TeleCat", color: "#6038ff" };
 
 	const editor = useEditor({
 		extensions: [
-			StarterKit.configure({
-				link: {
-					openOnClick: true,
-					autolink: true,
-					linkOnPaste: true,
-					HTMLAttributes: {
-						rel: "noopener noreferrer nofollow",
-						target: "_blank"
-					}
-				}
-			}),
-			Highlight.configure({ multicolor: true }),
-			Image.configure({
-				allowBase64: true,
-				inline: true,
-				HTMLAttributes: {
-					style: "max-width:100%;height:auto;margin:0.25rem;display:inline-block;vertical-align:middle;"
-				}
-			})
+			...contentExtensions({ collaborative: true }),
+			Collaboration.configure({ fragment: contentFragment(doc.value!, props.pageId) }),
+			...(userAwareness && !props.readonly
+				? [CollaborationCaret.configure({ provider: { awareness: userAwareness }, user: localUser })]
+				: [])
 		],
-		content: store.textContent,
 		editorProps: {
 			// Double line breaks from mail/web/chat sources become real paragraphs
 			transformPastedHTML: (html) => splitBreakParagraphs(html),
@@ -92,31 +78,16 @@
 				return true;
 			}
 		},
-		editable: !previewState.value && !store.isClientMode,
-		autofocus: !previewState.value && !store.isClientMode,
-		onUpdate: ({ editor }) => {
-			if (store.isClientMode) return;
-			store.textContent = editor.getHTML();
-		}
+		editable: canEdit(),
+		autofocus: canEdit(),
+		onCreate: () => notifyContentReady()
 	});
 
 	provide(tiptapEditorKey, editor);
 
-	// Watch for changes in previewState / client mode to toggle editability
-	watch([previewState, isClientMode], ([preview, client]) => {
-		if (editor.value) {
-			editor.value.setEditable(!preview && !client);
-		}
-	});
-
-	// If store.textContent changes externally (e.g. cleared from menu), update the editor content
-	watch(() => store.textContent, (val) => {
-		if (!editor.value) return;
-		const current = editor.value.getHTML();
-		if (val !== current) {
-			// replace the editor content; use parse options to avoid errors
-			editor.value.commands.setContent(val, { parseOptions: { preserveWhitespace: false } });
-		}
+	// Toggle editability with preview / client mode
+	watch([previewState, isClientMode], () => {
+		editor.value?.setEditable(canEdit());
 	});
 
 	// BubbleMenu removed in favor of resize handle on the node itself
@@ -163,7 +134,7 @@
 
 	// Imported document (File → Import): replace everything or insert at the cursor; both can be undone
 	const disposeImport = onAppEvent("file:importContent", ({ detail }) => {
-		if (!editor.value || store.isClientMode) return;
+		if (!editor.value || store.isClientMode || props.readonly) return;
 		if (detail.mode === "replace") {
 			editor.value.chain().setContent(detail.content, { emitUpdate: true }).setTextSelection(0).run();
 		} else {
@@ -188,12 +159,6 @@
 
 	// Clean up on unmount
 	onUnmounted(() => {
-		// if (provider) {
-		// 	try {
-		// 		provider.destroy();
-		// 	} catch {}
-		// 	provider = null;
-		// }
 		disposeImport();
 		try {
 			disposeExportMd();
@@ -237,6 +202,35 @@
 
 .tiptap img.ProseMirror-selectednode {
 	outline: 3px solid var(--tc-highlight);
+}
+
+/* Collaboration carets of other editors (hidden on the teleprompter view) */
+.collaboration-carets__caret {
+	position: relative;
+	margin-inline: -1px;
+	border-inline: 1px solid currentcolor;
+	pointer-events: none;
+	word-break: normal;
+}
+
+.collaboration-carets__label {
+	position: absolute;
+	top: -1.4em;
+	left: -1px;
+	padding: 0.1rem 0.3rem;
+	border-radius: 0.3rem 0.3rem 0.3rem 0;
+	color: #fff;
+	font-family: var(--ui-font, system-ui);
+	font-size: 0.75rem;
+	font-weight: 600;
+	line-height: normal;
+	white-space: nowrap;
+	user-select: none;
+}
+
+.markdown-editor.is-preview .collaboration-carets__caret,
+.markdown-editor.is-preview .collaboration-carets__selection {
+	display: none;
 }
 
 /* Prevent dev/debug overlays (e.g., vue-tracer) from blocking mouse/drag events */

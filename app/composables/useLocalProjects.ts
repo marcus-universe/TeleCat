@@ -73,7 +73,7 @@ function getBackend() {
 
 const localProjects = ref<LocalProjectSummary[]>([]);
 
-export function isLocalProjectId(id: string | undefined | null) {
+
 	return !!id && id.startsWith(LOCAL_PROJECT_PREFIX);
 }
 

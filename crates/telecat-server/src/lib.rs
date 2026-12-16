@@ -171,7 +171,21 @@ impl TelecatServer {
             self.state.lan_epoch.send_modify(|epoch| *epoch += 1);
         }
         if enabled {
-            let (listener, bound) = self.bind(SocketAddr::from(([0, 0, 0, 0], port))).await?;
+            // Preferred port first; if another program holds it, the next free one (mDNS announces it)
+            let mut attempt = None;
+            for candidate in port..port.saturating_add(10) {
+                match self.bind(SocketAddr::from(([0, 0, 0, 0], candidate))).await {
+                    Ok(bound) => {
+                        attempt = Some(Ok(bound));
+                        break;
+                    }
+                    Err(e) => {
+                        tracing::warn!("LAN port {candidate} unavailable: {e:#}");
+                        attempt.get_or_insert(Err(e));
+                    }
+                }
+            }
+            let (listener, bound) = attempt.unwrap_or_else(|| Err(anyhow::anyhow!("no LAN port available")))?;
             let (tx, rx) = oneshot::channel::<()>();
             let server = self.clone();
             tokio::spawn(async move {

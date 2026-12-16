@@ -27,6 +27,7 @@
 				<DesignIcons icon="logo" customclass="nav-top__logo" />
 			</NuxtLink>
 			<FileMenu v-if="showFileMenu" />
+			<PageMenu v-if="showEditorControls" />
 			<ProjectorMenu v-if="showEditorControls" />
 			<NuxtLink
 				v-if="showControlLink"
@@ -108,6 +109,7 @@
 	import { getCurrentWindow } from "@tauri-apps/api/window";
 	import { useStore } from "@/stores/store";
 	import FileMenu from "~/components/Layout/FileMenu.vue";
+	import PageMenu from "~/components/Layout/PageMenu.vue";
 	import ProjectorMenu from "~/components/Layout/ProjectorMenu.vue";
 	import { useNavCollapse } from "~/composables/useNavCollapse";
 

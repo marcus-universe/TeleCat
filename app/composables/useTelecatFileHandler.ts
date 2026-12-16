@@ -1,4 +1,5 @@
-import { useStore } from "../stores/store.js";
+import { currentProjectFile } from "./project/projectFiles";
+import { useProjectSession } from "./project/useProjectSession";
 // Tauri imports (used only when running inside a Tauri window)
 let tauriSave: any = null;
 let tauriWriteFile: any = null;
@@ -6,14 +7,13 @@ let tauriWriteFile: any = null;
 const runtimeImport = new Function("p", "return import(p)") as (p: string) => Promise<any>;
 
 export function useTelecatFileHandler() {
-	const store = useStore();
-
-	async function saveTelecatFile() {
-		// Build config payload from store
-		const config = store.exportSettings();
-		const json = JSON.stringify(config, null, 2);
-		// Keep JSON format but use .telecat extension for TeleCat project files
-		const filename = "config.telecat";
+	async function saveTelecatFile(projectName = "TeleCat") {
+		// v2: all pages + settings as Yjs state (see projectDoc.ts)
+		const file = currentProjectFile(projectName);
+		if (!file) return;
+		const json = JSON.stringify(file, null, 2);
+		const safeName = projectName.replace(/[\\/:*?"<>|]+/g, "_").trim() || "TeleCat";
+		const filename = `${safeName}.telecat`;
 
 		// If running inside Tauri, show native Save dialog and write file via plugin-fs
 		const isTauri = typeof window !== "undefined" && (window as any).__TAURI__ !== undefined;
@@ -69,15 +69,5 @@ export function useTelecatFileHandler() {
 		}, 2000);
 	}
 
-	async function openTelecatFile(file: File) {
-		try {
-			const text = await file.text();
-			const data = JSON.parse(text);
-			store.importSettings(data);
-		} catch (err) {
-			console.error("Failed to read .telecat/.json file:", err);
-		}
-	}
-
-	return { saveTelecatFile, openTelecatFile };
+	return { saveTelecatFile, projectSession: useProjectSession() };
 }

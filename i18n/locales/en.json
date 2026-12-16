@@ -68,7 +68,22 @@
 		"localBadge": "Local",
 		"newLocalProjectTitle": "New local project",
 		"localHint": "Stored on this computer. Works without a server.",
-		"remoteHint": "Stored on the TeleCat server in your network. Other devices can join."
+		"remoteHint": "Stored on the TeleCat server in your network. Other devices can join.",
+		"server": "Sync server",
+		"scanning": "Searching …",
+		"connectedTo": "Connected to {name}",
+		"clientName": "Name of this client (visible to others)",
+		"projectsOn": "Projects on {server}",
+		"openAsClient": "Open as client (follow only)",
+		"openWindows": "{n} open",
+		"copyTo": "Copy to …",
+		"copied": "“{name}” was copied to {server}.",
+		"you": "You",
+		"controlRole": "Dashboard",
+		"thisComputer": "This computer",
+		"thisBrowser": "This browser (offline)",
+		"offlineMode": "Offline – this browser only",
+		"connecting": "Connecting …"
 	},
 	"roleDialog": {
 		"title": "Open Project",
@@ -109,7 +124,8 @@
 		"tabs": {
 			"general": "General",
 			"styling": "Styling"
-		}
+		},
+		"switchPage": "Switch page"
 	},
 	"fileMenu": {
 		"new": "New",
@@ -143,10 +159,15 @@
 		"open": "Open fullscreen projector",
 		"move": "Move to monitor",
 		"close": "Close",
-		"hint": "Shows the current teleprompter image incl. scroll position and styling. Close: Esc or double-click in the projector.",
+		"hint": "Each projector shows its own page and scrolls in sync with every window showing the same page. Close: Esc or double-click in the projector.",
 		"live": "Live",
 		"mirroring": "Mirroring",
-		"waiting": "TeleCat projector – waiting for the main window…"
+		"waiting": "TeleCat projector – waiting for the main window…",
+		"numbered": "Projector {n}",
+		"remove": "Remove projector",
+		"followMain": "Same as main window",
+		"add": "Add projector",
+		"closeAll": "Close all"
 	},
 	"import": {
 		"title": "Import document",
@@ -342,7 +363,53 @@
 			"toggleMirrorY": "Mirror vertically",
 			"toggleProjector": "Open / close projector",
 			"toggleSettings": "Open / close settings",
-			"toggleNav": "Show / hide navigation"
+			"toggleNav": "Show / hide navigation",
+			"nextPage": "Next page",
+			"prevPage": "Previous page"
 		}
+	},
+	"pages": {
+		"title": "Pages",
+		"page": "Page",
+		"defaultName": "Page {n}",
+		"add": "Add page",
+		"rename": "Rename page",
+		"renameMessage": "New name of the page",
+		"namePlaceholder": "Page name",
+		"duplicate": "Duplicate",
+		"delete": "Delete page",
+		"deleteMessage": "Really delete “{name}” and its text? This affects all connected clients.",
+		"moveUp": "Move up",
+		"moveDown": "Move down",
+		"viewers": "Shown on {n} screen(s)",
+		"playing": "Playing"
+	},
+	"project": {
+		"connecting": "Connecting to the sync server …",
+		"disconnected": "Connection to the sync server lost – changes will be sent when it is back.",
+		"unauthorized": "This server needs a password. Log in on the dashboard.",
+		"notFound": "This project does not exist on the server (anymore)."
+	},
+	"share": {
+		"title": "This computer as sync server",
+		"enable": "Share on the network",
+		"enableHint": "Other TeleCat clients and browsers on the LAN can open this computer's projects and edit them live.",
+		"addresses": "Reachable at",
+		"browserHint": "Open this address in a browser to use TeleCat as a client without installing it.",
+		"name": "Server name",
+		"password": "Password (optional)",
+		"passwordSet": "Password is set – new password",
+		"passwordPlaceholder": "Without a password the server is open",
+		"savePassword": "Save password",
+		"removePassword": "Remove password",
+		"firewallHint": "When sharing for the first time, Windows may ask for a firewall exception for private networks (port 4000) – please allow it."
+	},
+	"auth": {
+		"title": "Password required",
+		"message": "The sync server {server} is password protected.",
+		"password": "Password",
+		"login": "Log in",
+		"wrong": "Wrong password.",
+		"required": "Password needed"
 	}
 }

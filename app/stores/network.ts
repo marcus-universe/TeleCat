@@ -1,34 +1,30 @@
 import { acceptHMRUpdate, defineStore } from "pinia";
 
-export interface ClientSession {
-	sessionId: string;
-	projectId: string;
-	projectName: string;
-	instanceId: string;
-	instanceName: string;
-	role: string;
-	openedAt: string;
-	online?: boolean;
+/** Live session as reported by the sync server (`/ws`, `/api/network/sessions`) */
+export interface NetworkSession {
+	online?: boolean
+	connectionId: number
+	instanceId: string
+	instanceName: string
+	/** "host" edits, "client" follows (with overrides), "control" = dashboard/remote */
+	role: string
+	projectId: string | null
+	projectName: string | null
+	pageId: string | null
+	ip: string
+	openedAt: number
 }
 
-export interface NetworkSession {
-	id: string;
-	project_id: string;
-	instance_id: string;
-	role: string;
-	opened_at: string;
-	instance_name: string;
-	project_name: string;
-	ip_address?: string | null;
-}
+export type ClientSession = NetworkSession;
 
 export interface ProjectSummary {
-	id: string;
-	name: string;
-	updated_at: string;
-	created_at: string;
-	host_role: string | null;
-	session_count: number;
+	id: string
+	name: string
+	createdAt: number
+	updatedAt: number
+	/** Open document connections (windows) */
+	connections: number
+	sessions: number
 }
 
 const TAB_INSTANCE_KEY = "telecat-tab-instance-id";
@@ -45,19 +41,19 @@ function getOrCreateInstanceId() {
 	return "";
 }
 
+const INSTANCE_NAME_KEY = "telecat-instance-name";
+
 function getInstanceName() {
 	if (!import.meta.client) return "Browser";
-	const id = getOrCreateInstanceId();
-	const short = id.slice(0, 8);
-	if (navigator.userAgent.includes("Tauri")) {
-		return `Tauri (${short})`;
-	}
-	return `Browser (${short})`;
+	const stored = localStorage.getItem(INSTANCE_NAME_KEY);
+	if (stored) return stored;
+	const short = getOrCreateInstanceId().slice(0, 4);
+	const isDesktop = "__TAURI_INTERNALS__" in window;
+	return `${isDesktop ? "TeleCat Desktop" : "Browser"} (${short})`;
 }
 
 export const useNetworkStore = defineStore("network", {
 	state: () => ({
-		connectionMode: "remote" as "local" | "remote",
 		serverUrl: "",
 		instanceId: getOrCreateInstanceId(),
 		instanceName: getInstanceName(),
@@ -70,9 +66,6 @@ export const useNetworkStore = defineStore("network", {
 		serverUrlInput: ""
 	}),
 	actions: {
-		setConnectionMode(mode: "local" | "remote") {
-			this.connectionMode = mode;
-		},
 		setServerUrl(url: string) {
 			this.serverUrl = url.replace(/\/$/, "");
 			if (import.meta.client) {
@@ -82,7 +75,7 @@ export const useNetworkStore = defineStore("network", {
 		loadServerUrlFromStorage(fallback: string) {
 			if (import.meta.client) {
 				const stored = localStorage.getItem("telecat-server-url");
-				this.serverUrl = (stored || fallback).replace(/\/$/, "");
+				this.serverUrl = (stored ?? fallback).replace(/\/$/, "");
 				this.serverUrlInput = this.serverUrl;
 			} else {
 				this.serverUrl = fallback.replace(/\/$/, "");
@@ -105,7 +98,8 @@ export const useNetworkStore = defineStore("network", {
 			this.connectedClients = clients;
 		},
 		setInstanceName(name: string) {
-			this.instanceName = name;
+			this.instanceName = name.trim() || this.instanceName;
+			if (import.meta.client) localStorage.setItem(INSTANCE_NAME_KEY, this.instanceName);
 		}
 	}
 });

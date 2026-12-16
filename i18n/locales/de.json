@@ -68,7 +68,22 @@
 		"localBadge": "Lokal",
 		"newLocalProjectTitle": "Neues lokales Projekt",
 		"localHint": "Gespeichert auf diesem Rechner. Funktioniert ohne Server.",
-		"remoteHint": "Auf dem TeleCat-Server im Netzwerk. Andere Geräte können beitreten."
+		"remoteHint": "Auf dem TeleCat-Server im Netzwerk. Andere Geräte können beitreten.",
+		"server": "Sync-Server",
+		"scanning": "Suche …",
+		"connectedTo": "Verbunden mit {name}",
+		"clientName": "Name dieses Clients (sichtbar für andere)",
+		"projectsOn": "Projekte auf {server}",
+		"openAsClient": "Als Client öffnen (nur folgen)",
+		"openWindows": "{n} offen",
+		"copyTo": "Kopieren nach …",
+		"copied": "„{name}“ wurde nach {server} kopiert.",
+		"you": "Du",
+		"controlRole": "Dashboard",
+		"thisComputer": "Dieser Rechner",
+		"thisBrowser": "Dieser Browser (offline)",
+		"offlineMode": "Offline – nur dieser Browser",
+		"connecting": "Verbinde …"
 	},
 	"roleDialog": {
 		"title": "Projekt öffnen",
@@ -109,7 +124,8 @@
 		"tabs": {
 			"general": "Allgemein",
 			"styling": "Styling"
-		}
+		},
+		"switchPage": "Page wechseln"
 	},
 	"fileMenu": {
 		"new": "Neu",
@@ -143,10 +159,15 @@
 		"open": "Vollbild-Projektor öffnen",
 		"move": "Auf Monitor verschieben",
 		"close": "Schließen",
-		"hint": "Zeigt das aktuelle Teleprompter-Bild inkl. Scroll-Position und Styling. Schließen: Esc oder Doppelklick im Projektor.",
+		"hint": "Jeder Projektor zeigt seine eigene Page und scrollt synchron mit allen Fenstern, die dieselbe Page zeigen. Schließen: Esc oder Doppelklick im Projektor.",
 		"live": "Live",
 		"mirroring": "Spiegelung",
-		"waiting": "TeleCat-Projektor – warte auf das Hauptfenster…"
+		"waiting": "TeleCat-Projektor – warte auf das Hauptfenster…",
+		"numbered": "Projektor {n}",
+		"remove": "Projektor entfernen",
+		"followMain": "Wie Hauptfenster",
+		"add": "Projektor hinzufügen",
+		"closeAll": "Alle schließen"
 	},
 	"import": {
 		"title": "Dokument importieren",
@@ -342,7 +363,53 @@
 			"toggleMirrorY": "Vertikal spiegeln",
 			"toggleProjector": "Projektor öffnen / schließen",
 			"toggleSettings": "Einstellungen öffnen / schließen",
-			"toggleNav": "Navigation ein- / ausblenden"
+			"toggleNav": "Navigation ein- / ausblenden",
+			"nextPage": "Nächste Page",
+			"prevPage": "Vorherige Page"
 		}
+	},
+	"pages": {
+		"title": "Pages",
+		"page": "Page",
+		"defaultName": "Page {n}",
+		"add": "Page hinzufügen",
+		"rename": "Page umbenennen",
+		"renameMessage": "Neuer Name der Page",
+		"namePlaceholder": "Name der Page",
+		"duplicate": "Duplizieren",
+		"delete": "Page löschen",
+		"deleteMessage": "„{name}“ mit ihrem Text wirklich löschen? Das betrifft alle verbundenen Clients.",
+		"moveUp": "Nach oben",
+		"moveDown": "Nach unten",
+		"viewers": "Auf {n} Bildschirm(en) angezeigt",
+		"playing": "Läuft gerade"
+	},
+	"project": {
+		"connecting": "Verbinde mit dem Sync-Server …",
+		"disconnected": "Verbindung zum Sync-Server unterbrochen – Änderungen werden nachgereicht.",
+		"unauthorized": "Für diesen Server ist ein Passwort nötig. Melde dich im Dashboard an.",
+		"notFound": "Dieses Projekt gibt es auf dem Server nicht (mehr)."
+	},
+	"share": {
+		"title": "Dieser Rechner als Sync-Server",
+		"enable": "Im Netzwerk freigeben",
+		"enableHint": "Andere TeleCat-Clients und Browser im LAN können die Projekte dieses Rechners öffnen und live mitbearbeiten.",
+		"addresses": "Erreichbar unter",
+		"browserHint": "Diese Adresse im Browser öffnen, um TeleCat ohne Installation als Client zu nutzen.",
+		"name": "Servername",
+		"password": "Passwort (optional)",
+		"passwordSet": "Passwort ist gesetzt – neues Passwort",
+		"passwordPlaceholder": "Ohne Passwort ist der Server offen",
+		"savePassword": "Passwort speichern",
+		"removePassword": "Passwort entfernen",
+		"firewallHint": "Beim ersten Freigeben fragt Windows ggf. nach einer Firewall-Freigabe für private Netzwerke (Port 4000) – bitte erlauben."
+	},
+	"auth": {
+		"title": "Passwort erforderlich",
+		"message": "Der Sync-Server {server} ist passwortgeschützt.",
+		"password": "Passwort",
+		"login": "Anmelden",
+		"wrong": "Falsches Passwort.",
+		"required": "Passwort nötig"
 	}
 }

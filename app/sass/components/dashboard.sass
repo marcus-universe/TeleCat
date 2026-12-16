@@ -296,3 +296,67 @@
 .client-tab-status
     font-size: var(--fs-xs)
     color: var(--ui-text-muted)
+
+// ---------- Server / sharing ----------
+
+.client-name-field
+    max-inline-size: 36rem
+    margin-block-start: var(--space-3)
+
+.share-card
+    display: flex
+    flex-direction: column
+    gap: var(--space-3)
+    padding: var(--space-4)
+    border: 0.1rem solid var(--ui-border-subtle)
+    border-radius: var(--radius-l)
+    background: var(--ui-surface)
+
+.share-card__addresses
+    display: flex
+    flex-direction: column
+    gap: var(--space-1)
+
+    ul
+        display: flex
+        flex-wrap: wrap
+        gap: var(--space-2)
+        margin: 0
+        padding: 0
+        list-style: none
+
+    code
+        padding: 0.2rem 0.6rem
+        border-radius: var(--radius-s, 0.4rem)
+        background: var(--ui-hover)
+        font-size: var(--fs-sm)
+        user-select: all
+
+.share-card__label
+    color: var(--ui-text-muted)
+    font-size: var(--fs-sm)
+
+.share-card__fields
+    display: grid
+    grid-template-columns: repeat(auto-fit, minmax(min(28rem, 100%), 1fr))
+    gap: var(--space-3)
+
+.share-card__password-row
+    display: flex
+    flex-wrap: wrap
+    gap: var(--space-2)
+
+    .ui-input
+        flex: 1
+        min-inline-size: 14rem
+
+.share-card__error
+    margin: 0
+    color: var(--ui-danger)
+    font-size: var(--fs-sm)
+
+.project-copy
+    position: relative
+    z-index: 1
+    max-inline-size: 18rem
+    font-size: var(--fs-sm)

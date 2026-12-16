@@ -1,84 +1,75 @@
 <template>
-	<div ref="root" class="projector" @dblclick="closeSelf">
-		<div class="projector-frame" :style="frameStyle">
-			<div v-if="view" class="projector-stage" :style="stageStyle">
-				<!-- eslint-disable-next-line vue/no-v-html -->
-				<!-- Same nesting as the editor: EditorContent wrapper (.tiptap) > ProseMirror (.tiptap) -->
-				<div class="projector-content" :style="contentStyle">
-					<div class="tiptap">
-						<div class="tiptap ProseMirror projector-prose" v-html="textContent" />
-					</div>
-				</div>
-			</div>
-			<div v-else class="projector-waiting">
-				{{ t("projector.waiting") }}
-			</div>
+	<div class="projector" @dblclick="closeSelf">
+		<MarkdownEditor
+			v-if="session.state.synced && session.state.pageId"
+			:key="`${session.state.projectId}:${session.state.pageId}`"
+			:page-id="session.state.pageId"
+			readonly
+			:mirror="mirror"
+		/>
+		<div v-else class="projector-waiting">
+			{{ t("projector.waiting") }}
 		</div>
 	</div>
 </template>
 
 <script lang="ts" setup>
 	import type { UnlistenFn } from "@tauri-apps/api/event";
-	import type { ProjectorContent, ProjectorView } from "@/composables/useProjector";
+	import type { ProjectorBroadcast, ProjectorConfig } from "@/composables/useProjector";
 	import { emit, listen } from "@tauri-apps/api/event";
 	import { getCurrentWindow } from "@tauri-apps/api/window";
-	import { applyThemeFromStore } from "@/composables/applyThemeFromStore";
+	import { useProjectSession } from "@/composables/project/useProjectSession";
 	import { useStore } from "@/stores/store";
 
+	/**
+	 * A projector window: an independent client showing one page of the project
+	 * the main window has open. It scrolls in sync with every other window on the
+	 * same page (see useScrollEngine).
+	 */
 	definePageMeta({ layout: false });
 
-	const store = useStore();
 	const { t } = useI18n();
-	const root = ref<HTMLElement | null>(null);
-	const view = ref<ProjectorView | null>(null);
-	const textContent = ref("");
-	const screen = reactive({ width: 0, height: 0 });
+	const route = useRoute();
+	const store = useStore();
+	const session = useProjectSession();
+	useScrollEngine();
+
+	const projectorId = route.query.id as string;
+	const config = ref<ProjectorConfig | null>(null);
 	const unlisteners: UnlistenFn[] = [];
 
-	function updateScreenSize() {
-		screen.width = window.innerWidth;
-		screen.height = window.innerHeight;
+	const mirror = computed(() => {
+		const c = config.value;
+		if (!c || c.inheritMirror) return { x: store.settings.mirroredX, y: store.settings.mirroredY };
+		return { x: c.mirrorX, y: c.mirrorY };
+	});
+
+	function wantedPage(state: ProjectorBroadcast, c: ProjectorConfig) {
+		const pages = session.state.pages;
+		if (c.pageId && pages.some((p) => p.id === c.pageId)) return c.pageId;
+		return state.mainPageId;
 	}
 
-	// Fit the main window's viewport into the projector (like OBS "fit"),
-	// centered. Content outside the main viewport stays visible above/below.
-	const scale = computed(() => {
-		const v = view.value;
-		if (!v || !v.viewportWidth || !v.viewportHeight) return 1;
-		return Math.min(screen.width / v.viewportWidth, screen.height / v.viewportHeight);
-	});
+	let applying: Promise<void> = Promise.resolve();
 
-	const stageStyle = computed(() => {
-		const v = view.value;
-		if (!v) return {};
-		const s = scale.value;
-		const left = (screen.width - v.viewportWidth * s) / 2;
-		const top = (screen.height - v.viewportHeight * s) / 2;
-		return {
-			width: `${v.viewportWidth}px`,
-			height: `${v.viewportHeight}px`,
-			transform: `translate(${left}px, ${top}px) scale(${s})`
-		};
-	});
-
-	const contentStyle = computed(() => {
-		const v = view.value;
-		if (!v) return {};
-		return {
-			width: `${v.contentWidth}px`,
-			transform: `translate(${v.contentLeft}px, ${v.contentTop - v.scrollY}px)`
-		};
-	});
-
-	const frameStyle = computed(() => {
-		const v = view.value;
-		const x = v?.mirrorX ? -1 : 1;
-		const y = v?.mirrorY ? -1 : 1;
-		return { transform: `scale(${x}, ${y})` };
-	});
+	async function applyState(state: ProjectorBroadcast) {
+		const own = state.projectors.find((p) => p.id === projectorId) ?? null;
+		config.value = own;
+		if (!own || !state.projectId) return;
+		const sameProject = session.state.projectId === state.projectId && session.state.serverUrl === state.serverUrl;
+		if (!sameProject) {
+			await session.openProject(state.projectId, {
+				serverUrl: state.serverUrl,
+				pageId: own.pageId ?? state.mainPageId,
+				role: "projector"
+			});
+		}
+		const page = wantedPage(state, own);
+		if (page && page !== session.state.pageId) session.setPage(page);
+	}
 
 	async function closeSelf() {
-		await emit("projector:closed").catch(() => {});
+		await emit("projector:closed", { id: projectorId }).catch(() => {});
 		await getCurrentWindow().destroy().catch(() => window.close());
 	}
 
@@ -87,37 +78,31 @@
 	}
 
 	onMounted(async () => {
+		store.previewState = true;
 		document.documentElement.classList.add("projector-mode");
-		updateScreenSize();
-		window.addEventListener("resize", updateScreenSize);
 		window.addEventListener("keydown", onKeydown);
-
-		unlisteners.push(await listen<ProjectorContent>("projector:content", (event) => {
-			store.importSettings(event.payload.settings);
-			textContent.value = event.payload.textContent;
-			applyThemeFromStore(store);
+		unlisteners.push(await listen<ProjectorBroadcast>("projector:state", (event) => {
+			// Serialize: opening a project is async
+			applying = applying.then(() => applyState(event.payload)).catch((e) => console.error("Projector:", e));
 		}));
-		unlisteners.push(await listen<ProjectorView>("projector:view", (event) => {
-			view.value = event.payload;
-		}));
-
-		await emit("projector:ready");
+		await emit("projector:ready", { id: projectorId });
 	});
 
 	onUnmounted(() => {
 		document.documentElement.classList.remove("projector-mode");
-		window.removeEventListener("resize", updateScreenSize);
 		window.removeEventListener("keydown", onKeydown);
 		unlisteners.forEach((fn) => fn());
+		session.closeProject();
 	});
 </script>
 
 <style>
 html.projector-mode,
 html.projector-mode body {
-	overflow: hidden !important;
+	scrollbar-width: none;
 	scrollbar-gutter: auto !important;
 	cursor: none;
+	background: rgb(var(--prompt_bg));
 }
 
 html.projector-mode ::-webkit-scrollbar {
@@ -125,44 +110,12 @@ html.projector-mode ::-webkit-scrollbar {
 }
 
 .projector {
-	position: fixed;
-	inset: 0;
-	overflow: hidden;
-	background: rgba(var(--prompt_bg), 1);
-}
-
-.projector-frame {
-	position: absolute;
-	inset: 0;
-	transform-origin: center center;
-}
-
-.projector-stage {
-	position: absolute;
-	top: 0;
-	left: 0;
-	transform-origin: top left;
-}
-
-.projector-content {
-	position: absolute;
-	top: 0;
-	left: 0;
-	will-change: transform;
-}
-
-/* Mirrors ProseMirror's base styles so line breaks match the editor exactly */
-.projector-prose {
-	position: relative;
-	white-space: pre-wrap;
-	word-wrap: break-word;
-	white-space: break-spaces;
-	font-variant-ligatures: none;
-	font-feature-settings: "liga" 0;
+	min-height: 100vh;
+	background: rgb(var(--prompt_bg));
 }
 
 .projector-waiting {
-	position: absolute;
+	position: fixed;
 	inset: 0;
 	display: flex;
 	align-items: center;

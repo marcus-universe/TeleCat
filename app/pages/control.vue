@@ -13,13 +13,13 @@
 						:key="client.instanceId"
 						type="button"
 						class="client-tab"
-						:class="{ offline: !client.online }"
+						:class="{ offline: client.online === false }"
 						:aria-pressed="selectedClientId === client.instanceId"
 						@click="selectClient(client.instanceId)"
 					>
 						<span class="client-tab-name">{{ client.instanceName }}</span>
-						<span class="client-tab-project">{{ client.projectName }}</span>
-						<span class="client-tab-status">{{ client.online ? t("control.online") : t("control.offline") }}</span>
+						<span class="client-tab-project">{{ client.projectName }}{{ pageLabel(client) }}</span>
+						<span class="client-tab-status">{{ client.online === false ? t("control.offline") : t("control.online") }}</span>
 					</button>
 				</div>
 				<UiIconButton icon="refresh-rounded" variant="solid" :label="t('control.refresh')" @click="refreshClients" />
@@ -34,6 +34,15 @@
 				</option>
 				<option v-for="project in network.projects" :key="project.id" :value="project.id">
 					{{ project.name }}
+				</option>
+			</select>
+		</section>
+
+		<section v-if="selectedClient && clientPages.length" class="control-section">
+			<label for="switch-page">{{ t("control.switchPage") }}</label>
+			<select id="switch-page" :value="selectedClient.pageId ?? ''" class="ui-select" @change="onSwitchPage(($event.target as HTMLSelectElement).value)">
+				<option v-for="page in clientPages" :key="page.id" :value="page.id">
+					{{ page.name }}
 				</option>
 			</select>
 		</section>
@@ -95,9 +104,13 @@
 
 <script lang="ts" setup>
 	import type { ClientStyleModel } from "~/components/Layout/ControlClientStyling.vue";
+	import type { PageInfo } from "~/composables/project/projectDoc";
 	import type { ControlCommand } from "~/composables/useTelecatServer";
+	import type { NetworkSession } from "~/stores/network";
+	import * as Y from "yjs";
 	import { useNetworkStore } from "@/stores/network";
 	import ControlClientStyling from "~/components/Layout/ControlClientStyling.vue";
+	import { base64ToBytes, listPages } from "~/composables/project/projectDoc";
 	import {
 		loadControlClientStyle,
 		persistControlClientStyle
@@ -114,6 +127,8 @@
 		sendControlCommand,
 		sendControlStyle,
 		sendSwitchProject,
+		sendControlPage,
+		getProjectState,
 		requestClientState,
 		onWsMessage,
 		fetchNetworkSessions,
@@ -148,13 +163,42 @@
 
 	const clientStyle = ref<ClientStyleModel>(defaultClientStyle());
 
-	const displayClients = computed(() =>
-		network.connectedClients.filter((c) => c.online !== false)
-	);
+	const displayClients = computed(() => network.connectedClients);
+	const clientPages = ref<PageInfo[]>([]);
+	const pagesByProject = reactive(new Map<string, PageInfo[]>());
+
+	/** Page names of a project (read once from its current state) */
+	async function loadPages(projectId: string | null | undefined) {
+		if (!projectId) return [];
+		if (!pagesByProject.has(projectId)) {
+			try {
+				const { state } = await getProjectState(projectId);
+				const doc = new Y.Doc();
+				Y.applyUpdate(doc, base64ToBytes(state));
+				pagesByProject.set(projectId, listPages(doc));
+				doc.destroy();
+			} catch {
+				pagesByProject.set(projectId, []);
+			}
+		}
+		return pagesByProject.get(projectId) ?? [];
+	}
+
+	function pageLabel(client: NetworkSession) {
+		const pages = client.projectId ? pagesByProject.get(client.projectId) : null;
+		const page = pages?.find((p) => p.id === client.pageId);
+		return page ? ` · ${page.name}` : "";
+	}
 
 	const selectedClient = computed(() =>
 		displayClients.value.find((c) => c.instanceId === selectedClientId.value) ?? null
 	);
+
+	function onSwitchPage(pageId: string) {
+		const client = selectedClient.value;
+		if (!client?.projectId || !pageId) return;
+		sendControlPage(client.instanceId, client.projectId, pageId);
+	}
 
 	function applyPayloadToStyle(payload: Record<string, unknown>) {
 		isHydrating.value = true;
@@ -224,13 +268,13 @@
 		if (isHydrating.value || !selectedClient.value) return;
 		persistControlClientStyle(selectedClient.value.instanceId, clientStyle.value);
 		sendControlStyle(buildStylePayload(), {
-			projectId: selectedClient.value.projectId,
+			projectId: selectedClient.value.projectId ?? undefined,
 			targetInstanceId: selectedClient.value.instanceId
 		});
 	}
 
 	function send(command: ControlCommand) {
-		if (!selectedClient.value) return;
+		if (!selectedClient.value?.projectId) return;
 		sendControlCommand(command, {
 			projectId: selectedClient.value.projectId,
 			targetInstanceId: selectedClient.value.instanceId
@@ -243,9 +287,10 @@
 	}
 
 	function refreshClients() {
+		pagesByProject.clear();
 		requestClientsList();
-		fetchNetworkSessions();
-		fetchProjects();
+		fetchNetworkSessions().catch(() => {});
+		fetchProjects().catch(() => {});
 	}
 
 	onWsMessage("client:state:response", (data) => {
@@ -260,7 +305,6 @@
 
 	onMounted(() => {
 		initServerUrl();
-		network.setConnectionMode("remote");
 		connectWebSocket("control");
 		onWsMessage("clients:list", () => {});
 		onWsMessage("network:update", () => {
@@ -283,6 +327,11 @@
 		if (!clients.some((c) => c.instanceId === selectedClientId.value)) {
 			selectClient(clients[0].instanceId);
 		}
+	}, { immediate: true });
+
+	watch(() => [selectedClient.value?.projectId, displayClients.value.map((c) => c.projectId).join()] as const, async ([projectId]) => {
+		await Promise.all(displayClients.value.map((c) => loadPages(c.projectId)));
+		clientPages.value = await loadPages(projectId);
 	}, { immediate: true });
 
 	watch(clientStyle, () => {

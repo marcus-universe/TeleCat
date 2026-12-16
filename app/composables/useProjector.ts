@@ -3,45 +3,40 @@ import { isTauri } from "@tauri-apps/api/core";
 import { emit, listen } from "@tauri-apps/api/event";
 import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { availableMonitors, currentMonitor, getCurrentWindow, PhysicalPosition, PhysicalSize } from "@tauri-apps/api/window";
+import { useProjectSession } from "@/composables/project/useProjectSession";
 import { useStore } from "@/stores/store";
 
 /**
- * Projector (similar to the OBS scene projector):
- * a second borderless fullscreen window on another monitor that shows exactly
- * what the teleprompter in the main window shows — same text, styling, scroll
- * position — plus its own mirror settings for teleprompter glass.
+ * Projectors: borderless fullscreen windows on other monitors (like the OBS
+ * projector). Each one is its own TeleCat client: it opens the project itself,
+ * shows the page chosen for it (or the page of the main window) and scrolls in
+ * sync with every other window showing that page.
  *
- * The main window sends two Tauri events:
- *  - "projector:content": text + styling (on change)
- *  - "projector:view": scroll position, layout and mirroring (every scroll frame)
- * The projector window answers with "projector:ready" once it can receive.
+ * The main window tells the projectors which project/page to show via the
+ * Tauri event "projector:state"; a projector asks for it with "projector:ready".
  */
 
-export const PROJECTOR_LABEL = "projector";
-const CONFIG_KEY = "telecat-projector-config";
+const CONFIG_KEY = "telecat-projectors";
+const LEGACY_CONFIG_KEY = "telecat-projector-config";
 
 export interface ProjectorConfig {
+	id: string
 	monitorName: string | null
-	/** true = use mirroredX/Y from the teleprompter settings */
+	/** null = same page as the main window */
+	pageId: string | null
+	/** true = use mirroredX/Y from the project settings */
 	inheritMirror: boolean
 	mirrorX: boolean
 	mirrorY: boolean
 }
 
-export interface ProjectorView {
-	scrollY: number
-	contentTop: number
-	contentLeft: number
-	contentWidth: number
-	viewportWidth: number
-	viewportHeight: number
-	mirrorX: boolean
-	mirrorY: boolean
-}
-
-export interface ProjectorContent {
-	settings: Record<string, unknown>
-	textContent: string
+export interface ProjectorBroadcast {
+	projectId: string | null
+	serverUrl: string
+	mainPageId: string | null
+	mirroredX: boolean
+	mirroredY: boolean
+	projectors: ProjectorConfig[]
 }
 
 export interface ProjectorMonitor {
@@ -50,31 +45,49 @@ export interface ProjectorMonitor {
 	isCurrent: boolean
 }
 
-function loadConfig(): ProjectorConfig {
-	const defaults: ProjectorConfig = { monitorName: null, inheritMirror: true, mirrorX: false, mirrorY: false };
-	if (!import.meta.client) return defaults;
+function newProjector(partial: Partial<ProjectorConfig> = {}): ProjectorConfig {
+	return {
+		id: crypto.randomUUID().slice(0, 6),
+		monitorName: null,
+		pageId: null,
+		inheritMirror: true,
+		mirrorX: false,
+		mirrorY: false,
+		...partial
+	};
+}
+
+function loadConfigs(): ProjectorConfig[] {
+	if (!import.meta.client) return [];
 	try {
-		return { ...defaults, ...JSON.parse(localStorage.getItem(CONFIG_KEY) ?? "{}") };
+		const stored = localStorage.getItem(CONFIG_KEY);
+		if (stored) return (JSON.parse(stored) as ProjectorConfig[]).map((p) => newProjector(p));
+		const legacy = localStorage.getItem(LEGACY_CONFIG_KEY);
+		return [newProjector(legacy ? JSON.parse(legacy) as Partial<ProjectorConfig> : {})];
 	} catch {
-		return defaults;
+		return [newProjector()];
 	}
 }
 
-const config = reactive<ProjectorConfig>(loadConfig());
-const projectorOpen = ref(false);
+const projectors = reactive<ProjectorConfig[]>(loadConfigs());
+const openIds = ref<string[]>([]);
 let openStateInitialized = false;
 
-watch(config, (value) => {
+watch(projectors, (value) => {
 	if (import.meta.client) localStorage.setItem(CONFIG_KEY, JSON.stringify(value));
 }, { deep: true });
+
+export function projectorLabel(id: string) {
+	return `projector-${id}`;
+}
 
 export function projectorSupported() {
 	return import.meta.client && isTauri();
 }
 
-async function getProjectorWindow() {
+async function getWindow(id: string) {
 	try {
-		return await WebviewWindow.getByLabel(PROJECTOR_LABEL);
+		return await WebviewWindow.getByLabel(projectorLabel(id));
 	} catch {
 		return null;
 	}
@@ -99,14 +112,19 @@ async function placeOnMonitor(win: WebviewWindow, monitorName: string | null) {
 	await win.setFullscreen(true);
 }
 
+function markClosed(id: string) {
+	openIds.value = openIds.value.filter((openId) => openId !== id);
+}
+
 export function useProjector() {
+	const projectorOpen = computed(() => openIds.value.length > 0);
+
 	async function initOpenState() {
 		if (!projectorSupported() || openStateInitialized) return;
 		openStateInitialized = true;
-		projectorOpen.value = !!(await getProjectorWindow());
-		await listen("projector:closed", () => {
-			projectorOpen.value = false;
-		});
+		const states = await Promise.all(projectors.map(async (p) => ((await getWindow(p.id)) ? p.id : null)));
+		openIds.value = states.filter((id): id is string => !!id);
+		await listen<{ id: string }>("projector:closed", (event) => markClosed(event.payload.id));
 	}
 
 	async function listMonitors(): Promise<ProjectorMonitor[]> {
@@ -123,18 +141,22 @@ export function useProjector() {
 		});
 	}
 
-	async function openProjector() {
+	function isOpen(id: string) {
+		return openIds.value.includes(id);
+	}
+
+	async function openProjector(config: ProjectorConfig) {
 		if (!projectorSupported()) return;
-		const existing = await getProjectorWindow();
+		const existing = await getWindow(config.id);
 		if (existing) {
 			await placeOnMonitor(existing, config.monitorName);
-			projectorOpen.value = true;
+			if (!isOpen(config.id)) openIds.value = [...openIds.value, config.id];
 			return;
 		}
 
-		const win = new WebviewWindow(PROJECTOR_LABEL, {
-			url: "projector",
-			title: "TeleCat Projektor",
+		const win = new WebviewWindow(projectorLabel(config.id), {
+			url: `projector?id=${encodeURIComponent(config.id)}`,
+			title: "TeleCat Projector",
 			decorations: false,
 			resizable: true,
 			visible: false,
@@ -147,121 +169,101 @@ export function useProjector() {
 			win.once("tauri://error", (e) => reject(e.payload));
 		});
 
-		win.once("tauri://destroyed", () => {
-			projectorOpen.value = false;
-		});
+		win.once("tauri://destroyed", () => markClosed(config.id));
 
 		await placeOnMonitor(win, config.monitorName);
 		await win.show();
-		projectorOpen.value = true;
+		openIds.value = [...openIds.value.filter((id) => id !== config.id), config.id];
 		// Keep keyboard shortcuts working in the main window
 		await getCurrentWindow().setFocus().catch(() => {});
 	}
 
-	async function closeProjector() {
-		const win = await getProjectorWindow();
+	async function closeProjector(id: string) {
+		const win = await getWindow(id);
 		if (win) await win.destroy();
-		projectorOpen.value = false;
+		markClosed(id);
+	}
+
+	async function closeAll() {
+		await Promise.all([...openIds.value].map((id) => closeProjector(id)));
+	}
+
+	async function openAll() {
+		if (projectors.length === 0) projectors.push(newProjector());
+		for (const p of projectors) await openProjector(p);
+	}
+
+	async function toggleAll() {
+		if (projectorOpen.value) await closeAll();
+		else await openAll();
+	}
+
+	function addProjector() {
+		const p = newProjector();
+		projectors.push(p);
+		return p;
+	}
+
+	async function removeProjector(id: string) {
+		await closeProjector(id);
+		const index = projectors.findIndex((p) => p.id === id);
+		if (index >= 0) projectors.splice(index, 1);
 	}
 
 	return {
-		config,
+		projectors,
+		openIds,
 		projectorOpen,
+		isOpen,
 		initOpenState,
 		listMonitors,
 		openProjector,
-		closeProjector
+		closeProjector,
+		closeAll,
+		openAll,
+		toggleAll,
+		addProjector,
+		removeProjector
 	};
 }
 
 /**
- * Main window side: streams teleprompter state to the projector window.
+ * Main window side: tells all projectors which project and page to show.
  * Use inside the project page.
  */
-export function useProjectorSync() {
+export function useProjectorHost() {
 	if (!projectorSupported()) return;
 
 	const store = useStore();
-	const { projectorOpen, initOpenState } = useProjector();
+	const session = useProjectSession();
+	const { initOpenState } = useProjector();
 	const unlisteners: UnlistenFn[] = [];
-	let rafId: number | null = null;
-	let contentTimer: ReturnType<typeof setTimeout> | null = null;
-	let resizeObserver: ResizeObserver | null = null;
 
-	function buildView(): ProjectorView | null {
-		const el = document.querySelector(".markdown-editor .tiptap") as HTMLElement | null;
-		if (!el) return null;
-		const rect = el.getBoundingClientRect();
-		const parentWidth = el.parentElement?.getBoundingClientRect().width ?? rect.width;
-		return {
-			scrollY: window.scrollY,
-			contentTop: rect.top + window.scrollY,
-			contentLeft: rect.left + window.scrollX,
-			contentWidth: parentWidth,
-			viewportWidth: document.documentElement.clientWidth,
-			viewportHeight: window.innerHeight,
-			mirrorX: config.inheritMirror ? store.settings.mirroredX : config.mirrorX,
-			mirrorY: config.inheritMirror ? store.settings.mirroredY : config.mirrorY
+	function broadcast() {
+		const payload: ProjectorBroadcast = {
+			projectId: session.state.projectId,
+			serverUrl: session.state.serverUrl,
+			mainPageId: session.state.pageId,
+			mirroredX: store.settings.mirroredX,
+			mirroredY: store.settings.mirroredY,
+			projectors: JSON.parse(JSON.stringify(projectors)) as ProjectorConfig[]
 		};
-	}
-
-	function sendView() {
-		if (!projectorOpen.value) return;
-		if (rafId !== null) return;
-		rafId = requestAnimationFrame(() => {
-			rafId = null;
-			const view = buildView();
-			if (view) emit("projector:view", view).catch(() => {});
-		});
-	}
-
-	function sendContent() {
-		if (!projectorOpen.value) return;
-		const payload: ProjectorContent = {
-			settings: { ...store.exportSettings() },
-			textContent: store.textContent
-		};
-		emit("projector:content", payload).catch(() => {});
-	}
-
-	function scheduleContent() {
-		if (contentTimer) clearTimeout(contentTimer);
-		contentTimer = setTimeout(() => {
-			sendContent();
-			// Text/styling changes can move the layout
-			nextTick(sendView);
-		}, 50);
-	}
-
-	function sendAll() {
-		sendContent();
-		nextTick(sendView);
+		emit("projector:state", payload).catch(() => {});
 	}
 
 	onMounted(async () => {
 		await initOpenState();
-		window.addEventListener("scroll", sendView, { passive: true });
-		window.addEventListener("resize", sendView);
-		resizeObserver = new ResizeObserver(() => sendView());
-		resizeObserver.observe(document.documentElement);
-		unlisteners.push(await listen("projector:ready", () => sendAll()));
-		if (projectorOpen.value) sendAll();
+		unlisteners.push(await listen("projector:ready", () => broadcast()));
+		broadcast();
 	});
 
-	watch(() => store.textContent, scheduleContent);
-	watch(() => store.settings, scheduleContent, { deep: true });
-	watch(() => store.previewState, () => nextTick(sendView));
-	watch(config, () => sendView(), { deep: true });
-	watch(projectorOpen, (open) => {
-		if (open) sendAll();
-	});
+	watch(
+		() => [session.state.projectId, session.state.serverUrl, session.state.pageId, store.settings.mirroredX, store.settings.mirroredY] as const,
+		() => broadcast()
+	);
+	watch(projectors, () => broadcast(), { deep: true });
 
 	onUnmounted(() => {
-		window.removeEventListener("scroll", sendView);
-		window.removeEventListener("resize", sendView);
-		resizeObserver?.disconnect();
-		if (rafId !== null) cancelAnimationFrame(rafId);
-		if (contentTimer) clearTimeout(contentTimer);
 		unlisteners.forEach((fn) => fn());
 	});
 }

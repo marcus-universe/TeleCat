@@ -1,7 +1,14 @@
+import { invoke, isTauri } from "@tauri-apps/api/core";
+import { useServerTarget } from "@/composables/project/serverTarget";
+
 export interface DiscoveredServer {
-	url: string;
-	name: string;
-	label: string;
+	url: string
+	serverId: string
+	serverName: string
+	auth: boolean
+	/** "mdns", "scan" or "manual" */
+	source: string
+	label: string
 }
 
 export const DEFAULT_SCAN_PORT = 4000;
@@ -22,7 +29,7 @@ function getStoredServers(): string[] {
 
 function storeServer(url: string) {
 	if (!import.meta.client) return;
-	const stored = getStoredServers().filter(u => u !== url);
+	const stored = getStoredServers().filter((u) => u !== url);
 	stored.unshift(url);
 	localStorage.setItem(KNOWN_SERVERS_KEY, JSON.stringify(stored.slice(0, 10)));
 }
@@ -51,7 +58,7 @@ function normalizeApiUrl(url: string, defaultPort = DEFAULT_SCAN_PORT): string {
 	}
 }
 
-function isTelecatDiscoverResponse(data: unknown): data is { name: string; version?: string; host?: string } {
+function isTelecatDiscoverResponse(data: unknown): data is { name: string, serverId?: string, serverName?: string, auth?: boolean } {
 	return typeof data === "object"
 		&& data !== null
 		&& "name" in data
@@ -70,10 +77,14 @@ export async function probeServer(baseUrl: string, timeoutMs = 800): Promise<Dis
 		const data = await res.json();
 		if (!isTelecatDiscoverResponse(data)) return null;
 
+		const serverName = data.serverName || data.name;
 		return {
 			url,
-			name: data.name,
-			label: `${data.name} (${url})`
+			serverId: data.serverId ?? url,
+			serverName,
+			auth: !!data.auth,
+			source: "scan",
+			label: `${serverName} (${url})`
 		};
 	} catch {
 		return null;
@@ -85,7 +96,7 @@ export async function probeServer(baseUrl: string, timeoutMs = 800): Promise<Dis
 function parsePrivateIpv4(hostname: string): [number, number, number, number] | null {
 	if (!/^\d+\.\d+\.\d+\.\d+$/.test(hostname)) return null;
 	const parts = hostname.split(".").map(Number);
-	if (parts.some(n => Number.isNaN(n) || n < 0 || n > 255)) return null;
+	if (parts.some((n) => Number.isNaN(n) || n < 0 || n > 255)) return null;
 	return parts as [number, number, number, number];
 }
 
@@ -128,7 +139,7 @@ function getStaticCandidates(port: number): string[] {
 	return [...candidates];
 }
 
-function getNetworkScanHosts(): { fullSubnet: string[]; vlanSubnets: string[] } {
+function getNetworkScanHosts(): { fullSubnet: string[], vlanSubnets: string[] } {
 	if (!import.meta.client) return { fullSubnet: [], vlanSubnets: [] };
 
 	const parts = parsePrivateIpv4(window.location.hostname);
@@ -157,7 +168,7 @@ async function probeHosts(
 	for (let i = 0; i < hosts.length; i += batchSize) {
 		const batch = hosts.slice(i, i + batchSize);
 		const results = await Promise.all(
-			batch.map(host => probeServer(`http://${host}:${port}`, timeoutMs))
+			batch.map((host) => probeServer(`http://${host}:${port}`, timeoutMs))
 		);
 		for (const result of results) {
 			if (result) found.set(result.url, result);
@@ -178,6 +189,19 @@ export function useServerDiscovery() {
 		}
 	}
 
+	/** Removes this computer's own server and duplicates (same server id) */
+	function finish(found: Map<string, DiscoveredServer>) {
+		const own = useServerTarget().info?.serverId;
+		const byId = new Map<string, DiscoveredServer>();
+		for (const server of found.values()) {
+			if (own && server.serverId === own) continue;
+			const existing = byId.get(server.serverId);
+			// Prefer IP addresses over localhost / mDNS duplicates
+			if (!existing || existing.url.includes("localhost") || existing.url.includes("127.0.0.1")) byId.set(server.serverId, server);
+		}
+		servers.value = [...byId.values()].sort((a, b) => a.label.localeCompare(b.label));
+	}
+
 	async function scanServers() {
 		if (!import.meta.client) return [];
 
@@ -185,8 +209,26 @@ export function useServerDiscovery() {
 		const found = new Map<string, DiscoveredServer>();
 		const port = scanPort.value;
 
+		if (isTauri()) {
+			// Desktop: mDNS + sweep of the real interface subnets (done natively)
+			try {
+				const [native, stored] = await Promise.all([
+					invoke<Omit<DiscoveredServer, "label">[]>("discover_servers", { timeoutMs: 2500, ports: [port] }),
+					Promise.all(getStoredServers().map((url) => probeServer(url)))
+				]);
+				for (const server of native) found.set(server.url, { ...server, label: `${server.serverName} (${server.url})` });
+				for (const server of stored) {
+					if (server) found.set(server.url, server);
+				}
+				finish(found);
+			} finally {
+				scanning.value = false;
+			}
+			return servers.value;
+		}
+
 		try {
-			const staticResults = await Promise.all(getStaticCandidates(port).map(url => probeServer(url)));
+			const staticResults = await Promise.all(getStaticCandidates(port).map((url) => probeServer(url)));
 			for (const result of staticResults) {
 				if (result) found.set(result.url, result);
 			}
@@ -195,7 +237,7 @@ export function useServerDiscovery() {
 			await probeHosts(fullSubnet, port, found);
 			await probeHosts(vlanSubnets, port, found, 500, 50);
 
-			servers.value = [...found.values()].sort((a, b) => a.label.localeCompare(b.label));
+			finish(found);
 		} finally {
 			scanning.value = false;
 		}

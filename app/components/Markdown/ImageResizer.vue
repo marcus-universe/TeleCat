@@ -34,8 +34,6 @@
 
 		if (!commitImageSize(editor, img, width, height)) return;
 
-		store.textContent = editor.getHTML();
-
 		if (isResizing && src) {
 			nextTick(() => {
 				const escaped = typeof CSS !== "undefined" && "escape" in CSS
@@ -59,7 +57,7 @@
 	}
 
 	function showHandle(img: HTMLImageElement): void {
-		document.querySelectorAll(".tc-resize-handle").forEach(el => el.remove());
+		document.querySelectorAll(".tc-resize-handle").forEach((el) => el.remove());
 
 		const handle = document.createElement("div");
 		handle.className = "tc-resize-handle";
@@ -86,7 +84,7 @@
 	}
 
 	function hideHandle(): void {
-		document.querySelectorAll(".tc-resize-handle").forEach(el => el.remove());
+		document.querySelectorAll(".tc-resize-handle").forEach((el) => el.remove());
 		if (currentImg) {
 			currentImg.style.outline = "none";
 			currentImg = null;
