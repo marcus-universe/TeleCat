@@ -1,4 +1,5 @@
-#[cfg_attr(mobile, tauri::mobile_entry_point)]
+mod sync_server;
+
 use tauri::{
     menu::{Menu, MenuItem},
     tray::TrayIconBuilder,
@@ -38,10 +39,21 @@ fn allow_web_midi(window: &tauri::WebviewWindow) {
     });
 }
 
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .manage(sync_server::EmbeddedServer::default())
+        .invoke_handler(tauri::generate_handler![
+            sync_server::server_info,
+            sync_server::server_set_shared,
+            sync_server::server_configure,
+            sync_server::discover_servers
+        ])
         .setup(|app| {
+            // Local sync server: projects of this computer, optionally shared in the LAN
+            sync_server::start(app.handle());
+
             let quit_i = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&quit_i])?;
 
@@ -51,6 +63,7 @@ pub fn run() {
                 .icon(app.default_window_icon().unwrap().clone())
                 .on_menu_event(|app, event| match event.id.as_ref() {
                     "quit" => {
+                        sync_server::flush_blocking(app);
                         app.exit(0);
                     }
                     other => {
@@ -71,6 +84,11 @@ pub fn run() {
         .plugin(tauri_plugin_os::init())
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_store::Builder::new().build())
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while building tauri application")
+        .run(|app, event| {
+            if let tauri::RunEvent::ExitRequested { .. } = event {
+                sync_server::flush_blocking(app);
+            }
+        });
 }

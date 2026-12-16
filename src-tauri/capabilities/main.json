@@ -4,7 +4,8 @@
 	"description": "Capabilities for the main window",
 	"windows": [
 		"main",
-		"projector"
+		"projector",
+		"projector-*"
 	],
 	"permissions": [
 		"core:path:default",
@@ -15,21 +16,6 @@
 		"core:menu:default",
 		"core:tray:default",
 		"shell:allow-open",
-		{
-			"identifier": "shell:allow-execute",
-			"allow": [
-				{
-					"name": "exec-sh",
-					"cmd": "sh",
-					"args": [
-						"-c",
-						{
-							"validator": "\\S+"
-						}
-					]
-				}
-			]
-		},
 		"notification:default",
 		"os:allow-platform",
 		"os:allow-arch",
