@@ -1,7 +1,7 @@
 {
 	"$schema": "../gen/schemas/desktop-schema.json",
 	"identifier": "main",
-	"description": "Capabilities for the main window",
+	"description": "Capabilities for all platforms (desktop, Android, iOS)",
 	"windows": [
 		"main",
 		"projector",
@@ -13,8 +13,6 @@
 		"core:window:default",
 		"core:app:default",
 		"core:resources:default",
-		"core:menu:default",
-		"core:tray:default",
 		"shell:allow-open",
 		"notification:default",
 		"os:allow-platform",
@@ -25,14 +23,6 @@
 		"fs:allow-document-read",
 		"fs:allow-document-write",
 		"store:default",
-		"core:window:allow-set-fullscreen",
-		"core:webview:allow-create-webview-window",
-		"core:window:allow-set-position",
-		"core:window:allow-set-size",
-		"core:window:allow-show",
-		"core:window:allow-set-focus",
-		"core:window:allow-close",
-		"core:window:allow-destroy",
 		"dialog:default"
 	]
 }

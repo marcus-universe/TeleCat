@@ -1,0 +1,27 @@
+{
+	"$schema": "../gen/schemas/desktop-schema.json",
+	"identifier": "desktop",
+	"description": "Window, tray and projector permissions that only exist on desktop",
+	"platforms": [
+		"linux",
+		"macOS",
+		"windows"
+	],
+	"windows": [
+		"main",
+		"projector",
+		"projector-*"
+	],
+	"permissions": [
+		"core:menu:default",
+		"core:tray:default",
+		"core:window:allow-set-fullscreen",
+		"core:webview:allow-create-webview-window",
+		"core:window:allow-set-position",
+		"core:window:allow-set-size",
+		"core:window:allow-show",
+		"core:window:allow-set-focus",
+		"core:window:allow-close",
+		"core:window:allow-destroy"
+	]
+}

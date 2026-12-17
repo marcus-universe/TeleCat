@@ -53,8 +53,9 @@ function getInstanceName() {
 	const stored = localStorage.getItem(INSTANCE_NAME_KEY);
 	if (stored) return stored;
 	const short = getOrCreateInstanceId().slice(0, 4);
-	const isDesktop = "__TAURI_INTERNALS__" in window;
-	return `${isDesktop ? "TeleCat Desktop" : "Browser"} (${short})`;
+	const isApp = "__TAURI_INTERNALS__" in window;
+	const label = isMobileApp() ? "TeleCat Mobile" : isApp ? "TeleCat Desktop" : "Browser";
+	return `${label} (${short})`;
 }
 
 export const useNetworkStore = defineStore("network", {

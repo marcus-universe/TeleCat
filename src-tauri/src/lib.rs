@@ -1,9 +1,11 @@
 mod sync_server;
 
+#[cfg(windows)]
+use tauri::Manager;
+#[cfg(desktop)]
 use tauri::{
     menu::{Menu, MenuItem},
     tray::TrayIconBuilder,
-    Manager,
 };
 
 /// WebView2 has no permission prompt UI inside Tauri, so `navigator.requestMIDIAccess()`
@@ -54,23 +56,27 @@ pub fn run() {
             // Local sync server: projects of this computer, optionally shared in the LAN
             sync_server::start(app.handle());
 
-            let quit_i = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
-            let menu = Menu::with_items(app, &[&quit_i])?;
+            // Tray icon and menu exist on desktop only (Android and iOS have neither)
+            #[cfg(desktop)]
+            {
+                let quit_i = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
+                let menu = Menu::with_items(app, &[&quit_i])?;
 
-            let _tray = TrayIconBuilder::new()
-                .menu(&menu)
-                .show_menu_on_left_click(true)
-                .icon(app.default_window_icon().unwrap().clone())
-                .on_menu_event(|app, event| match event.id.as_ref() {
-                    "quit" => {
-                        sync_server::flush_blocking(app);
-                        app.exit(0);
-                    }
-                    other => {
-                        println!("menu item {} not handled", other);
-                    }
-                })
-                .build(app)?;
+                let _tray = TrayIconBuilder::new()
+                    .menu(&menu)
+                    .show_menu_on_left_click(true)
+                    .icon(app.default_window_icon().unwrap().clone())
+                    .on_menu_event(|app, event| match event.id.as_ref() {
+                        "quit" => {
+                            sync_server::flush_blocking(app);
+                            app.exit(0);
+                        }
+                        other => {
+                            println!("menu item {} not handled", other);
+                        }
+                    })
+                    .build(app)?;
+            }
 
             #[cfg(windows)]
             if let Some(main) = app.get_webview_window("main") {
