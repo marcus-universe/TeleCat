@@ -1,22 +1,28 @@
 <template>
-	<div v-if="session.synced && session.pageId" class="bookmark-menu">
+	<div
+		v-if="session.synced && session.pageId"
+		class="bookmark-fab"
+		:class="{ 'is-hidden': !visible }"
+		@focusin="focusWithin = true"
+		@focusout="focusWithin = false"
+	>
 		<button
 			type="button"
-			class="ui-btn ui-btn--ghost nav-text-btn bookmark-menu__trigger"
+			class="ui-icon-btn ui-icon-btn--lg bookmark-fab__trigger"
 			v-bind="triggerAttrs"
-			:aria-label="t('bookmarks.title')"
+			:aria-label="triggerLabel"
+			:title="triggerLabel"
 			@click="onTriggerClick"
 		>
 			<DesignIcons icon="bookmark" />
-			<span class="bookmark-menu__label">{{ t("bookmarks.title") }}</span>
-			<span v-if="pageBookmarks.length" class="bookmark-menu__count">{{ pageBookmarks.length }}</span>
+			<span v-if="pageBookmarks.length" class="bookmark-fab__count" aria-hidden="true">{{ pageBookmarks.length }}</span>
 		</button>
 
 		<div
 			:id="popoverId"
 			ref="popoverEl"
 			popover
-			class="ui-popover bookmark-menu__panel"
+			class="ui-popover bookmark-menu__panel bookmark-fab__panel"
 			:aria-labelledby="triggerId"
 			@toggle="onToggle"
 		>
@@ -82,23 +88,34 @@
 	import NamePromptDialog from "~/components/Layout/NamePromptDialog.vue";
 	import { useBookmarks } from "~/composables/project/useBookmarks";
 	import { useProjectSession } from "~/composables/project/useProjectSession";
+	import { useEdgeReveal } from "~/composables/useEdgeReveal";
 	import { usePopoverMenu } from "~/composables/usePopoverMenu";
 
 	/**
 	 * Bookmarks of the project, grouped by page (current page first):
 	 * jump, rename, delete, and remember the current scroll position.
+	 * Floating icon button at the inline-end edge, vertically centred. It fades
+	 * out while the page scrolls and comes back when the pointer moves to that edge.
 	 */
 	const { t } = useI18n();
 	const store = useStore();
 	const { state: session } = useProjectSession();
 	const bookmarks = useBookmarks();
-	const { triggerId, popoverId, popoverEl, triggerAttrs, onTriggerClick, onToggle, close } = usePopoverMenu();
+	const { triggerId, popoverId, popoverEl, isOpen, triggerAttrs, onTriggerClick, onToggle, close } = usePopoverMenu();
 
 	const canManage = computed(() => !store.isClientMode);
 	const draft = ref<Omit<Bookmark, "id" | "createdAt"> | null>(null);
 	const renameTarget = ref<Bookmark | null>(null);
 
+	const focusWithin = ref(false);
+	// Stay visible while it is in use: menu open, a dialog of it open, or keyboard focus inside
+	const { visible } = useEdgeReveal(() => isOpen.value || focusWithin.value || !!draft.value || !!renameTarget.value);
+
 	const pageBookmarks = computed(() => bookmarks.all.value.filter((b) => b.pageId === session.pageId));
+
+	const triggerLabel = computed(() => pageBookmarks.value.length
+		? `${t("bookmarks.title")} (${pageBookmarks.value.length})`
+		: t("bookmarks.title"));
 
 	const groups = computed(() => {
 		const pages = [...session.pages].sort((a, b) => Number(b.id === session.pageId) - Number(a.id === session.pageId));
@@ -133,32 +150,66 @@
 </script>
 
 <style>
-.bookmark-menu {
-	display: inline-flex;
-	align-items: center;
+.bookmark-fab {
+	position: fixed;
+	inset-block-start: calc(50% + var(--navHeight) / 2 - var(--dockHeight, 0px) / 2);
+	inset-inline-end: max(var(--space-3), env(safe-area-inset-right, 0px));
+	z-index: 97;
+	translate: 0 -50%;
+	font-family: var(--ui-font);
 }
 
-/* Narrow nav: icon + count only (the button keeps its accessible name) */
-@media (max-width: 1100px) {
-	.bookmark-menu__label {
-		display: none;
+/* Hidden: invisible and click-through, but still in the tab order; focus shows it again */
+.bookmark-fab.is-hidden {
+	opacity: 0;
+	pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.bookmark-fab {
+		transition: opacity 0.25s ease;
 	}
 }
 
-.bookmark-menu__count {
-	min-inline-size: 1.8rem;
-	padding: 0 0.5rem;
+.bookmark-fab__trigger {
+	border-color: var(--ui-border-subtle);
 	border-radius: 99rem;
-	background: color-mix(in srgb, var(--ui-accent, #6038ff) 28%, transparent);
-	font-size: var(--fs-xs);
+	background: color-mix(in oklab, var(--ui-surface) 92%, transparent);
+	box-shadow: var(--ui-shadow);
+	backdrop-filter: blur(1rem);
+}
+
+.bookmark-fab__count {
+	position: absolute;
+	inset-block-start: -0.4rem;
+	inset-inline-end: -0.4rem;
+	min-inline-size: 1.8rem;
+	padding-inline: 0.4rem;
+	border-radius: 99rem;
+	background: var(--ui-accent);
+	color: var(--ui-accent-text);
+	font-size: 1.1rem;
+	font-weight: 700;
 	font-variant-numeric: tabular-nums;
 	line-height: 1.8rem;
 	text-align: center;
+	pointer-events: none;
+}
+
+/* Opens towards the page, beside the button */
+@supports (position-area: inline-start) {
+	.ui-popover.bookmark-fab__panel {
+		/* span-all: the panel is centred on the button but may be taller than it */
+		position-area: inline-start span-all;
+		position-try-fallbacks: flip-inline, block-end span-inline-start, block-start span-inline-start;
+		margin-block-start: 0;
+		margin-inline-end: var(--space-2);
+	}
 }
 
 .bookmark-menu__panel {
 	inline-size: min(38rem, calc(100vw - var(--space-4)));
-	max-block-size: calc(100vh - var(--navHeight) - var(--space-4));
+	max-block-size: calc(100dvh - var(--navHeight) - var(--dockHeight, 0px) - var(--space-4));
 	overflow-y: auto;
 }
 

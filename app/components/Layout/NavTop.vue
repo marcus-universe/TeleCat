@@ -28,7 +28,6 @@
 			</NuxtLink>
 			<FileMenu v-if="showFileMenu" />
 			<PageMenu v-if="showEditorControls" />
-			<BookmarkMenu v-if="showEditorControls" />
 			<ProjectorMenu v-if="showEditorControls" />
 			<NuxtLink
 				v-if="showControlLink"
@@ -71,36 +70,49 @@
 			/>
 		</div>
 
-		<div v-if="showEditorControls && !isNarrow" class="nav-top__group nav-top__group--end" role="toolbar" :aria-label="t('nav.view')">
+		<div class="nav-top__group nav-top__group--end" :role="showEditorControls && !isNarrow ? 'toolbar' : undefined" :aria-label="showEditorControls && !isNarrow ? t('nav.view') : undefined">
+			<template v-if="showEditorControls && !isNarrow">
+				<UiIconButton
+					size="lg"
+					icon="preview"
+					:label="t('nav.preview')"
+					:pressed="previewState"
+					@click="store.switchPreviewState()"
+				/>
+				<UiIconButton
+					size="lg"
+					icon="settings"
+					class="settingsButton"
+					:icon-class="settingsOpen ? 'is-rotated' : ''"
+					:label="t('settings.title')"
+					:aria-expanded="settingsOpen"
+					@click="store.settings.open ? store.setSettingsClosed() : store.setSettingsOpen()"
+				/>
+			</template>
+			<LayoutLanguageDropdown v-if="isDashboard || isAbout" />
+			<!-- Collapse lives inside the bar; the floating handle below only shows while collapsed -->
 			<UiIconButton
 				size="lg"
-				icon="preview"
-				:label="t('nav.preview')"
-				:pressed="previewState"
-				@click="store.switchPreviewState()"
-			/>
-			<UiIconButton
-				size="lg"
-				icon="settings"
-				class="settingsButton"
-				:icon-class="settingsOpen ? 'is-rotated' : ''"
-				:label="t('settings.title')"
-				:aria-expanded="settingsOpen"
-				@click="store.settings.open ? store.setSettingsClosed() : store.setSettingsOpen()"
+				icon="chevron"
+				class="nav-top__collapse"
+				icon-class="is-flipped"
+				:label="t('nav.collapse')"
+				:aria-controls="navId"
+				aria-expanded="true"
+				@click="toggleNav()"
 			/>
 		</div>
-
-		<LayoutLanguageDropdown v-if="isDashboard || isAbout" class="nav-top__group--end" />
 	</nav>
-	<!-- Collapse handle: hangs below the nav, stays reachable when the nav is hidden -->
+	<!-- Expand handle: only while the nav is hidden, so nothing hangs over the content otherwise -->
 	<button
+		v-if="navCollapsed"
 		type="button"
 		class="nav-handle"
-		:aria-expanded="!navCollapsed"
+		aria-expanded="false"
 		:aria-controls="navId"
-		:aria-label="navCollapsed ? t('nav.expand') : t('nav.collapse')"
-		:title="navCollapsed ? t('nav.expand') : t('nav.collapse')"
-		@click="toggleNav()"
+		:aria-label="t('nav.expand')"
+		:title="t('nav.expand')"
+		@click="expandNav()"
 	>
 		<DesignIcons icon="chevron" />
 	</button>
@@ -161,7 +173,6 @@
 <script lang="ts" setup>
 	import { getCurrentWindow } from "@tauri-apps/api/window";
 	import { useStore } from "@/stores/store";
-	import BookmarkMenu from "~/components/Layout/BookmarkMenu.vue";
 	import FileMenu from "~/components/Layout/FileMenu.vue";
 	import PageMenu from "~/components/Layout/PageMenu.vue";
 	import ProjectorMenu from "~/components/Layout/ProjectorMenu.vue";
@@ -193,6 +204,13 @@
 		route.path.startsWith("/project") || route.path === "/control"
 	);
 	const logoTarget = computed(() => (isAbout.value ? "/" : "/about"));
+
+	/** Expanding moves focus to the collapse button, so keyboard users stay on the same control */
+	async function expandNav() {
+		toggleNav();
+		await nextTick();
+		document.querySelector<HTMLElement>(".nav-top__collapse")?.focus();
+	}
 
 	async function setWindowFullscreen(fullscreen: boolean) {
 		try {

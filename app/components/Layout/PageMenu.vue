@@ -2,22 +2,15 @@
 	<div v-if="session.synced && session.pageId" class="page-menu">
 		<button
 			type="button"
-			class="ui-btn ui-btn--ghost nav-text-btn page-menu__trigger"
+			class="ui-icon-btn ui-icon-btn--lg page-menu__trigger"
 			v-bind="triggerAttrs"
 			:aria-label="`${t('pages.page')}: ${currentName}`"
+			:title="`${t('pages.page')}: ${currentName}`"
 			@click="onTriggerClick"
 		>
 			<DesignIcons icon="pages" />
-			<span class="page-menu__current">{{ currentName }}</span>
-			<DesignIcons icon="chevron" />
+			<span v-if="session.pages.length > 1" class="page-menu__badge" aria-hidden="true">{{ currentIndex }}</span>
 		</button>
-		<UiIconButton
-			icon="plus"
-			size="lg"
-			class="page-menu__add"
-			:label="t('pages.add')"
-			@click="onAdd"
-		/>
 
 		<div
 			:id="popoverId"
@@ -27,8 +20,9 @@
 			:aria-labelledby="triggerId"
 			@toggle="onToggle"
 		>
-			<p class="ui-menu-label">
-				{{ t("pages.title") }}
+			<p class="ui-menu-label page-menu__heading">
+				<span>{{ t("pages.title") }}</span>
+				<span class="page-menu__current">{{ currentName }}</span>
 			</p>
 			<ul class="page-menu__list" role="listbox" :aria-label="t('pages.title')">
 				<li
@@ -115,6 +109,7 @@
 	const { triggerId, popoverId, popoverEl, triggerAttrs, onTriggerClick, onToggle, close } = usePopoverMenu();
 
 	const currentName = computed(() => session.pages.find((p) => p.id === session.pageId)?.name ?? "");
+	const currentIndex = computed(() => session.pages.findIndex((p) => p.id === session.pageId) + 1);
 	const renameId = ref<string | null>(null);
 	const renameInitial = ref("");
 	const deleteId = ref<string | null>(null);
@@ -184,11 +179,37 @@
 }
 
 .page-menu__trigger {
-	max-inline-size: 22rem;
+	position: relative;
+}
+
+/* Number of the current page, bottom corner of the icon */
+.page-menu__badge {
+	position: absolute;
+	inset-block-end: 0.3rem;
+	inset-inline-end: 0.2rem;
+	min-inline-size: 1.6rem;
+	padding-inline: 0.3rem;
+	border-radius: 99rem;
+	background: var(--ui-accent);
+	color: var(--ui-accent-text);
+	font-size: 1.1rem;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	line-height: 1.6rem;
+	text-align: center;
+	pointer-events: none;
+}
+
+.page-menu__heading {
+	display: flex;
+	justify-content: space-between;
+	gap: var(--space-3);
 }
 
 .page-menu__current {
+	min-inline-size: 0;
 	overflow: hidden;
+	color: var(--ui-text);
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }

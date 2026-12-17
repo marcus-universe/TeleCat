@@ -22,7 +22,8 @@
         align-items: center
         gap: var(--space-1)
 
-    .button-group button,
+    // Direct children only: the image popover's menu items live inside the group too
+    .button-group > button,
     .image-dropdown > button
         --icon-size: 1.8rem
         display: inline-grid
@@ -40,14 +41,15 @@
         cursor: pointer
 
     @media (hover: hover)
-        .button-group button:not(:disabled):hover
+        .button-group > button:not(:disabled):hover,
+        .image-dropdown > button:not(:disabled):hover
             background: var(--ui-hover)
 
-    .button-group button.is-active
+    .button-group > button.is-active
         background: var(--ui-accent-soft)
         border-color: var(--ui-accent)
 
-    .button-group button:disabled
+    .button-group > button:disabled
         opacity: 0.45
         cursor: not-allowed
 

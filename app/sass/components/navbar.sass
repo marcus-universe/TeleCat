@@ -22,6 +22,8 @@ nav.nav-top
     color: var(--ui-text)
     font-family: var(--ui-font)
     -webkit-app-region: drag
+    // The menus adapt to the bar's own width, not the viewport's
+    container: nav / inline-size
 
     a, button, select, input, [popover]
         -webkit-app-region: no-drag
@@ -36,7 +38,7 @@ nav.nav-top
         &.is-collapsed
             transition: translate 0.2s ease, visibility 0s 0.2s
 
-// Small tab hanging below the nav, centred; follows the nav height so it sits at the top when collapsed
+// Small tab at the top edge, only rendered while the nav is collapsed
 .nav-handle
     position: fixed
     inset-block-start: var(--navHeight)
@@ -57,13 +59,8 @@ nav.nav-top
     cursor: pointer
     -webkit-app-region: no-drag
 
-    // Chevron points up = collapse, down = expand
     .tc-icon
         --icon-size: 2rem
-        rotate: 180deg
-
-    &[aria-expanded="false"] .tc-icon
-        rotate: 0deg
 
     &:focus-visible
         outline: 0.3rem solid var(--ui-focus)
@@ -75,9 +72,16 @@ nav.nav-top
             color: var(--ui-text)
             background: var(--ui-hover)
 
-    @media (prefers-reduced-motion: no-preference)
-        .tc-icon
-            transition: rotate 0.2s ease
+.nav-top__collapse
+    --icon-size: 2rem
+    color: var(--ui-text-muted)
+
+// The editor toolbar starts below the expand handle instead of under it
+:root.nav-collapsed
+    .tc-editbar
+        padding-block-start: 2.6rem
+    .tc-editbar-spacer
+        block-size: 8.4rem
 
 .nav-top__group
     display: flex
@@ -87,6 +91,9 @@ nav.nav-top
 .nav-top__group
     grid-column: 1
     justify-self: start
+    // Side groups never push into the centre group
+    min-inline-size: 0
+    max-inline-size: 100%
 
 .nav-top__group--center
     grid-column: 2
@@ -133,6 +140,23 @@ nav.nav-top
     .tc-icon
         --icon-size: 1.6rem
         color: var(--ui-text-muted)
+
+// "Datei": text while there is room, a folder icon once the bar gets tight
+.file-menu__trigger .file-menu__icon
+    display: none
+
+@container nav (inline-size < 96rem)
+    .file-menu__trigger
+        min-inline-size: var(--nav-btn-size)
+        padding-inline: var(--space-1)
+        justify-content: center
+        .file-menu__label,
+        .file-menu__chevron
+            display: none
+        .file-menu__icon
+            --icon-size: var(--nav-icon-size)
+            display: block
+            color: var(--ui-text)
 
 @media (max-width: 739px)
     // Narrow: plain row, the groups share the space
@@ -242,10 +266,6 @@ nav.nav-top
     .nav-text-btn
         padding-inline: var(--space-2)
         font-size: var(--fs-md)
-
-    // "Add page" is also inside the page menu
-    .nav-top .page-menu__add
-        display: none
 
     .nav-bottom
         inset-block-end: max(var(--space-4), env(safe-area-inset-bottom, 0px))

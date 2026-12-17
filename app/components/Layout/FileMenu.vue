@@ -2,12 +2,15 @@
 	<div class="file-menu">
 		<button
 			type="button"
-			class="ui-btn ui-btn--ghost nav-text-btn"
+			class="ui-btn ui-btn--ghost nav-text-btn file-menu__trigger"
 			v-bind="triggerAttrs"
+			:aria-label="t('nav.file')"
+			:title="t('nav.file')"
 			@click="onTriggerClick"
 		>
-			{{ t("nav.file") }}
-			<DesignIcons icon="chevron" />
+			<DesignIcons icon="folder" customclass="file-menu__icon" />
+			<span class="file-menu__label">{{ t("nav.file") }}</span>
+			<DesignIcons icon="chevron" customclass="file-menu__chevron" />
 		</button>
 		<div
 			:id="popoverId"

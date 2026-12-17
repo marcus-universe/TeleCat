@@ -10,6 +10,7 @@
 			{{ statusMessage }}
 		</div>
 		<MarkdownEditor v-if="session.state.synced && session.state.pageId" :key="`${session.state.projectId}:${session.state.pageId}`" :page-id="session.state.pageId" />
+		<LayoutBookmarkFab v-if="!store.settings.open" />
 	</div>
 </template>
 
