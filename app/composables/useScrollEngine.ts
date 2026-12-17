@@ -1,5 +1,6 @@
 import type { Awareness } from "y-protocols/awareness";
-import type { ScrollAnchor } from "@/composables/project/projectDoc";
+import type * as Y from "yjs";
+import type { PlaybackState, ScrollAnchor } from "@/composables/project/projectDoc";
 import { effectScope } from "vue";
 import { pagesMap, playbackMap, setPlayback, START_ANCHOR } from "@/composables/project/projectDoc";
 import { onBeforeProjectClose, useProjectSession } from "@/composables/project/useProjectSession";
@@ -50,6 +51,8 @@ let followTarget: ScrollAnchor | null = null;
 /** Anchor of what this window currently shows (restored after layout changes) */
 let currentAnchor: ScrollAnchor | null = null;
 let contentReady = false;
+/** Last remote jump request applied on the current page (see PlaybackState.jumpSeq) */
+let seenJumpSeq = 0;
 const appliedSeq = new Map<number, number>();
 let resizeObserver: ResizeObserver | null = null;
 /** Editor element currently watched for size changes (released on page switch, else the old DOM leaks) */
@@ -413,12 +416,31 @@ function restorePosition() {
 		const driver = store.playState ? electedDriver(state.pageId) : null;
 		anchor = (others.find((w) => w.id === driver) ?? others[0]!).view.anchor;
 	}
-	anchor ??= playbackMap(doc).get(state.pageId)?.anchor ?? START_ANCHOR;
+	const stored = playbackMap(doc).get(state.pageId);
+	seenJumpSeq = stored?.jumpSeq ?? 0;
+	anchor ??= stored?.anchor ?? START_ANCHOR;
 	scrollToY(yFromAnchor(anchor));
 	currentAnchor = anchor;
 	followTarget = null;
 	publish(anchor, false);
 	ensureLoop();
+}
+
+/**
+ * A remote moved a page this window shows but does not control from its own UI
+ * (e.g. a projector): every window on the page jumps to the stored anchor.
+ */
+function onPlaybackChange(event: Y.YMapEvent<PlaybackState>) {
+	const { state } = session();
+	const doc = session().doc.value;
+	if (event.transaction.local || !doc || !state.pageId || !event.keysChanged.has(state.pageId)) return;
+	const playback = playbackMap(doc).get(state.pageId);
+	if (!playback?.jumpSeq || playback.jumpSeq === seenJumpSeq) return;
+	seenJumpSeq = playback.jumpSeq;
+	if (!contentReady) return;
+	followTarget = null;
+	scrollToY(yFromAnchor(playback.anchor));
+	currentAnchor = playback.anchor;
 }
 
 /** Leaving a page: persist where it stands; stop it when nobody else shows it */
@@ -437,7 +459,7 @@ function install() {
 	if (installed || !import.meta.client) return;
 	installed = true;
 	const store = useStore();
-	const { state, awareness: awarenessRef } = session();
+	const { state, awareness: awarenessRef, doc: docRef } = session();
 
 	window.addEventListener("scroll", onScroll, { passive: true, capture: true });
 	window.addEventListener("wheel", markUserInput, { passive: true });
@@ -472,6 +494,11 @@ function install() {
 	});
 
 	effectScope(true).run(() => {
+		watch(docRef, (doc, old) => {
+			if (old) playbackMap(old).unobserve(onPlaybackChange);
+			if (doc) playbackMap(doc).observe(onPlaybackChange);
+		}, { immediate: true });
+
 		watch(awarenessRef, (a, old) => {
 			old?.off("change", onAwarenessChange);
 			a?.on("change", onAwarenessChange);

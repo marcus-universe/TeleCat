@@ -1,16 +1,8 @@
+import type { RemoteCommand, RemoteTarget, SessionStatus } from "@/composables/project/remoteProtocol";
 import type { NetworkSession, ProjectSummary } from "@/stores/network";
 import { AuthRequiredError, getServerToken, resolveServerUrl, toWsUrl } from "@/composables/project/serverTarget";
 import { useNetworkStore } from "@/stores/network";
 import { useStore } from "@/stores/store";
-
-export type ControlCommand
-	= | "play"
-		| "stop"
-		| "scrollUp"
-		| "scrollDown"
-		| "jumpStart"
-		| "jumpEnd"
-		| "toggleDirection";
 
 type WsHandler = (data: Record<string, unknown>) => void;
 type SessionRole = "host" | "client" | "control";
@@ -27,6 +19,8 @@ let wantConnected = false;
 let wsSessionReady = false;
 let lastJoin: { role?: SessionRole, projectId?: string, pageId?: string | null } = {};
 const wsQueue: Record<string, unknown>[] = [];
+/** Last reported status; sent again after every (re)join, since the server keeps it per connection */
+let lastStatus: SessionStatus | null = null;
 const wsHandlers = new Map<string, WsHandler[]>();
 
 function currentBase(): string | null {
@@ -123,6 +117,7 @@ function openSocket() {
 			if (data.type === "session:joined") {
 				wsSessionReady = true;
 				if (Array.isArray(data.clients)) network.setConnectedClients(data.clients as NetworkSession[]);
+				if (lastStatus && lastJoin.role !== "control") socket.send(JSON.stringify({ type: "session:status", status: lastStatus }));
 				flushWsQueue();
 			}
 			if (data.type === "clients:list" && Array.isArray(data.clients)) {
@@ -254,6 +249,7 @@ export function useTelecatServer() {
 	}
 
 	function leaveSession() {
+		lastStatus = null;
 		disconnectWebSocket();
 		network.setProjectContext(null, null);
 	}
@@ -276,6 +272,13 @@ export function useTelecatServer() {
 		await navigateTo("/");
 	}
 
+	/** Routing fields for one instance, several, or every instance (of a project) */
+	function routing(target: RemoteTarget) {
+		if (target === "all") return { sendToAll: true };
+		if (Array.isArray(target)) return target.length === 1 ? { targetInstanceId: target[0] } : { targetInstanceIds: target };
+		return { targetInstanceId: target };
+	}
+
 	function sendControlStyle(
 		payload: Record<string, unknown>,
 		options?: { projectId?: string, targetInstanceId?: string }
@@ -289,21 +292,36 @@ export function useTelecatServer() {
 		});
 	}
 
+	/**
+	 * Remote command. `projectorId` addresses the page of that projector of the
+	 * target instance instead of its main window; `value` belongs to commands
+	 * like setSpeed, setRotation or gotoBookmark.
+	 */
 	function sendControlCommand(
-		command: ControlCommand,
-		options: { projectId: string, targetInstanceId: string, pageId?: string | null }
+		command: RemoteCommand,
+		options: { target: RemoteTarget, projectId?: string | null, pageId?: string | null, projectorId?: string | null, value?: string | number }
 	) {
+		if (Array.isArray(options.target) && options.target.length === 0) return;
 		sendWs({
 			type: "control:command",
 			command,
-			projectId: options.projectId,
+			value: options.value,
+			projectId: options.projectId ?? undefined,
 			pageId: options.pageId ?? undefined,
-			targetInstanceId: options.targetInstanceId
+			projectorId: options.projectorId ?? undefined,
+			...routing(options.target)
 		});
 	}
 
-	function sendControlPage(targetInstanceId: string, projectId: string, pageId: string) {
-		sendWs({ type: "control:page", targetInstanceId, projectId, pageId });
+	/** Shows a page in the main window of an instance, or on one of its projectors */
+	function sendControlPage(targetInstanceId: string, projectId: string | null, pageId: string | null, projectorId?: string | null) {
+		sendWs({ type: "control:page", targetInstanceId, projectId: projectId ?? undefined, pageId, projectorId: projectorId ?? undefined });
+	}
+
+	/** Reports this instance's live state to remotes (kept and re-sent on reconnect) */
+	function sendSessionStatus(status: SessionStatus) {
+		lastStatus = status;
+		if (ws?.readyState === WebSocket.OPEN && wsSessionReady) ws.send(JSON.stringify({ type: "session:status", status }));
 	}
 
 	function requestClientsList(projectId?: string) {
@@ -358,6 +376,7 @@ export function useTelecatServer() {
 		sendControlCommand,
 		sendControlStyle,
 		sendControlPage,
+		sendSessionStatus,
 		requestClientsList,
 		requestClientState,
 		sendClientStateResponse,

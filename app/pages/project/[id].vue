@@ -17,6 +17,7 @@
 <script lang="ts" setup>
 	import { useInputRouter } from "@/composables/controls/useInputRouter";
 	import { useProjectSession } from "@/composables/project/useProjectSession";
+	import { useRemoteHost } from "@/composables/project/useRemoteHost";
 	import { loadPersistedClientOverrides } from "@/composables/useClientStylePersistence";
 	import { useProjectorHost } from "@/composables/useProjector";
 	import { useNetworkStore } from "@/stores/network";
@@ -38,7 +39,6 @@
 		goToDashboard,
 		sendClientStateResponse
 	} = useTelecatServer();
-	const { handleControlCommand } = useScrollEngine();
 	useProjectorHost();
 	useInputRouter();
 
@@ -47,6 +47,8 @@
 	const isClientMode = computed(() => store.isClientMode);
 
 	const projectId = computed(() => route.params.id as string);
+	// Commands from remotes (remote page, Companion) and the live status they show
+	useRemoteHost(projectId);
 	const serverUrl = computed(() => (route.query.server as string | undefined) ?? network.serverUrl);
 	const role = computed(() => (route.query.role === "client" ? "client" : "host"));
 
@@ -78,20 +80,6 @@
 	function isForThisProject(data: Record<string, unknown>) {
 		return !data.projectId || data.projectId === projectId.value;
 	}
-
-	onWsMessage("control:command", async (data) => {
-		if (!isForThisProject(data) || typeof data.command !== "string") return;
-		if (typeof data.pageId === "string" && data.pageId !== session.state.pageId) {
-			session.setPage(data.pageId);
-			await nextTick();
-		}
-		handleControlCommand(data.command);
-	});
-
-	onWsMessage("control:page", (data) => {
-		if (!isForThisProject(data) || typeof data.pageId !== "string") return;
-		if (session.state.pages.some((p) => p.id === data.pageId)) session.setPage(data.pageId);
-	});
 
 	onWsMessage("control:style", (data) => {
 		if (!store.isClientMode || !isForThisProject(data)) return;

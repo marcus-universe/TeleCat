@@ -226,3 +226,71 @@ async fn presets_crud() {
     let (status, _) = http(addr, "DELETE", &format!("/api/presets/{id}"), None, t).await;
     assert_eq!(status, 404);
 }
+
+type Ws = tokio_tungstenite::WebSocketStream<tokio_tungstenite::MaybeTlsStream<tokio::net::TcpStream>>;
+
+async fn session(addr: SocketAddr, join: serde_json::Value) -> Ws {
+    let (mut ws, _) = tokio_tungstenite::connect_async(format!("ws://{addr}/ws")).await.unwrap();
+    ws.send(WsMessage::Text(join.to_string().into())).await.unwrap();
+    ws
+}
+
+/// Next message of the given type within a second, skipping others
+async fn next_of(ws: &mut Ws, kind: &str) -> Option<serde_json::Value> {
+    let deadline = tokio::time::Instant::now() + Duration::from_secs(1);
+    while let Ok(Some(Ok(frame))) = tokio::time::timeout_at(deadline, ws.next()).await {
+        let WsMessage::Text(text) = frame else { continue };
+        let value: serde_json::Value = serde_json::from_str(&text).unwrap();
+        if value["type"] == kind {
+            return Some(value);
+        }
+    }
+    None
+}
+
+async fn drain(ws: &mut Ws) {
+    while let Ok(Some(Ok(_))) = tokio::time::timeout(Duration::from_millis(150), ws.next()).await {}
+}
+
+#[tokio::test]
+async fn remote_control_targets_and_status() {
+    let (_server, addr) = start(None, "sqlite::memory:").await;
+    let join = |id: &str, role: &str| serde_json::json!({ "type": "session:join", "instanceId": id, "instanceName": id, "role": role, "projectId": "p1" });
+    let mut a = session(addr, join("a", "host")).await;
+    let mut b = session(addr, join("b", "host")).await;
+    let mut c = session(addr, join("c", "host")).await;
+    let mut remote = session(addr, serde_json::json!({ "type": "session:join", "instanceId": "r", "instanceName": "Companion", "role": "control", "client": "companion" })).await;
+    for ws in [&mut a, &mut b, &mut c, &mut remote] {
+        drain(ws).await;
+    }
+
+    // Status of an instance reaches the remote inside clients:list, not the other instances
+    a.send(WsMessage::Text(serde_json::json!({ "type": "session:status", "status": { "playing": true, "speed": 42 } }).to_string().into())).await.unwrap();
+    let list = next_of(&mut remote, "clients:list").await.expect("clients:list");
+    let entry = list["clients"].as_array().unwrap().iter().find(|c| c["instanceId"] == "a").unwrap();
+    assert_eq!(entry["status"]["speed"], 42);
+    assert!(list["clients"].as_array().unwrap().iter().all(|c| c["role"] != "control"));
+    assert!(next_of(&mut b, "clients:list").await.is_none());
+
+    // Several targets: a and b get it, c does not; routing fields are stripped
+    let cmd = serde_json::json!({ "type": "control:command", "command": "play", "targetInstanceIds": ["a", "b"] });
+    remote.send(WsMessage::Text(cmd.to_string().into())).await.unwrap();
+    let got = next_of(&mut a, "control:command").await.expect("a gets the command");
+    assert_eq!(got["command"], "play");
+    assert!(got.get("targetInstanceIds").is_none());
+    assert!(next_of(&mut b, "control:command").await.is_some());
+    assert!(next_of(&mut c, "control:command").await.is_none());
+
+    // sendToAll reaches every instance, not the remote itself
+    let cmd = serde_json::json!({ "type": "control:command", "command": "stop", "sendToAll": true });
+    remote.send(WsMessage::Text(cmd.to_string().into())).await.unwrap();
+    for ws in [&mut a, &mut b, &mut c] {
+        assert_eq!(next_of(ws, "control:command").await.expect("all get it")["command"], "stop");
+    }
+    assert!(next_of(&mut remote, "control:command").await.is_none());
+
+    // The kind of client is listed for the sessions overview
+    let (_, body) = http(addr, "GET", "/api/network/sessions", None, None).await;
+    let sessions: serde_json::Value = serde_json::from_str(&body).unwrap();
+    assert!(sessions.as_array().unwrap().iter().any(|s| s["client"] == "companion"));
+}

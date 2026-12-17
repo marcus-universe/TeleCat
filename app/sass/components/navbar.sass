@@ -273,7 +273,3 @@ nav.nav-top
 // Content can scroll clear of the floating dashboard button
 :root:has(.nav-bottom):not(:has(.nav-dock)) main
     padding-block-end: calc(var(--nav-btn-size) + var(--space-4) * 2 + env(safe-area-inset-bottom, 0px))
-@media (max-width: 739.98px)
-    // Remote control page: the dashboard button sits at the top there
-    :root:has(.is-control-page .nav-bottom) main
-        padding-block-end: 0

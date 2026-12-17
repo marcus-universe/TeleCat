@@ -1,6 +1,11 @@
 //! Session + remote-control channel (`/ws`, JSON). Same message names as the former Node server.
 //! Messages are routed by a few well-known fields and otherwise forwarded unchanged, so new
 //! fields (e.g. `pageId`, `value`) pass through without server changes.
+//!
+//! Remote control (`control:*`) goes to `targetInstanceId`, to every id in `targetInstanceIds`,
+//! or with `sendToAll` to all sessions of `projectId` (all sessions if none is given).
+//! Instances report their live state with `session:status`; remotes (role "control") receive it
+//! inside `clients:list`.
 
 use crate::rooms::Outgoing;
 use crate::store::{now_ms, Store};
@@ -27,7 +32,17 @@ pub struct SessionInfo {
     pub page_id: Option<String>,
     pub ip: String,
     pub opened_at: i64,
+    /// Kind of client, if it says so (e.g. "companion")
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub client: Option<String>,
+    /// Live state reported by the instance (`session:status`): playing, speed, pages, projectors …
+    /// Opaque to the server; remotes read it from `clients:list`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub status: Option<Value>,
 }
+
+/// Upper bound for a reported status (page and bookmark names of a project)
+const MAX_STATUS_BYTES: usize = 256 * 1024;
 
 struct Conn {
     tx: SessionTx,
@@ -104,6 +119,19 @@ impl Sessions {
         self.store.get_project(id).await.ok().flatten().map(|p| p.name)
     }
 
+    /// Status changes are frequent: only remotes get them, as a fresh `clients:list`
+    async fn broadcast_clients(&self) {
+        let sessions = self.list().await;
+        let clients: Vec<&SessionInfo> = sessions.iter().filter(|s| s.role != "control").collect();
+        let clients_msg = json!({ "type": "clients:list", "clients": clients });
+        let conns = self.conns.lock().await;
+        for conn in conns.values() {
+            if conn.info.as_ref().is_some_and(|i| i.role == "control") {
+                send(&conn.tx, &clients_msg);
+            }
+        }
+    }
+
     async fn broadcast_network(&self) {
         let sessions = self.list().await;
         let clients: Vec<&SessionInfo> = sessions.iter().filter(|s| s.role != "control").collect();
@@ -177,6 +205,8 @@ impl Sessions {
                     }
                     let Some(conn) = conns.get_mut(&conn_id) else { return };
                     let opened_at = conn.info.as_ref().map(|i| i.opened_at).unwrap_or_else(now_ms);
+                    // The status belongs to the project it was reported for
+                    let status = conn.info.as_ref().filter(|i| i.project_id == project_id).and_then(|i| i.status.clone());
                     conn.info = Some(SessionInfo {
                         connection_id: conn_id,
                         instance_name: str_field(&msg, "instanceName").unwrap_or_else(|| instance_id.clone()),
@@ -187,6 +217,8 @@ impl Sessions {
                         page_id: str_field(&msg, "pageId"),
                         ip: conn.ip.clone(),
                         opened_at,
+                        client: str_field(&msg, "client"),
+                        status,
                     });
                 }
                 if kind == "session:join" {
@@ -206,6 +238,18 @@ impl Sessions {
                 }
                 self.broadcast_network().await;
             }
+            "session:status" => {
+                let Some(status) = msg.remove("status").filter(Value::is_object) else { return };
+                if status.to_string().len() > MAX_STATUS_BYTES {
+                    return;
+                }
+                {
+                    let mut conns = self.conns.lock().await;
+                    let Some(info) = conns.get_mut(&conn_id).and_then(|c| c.info.as_mut()) else { return };
+                    info.status = Some(status);
+                }
+                self.broadcast_clients().await;
+            }
             "clients:list" => {
                 let project_id = str_field(&msg, "projectId");
                 let clients: Vec<SessionInfo> = self
@@ -219,11 +263,24 @@ impl Sessions {
             // Remote control and style overrides: to one instance, or to all sessions of a project
             "control:command" | "control:style" | "control:switchProject" | "control:page" => {
                 let target = msg.remove("targetInstanceId").and_then(|v| v.as_str().map(str::to_string));
+                let targets: Vec<String> = msg
+                    .remove("targetInstanceIds")
+                    .and_then(|v| v.as_array().map(|a| a.iter().filter_map(|t| t.as_str().map(str::to_string)).collect()))
+                    .unwrap_or_default();
                 let send_to_all = msg.remove("sendToAll").and_then(|v| v.as_bool()).unwrap_or(false);
                 let out = Value::Object(msg.clone());
                 match target {
-                    Some(target) if !send_to_all => {
+                    _ if send_to_all => {
+                        let project = str_field(&msg, "projectId");
+                        self.send_to_project(project.as_deref(), conn_id, &out).await;
+                    }
+                    Some(target) => {
                         self.send_to_instance(&target, &out).await;
+                    }
+                    None if !targets.is_empty() => {
+                        for target in &targets {
+                            self.send_to_instance(target, &out).await;
+                        }
                     }
                     _ => {
                         let project = str_field(&msg, "projectId");

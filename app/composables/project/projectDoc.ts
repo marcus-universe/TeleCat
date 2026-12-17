@@ -57,6 +57,8 @@ export interface PlaybackState {
 	/** Awareness client id of the window that drives the scrolling */
 	driver: number | null
 	updatedAt: number
+	/** Changes when a remote asks every window on the page to jump to `anchor` */
+	jumpSeq?: number
 }
 
 export const START_ANCHOR: ScrollAnchor = { block: 0, offset: -1 };

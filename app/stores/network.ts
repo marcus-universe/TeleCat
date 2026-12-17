@@ -1,3 +1,4 @@
+import type { SessionStatus } from "@/composables/project/remoteProtocol";
 import { acceptHMRUpdate, defineStore } from "pinia";
 
 /** Live session as reported by the sync server (`/ws`, `/api/network/sessions`) */
@@ -13,6 +14,10 @@ export interface NetworkSession {
 	pageId: string | null
 	ip: string
 	openedAt: number
+	/** Kind of client, if it says so (e.g. "companion") */
+	client?: string
+	/** Live state the instance reports (see remoteProtocol.ts) */
+	status?: SessionStatus
 }
 
 export type ClientSession = NetworkSession;
