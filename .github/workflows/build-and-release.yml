@@ -23,6 +23,9 @@ concurrency:
 
 env:
   NODE_VERSION: "23"
+  # The project's Tauri CLI (2.8) cannot build iOS without a signing identity; "--no-sign"
+  # exists since 2.11. Only the iOS job uses this newer CLI.
+  TAURI_IOS_CLI: "@tauri-apps/cli@2.13.1"
 
 jobs:
   # ---- Windows, macOS, Linux ----
@@ -200,7 +203,7 @@ jobs:
           cache: pnpm
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: aarch64-apple-ios,aarch64-apple-ios-sim,x86_64-apple-ios
+          targets: aarch64-apple-ios
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
@@ -212,7 +215,7 @@ jobs:
       - name: Generate the iOS project
         run: |
           node scripts/prebuild.js
-          pnpm tauri ios init --ci
+          pnpm dlx "$TAURI_IOS_CLI" ios init --ci
           node scripts/mobile-patch.mjs ios
 
       - name: Build
@@ -220,13 +223,13 @@ jobs:
           if [ -n "$APPLE_API_KEY_BASE64" ]; then
             export APPLE_API_KEY_PATH="$RUNNER_TEMP/AuthKey_${APPLE_API_KEY}.p8"
             echo "$APPLE_API_KEY_BASE64" | base64 --decode > "$APPLE_API_KEY_PATH"
-            pnpm tauri ios build --ci --export-method "$IOS_EXPORT_METHOD"
+            pnpm dlx "$TAURI_IOS_CLI" ios build --ci --export-method "$IOS_EXPORT_METHOD"
             rm -f "$APPLE_API_KEY_PATH"
             echo "IPA_SUFFIX=" >> "$GITHUB_ENV"
           else
             echo "::warning::No Apple signing secrets: the .ipa is unsigned."
             unset APPLE_DEVELOPMENT_TEAM APPLE_API_ISSUER APPLE_API_KEY
-            pnpm tauri ios build --ci --no-sign
+            pnpm dlx "$TAURI_IOS_CLI" ios build --ci --no-sign
             echo "IPA_SUFFIX=_unsigned" >> "$GITHUB_ENV"
           fi
 
