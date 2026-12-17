@@ -14,7 +14,7 @@
 					<select
 						id="server-select"
 						v-model="selectedServerUrl"
-						class="server-select"
+						class="ui-select server-select"
 						@change="onServerSelectionChange"
 					>
 						<option value="">
@@ -32,14 +32,15 @@
 						id="server-custom-url"
 						v-model="customServerUrl"
 						type="url"
-						class="server-custom-url"
+						class="ui-input server-custom-url"
+						:aria-label="t('dashboard.customServerUrl')"
 						:placeholder="customServerUrlPlaceholder"
 						@keydown.enter.prevent="applyCustomServerUrl"
 					>
 					<button
 						v-if="selectedServerUrl === CUSTOM_SERVER_OPTION"
 						type="button"
-						class="btn-secondary btn-compact"
+						class="ui-btn ui-btn--small"
 						:disabled="validatingCustomUrl"
 						@click="applyCustomServerUrl"
 					>
@@ -50,33 +51,75 @@
 						id="server-scan-port"
 						v-model.number="scanPort"
 						type="number"
-						class="server-scan-port"
+						class="ui-input server-scan-port"
 						min="1"
 						max="65535"
 						@change="onScanPortChange"
 					>
-					<button
-						type="button"
-						class="btn-icon"
+					<UiIconButton
+						icon="refresh"
+						variant="solid"
 						:class="{ spinning: scanning }"
-						:title="t('dashboard.scanServers')"
+						:label="t('dashboard.scanServers')"
 						:disabled="scanning"
 						@click="onScanServers"
-					>
-						<DesignIcons icon="refresh" customclass="refresh" />
-					</button>
-					<span class="connection-badge" :class="{ online: network.connected }">
+					/>
+					<span class="ui-badge" :class="network.connected ? 'ui-badge--success' : 'ui-badge--danger'" role="status">
 						{{ network.connected ? t("dashboard.connected") : t("dashboard.disconnected") }}
 					</span>
 				</div>
 				<div class="dashboard-actions">
-					<button type="button" class="btn-primary" @click="onNewProject">
+					<button type="button" class="ui-btn ui-btn--primary" @click="onNewProject">
+						<DesignIcons icon="plus" />
 						{{ t("dashboard.newProject") }}
 					</button>
-					<button type="button" class="btn-secondary" @click="refreshAll">
+					<button type="button" class="ui-btn" @click="refreshAll">
 						{{ t("dashboard.refresh") }}
 					</button>
 				</div>
+			</div>
+		</section>
+
+		<section class="dashboard-section">
+			<h2>{{ t("dashboard.localProjects") }}</h2>
+			<div v-if="localProjects.length === 0" class="dashboard-empty">
+				{{ t("dashboard.noLocalProjects") }}
+			</div>
+			<div v-else class="project-grid">
+				<article
+					v-for="project in localProjects"
+					:key="project.id"
+					class="project-card"
+				>
+					<h3>
+						<button type="button" class="project-open" @click="onOpenLocalProject(project.id)">
+							{{ project.name }}
+						</button>
+					</h3>
+					<div class="project-card-actions">
+						<UiIconButton
+							icon="rename"
+							size="sm"
+							:label="`${t('dashboard.renameProject')}: ${project.name}`"
+							@click="onRenameProject(project.id, project.name, true)"
+						/>
+						<UiIconButton
+							icon="trash"
+							size="sm"
+							variant="danger"
+							:label="`${t('dashboard.deleteProject')}: ${project.name}`"
+							@click="onDeleteProject(project.id, project.name, true)"
+						/>
+					</div>
+					<p class="project-meta">
+						{{ t("dashboard.updated") }}: {{ formatDate(project.updated_at) }}
+					</p>
+					<div class="project-badges">
+						<span class="ui-badge">
+							{{ t("dashboard.localBadge") }}
+						</span>
+					</div>
+				</article>
 			</div>
 		</section>
 
@@ -93,35 +136,35 @@
 					v-for="project in network.projects"
 					:key="project.id"
 					class="project-card"
-					@click="onOpenProject(project.id)"
 				>
+					<h3>
+						<button type="button" class="project-open" @click="onOpenProject(project.id)">
+							{{ project.name }}
+						</button>
+					</h3>
 					<div class="project-card-actions">
-						<button
-							type="button"
-							class="project-rename"
-							:title="t('dashboard.renameProject')"
-							@click.stop="onRenameProject(project.id, project.name)"
-						>
-							<DesignIcons icon="rename" customclass="rename" />
-						</button>
-						<button
-							type="button"
-							class="project-delete"
-							:title="t('dashboard.deleteProject')"
-							@click.stop="onDeleteProject(project.id, project.name)"
-						>
-							<DesignIcons icon="trash" customclass="trash" />
-						</button>
+						<UiIconButton
+							icon="rename"
+							size="sm"
+							:label="`${t('dashboard.renameProject')}: ${project.name}`"
+							@click="onRenameProject(project.id, project.name)"
+						/>
+						<UiIconButton
+							icon="trash"
+							size="sm"
+							variant="danger"
+							:label="`${t('dashboard.deleteProject')}: ${project.name}`"
+							@click="onDeleteProject(project.id, project.name)"
+						/>
 					</div>
-					<h3>{{ project.name }}</h3>
 					<p class="project-meta">
 						{{ t("dashboard.updated") }}: {{ formatDate(project.updated_at) }}
 					</p>
 					<div class="project-badges">
-						<span v-if="project.session_count > 0" class="badge badge-active">
+						<span v-if="project.session_count > 0" class="ui-badge ui-badge--success">
 							{{ project.session_count }} {{ t("dashboard.sessions") }}
 						</span>
-						<span v-if="hasHost(project.id)" class="badge badge-host">
+						<span v-if="hasHost(project.id)" class="ui-badge ui-badge--accent">
 							{{ t("dashboard.hostActive") }}
 						</span>
 					</div>
@@ -151,34 +194,30 @@
 						<td>{{ session.instance_name }}</td>
 						<td>{{ session.ip_address || "—" }}</td>
 						<td>
-							<span class="badge" :class="session.role === 'host' ? 'badge-host' : 'badge-client'">
+							<span class="ui-badge" :class="{ 'ui-badge--accent': session.role === 'host' }">
 								{{ session.role === "host" ? t("dashboard.host") : t("dashboard.client") }}
 							</span>
 						</td>
 						<td>{{ formatDate(session.opened_at) }}</td>
 						<td>
-							<button
-								type="button"
-								class="session-kick"
-								:title="t('dashboard.kickSession')"
+							<UiIconButton
+								icon="kick"
+								size="sm"
+								variant="danger"
+								:label="`${t('dashboard.kickSession')}: ${session.instance_name}`"
 								@click="onKickSession(session.id, session.instance_name)"
-							>
-								<DesignIcons icon="kick" customclass="kick" />
-							</button>
+							/>
 						</td>
 					</tr>
 				</tbody>
 			</table>
 		</section>
 
-		<ConfirmDialog
+		<NewProjectDialog
 			:show="showNewDialog"
-			:title="t('dashboard.newProjectTitle')"
-			:message="t('dashboard.newProjectMessage')"
-			:confirm-text="t('dashboard.remote')"
-			:cancel-text="t('dashboard.local')"
-			@confirm="createRemoteProject"
-			@cancel="createLocalProject"
+			@local="createLocalProject"
+			@remote="createRemoteProject"
+			@cancel="showNewDialog = false"
 		/>
 
 		<ProjectRoleDialog
@@ -195,9 +234,31 @@
 			:title="t('dashboard.deleteProjectTitle')"
 			:message="deleteMessage"
 			:confirm-text="t('dashboard.deleteConfirm')"
-			:cancel-text="t('fileMenu.cancel')"
+			:cancel-text="t('common.cancel')"
+			destructive
 			@confirm="confirmDelete"
 			@cancel="showDeleteDialog = false"
+		/>
+
+		<ConfirmDialog
+			:show="showKickDialog"
+			:title="t('dashboard.kickSession')"
+			:message="kickMessage"
+			:confirm-text="t('dashboard.kickSession')"
+			:cancel-text="t('common.cancel')"
+			destructive
+			@confirm="confirmKick"
+			@cancel="showKickDialog = false"
+		/>
+
+		<ConfirmDialog
+			:show="!!errorMessage"
+			:title="t('common.error')"
+			:message="errorMessage"
+			:confirm-text="t('common.ok')"
+			:cancel-text="t('common.close')"
+			@confirm="errorMessage = ''"
+			@cancel="errorMessage = ''"
 		/>
 
 		<NamePromptDialog
@@ -207,7 +268,7 @@
 			:placeholder="t('dashboard.enterProjectName')"
 			:initial-value="nameDialogInitial"
 			:confirm-text="t('dashboard.confirm')"
-			:cancel-text="t('fileMenu.cancel')"
+			:cancel-text="t('common.cancel')"
 			@confirm="onNameConfirmed"
 			@cancel="showNameDialog = false"
 		/>
@@ -215,11 +276,13 @@
 </template>
 
 <script lang="ts" setup>
-	import ConfirmDialog from "~/components/Layout/ConfirmDialog.vue";
-	import NamePromptDialog from "~/components/Layout/NamePromptDialog.vue";
-	import ProjectRoleDialog from "~/components/Layout/ProjectRoleDialog.vue";
 	import { useNetworkStore } from "@/stores/network";
 	import { getDefaultProjectData, useStore } from "@/stores/store";
+	import ConfirmDialog from "~/components/Layout/ConfirmDialog.vue";
+	import NamePromptDialog from "~/components/Layout/NamePromptDialog.vue";
+	import NewProjectDialog from "~/components/Layout/NewProjectDialog.vue";
+	import ProjectRoleDialog from "~/components/Layout/ProjectRoleDialog.vue";
+	import { useLocalProjects } from "~/composables/useLocalProjects";
 	import { CUSTOM_SERVER_OPTION } from "~/composables/useServerDiscovery";
 
 	definePageMeta({ layout: "home" });
@@ -249,6 +312,14 @@
 		selectServer
 	} = useServerDiscovery();
 
+	const {
+		localProjects,
+		fetchLocalProjects,
+		createLocalProject: createStoredLocalProject,
+		renameLocalProject,
+		deleteLocalProject
+	} = useLocalProjects();
+
 	const customServerUrlPlaceholder = computed(() =>
 		t("dashboard.customServerUrlPlaceholder", { port: scanPort.value })
 	);
@@ -261,12 +332,17 @@
 	const nameDialogTitle = ref("");
 	const nameDialogMessage = ref("");
 	const nameDialogInitial = ref("");
-	const nameDialogMode = ref<"create" | "rename">("create");
+	const nameDialogMode = ref<"create" | "createLocal" | "rename">("create");
+	const pendingIsLocal = ref(false);
 	const roleDialogHostTaken = ref(false);
 	const pendingProjectId = ref<string | null>(null);
 	const pendingDeleteId = ref<string | null>(null);
 	const pendingRenameId = ref<string | null>(null);
 	const deleteMessage = ref("");
+	const showKickDialog = ref(false);
+	const kickMessage = ref("");
+	const pendingKickId = ref<string | null>(null);
+	const errorMessage = ref("");
 	const selectedServerUrl = ref("");
 	const customServerUrl = ref("");
 	const validatingCustomUrl = ref(false);
@@ -279,7 +355,7 @@
 			return;
 		}
 
-		if (discoveredServers.value.some(server => server.url === current)) {
+		if (discoveredServers.value.some((server) => server.url === current)) {
 			selectedServerUrl.value = current;
 			return;
 		}
@@ -309,11 +385,11 @@
 		try {
 			const server = await validateServerUrl(candidate);
 			if (!server) {
-				alert(t("dashboard.customServerUrlInvalid"));
+				errorMessage.value = t("dashboard.customServerUrlInvalid");
 				return;
 			}
 
-			if (!discoveredServers.value.some(entry => entry.url === server.url)) {
+			if (!discoveredServers.value.some((entry) => entry.url === server.url)) {
 				discoveredServers.value = [...discoveredServers.value, server].sort((a, b) => a.label.localeCompare(b.label));
 			}
 
@@ -335,11 +411,20 @@
 	}
 
 	function hasHost(projectId: string) {
-		return network.networkSessions.some(s => s.project_id === projectId && s.role === "host");
+		return network.networkSessions.some((s) => s.project_id === projectId && s.role === "host");
 	}
 
-	async function onKickSession(sessionId: string, instanceName: string) {
-		if (!confirm(t("dashboard.kickSessionMessage", { name: instanceName }))) return;
+	function onKickSession(sessionId: string, instanceName: string) {
+		pendingKickId.value = sessionId;
+		kickMessage.value = t("dashboard.kickSessionMessage", { name: instanceName });
+		showKickDialog.value = true;
+	}
+
+	async function confirmKick() {
+		showKickDialog.value = false;
+		const sessionId = pendingKickId.value;
+		pendingKickId.value = null;
+		if (!sessionId) return;
 		try {
 			await kickSession(sessionId);
 		} catch (e) {
@@ -382,12 +467,19 @@
 		showNameDialog.value = true;
 	}
 
-	async function createLocalProject() {
+	function createLocalProject() {
 		showNewDialog.value = false;
+		nameDialogMode.value = "createLocal";
+		nameDialogTitle.value = t("dashboard.newLocalProjectTitle");
+		nameDialogMessage.value = t("dashboard.enterProjectNameHint");
+		nameDialogInitial.value = "";
+		showNameDialog.value = true;
+	}
+
+	async function onOpenLocalProject(id: string) {
 		network.setConnectionMode("local");
-		store.applyDefaultProjectData();
 		store.setClientMode(false);
-		await router.push("/project/local?role=host&mode=local");
+		await router.push(`/project/${id}?role=host&mode=local`);
 	}
 
 	function onOpenProject(id: string) {
@@ -410,8 +502,9 @@
 		}
 	}
 
-	function onRenameProject(id: string, name: string) {
+	function onRenameProject(id: string, name: string, isLocal = false) {
 		pendingRenameId.value = id;
+		pendingIsLocal.value = isLocal;
 		nameDialogMode.value = "rename";
 		nameDialogTitle.value = t("dashboard.renameProjectTitle");
 		nameDialogMessage.value = t("dashboard.renameProjectMessage");
@@ -421,6 +514,15 @@
 
 	async function onNameConfirmed(name: string) {
 		showNameDialog.value = false;
+		if (nameDialogMode.value === "createLocal") {
+			try {
+				const project = await createStoredLocalProject(name, getDefaultProjectData());
+				await onOpenLocalProject(project.id);
+			} catch (e) {
+				console.error("Create local project failed:", e);
+			}
+			return;
+		}
 		if (nameDialogMode.value === "create") {
 			try {
 				const project = await createProject(name, getDefaultProjectData());
@@ -437,14 +539,16 @@
 		pendingRenameId.value = null;
 		if (!id) return;
 		try {
-			await renameProject(id, name);
+			if (pendingIsLocal.value) await renameLocalProject(id, name);
+			else await renameProject(id, name);
 		} catch (e) {
 			console.error("Rename project failed:", e);
 		}
 	}
 
-	function onDeleteProject(id: string, name: string) {
+	function onDeleteProject(id: string, name: string, isLocal = false) {
 		pendingDeleteId.value = id;
+		pendingIsLocal.value = isLocal;
 		deleteMessage.value = t("dashboard.deleteProjectMessage", { name });
 		showDeleteDialog.value = true;
 	}
@@ -455,6 +559,10 @@
 		pendingDeleteId.value = null;
 		if (!id) return;
 		try {
+			if (pendingIsLocal.value) {
+				await deleteLocalProject(id);
+				return;
+			}
 			await deleteProject(id);
 			await fetchNetworkSessions();
 		} catch (e) {
@@ -463,6 +571,7 @@
 	}
 
 	onMounted(async () => {
+		fetchLocalProjects().catch((e) => console.error("Loading local projects failed:", e));
 		initServerUrl();
 		syncServerSelectionFromStore();
 		network.setConnectionMode("remote");

@@ -1,26 +1,21 @@
-:root
-    --navHeight: calc(var(--navIconSize) + var(--navPadding) * 2 + 1rem)
+// Dashboard + remote control page. Only UI tokens (--ui-*, --space-*, --fs-*)
+// are used here; the prompter colours never leak into these screens.
 
 .dashboard:not(svg),
 .control-page
-    max-width: 1100px
-    margin: 0 auto
-    padding: var(--navHeight) 2rem 2rem
-    color: var(--text_color)
-    font-size: 1.6rem
+    max-inline-size: 110rem
+    margin-inline: auto
+    padding: calc(var(--navHeight) + var(--space-4)) var(--space-5) var(--space-6)
+    color: var(--ui-text)
+    font-family: var(--ui-font)
+    font-size: var(--fs-md)
     overflow: visible
 
 .control-page
-    max-width: 700px
-    --color_p: #eeeeee
-    --text_color: #eeeeee
-
-.is-control-page
-    --color_p: #eeeeee
-    --text_color: #eeeeee
+    max-inline-size: 72rem
 
 .control-settings-section
-    margin-top: 0
+    margin-block-start: 0
     padding: 0
     border: none
     background: transparent
@@ -28,439 +23,276 @@
 .dashboard-header,
 .control-header
     h1
-        margin: 0 0 0.5rem
-        font-size: 3.2rem
+        margin: 0 0 var(--space-1)
+        font-size: var(--fs-xxl)
         font-weight: 700
-        color: var(--text_color)
+        line-height: 1.2
 
     p,
     .dashboard-subtitle
-        margin: 0 0 2rem
-        font-size: 1.6rem
-        opacity: 0.75
+        margin: 0 0 var(--space-5)
+        color: var(--ui-text-muted)
 
 .dashboard-section,
 .control-section
-    margin-bottom: 2.5rem
+    margin-block-end: var(--space-6)
     overflow: visible
 
     h2
-        margin: 0 0 1rem
-        font-size: 2.2rem
+        margin: 0 0 var(--space-3)
+        font-size: var(--fs-xl)
         font-weight: 600
 
 .dashboard-toolbar
     display: flex
     flex-wrap: wrap
-    gap: 1rem
+    gap: var(--space-3)
     justify-content: space-between
-    align-items: flex-start
-    overflow: visible
+    align-items: center
+    padding: var(--space-4)
+    border: 0.1rem solid var(--ui-border-subtle)
+    border-radius: var(--radius-l)
+    background: var(--ui-surface)
 
 .server-config
     display: flex
     flex-wrap: wrap
-    gap: 0.75rem
+    gap: var(--space-2)
     align-items: center
-    overflow: visible
-    position: relative
-    z-index: 5
 
     label
-        font-size: 1.4rem
-        opacity: 0.85
-        color: #eeeeee
-
-    input,
-    select
-        padding: 0.75rem 1rem
-        border-radius: 6px
-        border: 1px solid rgba(255, 255, 255, 0.25)
-        background: rgb(0, 0, 0)
-        color: #eeeeee
-        font-size: 1.4rem
-        min-width: 280px
-        appearance: auto
+        font-size: var(--fs-sm)
+        color: var(--ui-text-muted)
 
     .server-select
-        min-width: 320px
-        cursor: pointer
-
-        option
-            background: rgb(0, 0, 0)
-            color: #eeeeee
+        min-inline-size: min(32rem, 100%)
 
     .server-custom-url
-        min-width: 280px
+        min-inline-size: min(28rem, 100%)
 
     .server-scan-port
-        width: 9rem
-        min-width: 9rem
+        inline-size: 9rem
 
-    .btn-compact
-        padding: 0.75rem 1rem
-        font-size: 1.3rem
-        white-space: nowrap
+.spinning .tc-icon
+    @media (prefers-reduced-motion: no-preference)
+        animation: tc-spin 1s linear infinite
 
-    .btn-icon
-        appearance: none
-        padding: 0.5rem
-        border-radius: 6px
-        border: 1px solid rgba(255, 255, 255, 0.15)
-        background: rgba(255, 255, 255, 0.08)
-        cursor: pointer
-        display: flex
-        align-items: center
-        justify-content: center
-
-        svg
-            width: 1.6rem
-            height: 1.6rem
-            fill: var(--text_color)
-
-        &.spinning svg
-            animation: spin 1s linear infinite
-
-@keyframes spin
-    from
-        transform: rotate(0deg)
+@keyframes tc-spin
     to
         transform: rotate(360deg)
 
-.connection-badge
-    padding: 0.4rem 1rem
-    border-radius: 999px
-    font-size: 1.2rem
-    font-weight: 600
-    background: rgba(255, 80, 80, 0.2)
-    color: #ff8888
-
-    &.online
-        background: rgba(80, 200, 120, 0.2)
-        color: #6fcf97
-
 .dashboard-actions
     display: flex
-    gap: 0.75rem
-
-.btn-primary,
-.btn-secondary
-    appearance: none
-    padding: 0.75rem 1.5rem
-    border-radius: 6px
-    border: none
-    cursor: pointer
-    font-size: 1.4rem
-    font-weight: 600
-    font-family: inherit
-    transition: background 0.2s ease, transform 0.2s ease
-
-.btn-primary
-    background-color: var(--color_p)
-    color: rgb(var(--color_bg))
-
-    &:hover
-        filter: brightness(1.15)
-        transform: scale(1.02)
-
-.btn-secondary
-    background: rgba(255, 255, 255, 0.12)
-    color: var(--text_color)
-    border: 1px solid rgba(255, 255, 255, 0.15)
-
-    &:hover
-        background: rgba(255, 255, 255, 0.2)
+    flex-wrap: wrap
+    gap: var(--space-2)
 
 .project-grid
     display: grid
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr))
-    gap: 1rem
+    grid-template-columns: repeat(auto-fill, minmax(min(28rem, 100%), 1fr))
+    gap: var(--space-3)
 
+// The whole card is clickable via the title button's ::after overlay, so the
+// card has a real, focusable, named control (instead of <article @click>).
 .project-card
     position: relative
-    padding: 1.5rem
-    border-radius: 10px
-    background: rgba(255, 255, 255, 0.05)
-    border: 1px solid rgba(255, 255, 255, 0.1)
-    cursor: pointer
-    transition: border-color 0.2s, transform 0.2s
+    display: grid
+    grid-template-columns: 1fr auto
+    grid-template-areas: "title actions" "meta meta" "badges badges"
+    align-items: start
+    gap: var(--space-1) var(--space-2)
+    padding: var(--space-4)
+    border: 0.1rem solid var(--ui-border-subtle)
+    border-radius: var(--radius-l)
+    background: var(--ui-surface)
 
-    &:hover
-        border-color: var(--color_p)
-        transform: translateY(-2px)
-
-    .project-card-actions
-        position: absolute
-        top: 0.75rem
-        right: 0.75rem
-        display: flex
-        gap: 0.4rem
-
-    .project-rename,
-    .project-delete
-        appearance: none
-        border: none
-        border-radius: 6px
-        padding: 0.4rem
-        cursor: pointer
-        display: flex
-        align-items: center
-        justify-content: center
-        opacity: 0.85
-        transition: opacity 0.2s, background 0.2s
-
-        svg
-            width: 1.4rem
-            height: 1.4rem
-            fill: #ffffff
-
-    .project-rename
-        background: rgba(96, 56, 255, 0.45)
-
+    @media (hover: hover)
         &:hover
-            opacity: 1
-            background: rgba(96, 56, 255, 0.65)
+            border-color: var(--ui-accent)
 
-    .project-delete
-        background: rgba(255, 60, 60, 0.45)
-
-        &:hover
-            opacity: 1
-            background: rgba(255, 40, 40, 0.65)
+    &:has(.project-open:focus-visible)
+        outline: 0.2rem solid var(--ui-focus)
+        outline-offset: 0.2rem
 
     h3
-        margin: 0 0 0.5rem
-        font-size: 1.8rem
+        grid-area: title
+        margin: 0
+        font-size: var(--fs-lg)
+        line-height: 1.3
+        overflow-wrap: anywhere
+
+    .project-open
+        all: unset
+        cursor: pointer
+
+        &::after
+            content: ""
+            position: absolute
+            inset: 0
+            border-radius: inherit
+
+        &:focus-visible
+            outline: none
+
+    .project-card-actions
+        grid-area: actions
+        position: relative
+        z-index: 1
+        display: flex
+        gap: var(--space-1)
 
 .project-meta
-    margin: 0 0 0.75rem
-    font-size: 1.3rem
-    opacity: 0.65
+    grid-area: meta
+    margin: 0
+    font-size: var(--fs-sm)
+    color: var(--ui-text-muted)
 
 .project-badges
+    grid-area: badges
     display: flex
     flex-wrap: wrap
-    gap: 0.5rem
+    gap: var(--space-1)
 
-.badge
-    display: inline-block
-    padding: 0.3rem 0.75rem
-    border-radius: 999px
-    font-size: 1.2rem
-    font-weight: 500
-    background: rgba(255, 255, 255, 0.1)
-
-.badge-host
-    background: rgba(96, 56, 255, 0.3)
-    color: #b8a4ff
-
-.badge-client
-    background: rgba(56, 200, 255, 0.2)
-    color: #7dd3fc
-
-.badge-active
-    background: rgba(80, 200, 120, 0.2)
-    color: #6fcf97
+    &:empty
+        display: none
 
 .dashboard-empty,
 .control-empty
-    padding: 2rem
+    padding: var(--space-5)
     text-align: center
-    font-size: 1.5rem
-    opacity: 0.7
-    border-radius: 8px
-    background: rgba(255, 255, 255, 0.03)
+    color: var(--ui-text-muted)
+    border: 0.1rem dashed var(--ui-border-subtle)
+    border-radius: var(--radius-m)
 
 .sessions-table
-    width: 100%
+    inline-size: 100%
     border-collapse: collapse
-    font-size: 1.4rem
+    font-size: var(--fs-sm)
 
     th,
     td
-        padding: 1rem 1.25rem
-        text-align: left
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08)
+        padding: var(--space-2) var(--space-3)
+        text-align: start
+        border-block-end: 0.1rem solid var(--ui-border-subtle)
 
     th
-        font-size: 1.3rem
-        opacity: 0.75
+        color: var(--ui-text-muted)
         font-weight: 600
 
-    .session-kick
-        appearance: none
-        border: none
-        background: rgba(255, 80, 80, 0.35)
-        border-radius: 6px
-        padding: 0.35rem
-        cursor: pointer
-        display: inline-flex
-        align-items: center
-        justify-content: center
-        transition: background 0.2s
-
-        &:hover
-            background: rgba(255, 60, 60, 0.55)
-
-        svg
-            width: 1.4rem
-            height: 1.4rem
-            fill: #ffffff
+// ---------- Remote control page ----------
 
 .control-section
     display: flex
     flex-wrap: wrap
-    gap: 0.75rem
+    gap: var(--space-2)
     align-items: center
-    margin-bottom: 1.5rem
 
-    label
-        font-size: 1.4rem
-        opacity: 0.85
-        width: 100%
+    > label
+        inline-size: 100%
+        font-size: var(--fs-sm)
+        color: var(--ui-text-muted)
 
-    select
+    > select
         flex: 1
-        min-width: 200px
-        padding: 0.75rem 1rem
-        border-radius: 6px
-        border: 1px solid rgba(255, 255, 255, 0.2)
-        background: rgba(0, 0, 0, 0.3)
-        color: inherit
-        font-size: 1.4rem
-        font-family: inherit
+        min-inline-size: 20rem
 
 .control-buttons
-    display: flex
-    flex-direction: column
-    gap: 1rem
+    display: grid
+    gap: var(--space-3)
+    margin-block-end: var(--space-6)
 
 .control-row
-    display: flex
-    gap: 0.75rem
-    flex-wrap: wrap
+    display: grid
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr))
+    gap: var(--space-3)
 
 .control-btn
-    flex: 1
-    min-width: 140px
-    padding: 1.25rem
-    border-radius: 10px
-    border: 1px solid rgba(255, 255, 255, 0.15)
-    background: rgba(255, 255, 255, 0.05)
-    color: inherit
-    cursor: pointer
+    --icon-size: 2.4rem
     display: flex
     flex-direction: column
     align-items: center
-    gap: 0.5rem
-    font-size: 1.4rem
-    font-family: inherit
-    transition: background 0.2s, border-color 0.2s
+    justify-content: center
+    gap: var(--space-1)
+    min-block-size: 7.2rem
+    padding: var(--space-3)
+    border: 0.1rem solid var(--ui-border)
+    border-radius: var(--radius-l)
+    background: var(--ui-surface)
+    color: var(--ui-text)
+    font: inherit
+    font-size: var(--fs-sm)
+    font-weight: 600
+    cursor: pointer
 
-    &:hover
-        background: rgba(96, 56, 255, 0.15)
-        border-color: var(--color_p)
+    @media (hover: hover)
+        &:hover
+            background: var(--ui-hover)
+            border-color: var(--ui-accent)
 
-    &.play
-        border-color: rgba(80, 200, 120, 0.4)
+    &:active
+        background: var(--ui-active)
 
-    &.stop
-        border-color: rgba(255, 80, 80, 0.4)
+    &.play .tc-icon
+        color: var(--ui-success)
 
-    svg
-        width: 2rem
-        height: 2rem
-        fill: #ffffff
-
-.client-tabs-section
-    margin-bottom: 1.5rem
+    &.stop .tc-icon
+        color: var(--ui-danger)
 
 .client-tabs-row
     display: flex
-    align-items: stretch
-    gap: 0.75rem
+    align-items: center
+    gap: var(--space-2)
 
 .client-tabs-scroll
     flex: 1
     display: flex
-    gap: 0.5rem
+    gap: var(--space-2)
     overflow-x: auto
-    flex-wrap: nowrap
-    padding-bottom: 0.25rem
+    padding-block: var(--space-1)
     scrollbar-width: thin
 
 .client-tab
-    appearance: none
     flex: 0 0 auto
-    min-width: 140px
-    max-width: 220px
-    padding: 0.75rem 1rem
-    border-radius: 8px
-    border: 1px solid rgba(255, 255, 255, 0.15)
-    background: rgba(255, 255, 255, 0.05)
-    color: inherit
-    cursor: pointer
-    text-align: left
     display: flex
     flex-direction: column
     gap: 0.2rem
-    transition: border-color 0.2s, background 0.2s
+    min-inline-size: 14rem
+    max-inline-size: 22rem
+    padding: var(--space-2) var(--space-3)
+    border: 0.1rem solid var(--ui-border)
+    border-radius: var(--radius-m)
+    background: var(--ui-surface)
+    color: var(--ui-text)
+    font: inherit
+    text-align: start
+    cursor: pointer
 
-    &:hover
-        border-color: rgba(96, 56, 255, 0.5)
+    @media (hover: hover)
+        &:hover
+            background: var(--ui-hover)
 
-    &.active
-        border-color: var(--color_p)
-        background: rgba(96, 56, 255, 0.2)
+    // Selected state: colour + a thicker inline-start bar (not colour alone).
+    &[aria-pressed="true"]
+        border-color: var(--ui-accent)
+        background: var(--ui-accent-soft)
+        box-shadow: inset 0.4rem 0 0 var(--ui-accent)
 
     &.offline
-        opacity: 0.65
+        color: var(--ui-text-muted)
 
 .client-tab-name
-    font-size: 1.4rem
+    font-size: var(--fs-sm)
     font-weight: 600
     white-space: nowrap
     overflow: hidden
     text-overflow: ellipsis
 
 .client-tab-project
-    font-size: 1.2rem
-    opacity: 0.75
+    font-size: var(--fs-xs)
+    color: var(--ui-text-muted)
     white-space: nowrap
     overflow: hidden
     text-overflow: ellipsis
 
 .client-tab-status
-    font-size: 1.1rem
-    opacity: 0.6
-
-.client-refresh
-    flex-shrink: 0
-    align-self: center
-    appearance: none
-    width: var(--SettingsIconSize)
-    height: var(--SettingsIconSize)
-    padding: 0.5rem
-    border-radius: 1rem
-    border: 2px solid var(--color_p)
-    background: transparent
-    color: #eeeeee
-    cursor: pointer
-    display: flex
-    align-items: center
-    justify-content: center
-    margin: 0
-    transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease
-
-    &:hover
-        background: rgba(255, 255, 255, 0.08)
-        border-color: var(--color_p)
-        transform: scale(1.05)
-
-    &:active
-        transform: scale(0.98)
-
-    svg
-        width: calc(var(--SettingsIconSize) - 0.75rem)
-        height: calc(var(--SettingsIconSize) - 0.75rem)
-        fill: currentColor
+    font-size: var(--fs-xs)
+    color: var(--ui-text-muted)

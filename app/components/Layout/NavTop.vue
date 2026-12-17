@@ -1,83 +1,121 @@
 <template>
-	<nav class="nav-top flex_c_h">
-		<div class="nav-wrapper flex_c_h flex_space" :class="{ 'only-logo': isAbout || isDashboard }">
-			<div class="flex_c_h flex_start gap1">
-				<a
-					v-if="logoUsesDashboardNav"
-					href="/"
-					class="brand-logo"
-					@click.prevent="onLogoNavigate"
-				>
-					<DesignIcons icon="logo" customclass="logo_colored" />
-				</a>
-				<NuxtLink v-else :to="logoTarget" class="brand-logo" @click="onLogoClick">
-					<DesignIcons icon="logo" customclass="logo_colored" />
-				</NuxtLink>
-				<FileMenu v-if="showFileMenu" />
-				<NuxtLink v-if="showControlLink" to="/control" class="controlButton fileMenuButton" :title="t('nav.control')">
-					<DesignIcons icon="joystick" customclass="joystick" />
-				</NuxtLink>
-			</div>
-
-			<div v-if="showEditorControls" class="flex_c_h flex_end gap1">
-				<div class="FullscreenIconWrapper" @click="store.toggleFullscreen()">
-					<div :class="{ active: !isFullscreen }" class="FullscreenIcon">
-						<DesignIcons icon="fullscreen" customclass="fullscreen" />
-					</div>
-					<div :class="{ active: isFullscreen }" class="FullscreenIcon">
-						<DesignIcons icon="minimize" customclass="minimize" />
-					</div>
-				</div>
-
-				<div class="PlayIconWrapper" @click="playstop()">
-					<div :class="{ active: !playState }" class="PlayIcon">
-						<DesignIcons icon="play" customclass="play" />
-					</div>
-					<div :class="{ active: playState }" class="PlayIcon">
-						<DesignIcons icon="stop" customclass="stop" />
-					</div>
-				</div>
-
-				<div class="DirectionIconWrapper" @click="toggleDirection()">
-					<div class="DirectionIcon" :class="{ active: !direction }">
-						<DesignIcons icon="direction" customclass="direction" />
-					</div>
-					<div class="DirectionIcon" :class="{ active: direction }">
-						<DesignIcons icon="direction" customclass="direction" />
-					</div>
-				</div>
-			</div>
-
-			<div v-if="showEditorControls" class="flex_c_h gap1">
-				<div ref="settingsButton" class="settingsButton" :class="{ 'spinning-open': settingsOpen, 'spinning-close': !settingsOpen }" @click="onClickSettings()">
-					<DesignIcons icon="settings" customclass="settings" />
-				</div>
-				<div class="PreviewIconWrapper" @click="switchPreview()">
-					<div class="PreviewIcon" :class="{ active: !previewState }">
-						<DesignIcons icon="preview" customclass="preview" />
-					</div>
-					<div class="PreviewIcon" :class="{ active: previewState }">
-						<DesignIcons icon="edit" customclass="edit" />
-					</div>
-				</div>
-			</div>
+	<nav
+		:id="navId"
+		class="nav-top"
+		:class="{ 'is-collapsed': navCollapsed }"
+		:aria-label="t('nav.main')"
+		:inert="navCollapsed"
+	>
+		<div class="nav-top__group">
+			<a
+				v-if="logoUsesDashboardNav"
+				href="/"
+				class="nav-top__brand"
+				:aria-label="t('nav.dashboard')"
+				:title="t('nav.dashboard')"
+				@click.prevent="goToDashboard()"
+			>
+				<DesignIcons icon="logo" customclass="nav-top__logo" />
+			</a>
+			<NuxtLink
+				v-else
+				:to="logoTarget"
+				class="nav-top__brand"
+				:aria-label="isAbout ? t('nav.dashboard') : t('nav.about')"
+				:title="isAbout ? t('nav.dashboard') : t('nav.about')"
+			>
+				<DesignIcons icon="logo" customclass="nav-top__logo" />
+			</NuxtLink>
+			<FileMenu v-if="showFileMenu" />
+			<ProjectorMenu v-if="showEditorControls" />
+			<NuxtLink
+				v-if="showControlLink"
+				to="/control"
+				class="ui-icon-btn ui-icon-btn--lg"
+				:aria-label="t('nav.control')"
+				:title="t('nav.control')"
+			>
+				<DesignIcons icon="joystick" />
+			</NuxtLink>
 		</div>
-		<LayoutLanguageDropdown v-if="isDashboard || isAbout" class="nav-lang" />
+
+		<div
+			v-if="showEditorControls"
+			class="nav-top__group nav-top__group--center"
+			role="toolbar"
+			:aria-label="t('nav.playback')"
+		>
+			<UiIconButton
+				size="lg"
+				:icon="playState ? 'stop' : 'play'"
+				:label="t('nav.play')"
+				:pressed="playState"
+				@click="store.togglePlayback()"
+			/>
+			<UiIconButton
+				size="lg"
+				icon="direction"
+				:icon-class="direction ? '' : 'is-flipped'"
+				:label="t('nav.reverse')"
+				:pressed="!direction"
+				@click="store.toggleDirection()"
+			/>
+			<UiIconButton
+				size="lg"
+				:icon="isFullscreen ? 'minimize' : 'fullscreen'"
+				:label="t('nav.fullscreen')"
+				:pressed="isFullscreen"
+				@click="store.toggleFullscreen()"
+			/>
+		</div>
+
+		<div v-if="showEditorControls" class="nav-top__group nav-top__group--end" role="toolbar" :aria-label="t('nav.view')">
+			<UiIconButton
+				size="lg"
+				icon="preview"
+				:label="t('nav.preview')"
+				:pressed="previewState"
+				@click="store.switchPreviewState()"
+			/>
+			<UiIconButton
+				size="lg"
+				icon="settings"
+				class="settingsButton"
+				:icon-class="settingsOpen ? 'is-rotated' : ''"
+				:label="t('settings.title')"
+				:aria-expanded="settingsOpen"
+				@click="store.settings.open ? store.setSettingsClosed() : store.setSettingsOpen()"
+			/>
+		</div>
+
+		<LayoutLanguageDropdown v-if="isDashboard || isAbout" class="nav-top__group--end" />
 	</nav>
+	<!-- Collapse handle: hangs below the nav, stays reachable when the nav is hidden -->
+	<button
+		type="button"
+		class="nav-handle"
+		:aria-expanded="!navCollapsed"
+		:aria-controls="navId"
+		:aria-label="navCollapsed ? t('nav.expand') : t('nav.collapse')"
+		:title="navCollapsed ? t('nav.expand') : t('nav.collapse')"
+		@click="toggleNav()"
+	>
+		<DesignIcons icon="chevron" />
+	</button>
 </template>
 
 <script lang="ts" setup>
-	import type {} from "vue";
 	import { getCurrentWindow } from "@tauri-apps/api/window";
-	import { useMouseInElement } from "@vueuse/core";
 	import { useStore } from "@/stores/store";
 	import FileMenu from "~/components/Layout/FileMenu.vue";
-
-	defineEmits(["switchPreview"]);
+	import ProjectorMenu from "~/components/Layout/ProjectorMenu.vue";
+	import { useNavCollapse } from "~/composables/useNavCollapse";
 
 	const { t } = useI18n();
 	const route = useRoute();
 	const { goToDashboard } = useTelecatServer();
+	const { navCollapsed, toggleNav } = useNavCollapse();
+	const navId = useId();
 
 	const store = useStore();
 	const playState = computed(() => store.playState);
@@ -87,82 +125,29 @@
 	const isFullscreen = computed(() => store.fullscreen);
 	const isAbout = computed(() => route.path === "/about");
 	const isDashboard = computed(() => route.path === "/");
-	const isClientMode = computed(() => store.isClientMode);
-	const isProjectHost = computed(() => route.path.startsWith("/project") && !isClientMode.value);
+	const isProjectHost = computed(() => route.path.startsWith("/project") && !store.isClientMode);
 	const showFileMenu = computed(() => isDashboard.value || isProjectHost.value);
 	const showControlLink = computed(() => isDashboard.value || isProjectHost.value);
 	const showEditorControls = computed(() => isProjectHost.value);
 	const logoUsesDashboardNav = computed(() =>
 		route.path.startsWith("/project") || route.path === "/control"
 	);
-	const settingsButton = ref(null);
-
-	const { isOutside: isSettingsButtonOutside } = useMouseInElement(settingsButton);
-
-	watch(isSettingsButtonOutside, () => {
-		store.setMouseSettingsButtonOver(!isSettingsButtonOutside.value);
-	});
-
-	function onClickSettings() {
-		if (settingsOpen.value === false) {
-			store.setSettingsOpen();
-		} else {
-			store.setSettingsClosed();
-		}
-	}
-
-	function switchPreview() {
-		store.switchPreviewState();
-	}
-
-	function playstop() {
-		nextTick(() => {
-			store.togglePlayState();
-			if (previewState.value === false) {
-				store.switchPreviewState();
-			}
-		});
-	}
-
-	const logoTarget = computed(() => {
-		if (route.path === "/about") return "/";
-		return "/about";
-	});
-
-	function onLogoNavigate() {
-		goToDashboard();
-	}
-
-	function onLogoClick() {
-		if (logoTarget.value === "/about" && settingsOpen.value === true) {
-			store.setSettingsOpen();
-		}
-	}
+	const logoTarget = computed(() => (isAbout.value ? "/" : "/about"));
 
 	async function setWindowFullscreen(fullscreen: boolean) {
 		try {
 			await getCurrentWindow().setFullscreen(fullscreen);
 		} catch {
-			console.log("Not a Tauri Environment: No Fullscreen Mode for Window");
+			// Not running inside Tauri: browser fullscreen API is used below
 		}
 	}
 
-	watch(isFullscreen, () => {
-		if (isFullscreen.value === true) {
-			document.documentElement.requestFullscreen();
-		} else {
-			if (document.fullscreenElement) {
-				document.exitFullscreen();
-			}
+	watch(isFullscreen, (fullscreen) => {
+		if (fullscreen) {
+			document.documentElement.requestFullscreen?.().catch(() => {});
+		} else if (document.fullscreenElement) {
+			document.exitFullscreen();
 		}
-		setWindowFullscreen(isFullscreen.value);
-	});
-
-	function toggleDirection() {
-		store.toggleDirection();
-	}
-
-	onUnmounted(() => {
-		// no timeouts to clear
+		setWindowFullscreen(fullscreen);
 	});
 </script>

@@ -4247,6 +4247,7 @@ dependencies = [
  "tauri-plugin-store",
  "tokio",
  "tokio-tungstenite",
+ "webview2-com",
 ]
 
 [[package]]

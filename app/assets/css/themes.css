@@ -1,0 +1,72 @@
+/*
+ * Theme-specific extras that go beyond colour tokens.
+ * The colours themselves (--ui-*) are set by useThemes.ts as inline custom
+ * properties; <html data-ui-theme> carries the base built-in theme id, so
+ * custom themes saved from Spotify/SoundCloud/Apple Glass keep these extras.
+ */
+
+/* Spotify: black bars and round buttons, as in RP-Agent */
+:root[data-ui-theme="spotify"] :is(.nav-top, .settings-panel) {
+	background: #000000;
+}
+
+:root[data-ui-theme="spotify"] .ui-btn {
+	border-radius: var(--radius-pill);
+}
+
+/* SoundCloud: primary buttons with the cloud's orange gradient */
+:root[data-ui-theme="soundcloud"] .ui-btn--primary {
+	background: linear-gradient(#ff8c1a, #ff5500);
+	border-color: #ff5500;
+}
+
+/* Apple Glass: translucent, blurred bars and panels over a colour gradient */
+:root[data-ui-theme="apple-glass"] {
+	--ui-glass: rgb(34 36 48 / 0.74);
+	--ui-glass-edge: rgb(255 255 255 / 0.22);
+	--ui-glass-wall:
+		radial-gradient(55vmax 45vmax at 8% 4%, #3f6bff, transparent 70%),
+		radial-gradient(50vmax 45vmax at 94% 8%, #c0419e, transparent 70%),
+		radial-gradient(60vmax 50vmax at 78% 100%, #0d9aa8, transparent 70%),
+		radial-gradient(50vmax 45vmax at 14% 98%, #7a3cf0, transparent 70%),
+		#1c2350;
+	--ui-solid: #1b1d27;
+	--ui-tabs-bg: var(--ui-solid);
+}
+
+@media (prefers-color-scheme: light) {
+	:root[data-ui-theme="apple-glass"] {
+		--ui-glass: rgb(250 250 253 / 0.8);
+		--ui-glass-edge: rgb(255 255 255 / 0.9);
+		--ui-glass-wall:
+			radial-gradient(55vmax 45vmax at 8% 4%, #a9c4ff, transparent 70%),
+			radial-gradient(50vmax 45vmax at 94% 8%, #ffc1e4, transparent 70%),
+			radial-gradient(60vmax 50vmax at 78% 100%, #a8ece8, transparent 70%),
+			radial-gradient(50vmax 45vmax at 14% 98%, #d3c0ff, transparent 70%),
+			#e6ebff;
+		--ui-solid: #f2f3f7;
+	}
+}
+
+:root[data-ui-theme="apple-glass"] body:not(:has(.teleprommt_wrapper)) {
+	background: var(--ui-glass-wall) fixed;
+}
+
+:root[data-ui-theme="apple-glass"] :is(.nav-top, .settings-panel, dialog[open], [popover]:popover-open) {
+	background: var(--ui-glass);
+	box-shadow: inset 0 1px 0 var(--ui-glass-edge), var(--ui-shadow);
+	-webkit-backdrop-filter: blur(30px) saturate(1.7);
+	backdrop-filter: blur(30px) saturate(1.7);
+}
+
+:root[data-ui-theme="apple-glass"] .ui-select option {
+	background: var(--ui-solid);
+}
+
+/* System asks for less transparency or more contrast: solid bars and panels */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+	:root[data-ui-theme="apple-glass"] {
+		--ui-glass: var(--ui-solid);
+		--ui-glass-wall: var(--ui-solid);
+	}
+}

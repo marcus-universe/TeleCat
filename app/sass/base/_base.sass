@@ -2,49 +2,21 @@
 @use "_include-media" as *
 html, body
   scrollbar-gutter: stable
-  // height: 90vh
   width: 100%
   margin: 0
   padding: 0
   box-sizing: border-box
-  font-family: var(--mainFont), 'Tahoma', 'Arial', sans-serif
-  // overflow-x: hidden
-  background: rgba(var(--prompt_bg), 1)
-  // margin-top: 2rem 
   font-size: 62.5%
   #app
     overflow-x: hidden
     width: 100%
 
-::-webkit-scrollbar
-  width: 1rem
-  min-width: 8px
-  max-width: 8px
-  height: 1rem
-  min-height: 8px
-  max-height: 8px
+html
+  scrollbar-width: thin
+  scrollbar-color: var(--ui-border) transparent
 
-/* Track */
-::-webkit-scrollbar-track
-  background: rgba(var(--color_bg), 1)
-  transition: background 0.3s ease
-  width: 1rem
-  min-width: 8px
-  max-width: 8px
-  height: 1rem
-  min-height: 8px
-  max-height: 8px
-
-/* Handle */
-::-webkit-scrollbar-thumb
-  background: var(--color_p)
-  transition: background 0.3s ease
-  border-radius: 1rem
-  transition: all 0.3s ease
-
-/* Handle on hover */
-::-webkit-scrollbar-thumb:hover
-  filter: brightness(1.6)
+html:has(.teleprommt_wrapper)
+  scrollbar-color: var(--color_p) transparent
 
 .w100
   width: 100% !important
@@ -116,7 +88,7 @@ html, body
 
 .Section
   min-height: 100vh
-  background: rgba(var(--color_bg), 1)
+  background: var(--ui-bg)
 
 .fade-enter-active,
 .fade-leave-active
@@ -217,10 +189,10 @@ html, body
       .bgcolor
         rect
           transition: all 0.4s ease
-          fill: rgba(var(--color_bg), 1) !important
+          fill: var(--ui-bg) !important
 
 .CAButton
-  color: rgba(var(--color_bg), 1)
+  color: var(--ui-bg)
   background: var(--color_p)
   padding: 0.2rem 2rem
   border-radius: 0.6vmax
@@ -237,7 +209,7 @@ html, body
 .marginTopButton
   margin-top: 2rem
 .error
-  background: rgba(var(--color_bg), 1)
+  background: var(--ui-bg)
   height: 90vh
   width: 100%
   display: flex
@@ -306,7 +278,7 @@ html, body
 
 .loading
   color: var(--color_p)
-  background: rgba(var(--color_bg), 1)
+  background: var(--ui-bg)
   padding: 0.2rem 2rem
   font-size: 2rem
   text-align: center
@@ -321,6 +293,5 @@ html, body
   color: $nGrey
 
 .lighttext
-  color: var(--text_color)
-  opacity: 0.5
+  color: var(--ui-text-muted)
 

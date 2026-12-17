@@ -1,11 +1,463 @@
-@theme {
-	--font-heading: "Montserrat", sans-serif;
-	--font-sans: "Inter", sans-serif;
+/*
+ * TeleCat UI design tokens + base primitives.
+ *
+ * The operating UI (nav, menus, settings, dialogs, dashboard) uses ONLY the
+ * --ui-* tokens below. The teleprompter text area keeps its own user-chosen
+ * colours (--text_color, --prompt_bg, --color_p, --highlight_color), which are
+ * written at runtime by applyThemeFromStore.ts.
+ *
+ * Theme colours come from useThemes.ts (inline on <html>); theme-specific
+ * extras (Spotify, SoundCloud, Apple Glass) are in themes.css.
+ */
 
-	--color-primary: #FF5722;
-	--color-secondary: #FFC107;
-	--color-success: #4CAF50;
-	--color-info: #2196F3;
-	--color-warning: #FF9800;
-	--color-error: #F44336;
+/* ---------- Scale tokens (theme independent) ---------- */
+/* Typed so the nav height can animate when the top nav collapses */
+@property --navHeight {
+	syntax: "<length>";
+	inherits: true;
+	initial-value: 0px;
+}
+
+:root {
+	--space-1: 0.4rem;
+	--space-2: 0.8rem;
+	--space-3: 1.2rem;
+	--space-4: 1.6rem;
+	--space-5: 2.4rem;
+	--space-6: 3.2rem;
+
+	--radius-s: 0.6rem;
+	--radius-m: 1rem;
+	--radius-l: 1.4rem;
+	--radius-pill: 999px;
+
+	--fs-xs: 1.2rem;
+	--fs-sm: 1.35rem;
+	--fs-md: 1.5rem;
+	--fs-lg: 1.8rem;
+	--fs-xl: 2.4rem;
+	--fs-xxl: 3.2rem;
+
+	--control-min: 3.6rem;
+	--icon-size: 2.2rem;
+	--nav-icon-size: 2.6rem;
+	--nav-btn-size: 4.4rem;
+	--navHeight: calc(var(--nav-btn-size) + var(--space-3) * 2);
+
+	--ui-font: "Assistant", system-ui, sans-serif;
+	--ui-shadow: 0 0.8rem 2.4rem rgb(0 0 0 / 0.35);
+	--ui-duration: 140ms;
+}
+
+/* Top nav collapsed via its handle: everything offset by the nav moves up */
+:root.nav-collapsed {
+	--navHeight: 0px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	:root {
+		transition: --navHeight 0.2s ease;
+	}
+}
+
+@media (pointer: coarse) {
+	:root {
+		--control-min: 4.4rem;
+		--nav-btn-size: 4.8rem;
+	}
+}
+
+/* ---------- Theme colours ----------
+ * Set at runtime as inline custom properties on <html> by useThemes.ts.
+ * These are the default theme (Schwarz/Weiß) for the first paint. */
+:root {
+	color-scheme: dark;
+	--ui-bg: #000000;
+	--ui-surface: #0a0a0a;
+	--ui-surface-raised: #161616;
+	--ui-border: #8c8c8c;
+	--ui-border-subtle: #2e2e2e;
+	--ui-text: #eeeeee;
+	--ui-text-muted: #a6a6a6;
+	--ui-accent: #eeeeee;
+	--ui-accent-text: #000000;
+	--ui-focus: #eeeeee;
+	--ui-danger: #ff6b6b;
+	--ui-success: #4fd18b;
+	--ui-warning: #ffc53d;
+}
+
+/* Derived tokens (tints via oklab mixing, see visual-design/color) */
+:root {
+	--ui-hover: color-mix(in oklab, var(--ui-surface) 88%, var(--ui-text));
+	--ui-active: color-mix(in oklab, var(--ui-surface) 78%, var(--ui-text));
+	--ui-accent-soft: color-mix(in oklab, var(--ui-accent) 22%, var(--ui-surface));
+	--ui-danger-soft: color-mix(in oklab, var(--ui-danger) 20%, var(--ui-surface));
+	--ui-success-soft: color-mix(in oklab, var(--ui-success) 20%, var(--ui-surface));
+	--ui-backdrop: color-mix(in oklab, var(--ui-bg) 70%, transparent);
+}
+
+/* ---------- Base ---------- */
+body {
+	background: var(--ui-bg);
+	color: var(--ui-text);
+	font-family: var(--ui-font);
+}
+
+/* The teleprompter page uses the prompter background colour instead */
+body:has(.teleprommt_wrapper) {
+	background: rgb(var(--prompt_bg));
+}
+
+:focus-visible {
+	outline: 0.3rem solid var(--ui-focus);
+	outline-offset: 0.2rem;
+}
+
+/* Icons: single-colour inline SVG coloured via currentColor (ui-atoms/icons) */
+.tc-icon {
+	inline-size: var(--icon-size);
+	block-size: var(--icon-size);
+	flex-shrink: 0;
+	fill: currentColor;
+}
+
+/* Visually hidden but available to assistive tech */
+.visually-hidden {
+	clip-path: inset(50%);
+	block-size: 1px;
+	inline-size: 1px;
+	overflow: hidden;
+	position: absolute;
+	white-space: nowrap;
+}
+
+/* ---------- Buttons ---------- */
+.ui-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--space-2);
+	min-block-size: var(--control-min);
+	padding: var(--space-2) var(--space-4);
+	border: 0.1rem solid var(--ui-border);
+	border-radius: var(--radius-s);
+	background: var(--ui-surface-raised);
+	color: var(--ui-text);
+	font: inherit;
+	font-size: var(--fs-md);
+	font-weight: 600;
+	line-height: 1.2;
+	cursor: pointer;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.ui-btn--primary {
+	background: var(--ui-accent);
+	border-color: var(--ui-accent);
+	color: var(--ui-accent-text);
+}
+
+.ui-btn--danger {
+	background: var(--ui-danger);
+	border-color: var(--ui-danger);
+	color: var(--ui-bg);
+}
+
+.ui-btn--ghost {
+	background: transparent;
+	border-color: transparent;
+}
+
+.ui-btn--small {
+	min-block-size: 3rem;
+	padding: var(--space-1) var(--space-3);
+	font-size: var(--fs-sm);
+}
+
+.ui-btn:disabled,
+.ui-btn[aria-disabled="true"] {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+@media (hover: hover) {
+	.ui-btn:not(:disabled):hover {
+		background: var(--ui-hover);
+	}
+	.ui-btn--primary:not(:disabled):hover {
+		background: color-mix(in oklab, var(--ui-accent) 85%, var(--ui-text));
+	}
+	.ui-btn--danger:not(:disabled):hover {
+		background: color-mix(in oklab, var(--ui-danger) 85%, var(--ui-text));
+	}
+	.ui-btn--ghost:not(:disabled):hover {
+		background: var(--ui-hover);
+	}
+}
+
+/* ---------- Form controls ---------- */
+.ui-input,
+.ui-select {
+	box-sizing: border-box;
+	min-block-size: var(--control-min);
+	padding: var(--space-1) var(--space-3);
+	border: 0.1rem solid var(--ui-border);
+	border-radius: var(--radius-s);
+	background: var(--ui-surface);
+	color: var(--ui-text);
+	font: inherit;
+	font-size: var(--fs-md);
+	accent-color: var(--ui-accent);
+}
+
+.ui-select option {
+	background: var(--ui-surface);
+	color: var(--ui-text);
+}
+
+/* Customizable select (forms/branded-select-styling): themed picker, arrow with breathing room.
+   Browsers without base-select keep the native control above. */
+@supports (appearance: base-select) {
+	.ui-select,
+	.ui-select::picker(select) {
+		appearance: base-select;
+	}
+
+	.ui-select {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+		padding-inline: var(--space-3) var(--space-2);
+		cursor: pointer;
+	}
+
+	/* Same chevron as the other menu triggers instead of the default triangle */
+	.ui-select::picker-icon {
+		content: "";
+		inline-size: 1.6rem;
+		block-size: 1.6rem;
+		margin-inline-start: auto;
+		background: currentColor;
+		color: var(--ui-text-muted);
+		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 15.4l-6-6L7.4 8l4.6 4.6L16.6 8L18 9.4z'/%3E%3C/svg%3E") center / contain no-repeat;
+	}
+
+	@media (forced-colors: active) {
+		.ui-select::picker-icon {
+			background: CanvasText;
+		}
+	}
+
+	.ui-select:open::picker-icon {
+		rotate: 180deg;
+	}
+
+	.ui-select::picker(select) {
+		margin-block: var(--space-1);
+		padding: var(--space-1);
+		border: 0.1rem solid var(--ui-border);
+		border-radius: var(--radius-s);
+		background: var(--ui-surface-raised);
+		color: var(--ui-text);
+		box-shadow: var(--ui-shadow);
+	}
+
+	.ui-select option {
+		gap: var(--space-2);
+		min-block-size: var(--control-min);
+		padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2);
+		border-radius: var(--radius-s);
+		background: transparent;
+		cursor: pointer;
+	}
+
+	.ui-select option:checked {
+		font-weight: 600;
+	}
+
+	.ui-select option::checkmark {
+		color: var(--ui-accent);
+	}
+
+	@media (hover: hover) {
+		.ui-select option:hover {
+			background: var(--ui-hover);
+		}
+	}
+
+	.ui-select option:focus-visible {
+		outline: 0.2rem solid var(--ui-focus);
+		outline-offset: -0.2rem;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.ui-select::picker-icon {
+			transition: rotate var(--ui-duration) ease;
+		}
+	}
+}
+
+.ui-field {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-1);
+	font-size: var(--fs-sm);
+	color: var(--ui-text-muted);
+}
+
+/* Checkbox + label: the whole label is the ≥44px hit target (forms/checkbox) */
+.ui-check {
+	display: flex;
+	align-items: center;
+	gap: var(--space-3);
+	min-block-size: 4.4rem;
+	color: var(--ui-text);
+	font-size: var(--fs-md);
+	cursor: pointer;
+}
+
+.ui-check input {
+	flex-shrink: 0;
+	inline-size: 2rem;
+	block-size: 2rem;
+	margin: 0;
+	accent-color: var(--ui-accent);
+	cursor: pointer;
+}
+
+.ui-fieldset {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3);
+	margin: 0;
+	padding: var(--space-4);
+	border: 0.1rem solid var(--ui-border-subtle);
+	border-radius: var(--radius-m);
+	min-inline-size: 0;
+}
+
+.ui-fieldset > legend {
+	padding: 0 var(--space-2);
+	font-size: var(--fs-sm);
+	font-weight: 700;
+	letter-spacing: 0.02em;
+	color: var(--ui-text);
+}
+
+.ui-hint {
+	margin: 0;
+	font-size: var(--fs-sm);
+	color: var(--ui-text-muted);
+	line-height: 1.4;
+}
+
+/* ---------- Badges ---------- */
+.ui-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-1);
+	padding: 0.2rem var(--space-2);
+	border-radius: var(--radius-pill);
+	border: 0.1rem solid var(--ui-border-subtle);
+	background: var(--ui-surface-raised);
+	color: var(--ui-text);
+	font-size: var(--fs-xs);
+	font-weight: 600;
+}
+
+.ui-badge--accent {
+	background: var(--ui-accent-soft);
+	border-color: var(--ui-accent);
+}
+
+.ui-badge--success {
+	background: var(--ui-success-soft);
+	border-color: var(--ui-success);
+}
+
+.ui-badge--danger {
+	background: var(--ui-danger-soft);
+	border-color: var(--ui-danger);
+}
+
+/* ---------- Popover panels (menus, projector) ---------- */
+.ui-popover {
+	margin: 0;
+	padding: var(--space-2);
+	min-inline-size: 22rem;
+	border: 0.1rem solid var(--ui-border-subtle);
+	border-radius: var(--radius-m);
+	background: var(--ui-surface);
+	color: var(--ui-text);
+	box-shadow: var(--ui-shadow);
+	font-size: var(--fs-md);
+}
+
+/* Anchor positioning below the trigger, flipping when there's no room.
+   Fallback: centred (browser default for popovers). */
+@supports (position-area: block-end) {
+	.ui-popover {
+		inset: auto;
+		position-area: block-end span-inline-end;
+		position-try-fallbacks: flip-block, flip-inline;
+		margin-block-start: var(--space-1);
+	}
+}
+
+.ui-menu-item {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	inline-size: 100%;
+	min-block-size: var(--control-min);
+	padding: var(--space-1) var(--space-3);
+	border: 0;
+	border-radius: var(--radius-s);
+	background: transparent;
+	color: var(--ui-text);
+	font: inherit;
+	font-size: var(--fs-md);
+	text-align: start;
+	cursor: pointer;
+}
+
+@media (hover: hover) {
+	.ui-menu-item:hover {
+		background: var(--ui-hover);
+	}
+}
+
+.ui-menu-label {
+	margin: var(--space-2) var(--space-3) var(--space-1);
+	font-size: var(--fs-xs);
+	font-weight: 700;
+	text-transform: none;
+	color: var(--ui-text-muted);
+}
+
+.ui-popover hr {
+	margin: var(--space-1) 0;
+	border: 0;
+	border-block-start: 0.1rem solid var(--ui-border-subtle);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.ui-popover:popover-open {
+		transition: opacity var(--ui-duration) ease, translate var(--ui-duration) ease, display var(--ui-duration) allow-discrete, overlay var(--ui-duration) allow-discrete;
+	}
+	@starting-style {
+		.ui-popover:popover-open {
+			opacity: 0;
+			translate: 0 -0.4rem;
+		}
+	}
+}
+
+/* Forced colours: keep focus/selection visible where box-shadows vanish */
+@media (forced-colors: active) {
+	:focus-visible {
+		outline-color: Highlight;
+	}
 }

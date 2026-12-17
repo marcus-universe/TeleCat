@@ -3,7 +3,8 @@
 	"identifier": "main",
 	"description": "Capabilities for the main window",
 	"windows": [
-		"main"
+		"main",
+		"projector"
 	],
 	"permissions": [
 		"core:path:default",
@@ -39,6 +40,13 @@
 		"fs:allow-document-write",
 		"store:default",
 		"core:window:allow-set-fullscreen",
+		"core:webview:allow-create-webview-window",
+		"core:window:allow-set-position",
+		"core:window:allow-set-size",
+		"core:window:allow-show",
+		"core:window:allow-set-focus",
+		"core:window:allow-close",
+		"core:window:allow-destroy",
 		"dialog:default"
 	]
 }

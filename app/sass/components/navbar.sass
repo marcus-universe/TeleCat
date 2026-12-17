@@ -1,266 +1,161 @@
+// #####################################
+// Top navigation bar + bottom dashboard button
+// Colours come from the --ui-* theme tokens only.
+// #####################################
 
 nav.nav-top
-    background: rgba(var(--prompt_bg), 0.7)
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.5)
     position: fixed
-    transform: translateY(0%)
-    top: 0
-    left: 0
-    width: calc(100% - var(--navIconSize))
-    backdrop-filter: blur(10px)
+    inset-block-start: 0
+    inset-inline: 0
     z-index: 99
-    margin: 0
-    padding: var(--navPadding)
-    -webkit-app-region: drag 
+    // Three columns: the playback group sits in the true centre whatever the side groups' widths
+    display: grid
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr)
+    align-items: center
+    gap: var(--space-3)
+    box-sizing: border-box
+    min-block-size: var(--navHeight)
+    padding: var(--space-3) var(--space-4)
+    background: color-mix(in oklab, var(--ui-surface) 92%, transparent)
+    border-block-end: 0.1rem solid var(--ui-border-subtle)
+    backdrop-filter: blur(1rem)
+    color: var(--ui-text)
+    font-family: var(--ui-font)
+    -webkit-app-region: drag
 
+    a, button, select, input, [popover]
+        -webkit-app-region: no-drag
 
-    .nav-wrapper
-        width: 100%
-        transition: opacity 0.3s ease
-        opacity: 1
-        .gap1
-            transition: opacity 0.3s ease
-        &.only-logo
-            // hide editor control groups only, keep left nav (logo, file, control)
-            .flex_end,
-            .gap1:not(.flex_start)
-                opacity: 0
-                pointer-events: none
-            .flex_end *,
-            .gap1:not(.flex_start) *
-                pointer-events: none !important
+    // Collapsed: slide out of view; `inert` (set in NavTop) removes it from focus order
+    &.is-collapsed
+        translate: 0 -100%
+        visibility: hidden
 
-            .flex_start
-                opacity: 1
-                pointer-events: auto
-            .nav-lang
-                opacity: 1
-                pointer-events: auto
-        // Make all interactive controls inside the nav non-draggable so they remain clickable
-        .PlayIconWrapper,
-        .DirectionIconWrapper,
-        .PreviewIconWrapper,
-        .FullscreenIconWrapper,
-        .settingsButton,
-        .logo,
-        .logo_colored
-            -webkit-app-region: no-drag
-            pointer-events: auto
+    @media (prefers-reduced-motion: no-preference)
+        transition: translate 0.2s ease, visibility 0s
+        &.is-collapsed
+            transition: translate 0.2s ease, visibility 0s 0.2s
 
-        .logo_colored
-            width: var(--navIconSize)
-            height: var(--navIconSize)
-            fill: var(--color_p)
-        .PlayIconWrapper, .DirectionIconWrapper, .PreviewIconWrapper, .FullscreenIconWrapper, .settingsButton
-            position: relative
-            display: block
-            width: var(--navIconSize)
-            height: var(--navIconSize)
+// Small tab hanging below the nav, centred; follows the nav height so it sits at the top when collapsed
+.nav-handle
+    position: fixed
+    inset-block-start: var(--navHeight)
+    inset-inline-start: 50%
+    translate: -50% 0
+    z-index: 99
+    display: grid
+    place-items: center
+    inline-size: 5.6rem
+    block-size: 2.4rem
+    padding: 0
+    border: 0.1rem solid var(--ui-border-subtle)
+    border-block-start: 0
+    border-radius: 0 0 var(--radius-m) var(--radius-m)
+    background: color-mix(in oklab, var(--ui-surface) 92%, transparent)
+    backdrop-filter: blur(1rem)
+    color: var(--ui-text-muted)
+    cursor: pointer
+    -webkit-app-region: no-drag
 
-        .PlayIcon, .DirectionIcon, .PreviewIcon, .FullscreenIcon, .settingsButton
-            width: var(--navIconSize)
-            height: var(--navIconSize)
-            svg
-                position: absolute
-                width: var(--navIconSize)
-                height: var(--navIconSize)
-                left: 0
-                top: 0
-                transform: translate(-50%, -50%)
-                opacity: 0
-                transform: scale(0) rotate(0deg)
-                transition: opacity 0.3s ease, transform 0.3s ease
-        .settingsButton
-            display: flex
-            align-items: center
-            justify-content: center
-            cursor: pointer
-            svg
-                opacity: 1
-                transform: scale(1) rotate(0deg)
-                transition: transform 0.5s ease
-            &.spinning-open svg
-                // animation: tc-spin-open 0.5s ease forwards
-                transform: scale(1) rotate(-90deg)
-            &.spinning-close svg
-                // animation: tc-spin-close 0.5s ease forwards 
-                transform: scale(1) rotate(0deg)
-            &:active svg
-                transform: scale(1)
-        .DirectionIcon
-            svg
-                transition: opacity 0s ease, transform 1s ease
-                transform: scale(1) rotate(0deg)
-                opacity: 0
+    // Chevron points up = collapse, down = expand
+    .tc-icon
+        --icon-size: 2rem
+        rotate: 180deg
 
-        .PlayIcon, .PreviewIcon, .FullscreenIcon
-            &.active
-                svg
-                    
-                    opacity: 1
-                    transform: scale(1)
-        .DirectionIcon
-            &.active
-                svg
-                    transform: scale(1) rotate(180deg)
-                    opacity: 1
+    &[aria-expanded="false"] .tc-icon
+        rotate: 0deg
 
-            
-            
-        svg
-            width: var(--navIconSize)
-            height: var(--navIconSize)
-            fill: var(--color_p)
-            cursor: pointer  
+    &:focus-visible
+        outline: 0.3rem solid var(--ui-focus)
+        outline-offset: 0.2rem
+        color: var(--ui-text)
 
+    @media (hover: hover)
+        &:hover
+            color: var(--ui-text)
+            background: var(--ui-hover)
 
-        .logo
-            width: var(--navIconSize)
-            height: var(--navIconSize)
+    @media (prefers-reduced-motion: no-preference)
+        .tc-icon
+            transition: rotate 0.2s ease
 
-        // File menu and control button next to logo
-        .file-menu,
-        .controlButton
-            position: relative
-        .file-menu,
-        .controlButton,
-        .fileMenuButton,
-        .brand-logo
-            -webkit-app-region: no-drag
-            pointer-events: auto
-        .fileMenuButton,
-        .controlButton
-            background: transparent
-            border: none
-            color: var(--color_p)
-            text-decoration: none
-            font-size: 2rem
-            padding: 0.25rem 0.5rem
-            cursor: pointer
-            border-radius: 6px
-            transition: background 0.2s ease
-            &:hover
-                background: rgba(255,255,255,0.06)
+.nav-top__group
+    display: flex
+    align-items: center
+    gap: var(--space-1)
 
-            .joystick
-                width: var(--navIconSize)
-                height: var(--navIconSize)
-                fill: var(--color_p)
+.nav-top__group
+    grid-column: 1
+    justify-self: start
 
-        .nav-lang
-            position: absolute
-            right: var(--navPadding)
-            top: 50%
-            transform: translateY(-50%)
-            -webkit-app-region: no-drag
-            pointer-events: auto
-            z-index: 100
-        .file-menu
-            .fileMenuDropdown
-                position: absolute
-                top: calc(100% + 4px)
-                left: 0
-                min-width: 180px
-                background: rgba(var(--prompt_bg), 0.95)
-                backdrop-filter: blur(10px)
-                border: 1px solid rgba(255,255,255,0.1)
-                border-radius: 8px
-                padding: 6px 0
-                list-style: none
-                margin: 0
-                box-shadow: 0 6px 16px rgba(0,0,0,0.35)
-                opacity: 0
-                pointer-events: none
-                transform: translateY(-6px)
-                transition: opacity 0.15s ease, transform 0.15s ease
-                &.open
-                    opacity: 1
-                    transform: translateY(0)
-                    pointer-events: auto
-                li
-                    position: relative
-                    button
-                        width: 100%
-                        text-align: left
-                        background: transparent
-                        border: none
-                        color: var(--color_p)
-                        padding: 8px 12px
-                        font-size: 1.2rem
-                        cursor: pointer
-                        &:hover
-                            background: rgba(255,255,255,0.08)
-                    &:hover > .fileSubMenu
-                        display: block
-                    &.has-sub > .fileSubMenu
-                        position: absolute
-                        top: -6px
-                        left: 100%
-                        min-width: 160px
-                        background: rgba(var(--prompt_bg), 0.95)
-                        border: 1px solid rgba(255,255,255,0.1)
-                        border-radius: 8px
-                        padding: 6px 0
-                        list-style: none
-                        margin: 0
-                        box-shadow: 0 6px 16px rgba(0,0,0,0.35)
-                        display: none
-                    &.has-sub:hover > .fileSubMenu
-                        display: block
+.nav-top__group--center
+    grid-column: 2
+    justify-self: center
+    padding-inline: var(--space-2)
+    border-inline: 0.1rem solid var(--ui-border-subtle)
 
-@keyframes tc-spin-open
-    0%
-        transform: scale(1) rotate(0deg)
-    100%
-        transform: scale(0.5) rotate(-90deg)
+.nav-top__group--end
+    grid-column: 3
+    justify-self: end
 
-@keyframes tc-spin-close
-    0%
-        transform: scale(0.5) rotate(0deg)
-    100%
-        transform: scale(1) rotate(90deg)
+.nav-top__brand
+    display: inline-grid
+    place-items: center
+    min-inline-size: var(--nav-btn-size)
+    min-block-size: var(--nav-btn-size)
+    margin-inline-end: var(--space-2)
+    border-radius: var(--radius-s)
+    color: var(--ui-accent)
+
+    .nav-top__logo
+        --icon-size: 3.2rem
+
+    @media (hover: hover)
+        &:hover
+            background: var(--ui-hover)
+
+// Toggle icon states
+.ui-icon-btn
+    .is-flipped
+        rotate: 180deg
+    .is-rotated
+        rotate: -90deg
+
+@media (prefers-reduced-motion: no-preference)
+    .ui-icon-btn .tc-icon
+        transition: rotate 0.3s ease
+
+// Text button in the nav (e.g. "Datei")
+.nav-text-btn
+    min-block-size: var(--nav-btn-size)
+    font-size: var(--fs-lg)
+
+    .tc-icon
+        --icon-size: 1.6rem
+        color: var(--ui-text-muted)
+
+@media (max-width: 739px)
+    // Narrow: plain row, the groups share the space
+    nav.nav-top
+        display: flex
+        gap: var(--space-1)
+        padding-inline: var(--space-2)
+    .nav-top__group--center
+        margin-inline: auto
+    .nav-top__group--end
+        margin-inline-start: auto
+    .nav-top__group--center + .nav-top__group--end
+        margin-inline-start: 0
+    .nav-top__group--center
+        border-inline: 0
+        padding-inline: 0
 
 .nav-bottom
     position: fixed
-    bottom: var(--navPadding)
-    left: 50%
-    transform: translateX(-50%)
-    top: auto
-    width: auto
-    height: auto
-    padding: 0
-    margin: 0
-    background: transparent
-    backdrop-filter: none
-    box-shadow: none
+    inset-block-end: var(--space-4)
+    inset-inline-start: 50%
+    translate: -50% 0
     z-index: 99
-    -webkit-app-region: no-drag
 
-    .dashboard-button
-        appearance: none
-        border: none
-        background: rgba(var(--prompt_bg), 0.95)
-        border: 1px solid rgba(255, 255, 255, 0.15)
-        border-radius: 8px
-        padding: 0.35rem
-        line-height: 0
-        color: var(--color_p)
-        cursor: pointer
-        display: flex
-        align-items: center
-        justify-content: center
-        box-shadow: 0 0 10px rgba(0, 0, 0, 0.5)
-        transition: background 0.2s ease, transform 0.2s ease
-
-        &:hover
-            background: rgba(96, 56, 255, 0.8)
-            transform: scale(1.05)
-
-        svg.dashboard-icon
-            display: block
-            width: var(--navIconSize)
-            height: var(--navIconSize)
-            color: var(--color_p)
-
-            path
-                fill: currentColor
+    .ui-icon-btn
+        box-shadow: var(--ui-shadow)
