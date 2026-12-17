@@ -5,7 +5,7 @@
 .control-page
     max-inline-size: 110rem
     margin-inline: auto
-    padding: calc(var(--navHeight) + var(--space-4)) var(--space-5) var(--space-6)
+    padding: calc(var(--navHeight) + var(--space-4)) var(--space-4) var(--space-6)
     color: var(--ui-text)
     font-family: var(--ui-font)
     font-size: var(--fs-md)
@@ -35,7 +35,7 @@
 
 .dashboard-section,
 .control-section
-    margin-block-end: var(--space-6)
+    margin-block-end: var(--space-5)
     overflow: visible
 
     h2
@@ -163,8 +163,15 @@
     border: 0.1rem dashed var(--ui-border-subtle)
     border-radius: var(--radius-m)
 
+.table-scroll
+    overflow-x: auto
+    overscroll-behavior-x: contain
+    border-radius: var(--radius-s)
+
 .sessions-table
     inline-size: 100%
+    min-inline-size: 60rem
+    white-space: nowrap
     border-collapse: collapse
     font-size: var(--fs-sm)
 
@@ -178,121 +185,148 @@
         color: var(--ui-text-muted)
         font-weight: 600
 
-// ---------- Remote control page ----------
+// ---------- Server panel (connection + sharing) ----------
 
-.control-section
+.section-head
+    display: flex
+    flex-wrap: wrap
+    align-items: center
+    justify-content: space-between
+    gap: var(--space-2) var(--space-3)
+    margin-block-end: var(--space-3)
+
+    h2
+        margin: 0
+
+.server-panel
+    container-type: inline-size
+    margin-block-end: var(--space-5)
+    padding: var(--space-4)
+    border: 0.1rem solid var(--ui-border-subtle)
+    border-radius: var(--radius-l)
+    background: var(--ui-surface)
+
+.server-panel__head
+    display: flex
+    align-items: center
+    gap: var(--space-2)
+    margin-block-end: var(--space-3)
+
+    h1
+        margin: 0
+        font-size: var(--fs-xl)
+        font-weight: 600
+        line-height: 1.2
+
+// Stacked in narrow panels; connection | sharing side by side when there is room
+.server-panel__groups
+    display: grid
+    gap: var(--space-4)
+
+@container (min-width: 760px)
+    .server-panel__groups:has(> .server-group + .server-group)
+        grid-template-columns: 1fr 1fr
+        gap: 0
+
+        > .server-group + .server-group
+            padding-inline-start: var(--space-4)
+            margin-inline-start: var(--space-4)
+            border-inline-start: 0.1rem solid var(--ui-border-subtle)
+
+@container (max-width: 759.98px)
+    .server-group + .server-group
+        padding-block-start: var(--space-4)
+        border-block-start: 0.1rem solid var(--ui-border-subtle)
+
+.server-group
+    display: flex
+    flex-direction: column
+    gap: var(--space-3)
+    min-inline-size: 0
+    margin: 0
+    padding: 0
+    border: 0
+
+    legend
+        float: left
+        inline-size: 100%
+        margin: 0
+        padding: 0
+        color: var(--ui-text-muted)
+        font-size: var(--fs-xs)
+        font-weight: 600
+        letter-spacing: 0.06em
+        text-transform: uppercase
+
+        + *
+            clear: both
+
+// Label sits closer to its control than to the next field (proximity)
+.server-field
+    display: flex
+    flex-direction: column
+    gap: var(--space-1)
+    min-inline-size: 0
+
+    > label,
+    .server-label
+        color: var(--ui-text-muted)
+        font-size: var(--fs-sm)
+
+.server-row
     display: flex
     flex-wrap: wrap
     gap: var(--space-2)
-    align-items: center
 
-    > label
-        inline-size: 100%
-        font-size: var(--fs-sm)
-        color: var(--ui-text-muted)
+    .ui-select,
+    .ui-input
+        flex: 1 1 16rem
+        min-inline-size: 0
 
-    > select
-        flex: 1
-        min-inline-size: 20rem
+    .ui-btn
+        flex: none
 
-.control-buttons
-    display: grid
-    gap: var(--space-3)
-    margin-block-end: var(--space-6)
+.server-row--tight
+    flex-wrap: nowrap
+    gap: var(--space-1)
 
-.control-row
+    .ui-input
+        flex: 1 1 auto
+
+.share-credentials
     display: grid
     grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr))
     gap: var(--space-3)
 
-.control-btn
-    --icon-size: 2.4rem
-    display: flex
-    flex-direction: column
-    align-items: center
-    justify-content: center
-    gap: var(--space-1)
-    min-block-size: 7.2rem
-    padding: var(--space-3)
-    border: 0.1rem solid var(--ui-border)
-    border-radius: var(--radius-l)
-    background: var(--ui-surface)
-    color: var(--ui-text)
-    font: inherit
-    font-size: var(--fs-sm)
+.share-hint
+    margin: calc(var(--space-2) * -1) 0 0
+
+.server-origin
+    margin: 0
     font-weight: 600
-    cursor: pointer
 
-    @media (hover: hover)
-        &:hover
-            background: var(--ui-hover)
-            border-color: var(--ui-accent)
-
-    &:active
-        background: var(--ui-active)
-
-    &.play .tc-icon
-        color: var(--ui-success)
-
-    &.stop .tc-icon
-        color: var(--ui-danger)
-
-.client-tabs-row
+.share-addresses
     display: flex
-    align-items: center
+    flex-wrap: wrap
     gap: var(--space-2)
+    margin: 0
+    padding: 0
+    list-style: none
 
-.client-tabs-scroll
-    flex: 1
-    display: flex
-    gap: var(--space-2)
-    overflow-x: auto
-    padding-block: var(--space-1)
-    scrollbar-width: thin
+    code
+        padding: 0.2rem 0.6rem
+        border-radius: var(--radius-s, 0.4rem)
+        background: var(--ui-hover)
+        font-size: var(--fs-sm)
+        user-select: all
 
-.client-tab
-    flex: 0 0 auto
-    display: flex
-    flex-direction: column
-    gap: 0.2rem
-    min-inline-size: 14rem
-    max-inline-size: 22rem
-    padding: var(--space-2) var(--space-3)
-    border: 0.1rem solid var(--ui-border)
-    border-radius: var(--radius-m)
-    background: var(--ui-surface)
-    color: var(--ui-text)
-    font: inherit
-    text-align: start
-    cursor: pointer
-
-    @media (hover: hover)
-        &:hover
-            background: var(--ui-hover)
-
-    // Selected state: colour + a thicker inline-start bar (not colour alone).
-    &[aria-pressed="true"]
-        border-color: var(--ui-accent)
-        background: var(--ui-accent-soft)
-        box-shadow: inset 0.4rem 0 0 var(--ui-accent)
-
-    &.offline
-        color: var(--ui-text-muted)
-
-.client-tab-name
+.share-error
+    margin: 0
+    color: var(--ui-danger)
     font-size: var(--fs-sm)
-    font-weight: 600
-    white-space: nowrap
-    overflow: hidden
-    text-overflow: ellipsis
 
-.client-tab-project
-    font-size: var(--fs-xs)
-    color: var(--ui-text-muted)
-    white-space: nowrap
-    overflow: hidden
-    text-overflow: ellipsis
-
-.client-tab-status
-    font-size: var(--fs-xs)
-    color: var(--ui-text-muted)
+.project-copy
+    position: relative
+    z-index: 1
+    max-inline-size: 18rem
+    font-size: var(--fs-sm)

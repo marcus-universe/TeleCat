@@ -1,10 +1,48 @@
+# TeleCat sync server with Postgres.
+#   docker compose up -d   →  web UI + sync on http://<host>:4000
+# Desktop apps find the server via "Im Netzwerk suchen" (HTTP scan). For mDNS announcements use
+# `network_mode: host` on the telecat service (Linux only) and set TELECAT_MDNS=1.
 services:
   telecat:
     build: .
+    image: telecat:latest
+    restart: unless-stopped
     ports:
-      - "3003:80"
-    volumes:
-      - ./data:/app/data
+      # Host port (Portainer: set TELECAT_PORT under "Environment variables")
+      - "${TELECAT_PORT:-4000}:4000"
     environment:
-      TELECAT_DB_PATH: /app/data/sb.sqlite
-      TELECAT_PORT: "4000"
+      DATABASE_URL: postgres://telecat:${POSTGRES_PASSWORD:-telecat}@db:5432/telecat
+      TELECAT_NAME: ${TELECAT_NAME:-TeleCat Server}
+      # Optional: protect the server (clients are asked once)
+      TELECAT_PASSWORD: ${TELECAT_PASSWORD:-}
+      TELECAT_MDNS: ${TELECAT_MDNS:-0}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: telecat
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-telecat}
+      POSTGRES_DB: telecat
+    volumes:
+      - telecat-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U telecat -d telecat"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  telecat-db:
+
+# Fixed subnet for the project network. Without it Docker picks a free pool on its own; on hosts
+# where 172.16/12 is used up that lands in 192.168.x.0/20 and can shadow real LAN subnets
+# (e.g. 192.168.48.0/20 covers 192.168.60.0/24). Override with TELECAT_SUBNET if needed.
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${TELECAT_SUBNET:-10.66.61.0/24}

@@ -1,35 +1,59 @@
 <template>
-	<div class="markdown-editor" :style="{ '--tc-highlight': store.settings.colorHighlight }">
-		<EditBar :editor="editor" :show="!previewState && !isClientMode" />
+	<div
+		class="markdown-editor"
+		:class="{ 'is-preview': previewState, 'is-rotated': rotation !== 0 }"
+		:data-rotation="rotation"
+		:style="{ '--tc-highlight': store.settings.colorHighlight }"
+		@contextmenu="onContextMenu"
+	>
+		<EditBar v-if="!readonly" :editor="editor" :show="!previewState && !isClientMode" />
 		<EditorContent :class="tiptapClasses" :editor="editor" />
-		<ImageResizer />
+		<ImageResizer v-if="!readonly" />
+		<EditorContextMenu v-if="!readonly" ref="contextMenu" :editor="editor" :editable="!previewState && !isClientMode" />
 	</div>
 </template>
 
 <script lang="ts" setup>
-	import type { ExportFormat } from "~/composables/useFileConverter";
-	// import Collaboration from "@tiptap/extension-collaboration";
-
-	// import { HocuspocusProvider } from "@hocuspocus/provider";
-	import Highlight from "@tiptap/extension-highlight";
-	import Image from "@tiptap/extension-image";
-	import StarterKit from "@tiptap/starter-kit";
+	import type { Rotation } from "~/composables/useRotation";
+	import Collaboration from "@tiptap/extension-collaboration";
 	import { EditorContent, useEditor } from "@tiptap/vue-3";
-	// import * as Y from "yjs";
 	import EditBar from "~/components/Markdown/EditBar.vue";
+	import EditorContextMenu from "~/components/Markdown/EditorContextMenu.vue";
 	import ImageResizer from "~/components/Markdown/ImageResizer.vue";
+	import { CollaborationCarets, contentExtensions, createEditorUndoManager } from "~/composables/project/editorExtensions";
+	import { contentFragment } from "~/composables/project/projectDoc";
+	import { registerBookmarkEditor } from "~/composables/project/useBookmarks";
+	import { useProjectSession } from "~/composables/project/useProjectSession";
 	import { onAppEvent } from "~/composables/useAppEvents";
 	import { plainTextToHtml, splitBreakParagraphs } from "~/composables/useDocumentImport";
-	import { useFileConverter } from "~/composables/useFileConverter";
+	import { normalizeRotation } from "~/composables/useRotation";
+	import { notifyContentReady, notifyViewportChanged } from "~/composables/useScrollEngine";
 	import { tiptapEditorKey } from "~/composables/useTiptapEditor";
 
-	const store = useStore();
-	// const websocketServer = computed(() => store.settings.websocketServer);
+	/**
+	 * Editor/teleprompter view of ONE page. The parent re-creates it (`:key`)
+	 * when the page changes; the content lives in the page's Yjs fragment.
+	 */
+	const props = defineProps<{
+		pageId: string
+		/** Projector: never editable, own mirroring */
+		readonly?: boolean
+		mirror?: { x: boolean, y: boolean } | null
+		/** Projector: own rotation; otherwise the project setting */
+		rotation?: Rotation | null
+	}>();
 
-	const previewState = computed(() => store.previewState);
+	const store = useStore();
+	const { doc, awareness } = useProjectSession();
+
+	const previewState = computed(() => props.readonly || store.previewState);
 	const isClientMode = computed(() => store.isClientMode);
-	const mirrorX = computed(() => store.settings.mirroredX);
-	const mirrorY = computed(() => store.settings.mirroredY);
+	const mirrorX = computed(() => props.mirror ? props.mirror.x : store.settings.mirroredX);
+	const mirrorY = computed(() => props.mirror ? props.mirror.y : store.settings.mirroredY);
+	// Like mirroring, rotation only applies to the prompter view, never while editing
+	const rotation = computed<Rotation>(() => previewState.value ? normalizeRotation(props.rotation ?? store.settings.rotation) : 0);
+	watch(rotation, () => notifyViewportChanged(), { flush: "post" });
+	const canEdit = () => !props.readonly && !previewState.value && !store.isClientMode;
 
 	// Compute classes for the EditorContent so CSS can handle mirroring in SASS
 	const tiptapClasses = computed(() => {
@@ -41,44 +65,20 @@
 		return classes;
 	});
 
-	// --- WebSocket Provider handling (conditionally enabled) ---
-	// Keep a mutable reference to the provider so we can connect/disconnect based on settings
-	// const ydoc = new Y.Doc();
-	// const wsUrl = computed(() => {
-	// 	const host = store.settings.websocketServer.host?.trim() || "";
-	// 	if (host.startsWith("ws://") || host.startsWith("wss://")) return host;
-	// 	return `ws://${host}`;
-	// });
+	const userAwareness = awareness.value;
+	const localUser = (userAwareness?.getLocalState()?.user as Record<string, unknown> | undefined) ?? { name: "TeleCat", color: "#6038ff" };
 
-	// const provider = new HocuspocusProvider({
-	// 	url: wsUrl.value,
-	// 	name: "telecat",
-	// 	document: ydoc
-	// });
+	const fragment = contentFragment(doc.value!, props.pageId);
+	const undoHistory = createEditorUndoManager(fragment);
 
 	const editor = useEditor({
 		extensions: [
-			StarterKit.configure({
-				link: {
-					openOnClick: true,
-					autolink: true,
-					linkOnPaste: true,
-					HTMLAttributes: {
-						rel: "noopener noreferrer nofollow",
-						target: "_blank"
-					}
-				}
-			}),
-			Highlight.configure({ multicolor: true }),
-			Image.configure({
-				allowBase64: true,
-				inline: true,
-				HTMLAttributes: {
-					style: "max-width:100%;height:auto;margin:0.25rem;display:inline-block;vertical-align:middle;"
-				}
-			})
+			...contentExtensions({ collaborative: true }),
+			Collaboration.configure({ fragment, yUndoOptions: { undoManager: undoHistory.undoManager } }),
+			...(userAwareness && !props.readonly
+				? [CollaborationCarets.configure({ provider: { awareness: userAwareness }, user: localUser })]
+				: [])
 		],
-		content: store.textContent,
 		editorProps: {
 			// Double line breaks from mail/web/chat sources become real paragraphs
 			transformPastedHTML: (html) => splitBreakParagraphs(html),
@@ -94,78 +94,34 @@
 				return true;
 			}
 		},
-		editable: !previewState.value && !store.isClientMode,
-		autofocus: !previewState.value && !store.isClientMode,
-		onUpdate: ({ editor }) => {
-			if (store.isClientMode) return;
-			store.textContent = editor.getHTML();
-		}
+		editable: canEdit(),
+		autofocus: canEdit(),
+		onCreate: () => notifyContentReady()
 	});
 
 	provide(tiptapEditorKey, editor);
 
-	// Watch for changes in previewState / client mode to toggle editability
-	watch([previewState, isClientMode], ([preview, client]) => {
-		if (editor.value) {
-			editor.value.setEditable(!preview && !client);
-		}
-	});
+	// Bookmarks (nav menu, right click) work on the editor of the main view
+	let unregisterBookmarks: (() => void) | null = null;
+	watch(editor, (ed) => {
+		unregisterBookmarks?.();
+		unregisterBookmarks = ed && !props.readonly ? registerBookmarkEditor(ed, props.pageId) : null;
+	}, { immediate: true });
 
-	// If store.textContent changes externally (e.g. cleared from menu), update the editor content
-	watch(() => store.textContent, (val) => {
-		if (!editor.value) return;
-		const current = editor.value.getHTML();
-		if (val !== current) {
-			// replace the editor content; use parse options to avoid errors
-			editor.value.commands.setContent(val, { parseOptions: { preserveWhitespace: false } });
-		}
-	});
-
-	// BubbleMenu removed in favor of resize handle on the node itself
-
-	// Handle export events
-	const { convert } = useFileConverter();
-
-	async function saveBlobWithDialog(blob: Blob, suggestedName: string, mime: string) {
-		// Try File System Access API
-		const anyWin = window as any;
-		if (anyWin.showSaveFilePicker) {
-			try {
-				const handle = await anyWin.showSaveFilePicker({
-					suggestedName,
-					types: [{ description: mime, accept: { [mime]: [`.${suggestedName.split(".").pop()}`] } }]
-				});
-				const writable = await handle.createWritable();
-				await writable.write(blob);
-				await writable.close();
-				return;
-			} catch {}
-		}
-		// Fallback: trigger download
-		const url = URL.createObjectURL(blob);
-		const a = document.createElement("a");
-		a.href = url;
-		a.download = suggestedName;
-		document.body.appendChild(a);
-		a.click();
-		document.body.removeChild(a);
-		URL.revokeObjectURL(url);
+	const contextMenu = ref<InstanceType<typeof EditorContextMenu> | null>(null);
+	function onContextMenu(event: MouseEvent) {
+		if (props.readonly || !(event.target as Element | null)?.closest(".ProseMirror")) return;
+		contextMenu.value?.open(event);
 	}
 
-	async function handleExport(format: ExportFormat) {
-		if (!editor.value) return;
-		const html = editor.value.getHTML();
-		try {
-			const result = await convert(html, format);
-			await saveBlobWithDialog(result.blob, result.defaultFileName, result.mime);
-		} catch (e) {
-			console.warn("Export failed:", e);
-		}
-	}
+	// Toggle editability with preview / client mode
+	watch([previewState, isClientMode], () => {
+		editor.value?.setEditable(canEdit());
+	});
 
 	// Imported document (File → Import): replace everything or insert at the cursor; both can be undone
 	const disposeImport = onAppEvent("file:importContent", ({ detail }) => {
-		if (!editor.value || store.isClientMode) return;
+		if (!editor.value || store.isClientMode || props.readonly) return;
 		if (detail.mode === "replace") {
 			editor.value.chain().setContent(detail.content, { emitUpdate: true }).setTextSelection(0).run();
 		} else {
@@ -173,42 +129,12 @@
 		}
 	});
 
-	const disposeExportMd = onAppEvent("file:export:md", () => {
-		handleExport("md");
-	});
-
-	const disposeExportDocx = onAppEvent("file:export:docx", () => {
-		handleExport("docx");
-	});
-	const disposeExportOdt = onAppEvent("file:export:odt", () => {
-		handleExport("odt" as any);
-	});
-
-	const disposeExportPdf = onAppEvent("file:export:pdf", () => {
-		handleExport("pdf" as any);
-	});
-
 	// Clean up on unmount
 	onUnmounted(() => {
-		// if (provider) {
-		// 	try {
-		// 		provider.destroy();
-		// 	} catch {}
-		// 	provider = null;
-		// }
+		// After useEditor destroyed the view: release the undo history (see createEditorUndoManager)
+		undoHistory.dispose();
+		unregisterBookmarks?.();
 		disposeImport();
-		try {
-			disposeExportMd();
-		} catch {}
-		try {
-			disposeExportDocx();
-		} catch {}
-		try {
-			disposeExportOdt();
-		} catch {}
-		try {
-			disposeExportPdf();
-		} catch {}
 	});
 </script>
 
@@ -239,6 +165,35 @@
 
 .tiptap img.ProseMirror-selectednode {
 	outline: 3px solid var(--tc-highlight);
+}
+
+/* Collaboration carets of other editors (hidden on the teleprompter view) */
+.collaboration-carets__caret {
+	position: relative;
+	margin-inline: -1px;
+	border-inline: 1px solid currentcolor;
+	pointer-events: none;
+	word-break: normal;
+}
+
+.collaboration-carets__label {
+	position: absolute;
+	top: -1.4em;
+	left: -1px;
+	padding: 0.1rem 0.3rem;
+	border-radius: 0.3rem 0.3rem 0.3rem 0;
+	color: #fff;
+	font-family: var(--ui-font, system-ui);
+	font-size: 0.75rem;
+	font-weight: 600;
+	line-height: normal;
+	white-space: nowrap;
+	user-select: none;
+}
+
+.markdown-editor.is-preview .collaboration-carets__caret,
+.markdown-editor.is-preview .collaboration-carets__selection {
+	display: none;
 }
 
 /* Prevent dev/debug overlays (e.g., vue-tracer) from blocking mouse/drag events */

@@ -4,6 +4,8 @@ import nuxtConfig from "./.nuxt/eslint.config.mjs";
 export default eslintConfig(
 	// General
 	{
+		// Own package with its own tooling (Companion module conventions)
+		ignores: ["companion-module-telecat/**"],
 		typescript: true,
 		vue: true,
 		stylistic: {

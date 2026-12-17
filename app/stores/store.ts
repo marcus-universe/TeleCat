@@ -1,6 +1,8 @@
+import type { Rotation } from "@/composables/useRotation";
 import { acceptHMRUpdate, defineStore } from "pinia";
 import { applyThemeFromStore } from "@/composables/applyThemeFromStore";
 import { persistClientOverrides } from "@/composables/useClientStylePersistence";
+import { normalizeRotation } from "@/composables/useRotation";
 import { useNetworkStore } from "@/stores/network";
 import { DEFAULT_TEXT_CONTENT, getDefaultProjectData } from "../../shared/defaultProjectData";
 
@@ -30,6 +32,8 @@ export const useStore = defineStore("store", {
 				},
 				mirroredX: false,
 				mirroredY: false,
+				/** Rotation of the prompter view in preview/projector: 0 | 90 | 180 | 270 */
+				rotation: 0 as Rotation,
 				colorText: "#eeeeee",
 				colorTheme: "#eeeeee",
 				colorBackground: "0, 0, 0",
@@ -103,6 +107,7 @@ export const useStore = defineStore("store", {
 				textContent: this.textContent,
 				mirroredX: this.settings.mirroredX,
 				mirroredY: this.settings.mirroredY,
+				rotation: this.settings.rotation,
 				colorText: this.settings.colorText,
 				colorTheme: this.settings.colorTheme,
 				colorBackground: this.settings.colorBackground,
@@ -136,6 +141,7 @@ export const useStore = defineStore("store", {
 			if (data.speed !== undefined) this.speed = data.speed as number;
 			if (data.mirroredX !== undefined) this.settings.mirroredX = data.mirroredX as boolean;
 			if (data.mirroredY !== undefined) this.settings.mirroredY = data.mirroredY as boolean;
+			if (data.rotation !== undefined) this.settings.rotation = normalizeRotation(data.rotation);
 			if (data.colorText !== undefined) this.settings.colorText = data.colorText as string;
 			if (data.colorTheme !== undefined) this.settings.colorTheme = data.colorTheme as string;
 			if (data.colorBackground !== undefined) this.settings.colorBackground = data.colorBackground as string;
@@ -159,6 +165,7 @@ export const useStore = defineStore("store", {
 			if (options?.applyMirror !== false) {
 				if (data.mirroredX !== undefined) this.settings.mirroredX = data.mirroredX;
 				if (data.mirroredY !== undefined) this.settings.mirroredY = data.mirroredY;
+				if (data.rotation !== undefined) this.settings.rotation = normalizeRotation(data.rotation);
 			}
 
 			if (data.colorText !== undefined) this.settings.colorText = data.colorText;

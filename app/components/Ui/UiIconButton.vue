@@ -56,6 +56,14 @@
 	min-block-size: 3rem;
 }
 
+/* Touch screens: small icon buttons still get a 44px target (WCAG 2.5.5) */
+@media (pointer: coarse) {
+	.ui-icon-btn--sm {
+		min-inline-size: 4.4rem;
+		min-block-size: 4.4rem;
+	}
+}
+
 .ui-icon-btn--lg {
 	--icon-size: var(--nav-icon-size);
 	min-inline-size: var(--nav-btn-size);

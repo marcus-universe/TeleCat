@@ -1,41 +1,38 @@
 # syntax=docker/dockerfile:1
+# TeleCat sync server + web UI: static Rust binary in a scratch image (no Node, no nginx at runtime).
 
-FROM node:23-alpine AS build
+# ---- 1. Web UI (Nuxt SPA, served from /) ----
+FROM node:22-alpine AS web
 WORKDIR /app
-
-ENV PNPM_HOME=/pnpm
-ENV PATH=${PNPM_HOME}:${PATH}
-ENV NUXT_APP_BASE_URL=/
-ENV NUXT_PUBLIC_API_BASE=
-
+ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH NUXT_APP_BASE_URL=/ NUXT_PUBLIC_API_BASE=
 RUN corepack enable
-
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 RUN pnpm install --frozen-lockfile
-
 COPY . .
 RUN pnpm generate
 
-FROM node:23-alpine AS runtime
-WORKDIR /app
+# ---- 2. Server binary (musl, statically linked) ----
+FROM rust:1-alpine AS server
+RUN apk add --no-cache musl-dev
+WORKDIR /src
+# Dependencies first (cached unless Cargo.toml/lock change)
+COPY crates/telecat-server/Cargo.toml crates/telecat-server/Cargo.lock ./
+RUN mkdir src && echo "fn main() {}" > src/main.rs && touch src/lib.rs \
+	&& cargo build --release --locked && rm -rf src
+COPY crates/telecat-server/src ./src
+RUN touch src/main.rs src/lib.rs && cargo build --release --locked \
+	&& mkdir -p /out/data && cp target/release/telecat-server /out/
 
-ENV TELECAT_DB_PATH=/app/data/sb.sqlite
-ENV TELECAT_PORT=4000
-ENV NODE_ENV=production
-
-RUN apk add --no-cache nginx
-
-COPY nginx.conf /etc/nginx/http.d/default.conf
-COPY --from=build /app/.output/public /usr/share/nginx/html
-COPY --from=build /app/server ./server
-COPY --from=build /app/package.json ./package.json
-COPY --from=build /app/node_modules ./node_modules
-
-RUN mkdir -p /app/data /run/nginx
-
-COPY docker-entrypoint.sh /docker-entrypoint.sh
-RUN chmod +x /docker-entrypoint.sh
-
-EXPOSE 80
-
-CMD ["/docker-entrypoint.sh"]
+# ---- 3. Runtime ----
+FROM scratch
+COPY --from=server /out/telecat-server /telecat-server
+COPY --from=server --chown=10001:10001 /out/data /data
+COPY --from=web /app/.output/public /public
+ENV TELECAT_STATIC_DIR=/public \
+	TELECAT_PORT=4000 \
+	DATABASE_URL=sqlite:///data/telecat.sqlite \
+	RUST_LOG=info
+USER 10001:10001
+EXPOSE 4000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=5s CMD ["/telecat-server", "healthcheck"]
+ENTRYPOINT ["/telecat-server"]

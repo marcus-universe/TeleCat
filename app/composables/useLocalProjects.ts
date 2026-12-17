@@ -73,10 +73,6 @@ function getBackend() {
 
 const localProjects = ref<LocalProjectSummary[]>([]);
 
-export function isLocalProjectId(id: string | undefined | null) {
-	return !!id && id.startsWith(LOCAL_PROJECT_PREFIX);
-}
-
 export function useLocalProjects() {
 	async function readIndex() {
 		const backend = await getBackend();
@@ -102,7 +98,7 @@ export function useLocalProjects() {
 		const now = new Date().toISOString();
 		const summary: LocalProjectSummary = {
 			id: `${LOCAL_PROJECT_PREFIX}${crypto.randomUUID()}`,
-			name: name?.trim() || `Lokales Projekt ${new Date().toLocaleString("de-DE")}`,
+			name: name?.trim() || `${useNuxtApp().$i18n.t("dashboard.localProjectDefaultName")} ${new Date().toLocaleString(useNuxtApp().$i18n.locale.value)}`,
 			created_at: now,
 			updated_at: now
 		};

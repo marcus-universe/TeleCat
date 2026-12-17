@@ -1,5 +1,7 @@
 .teleprommt_wrapper
     margin-top: var(--navHeight)
+    // The last lines can scroll above the phone dock
+    padding-block-end: var(--dockHeight, 0px)
 #teleprompter
     background: rgb(var(--prompt_bg))
     color: var(--text_color)
@@ -14,8 +16,8 @@
     outline: none
     padding: 2rem 2rem
 .tiptap
-    width: calc( 100% - var(--sidePadding) * 2)
-    padding: 0 var(--sidePadding)
+    width: calc( 100% - var(--sidePadding) * var(--promptFit) * 2)
+    padding: 0 calc(var(--sidePadding) * var(--promptFit))
     // Mirror transforms are handled via classes added from the component
     // (mirror-x / mirror-y). This avoids inline style binding issues.
     font-size: var(--MarkdownFontSize)
@@ -106,11 +108,57 @@
                 margin: 0
                 padding: 0
 
+// #####################################
+// Rotated prompter view (preview / projector): the view becomes its own scroll
+// container that fills the visible area and is turned as a whole, like turning
+// the monitor. The scroll engine works in its local coordinates.
+// #####################################
+.markdown-editor.is-rotated
+    --vp-top: var(--navHeight)
+    --vp-bottom: var(--dockHeight, 0px)
+    --vp-w: 100vw
+    --vp-h: calc(100dvh - var(--vp-top) - var(--vp-bottom))
+    position: fixed
+    inset-block-start: calc(var(--vp-top) + var(--vp-h) / 2)
+    inset-inline-start: 50vw
+    z-index: 1
+    box-sizing: border-box
+    inline-size: var(--vp-w)
+    block-size: var(--vp-h)
+    overflow: hidden auto
+    scrollbar-width: none
+    background: rgb(var(--prompt_bg))
+    translate: -50% -50%
+    rotate: 180deg
+
+    &::-webkit-scrollbar
+        display: none
+
+    &[data-rotation="90"],
+    &[data-rotation="270"]
+        inline-size: var(--vp-h)
+        block-size: var(--vp-w)
+
+    &[data-rotation="90"]
+        rotate: 90deg
+
+    &[data-rotation="270"]
+        rotate: 270deg
+
+html[dir="rtl"] .markdown-editor.is-rotated
+    translate: 50% -50%
+
+// Projector windows have no nav and no dock
+html.projector-mode .markdown-editor.is-rotated
+    --vp-top: 0px
+    --vp-bottom: 0px
+
 $scrollArrowSize: 7rem
 .directionArrow
     position: fixed
-    bottom: 2rem
+    bottom: calc(2rem + var(--dockHeight, 0px))
     left: 2rem
+    pointer-events: none
     opacity: 0.5
     transform: rotate(0deg)
     transition: transform 0.3s ease
@@ -120,3 +168,7 @@ $scrollArrowSize: 7rem
         fill: var(--color_p)
     &.up
         transform: rotate(180deg)
+@media (max-width: 739.98px)
+    .directionArrow .scrollarrow
+        width: 4rem
+        height: 4rem

@@ -10,6 +10,7 @@
 			<a href="https://www.youtube.com/@marcusunivers" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube"><DesignIcons icon="youtube" /></a>
 			<a href="https://marcus-universe.de" target="_blank" rel="noopener" :aria-label="t('about.website')" :title="t('about.website')"><DesignIcons icon="web" /></a>
 		</p>
+		<LayoutUpdatePanel />
 		<NuxtLink to="/" class="ui-btn">
 			{{ t("about.back") }}
 		</NuxtLink>

@@ -22,6 +22,8 @@ nav.nav-top
     color: var(--ui-text)
     font-family: var(--ui-font)
     -webkit-app-region: drag
+    // The menus adapt to the bar's own width, not the viewport's
+    container: nav / inline-size
 
     a, button, select, input, [popover]
         -webkit-app-region: no-drag
@@ -36,7 +38,7 @@ nav.nav-top
         &.is-collapsed
             transition: translate 0.2s ease, visibility 0s 0.2s
 
-// Small tab hanging below the nav, centred; follows the nav height so it sits at the top when collapsed
+// Small tab at the top edge, only rendered while the nav is collapsed
 .nav-handle
     position: fixed
     inset-block-start: var(--navHeight)
@@ -57,13 +59,8 @@ nav.nav-top
     cursor: pointer
     -webkit-app-region: no-drag
 
-    // Chevron points up = collapse, down = expand
     .tc-icon
         --icon-size: 2rem
-        rotate: 180deg
-
-    &[aria-expanded="false"] .tc-icon
-        rotate: 0deg
 
     &:focus-visible
         outline: 0.3rem solid var(--ui-focus)
@@ -75,9 +72,16 @@ nav.nav-top
             color: var(--ui-text)
             background: var(--ui-hover)
 
-    @media (prefers-reduced-motion: no-preference)
-        .tc-icon
-            transition: rotate 0.2s ease
+.nav-top__collapse
+    --icon-size: 2rem
+    color: var(--ui-text-muted)
+
+// The editor toolbar starts below the expand handle instead of under it
+:root.nav-collapsed
+    .tc-editbar
+        padding-block-start: 2.6rem
+    .tc-editbar-spacer
+        block-size: 8.4rem
 
 .nav-top__group
     display: flex
@@ -87,6 +91,9 @@ nav.nav-top
 .nav-top__group
     grid-column: 1
     justify-self: start
+    // Side groups never push into the centre group
+    min-inline-size: 0
+    max-inline-size: 100%
 
 .nav-top__group--center
     grid-column: 2
@@ -134,6 +141,23 @@ nav.nav-top
         --icon-size: 1.6rem
         color: var(--ui-text-muted)
 
+// "Datei": text while there is room, a folder icon once the bar gets tight
+.file-menu__trigger .file-menu__icon
+    display: none
+
+@container nav (inline-size < 96rem)
+    .file-menu__trigger
+        min-inline-size: var(--nav-btn-size)
+        padding-inline: var(--space-1)
+        justify-content: center
+        .file-menu__label,
+        .file-menu__chevron
+            display: none
+        .file-menu__icon
+            --icon-size: var(--nav-icon-size)
+            display: block
+            color: var(--ui-text)
+
 @media (max-width: 739px)
     // Narrow: plain row, the groups share the space
     nav.nav-top
@@ -159,3 +183,93 @@ nav.nav-top
 
     .ui-icon-btn
         box-shadow: var(--ui-shadow)
+
+// #####################################
+// Phones: bottom dock with the playback + view controls (thumb zone)
+// #####################################
+
+// Space the dock takes from the bottom edge; 0 when there is no dock.
+// Used by the prompter padding, the settings sheet and the direction arrow.
+:root
+    --dockHeight: 0px
+
+:root:has(.nav-dock)
+    --dockHeight: calc(var(--nav-btn-size) + var(--space-2) * 2 + env(safe-area-inset-bottom, 0px))
+    // Focused elements are scrolled clear of the dock (WCAG 2.4.11)
+    scroll-padding-block-end: var(--dockHeight)
+
+    // The logo already leads to the dashboard; the floating button would sit on the dock
+    .nav-bottom
+        display: none
+
+.nav-dock
+    position: fixed
+    inset-inline: 0
+    inset-block-end: 0
+    z-index: 99
+    box-sizing: border-box
+    display: grid
+    // Fixed slots keep Play in the middle even when fullscreen is unavailable
+    grid-template-columns: repeat(2, minmax(0, 1fr)) auto repeat(2, minmax(0, 1fr))
+    align-items: center
+    justify-items: center
+    min-block-size: var(--dockHeight)
+    padding-block: var(--space-2) max(var(--space-2), env(safe-area-inset-bottom, 0px))
+    padding-inline: max(var(--space-3), env(safe-area-inset-left, 0px)) max(var(--space-3), env(safe-area-inset-right, 0px))
+    background: color-mix(in oklab, var(--ui-surface) 92%, transparent)
+    border-block-start: 0.1rem solid var(--ui-border-subtle)
+    backdrop-filter: blur(1rem)
+    font-family: var(--ui-font)
+
+.nav-dock__preview
+    grid-column: 1
+.nav-dock__direction
+    grid-column: 2
+.nav-dock__play
+    grid-column: 3
+.nav-dock__fullscreen
+    grid-column: 4
+.nav-dock__settings
+    grid-column: 5
+
+// Play is the primary action: larger and filled with the accent colour
+.nav-dock .nav-dock__play
+    --icon-size: 3rem
+    min-inline-size: 6.4rem
+    min-block-size: var(--nav-btn-size)
+    border-radius: var(--radius-pill)
+    background: var(--ui-accent)
+    border-color: var(--ui-accent)
+    color: var(--ui-accent-text)
+
+    &[aria-pressed="true"]
+        background: var(--ui-accent)
+        color: var(--ui-accent-text)
+
+    @media (hover: hover)
+        &:not(:disabled):hover,
+        &[aria-pressed="true"]:hover
+            background: color-mix(in oklab, var(--ui-accent) 85%, var(--ui-bg))
+
+// Compact top bar on phones: the brand and menu labels give up spacing, not tap size
+@media (max-width: 739.98px)
+    nav.nav-top
+        padding-block: max(var(--space-2), env(safe-area-inset-top, 0px)) var(--space-2)
+        padding-inline: max(var(--space-2), env(safe-area-inset-left, 0px)) max(var(--space-2), env(safe-area-inset-right, 0px))
+
+    .nav-top__group
+        min-inline-size: 0
+
+    .nav-top__brand
+        margin-inline-end: 0
+
+    .nav-text-btn
+        padding-inline: var(--space-2)
+        font-size: var(--fs-md)
+
+    .nav-bottom
+        inset-block-end: max(var(--space-4), env(safe-area-inset-bottom, 0px))
+
+// Content can scroll clear of the floating dashboard button
+:root:has(.nav-bottom):not(:has(.nav-dock)) main
+    padding-block-end: calc(var(--nav-btn-size) + var(--space-4) * 2 + env(safe-area-inset-bottom, 0px))

@@ -1,0 +1,33 @@
+{
+	"$schema": "../node_modules/@companion-module/base/assets/manifest.schema.json",
+	"id": "telecat",
+	"name": "telecat",
+	"shortname": "TeleCat",
+	"description": "Remote control for the TeleCat teleprompter: playback, speed, pages, bookmarks, several instances at once",
+	"version": "0.0.0",
+	"license": "MIT",
+	"repository": "git+https://github.com/marcus-universe/TeleCat.git",
+	"bugs": "https://github.com/marcus-universe/TeleCat/issues",
+	"maintainers": [
+		{
+			"name": "TeleCat contributors",
+			"email": "telecat@users.noreply.github.com"
+		}
+	],
+	"runtime": {
+		"type": "node22",
+		"api": "nodejs-ipc",
+		"apiVersion": "0.0.0",
+		"entrypoint": "../src/main.js"
+	},
+	"legacyIds": [],
+	"manufacturer": "TeleCat",
+	"products": ["Teleprompter"],
+	"keywords": ["teleprompter", "prompter", "telecat"],
+	"bonjourQueries": {
+		"bonjourHost": {
+			"type": "telecat",
+			"protocol": "tcp"
+		}
+	}
+}

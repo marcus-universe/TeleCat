@@ -49,6 +49,13 @@
 	--ui-duration: 140ms;
 }
 
+/* Phones: tighter nav padding, plus the notch / status bar inset (viewport-fit=cover) */
+@media (max-width: 739.98px) {
+	:root {
+		--navHeight: calc(var(--nav-btn-size) + var(--space-2) + max(var(--space-2), env(safe-area-inset-top, 0px)));
+	}
+}
+
 /* Top nav collapsed via its handle: everything offset by the nav moves up */
 :root.nav-collapsed {
 	--navHeight: 0px;

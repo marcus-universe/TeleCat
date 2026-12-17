@@ -1,4 +1,5 @@
 import { useStore } from "@/stores/store";
+import { stepPage } from "~/composables/project/useProjectSession";
 import { useNavCollapse } from "~/composables/useNavCollapse";
 import { useProjector } from "~/composables/useProjector";
 import { useScrollEngine } from "~/composables/useScrollEngine";
@@ -18,6 +19,8 @@ export type ControlActionId
 		| "scrollDown"
 		| "jumpStart"
 		| "jumpEnd"
+		| "nextPage"
+		| "prevPage"
 		| "togglePreview"
 		| "toggleFullscreen"
 		| "toggleMirrorX"
@@ -45,6 +48,8 @@ export const CONTROL_ACTIONS: ControlActionDef[] = [
 	{ id: "scrollDown", kind: "trigger", group: "navigation", repeat: true },
 	{ id: "jumpStart", kind: "trigger", group: "navigation" },
 	{ id: "jumpEnd", kind: "trigger", group: "navigation" },
+	{ id: "nextPage", kind: "trigger", group: "navigation" },
+	{ id: "prevPage", kind: "trigger", group: "navigation" },
 	{ id: "togglePreview", kind: "trigger", group: "view" },
 	{ id: "toggleFullscreen", kind: "trigger", group: "view" },
 	{ id: "toggleMirrorX", kind: "trigger", group: "view" },
@@ -101,6 +106,12 @@ export function createActionRunner(speedRange: () => { min: number, max: number 
 			case "jumpEnd":
 				engine.jumpToEnd();
 				break;
+			case "nextPage":
+				stepPage(1);
+				break;
+			case "prevPage":
+				stepPage(-1);
+				break;
 			case "togglePreview":
 				store.switchPreviewState();
 				break;
@@ -114,8 +125,7 @@ export function createActionRunner(speedRange: () => { min: number, max: number 
 				store.toggleMirroredY();
 				break;
 			case "toggleProjector":
-				if (projector.projectorOpen.value) projector.closeProjector();
-				else projector.openProjector().catch((e) => console.error("Projector open failed:", e));
+				projector.toggleAll().catch((e) => console.error("Projector toggle failed:", e));
 				break;
 			case "toggleSettings":
 				if (store.settings.open) store.setSettingsClosed();

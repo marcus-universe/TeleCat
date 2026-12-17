@@ -1,0 +1,43 @@
+[package]
+name = "telecat-server"
+version = "2.0.0"
+edition = "2021"
+description = "TeleCat sync server: real-time project sync (Yjs/yrs), sessions and remote control"
+license = "MIT"
+
+[lib]
+name = "telecat_server"
+path = "src/lib.rs"
+
+[[bin]]
+name = "telecat-server"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+axum = { version = "0.8", features = ["ws"] }
+base64 = "0.23"
+futures-util = "0.3"
+if-addrs = "0.16"
+mdns-sd = "0.23"
+argon2 = "0.6"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "any", "sqlite", "postgres"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "sync", "time", "signal"] }
+tower-http = { version = "0.7", features = ["cors", "fs"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+uuid = { version = "1", features = ["v4"] }
+yrs = { version = "0.28", features = ["sync"] }
+
+[dev-dependencies]
+tokio-tungstenite = "0.26"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

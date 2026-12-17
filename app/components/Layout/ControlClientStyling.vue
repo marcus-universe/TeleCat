@@ -14,6 +14,7 @@
 						<legend>{{ t("settings.mirroring") }}</legend>
 						<UiSwitch v-model="model.mirroredX" :label="t('control.mirrorOverrideX')" />
 						<UiSwitch v-model="model.mirroredY" :label="t('control.mirrorOverrideY')" />
+						<UiSegmented v-model="model.rotation" :label="t('settings.rotation')" :options="rotations" />
 					</fieldset>
 				</div>
 			</template>
@@ -52,6 +53,7 @@
 		sidePadding: number
 		mirroredX: boolean
 		mirroredY: boolean
+		rotation: Rotation
 		colorText: string
 		colorBackground: string
 		colorTheme: string
@@ -68,6 +70,7 @@
 
 	const { t } = useI18n();
 	const activeTab = ref("general");
+	const rotations = rotationOptions();
 
 	const tabs = computed(() => [
 		{ id: "general", label: t("control.tabs.general"), icon: "tune" },

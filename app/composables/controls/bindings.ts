@@ -73,7 +73,9 @@ function defaultBindings(source?: InputSource): Binding[] {
 		{ id: newId(), action: "scrollUp", source: "keyboard", input: key("ArrowUp", "ArrowUp") },
 		{ id: newId(), action: "scrollDown", source: "keyboard", input: key("ArrowDown", "ArrowDown") },
 		{ id: newId(), action: "jumpStart", source: "keyboard", input: key("Home", "Home") },
-		{ id: newId(), action: "jumpEnd", source: "keyboard", input: key("End", "End") }
+		{ id: newId(), action: "jumpEnd", source: "keyboard", input: key("End", "End") },
+		{ id: newId(), action: "prevPage", source: "keyboard", input: key("ArrowLeft", "ArrowLeft", { alt: true }) },
+		{ id: newId(), action: "nextPage", source: "keyboard", input: key("ArrowRight", "ArrowRight", { alt: true }) }
 	];
 	// Standard gamepad mapping (Xbox layout names)
 	const gamepad: Binding[] = [

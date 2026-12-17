@@ -1,5 +1,7 @@
 <template>
 	<div class="settings-section">
+		<LayoutLanguageDropdown show-label class="settings-span" />
+		<SettingsPresets />
 		<UiSlider
 			:model-value="store.speed"
 			:label="t('settings.speed')"
@@ -41,18 +43,21 @@
 			<legend>{{ t("settings.mirroring") }}</legend>
 			<UiSwitch v-model="store.settings.mirroredX" :label="t('settings.mirrorX')" />
 			<UiSwitch v-model="store.settings.mirroredY" :label="t('settings.mirrorY')" />
+			<UiSegmented v-model="store.settings.rotation" :label="t('settings.rotation')" :options="rotations" />
 			<p class="ui-hint">
 				{{ t("settings.mirrorHint") }}
 			</p>
 		</fieldset>
 
-		<LayoutLanguageDropdown show-label />
+		<LayoutUpdatePanel class="settings-span" />
 	</div>
 </template>
 
 <script lang="ts" setup>
 	import { useStore } from "@/stores/store";
+	import SettingsPresets from "~/components/Layout/settings/SettingsPresets.vue";
 
 	const { t } = useI18n();
+	const rotations = rotationOptions();
 	const store = useStore();
 </script>

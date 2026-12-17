@@ -2,11 +2,9 @@
 	<label class="lang-dropdown" :class="{ 'lang-dropdown--labelled': showLabel }">
 		<span :class="showLabel ? 'ui-field-label' : 'visually-hidden'">{{ t("language.label") }}</span>
 		<select :value="locale" class="ui-select" @change="onChange">
-			<option value="de">
-				Deutsch
-			</option>
-			<option value="en">
-				English
+			<!-- Each language in its own name and script, tagged so screen readers pronounce it correctly -->
+			<option v-for="item in options" :key="item.code" :value="item.code" :lang="item.language">
+				{{ item.name }}
 			</option>
 		</select>
 	</label>
@@ -15,23 +13,29 @@
 <script lang="ts" setup>
 	withDefaults(defineProps<{ showLabel?: boolean }>(), { showLabel: false });
 
-	const { locale, setLocale, t } = useI18n();
+	const { locale, locales, setLocale, t } = useI18n();
+	type LocaleCode = typeof locale.value;
+
+	const options = computed(() => locales.value.map((item) => ({
+		code: item.code as LocaleCode,
+		name: item.name ?? item.code,
+		language: item.language ?? item.code
+	})));
+
+	function isKnown(code: string | null): code is LocaleCode {
+		return !!code && options.value.some((item) => item.code === code);
+	}
 
 	function onChange(event: Event) {
-		const value = (event.target as HTMLSelectElement).value as "de" | "en";
+		const value = (event.target as HTMLSelectElement).value;
+		if (!isKnown(value)) return;
 		setLocale(value);
-		if (import.meta.client) {
-			localStorage.setItem("telecat-locale", value);
-		}
+		localStorage.setItem("telecat-locale", value);
 	}
 
 	onMounted(() => {
-		if (import.meta.client) {
-			const stored = localStorage.getItem("telecat-locale");
-			if (stored === "en" || stored === "de") {
-				setLocale(stored);
-			}
-		}
+		const stored = localStorage.getItem("telecat-locale");
+		if (isKnown(stored) && stored !== locale.value) setLocale(stored);
 	});
 </script>
 

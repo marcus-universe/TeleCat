@@ -1,114 +1,359 @@
-name: Build and Release Tauri App
+name: Build and Release
 
+# Every push to main (i.e. every merged pull request) builds TeleCat for all platforms and
+# collects the files in a draft release. Publishing the draft stays a manual step.
+# "Run workflow" builds any branch; the draft release is optional there.
 on:
   push:
     branches:
       - main
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Create or update the draft release with the built files
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-and-release-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "23"
+  # The project's Tauri CLI (2.8) cannot build iOS without a signing identity; "--no-sign"
+  # exists since 2.11. Only the iOS job uses this newer CLI.
+  TAURI_IOS_CLI: "@tauri-apps/cli@2.13.1"
 
 jobs:
-  build:
-    runs-on: ${{ matrix.platform }}
-
+  # ---- Windows, macOS, Linux ----
+  desktop:
+    name: Desktop (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        platform: [macos-latest, windows-latest]
-
+        include:
+          - name: windows
+            os: windows-latest
+            args: ""
+            rust_targets: ""
+          - name: macos
+            os: macos-latest
+            # One .dmg for Apple Silicon and Intel
+            args: --target universal-apple-darwin
+            rust_targets: aarch64-apple-darwin,x86_64-apple-darwin
+          - name: linux
+            # Oldest supported runner: the AppImage then also runs on older distributions
+            os: ubuntu-22.04
+            args: ""
+            rust_targets: ""
+    env:
+      # Private key of the update signature (public half: src-tauri/tauri.conf.json).
+      # Without it the installers are built as usual, but the release gets no latest.json
+      # and installed apps cannot update themselves to it.
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Install Rust
-        uses: actions-rs/toolchain@v1
-        with:
-          toolchain: stable
-          profile: minimal
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libssl-dev build-essential curl wget file libxdo-dev
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v3
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: '23'
-
-      - name: Install pnpm
-        uses: pnpm/action-setup@v4
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
         with:
-          version: 10.18.1  # Match packageManager field exactly
+          targets: ${{ matrix.rust_targets }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
 
       - name: Install dependencies
-        run: pnpm install --no-frozen-lockfile
-      - name: Install Tauri CLI
-        run: pnpm install -g @tauri-apps/cli
+        run: pnpm install --frozen-lockfile
 
-      - name: Run prebuild script
-        run: pnpm run prebuild
-
-      - name: Build Tauri app
-        run: pnpm run tauri build
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Run postbuild script
-        run: pnpm run postbuild
-
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: tauri-app-${{ matrix.platform }}
-          path: src-tauri/target/release/bundle/
-
-  release:
-    runs-on: ubuntu-latest
-    needs: build
-    if: github.ref == 'refs/heads/main'
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Download all artifacts
-        uses: actions/download-artifact@v4
-        with:
-          path: ./release
-
-      - name: Create release branch
+      - name: Build
+        shell: bash
         run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git checkout -b release-${{ github.run_number }}
-          git add ./release
-          git commit -m "Add release artifacts for build ${{ github.run_number }}"
-          git push origin release-${{ github.run_number }}
-
-      - name: Create Release
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          VERSION=$(jq -r '.version' package.json)
-          gh release create v$VERSION \
-            --title "Release $VERSION" \
-            --draft \
-            --generate-notes
-
-      - name: Upload Release Assets
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          VERSION=$(jq -r '.version' package.json)
-          
-          # Upload .dmg file from macOS build
-          DMG_FILE=$(find ./release/tauri-app-macos-latest/dmg -name "*.dmg")
-          if [ -n "$DMG_FILE" ]; then
-            gh release upload v$VERSION "$DMG_FILE"
+          node scripts/prebuild.js
+          if [ -n "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+            pnpm tauri build ${{ matrix.args }} --config '{"bundle":{"createUpdaterArtifacts":true}}'
           else
-            echo "No .dmg file found to upload."
+            echo "::warning::No TAURI_SIGNING_PRIVATE_KEY secret: no update packages for the in-app updater."
+            pnpm tauri build ${{ matrix.args }}
           fi
 
-          # Upload setup files from Windows build
-          for file in $(find ./release/tauri-app-windows-latest -type f); do
-            FILENAME=$(basename "$file")
-            if gh release view v$VERSION --json assets | jq -e ".assets[].name" | grep -q "$FILENAME"; then
-              echo "Skipping existing file: $FILENAME"
-            else
-              gh release upload v$VERSION "$file"
-            fi
+      - name: Collect installers
+        shell: bash
+        run: |
+          mkdir -p out
+          find src-tauri/target -path '*/release/bundle/*' -type f \
+            \( -name '*.dmg' -o -name '*.exe' -o -name '*.msi' -o -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' \
+               -o -name '*.sig' -o -name '*.app.tar.gz' \) \
+            -exec cp {} out/ \;
+          # The macOS update package has no version in its name
+          VERSION=$(node -p "require('./package.json').version")
+          for f in out/*.app.tar.gz out/*.app.tar.gz.sig; do
+            [ -e "$f" ] || continue
+            mv "$f" "$(echo "$f" | sed "s/\.app\.tar\.gz/_${VERSION}_universal.app.tar.gz/")"
           done
+          ls -l out
+          [ -n "$(ls -A out)" ] || { echo "::error::no installers were built"; exit 1; }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: telecat-${{ matrix.name }}
+          path: out/
+          if-no-files-found: error
+
+  # ---- Android (.apk, plus .aab when a keystore is configured) ----
+  android:
+    name: Android
+    runs-on: ubuntu-latest
+    env:
+      # Optional. Without them the APK is signed with a throwaway key: it installs, but a later
+      # build cannot update it in place (uninstall first) and it cannot go to the Play Store.
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Point Tauri to the Android NDK
+        run: echo "NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
+
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          key: android
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate the Android project
+        run: |
+          node scripts/prebuild.js
+          pnpm tauri android init --ci
+          node scripts/mobile-patch.mjs android
+
+      - name: Build
+        run: |
+          FORMATS="--apk"
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then FORMATS="--apk --aab"; fi
+          pnpm tauri android build --ci $FORMATS --target aarch64 armv7 x86_64
+
+      - name: Sign
+        run: |
+          VERSION=$(jq -r .version package.json)
+          BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          KEYSTORE="$RUNNER_TEMP/telecat.jks"
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+            SUFFIX=""
+          else
+            echo "::warning::No ANDROID_KEYSTORE_BASE64 secret: the APK is signed with a throwaway key."
+            export ANDROID_KEYSTORE_PASSWORD=telecat-unofficial ANDROID_KEY_ALIAS=telecat
+            keytool -genkeypair -keystore "$KEYSTORE" -storepass "$ANDROID_KEYSTORE_PASSWORD" -keypass "$ANDROID_KEYSTORE_PASSWORD" \
+              -alias "$ANDROID_KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=TeleCat unofficial build"
+            SUFFIX="_test-signed"
+          fi
+          mkdir -p out
+          APK=$(find src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | head -1)
+          [ -n "$APK" ] || { echo "::error::no APK was built"; exit 1; }
+          "$BUILD_TOOLS/zipalign" -f -p 4 "$APK" "$RUNNER_TEMP/aligned.apk"
+          "$BUILD_TOOLS/apksigner" sign --ks "$KEYSTORE" --ks-key-alias "$ANDROID_KEY_ALIAS" \
+            --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEYSTORE_PASSWORD \
+            --out "out/TeleCat_${VERSION}_android${SUFFIX}.apk" "$RUNNER_TEMP/aligned.apk"
+          "$BUILD_TOOLS/apksigner" verify --print-certs "out/TeleCat_${VERSION}_android${SUFFIX}.apk"
+          rm -f out/*.idsig
+          AAB=$(find src-tauri/gen/android/app/build/outputs/bundle -name '*.aab' 2>/dev/null | head -1)
+          if [ -n "$AAB" ]; then
+            jarsigner -keystore "$KEYSTORE" -storepass:env ANDROID_KEYSTORE_PASSWORD -keypass:env ANDROID_KEYSTORE_PASSWORD \
+              -signedjar "out/TeleCat_${VERSION}_android.aab" "$AAB" "$ANDROID_KEY_ALIAS"
+          fi
+          rm -f "$KEYSTORE"
+          ls -l out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: telecat-android
+          path: out/
+          if-no-files-found: error
+
+  # ---- iOS (.ipa) ----
+  ios:
+    name: iOS
+    runs-on: macos-latest
+    env:
+      # Optional, from an Apple Developer account (App Store Connect API key with automatic
+      # signing). Without them the .ipa is unsigned: it only installs through tools that sign
+      # it again with your own Apple ID (AltStore, Sideloadly, Xcode).
+      APPLE_DEVELOPMENT_TEAM: ${{ secrets.APPLE_DEVELOPMENT_TEAM }}
+      APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+      APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+      APPLE_API_KEY_BASE64: ${{ secrets.APPLE_API_KEY_BASE64 }}
+      # app-store-connect (TestFlight / App Store), release-testing (ad hoc) or debugging
+      IOS_EXPORT_METHOD: ${{ vars.IOS_EXPORT_METHOD || 'app-store-connect' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          key: ios
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate the iOS project
+        run: |
+          node scripts/prebuild.js
+          pnpm dlx "$TAURI_IOS_CLI" ios init --ci
+          node scripts/mobile-patch.mjs ios
+
+      - name: Build
+        run: |
+          if [ -n "$APPLE_API_KEY_BASE64" ]; then
+            export APPLE_API_KEY_PATH="$RUNNER_TEMP/AuthKey_${APPLE_API_KEY}.p8"
+            echo "$APPLE_API_KEY_BASE64" | base64 --decode > "$APPLE_API_KEY_PATH"
+            pnpm dlx "$TAURI_IOS_CLI" ios build --ci --export-method "$IOS_EXPORT_METHOD"
+            rm -f "$APPLE_API_KEY_PATH"
+            echo "IPA_SUFFIX=" >> "$GITHUB_ENV"
+          else
+            echo "::warning::No Apple signing secrets: the .ipa is unsigned."
+            unset APPLE_DEVELOPMENT_TEAM APPLE_API_ISSUER APPLE_API_KEY
+            pnpm dlx "$TAURI_IOS_CLI" ios build --ci --no-sign
+            echo "IPA_SUFFIX=_unsigned" >> "$GITHUB_ENV"
+          fi
+
+      - name: Collect
+        run: |
+          VERSION=$(jq -r .version package.json)
+          mkdir -p out
+          IPA=$(find src-tauri/gen/apple/build -name '*.ipa' | head -1)
+          [ -n "$IPA" ] || { echo "::error::no .ipa was built"; exit 1; }
+          cp "$IPA" "out/TeleCat_${VERSION}_ios${IPA_SUFFIX}.ipa"
+          ls -l out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: telecat-ios
+          path: out/
+          if-no-files-found: error
+
+  # ---- Bitfocus Companion module ----
+  companion:
+    name: Companion module
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: companion-module-telecat
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci
+      - run: npm run package
+      - name: Collect
+        run: |
+          VERSION=$(jq -r .version package.json)
+          mkdir -p ../out
+          cp telecat-*.tgz "../out/companion-module-telecat-${VERSION}.tgz"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: telecat-companion
+          path: out/
+          if-no-files-found: error
+
+  # ---- Draft release with everything that was built ----
+  release:
+    name: Draft release
+    needs: [desktop, android, ios, companion]
+    # Desktop is required. A failed mobile or Companion build is listed in the notes instead
+    # of blocking the release.
+    if: ${{ !cancelled() && needs.desktop.result == 'success' && (github.event_name == 'push' || inputs.release) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: release
+          pattern: telecat-*
+          merge-multiple: true
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ANDROID_RESULT: ${{ needs.android.result }}
+          IOS_RESULT: ${{ needs.ios.result }}
+          COMPANION_RESULT: ${{ needs.companion.result }}
+        run: |
+          VERSION=$(jq -r .version package.json)
+          TAG="v$VERSION"
+          STATE=$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null || echo none)
+          if [ "$STATE" = "true" ]; then
+            # Same version merged again: replace the draft
+            gh release delete "$TAG" --yes
+          elif [ "$STATE" = "false" ]; then
+            # This version is already published: keep it and mark the new build
+            TAG="v$VERSION-build.${GITHUB_RUN_NUMBER}"
+            echo "::warning::v$VERSION is already published. Bump the version (pnpm bump) to get a clean tag; using $TAG."
+          fi
+
+          NOTES="$RUNNER_TEMP/notes.md"
+          : > "$NOTES"
+          MISSING=""
+          [ "$ANDROID_RESULT" = "success" ] || MISSING="$MISSING Android"
+          [ "$IOS_RESULT" = "success" ] || MISSING="$MISSING iOS"
+          [ "$COMPANION_RESULT" = "success" ] || MISSING="$MISSING Companion-module"
+          if [ -n "$MISSING" ]; then
+            echo "> Not included because the build failed:$MISSING" >> "$NOTES"
+            echo >> "$NOTES"
+          fi
+          if ls release/*_test-signed.apk >/dev/null 2>&1; then
+            echo "> The Android APK is signed with a throwaway key. Uninstall an older TeleCat build before installing it." >> "$NOTES"
+          fi
+          if ls release/*_unsigned.ipa >/dev/null 2>&1; then
+            echo "> The iOS .ipa is unsigned. Install it with a tool that signs it with your own Apple ID (AltStore, Sideloadly)." >> "$NOTES"
+          fi
+
+          # latest.json tells installed desktop apps about this version (in-app updater)
+          if node scripts/make-latest-json.mjs release "$TAG" "$GITHUB_REPOSITORY" "$VERSION"; then
+            :
+          else
+            echo "> No signed update packages: installed apps do not offer this version as an in-app update." >> "$NOTES"
+          fi
+          rm -f release/*.sig
+
+          ls -l release
+          gh release create "$TAG" release/* --draft --title "TeleCat $VERSION" \
+            --target "$GITHUB_SHA" --generate-notes --notes-file "$NOTES"
+          echo "Draft release $TAG created with $(ls release | wc -l) files." >> "$GITHUB_STEP_SUMMARY"
