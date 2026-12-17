@@ -150,7 +150,7 @@
 		"title": "Proyector",
 		"monitor": "Monitor",
 		"thisMonitor": "este monitor",
-		"inheritMirror": "Usar el espejo de los ajustes",
+		"inheritMirror": "Usar los ajustes del proyecto",
 		"mirrorX": "Espejo X",
 		"mirrorY": "Espejo Y",
 		"open": "Abrir proyector a pantalla completa",
@@ -158,7 +158,7 @@
 		"close": "Cerrar",
 		"hint": "Cada proyector muestra su propia página y se desplaza en sincronía con todas las ventanas que muestran la misma página. Cerrar: Esc o doble clic en el proyector.",
 		"live": "En directo",
-		"mirroring": "Espejo",
+		"mirroring": "Espejo y rotación",
 		"waiting": "Proyector TeleCat – esperando la ventana principal…",
 		"numbered": "Proyector {n}",
 		"remove": "Quitar proyector",
@@ -221,10 +221,10 @@
 		"sidePadding": "Margen lateral",
 		"scrolling": "Desplazamiento",
 		"reverse": "Desplazar hacia atrás",
-		"mirroring": "Espejo",
+		"mirroring": "Espejo y rotación",
 		"mirrorX": "Espejo horizontal (X)",
 		"mirrorY": "Espejo vertical (Y)",
-		"mirrorHint": "El cristal del teleprompter normalmente solo necesita espejo horizontal.",
+		"mirrorHint": "El cristal del teleprompter suele necesitar solo el espejo horizontal. La rotación gira la vista en la vista previa y el proyector, p. ej. para monitores montados en vertical.",
 		"colors": "Colores",
 		"colorText": "Texto",
 		"colorBackground": "Fondo",
@@ -267,7 +267,8 @@
 			"maximize": "Ajustes a ancho completo",
 			"full": "Ajustes a ancho completo",
 			"width": "Ajustes al {percent} % de ancho"
-		}
+		},
+		"rotation": "Rotación"
 	},
 	"theme": {
 		"title": "Temas",

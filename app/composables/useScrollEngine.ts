@@ -10,7 +10,7 @@ import { useStore } from "@/stores/store";
  *
  * The scroll position of every page is a layout-independent anchor
  * (top visible block + fraction inside it), so windows with different sizes,
- * fonts or mirroring show the same spot.
+ * fonts, mirroring or rotation show the same spot.
  *  - While a page plays, exactly one window scrolls it (the "driver": the window
  *    that pressed play, else the one with the lowest awareness id). It publishes
  *    its anchor ~20×/s via Yjs awareness; all other windows on that page follow.
@@ -66,18 +66,74 @@ function contentEl(): HTMLElement | null {
 	return document.querySelector(".markdown-editor .ProseMirror");
 }
 
+/**
+ * Scroll port. Normally the window scrolls. A rotated prompter view is its own
+ * scroll container (`.markdown-editor.is-rotated`), measured in its local,
+ * unrotated coordinates, so anchors and speeds stay the same at any rotation.
+ */
+function port(): HTMLElement | null {
+	return document.querySelector<HTMLElement>(".markdown-editor.is-rotated");
+}
+
+function scrollPos() {
+	const p = port();
+	return p ? p.scrollTop : window.scrollY;
+}
+
+function viewExtent() {
+	const p = port();
+	return p ? p.clientHeight : window.innerHeight;
+}
+
+/** Offset of an element inside the port, ignoring transforms */
+function offsetWithin(el: HTMLElement, container: HTMLElement) {
+	let top = 0;
+	let node: HTMLElement | null = el;
+	while (node && node !== container) {
+		top += node.offsetTop;
+		node = node.offsetParent as HTMLElement | null;
+	}
+	return top;
+}
+
 function blockTop(el: Element) {
+	const p = port();
+	if (p) return offsetWithin(el as HTMLElement, p);
 	return el.getBoundingClientRect().top + window.scrollY;
 }
 
+function blockHeight(el: Element) {
+	return port() ? (el as HTMLElement).offsetHeight : el.getBoundingClientRect().height;
+}
+
 function maxScroll() {
+	const p = port();
+	if (p) return Math.max(0, p.scrollHeight - p.clientHeight);
 	return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+}
+
+/**
+ * Document y of the top edge of a box given in viewport coordinates
+ * (e.g. from ProseMirror's coordsAtPos), also inside a rotated port.
+ */
+function docYFromRect(rect: { left: number, right: number, top: number, bottom: number }) {
+	const p = port();
+	if (!p) return rect.top + window.scrollY;
+	const box = p.getBoundingClientRect();
+	const rotation = Number(p.dataset.rotation);
+	// Where the port's local "up" points on screen: 90° → right, 180° → down, 270° → left
+	const local = rotation === 90
+		? box.right - rect.right
+		: rotation === 180
+			? box.bottom - rect.bottom
+			: rotation === 270 ? rect.left - box.left : rect.top - box.top;
+	return local + p.scrollTop;
 }
 
 function blockExtent(blocks: HTMLCollection, i: number) {
 	const top = blockTop(blocks[i]!);
 	const next = blocks[i + 1];
-	const height = next ? blockTop(next) - top : blocks[i]!.getBoundingClientRect().height;
+	const height = next ? blockTop(next) - top : blockHeight(blocks[i]!);
 	return { top, height: Math.max(1, height) };
 }
 
@@ -114,7 +170,9 @@ function scrollToY(y: number) {
 	const clamped = Math.min(maxScroll(), Math.max(0, y));
 	pos = clamped;
 	expectedY = clamped;
-	window.scrollTo({ top: clamped, behavior: "instant" as ScrollBehavior });
+	const p = port();
+	if (p) p.scrollTop = clamped;
+	else window.scrollTo({ top: clamped, behavior: "instant" as ScrollBehavior });
 }
 
 /** px per second; matches the former "1px every (100 − speed) ms" timer */
@@ -222,11 +280,11 @@ function tick(ts: number) {
 	if (ready && store.playState && store.previewState && isDriver()) {
 		keepRunning = true;
 		if (userActive) {
-			pos = window.scrollY;
+			pos = scrollPos();
 		} else {
 			const direction = store.settings.direction ? 1 : -1;
 			scrollToY(pos + direction * pixelsPerSecond(store.speed) * dt);
-			currentAnchor = anchorFromY(window.scrollY);
+			currentAnchor = anchorFromY(scrollPos());
 			const max = maxScroll();
 			if ((direction > 0 && pos >= max - 0.5) || (direction < 0 && pos <= 0.5)) {
 				onEndReached();
@@ -236,16 +294,16 @@ function tick(ts: number) {
 		if (ts - lastPersist >= PERSIST_INTERVAL) persist(currentAnchor);
 	} else if (ready && followTarget && !userActive) {
 		const target = yFromAnchor(followTarget);
-		const diff = target - window.scrollY;
+		const diff = target - scrollPos();
 		if (Math.abs(diff) < 0.75) {
 			currentAnchor = followTarget;
 			if (!store.playState) followTarget = null;
-		} else if (Math.abs(diff) > window.innerHeight) {
+		} else if (Math.abs(diff) > viewExtent()) {
 			scrollToY(target);
 			currentAnchor = followTarget;
 		} else {
-			scrollToY(window.scrollY + diff * Math.min(1, dt * 12));
-			currentAnchor = anchorFromY(window.scrollY);
+			scrollToY(scrollPos() + diff * Math.min(1, dt * 12));
+			currentAnchor = anchorFromY(scrollPos());
 		}
 		keepRunning = true;
 	} else if (ready && store.playState) {
@@ -298,8 +356,8 @@ function userScrolled() {
 	const { state } = session();
 	const store = useStore();
 	followTarget = null;
-	pos = window.scrollY;
-	currentAnchor = anchorFromY(window.scrollY);
+	pos = scrollPos();
+	currentAnchor = anchorFromY(scrollPos());
 	// Scrolling by hand during playback takes over driving this page
 	if (doc && state.pageId && store.playState && !isDriver()) {
 		setPlayback(doc, state.pageId, { driver: awareness()?.clientID ?? null });
@@ -308,14 +366,16 @@ function userScrolled() {
 	schedulePersistAfterManual();
 }
 
-function onScroll() {
-	if (Math.abs(window.scrollY - expectedY) <= 1.5) return;
+function onScroll(event: Event) {
+	// Capturing listener: only the document or the rotated port count, not menus or panels
+	if (event.target !== document && event.target !== port()) return;
+	if (Math.abs(scrollPos() - expectedY) <= 1.5) return;
 	expectedY = -1;
 	if (Date.now() < userInputUntil) {
 		userScrolled();
 	} else {
-		pos = window.scrollY;
-		currentAnchor = anchorFromY(window.scrollY) ?? currentAnchor;
+		pos = scrollPos();
+		currentAnchor = anchorFromY(scrollPos()) ?? currentAnchor;
 	}
 }
 
@@ -379,7 +439,7 @@ function install() {
 	const store = useStore();
 	const { state, awareness: awarenessRef } = session();
 
-	window.addEventListener("scroll", onScroll, { passive: true });
+	window.addEventListener("scroll", onScroll, { passive: true, capture: true });
 	window.addEventListener("wheel", markUserInput, { passive: true });
 	window.addEventListener("touchmove", markUserInput, { passive: true });
 	window.addEventListener("keydown", onKeydown);
@@ -436,17 +496,25 @@ function install() {
 
 		watch(() => [store.playState, store.previewState] as const, ([playing], [wasPlaying]) => {
 			if (playing) {
-				pos = window.scrollY;
+				pos = scrollPos();
 				lastPersist = performance.now();
 				ensureLoop();
 			} else if (wasPlaying && isDriver()) {
-				currentAnchor = anchorFromY(window.scrollY) ?? currentAnchor;
+				currentAnchor = anchorFromY(scrollPos()) ?? currentAnchor;
 				persist(currentAnchor);
 				publish(currentAnchor, true);
 			}
 			const view = myView();
 			if (view) awareness()?.setLocalStateField("view", { ...view, preview: store.previewState });
 		});
+	});
+}
+
+/** The scroll port changed (rotation switched): show the same spot in the new one */
+export function notifyViewportChanged() {
+	afterRender(() => {
+		if (!contentReady || !currentAnchor) return;
+		scrollToY(yFromAnchor(currentAnchor));
 	});
 }
 
@@ -496,7 +564,7 @@ export function useScrollEngine() {
 	}
 
 	function scrollStep(direction: "up" | "down", amount = 50) {
-		manualJump(window.scrollY + (direction === "down" ? amount : -amount));
+		manualJump(scrollPos() + (direction === "down" ? amount : -amount));
 	}
 
 	function jumpToStart() {
@@ -541,8 +609,13 @@ export function useScrollEngine() {
 	}
 
 	/** Layout-independent position at a document y (default: the current scroll position) */
-	function anchorAt(y = window.scrollY) {
+	function anchorAt(y = scrollPos()) {
 		return anchorFromY(y);
+	}
+
+	/** Document y of a viewport rect (from coordsAtPos), minus a share of the visible height */
+	function docYAt(rect: { left: number, right: number, top: number, bottom: number }, viewShare = 0) {
+		return docYFromRect(rect) - viewExtent() * viewShare;
 	}
 
 	/** Jump like a manual scroll: persisted for the page and followed by the other windows */
@@ -556,6 +629,7 @@ export function useScrollEngine() {
 
 	return {
 		anchorAt,
+		docYAt,
 		jumpToY,
 		jumpToAnchor,
 		scrollStep,

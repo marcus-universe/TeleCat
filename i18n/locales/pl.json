@@ -150,7 +150,7 @@
 		"title": "Projektor",
 		"monitor": "Monitor",
 		"thisMonitor": "ten monitor",
-		"inheritMirror": "Użyj odbicia z ustawień",
+		"inheritMirror": "Użyj ustawień projektu",
 		"mirrorX": "Odbicie X",
 		"mirrorY": "Odbicie Y",
 		"open": "Otwórz projektor pełnoekranowy",
@@ -158,7 +158,7 @@
 		"close": "Zamknij",
 		"hint": "Każdy projektor pokazuje własną stronę i przewija się synchronicznie ze wszystkimi oknami, które pokazują tę samą stronę. Zamknij: Esc lub dwukrotne kliknięcie w projektorze.",
 		"live": "Na żywo",
-		"mirroring": "Odbicie",
+		"mirroring": "Odbicie i obrót",
 		"waiting": "Projektor TeleCat – oczekiwanie na okno główne…",
 		"numbered": "Projektor {n}",
 		"remove": "Usuń projektor",
@@ -221,10 +221,10 @@
 		"sidePadding": "Margines boczny",
 		"scrolling": "Przewijanie",
 		"reverse": "Przewijaj wstecz",
-		"mirroring": "Odbicie",
+		"mirroring": "Odbicie i obrót",
 		"mirrorX": "Odbij w poziomie (X)",
 		"mirrorY": "Odbij w pionie (Y)",
-		"mirrorHint": "Szyba promptera zwykle wymaga tylko odbicia w poziomie.",
+		"mirrorHint": "Szyba promptera wymaga zwykle tylko odbicia w poziomie. Obrót obraca widok w podglądzie i na projektorze, np. dla monitorów zamontowanych pionowo.",
 		"colors": "Kolory",
 		"colorText": "Tekst",
 		"colorBackground": "Tło",
@@ -267,7 +267,8 @@
 			"maximize": "Ustawienia na pełną szerokość",
 			"full": "Ustawienia na pełną szerokość",
 			"width": "Szerokość ustawień: {percent}%"
-		}
+		},
+		"rotation": "Obrót"
 	},
 	"theme": {
 		"title": "Motywy",

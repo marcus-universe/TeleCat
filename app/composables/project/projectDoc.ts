@@ -33,7 +33,8 @@ export const GLOBAL_KEYS = [
 	"colorBackground",
 	"colorHighlight",
 	"mirroredX",
-	"mirroredY"
+	"mirroredY",
+	"rotation"
 ] as const;
 
 export type PageKey = typeof PAGE_KEYS[number];

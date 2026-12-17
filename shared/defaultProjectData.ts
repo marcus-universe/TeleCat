@@ -6,6 +6,7 @@ export function getDefaultProjectData() {
 		textContent: DEFAULT_TEXT_CONTENT,
 		mirroredX: false,
 		mirroredY: false,
+		rotation: 0,
 		colorText: "#eeeeee",
 		colorTheme: "#eeeeee",
 		colorBackground: "0, 0, 0",

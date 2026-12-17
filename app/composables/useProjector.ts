@@ -1,3 +1,4 @@
+import type { Rotation } from "@/composables/useRotation";
 import type { UnlistenFn } from "@tauri-apps/api/event";
 import { isTauri } from "@tauri-apps/api/core";
 import { emit, listen } from "@tauri-apps/api/event";
@@ -24,10 +25,11 @@ export interface ProjectorConfig {
 	monitorName: string | null
 	/** null = same page as the main window */
 	pageId: string | null
-	/** true = use mirroredX/Y from the project settings */
+	/** true = use mirroring and rotation from the project settings */
 	inheritMirror: boolean
 	mirrorX: boolean
 	mirrorY: boolean
+	rotation: Rotation
 }
 
 export interface ProjectorBroadcast {
@@ -53,6 +55,7 @@ function newProjector(partial: Partial<ProjectorConfig> = {}): ProjectorConfig {
 		inheritMirror: true,
 		mirrorX: false,
 		mirrorY: false,
+		rotation: 0,
 		...partial
 	};
 }

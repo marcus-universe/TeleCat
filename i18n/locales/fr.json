@@ -150,7 +150,7 @@
 		"title": "Projecteur",
 		"monitor": "Écran",
 		"thisMonitor": "cet écran",
-		"inheritMirror": "Utiliser le miroir des paramètres",
+		"inheritMirror": "Reprendre les réglages du projet",
 		"mirrorX": "Miroir X",
 		"mirrorY": "Miroir Y",
 		"open": "Ouvrir le projecteur plein écran",
@@ -158,7 +158,7 @@
 		"close": "Fermer",
 		"hint": "Chaque projecteur affiche sa propre page et défile en synchronisation avec toutes les fenêtres qui affichent la même page. Fermer : Échap ou double-clic dans le projecteur.",
 		"live": "En direct",
-		"mirroring": "Miroir",
+		"mirroring": "Miroir et rotation",
 		"waiting": "Projecteur TeleCat – en attente de la fenêtre principale…",
 		"numbered": "Projecteur {n}",
 		"remove": "Retirer le projecteur",
@@ -221,10 +221,10 @@
 		"sidePadding": "Marge latérale",
 		"scrolling": "Défilement",
 		"reverse": "Défiler en arrière",
-		"mirroring": "Miroir",
+		"mirroring": "Miroir et rotation",
 		"mirrorX": "Miroir horizontal (X)",
 		"mirrorY": "Miroir vertical (Y)",
-		"mirrorHint": "Une vitre de prompteur ne nécessite généralement qu’un miroir horizontal.",
+		"mirrorHint": "Une vitre de prompteur demande en général seulement le miroir horizontal. La rotation tourne la vue en aperçu et sur le projecteur, p. ex. pour un écran monté à la verticale.",
 		"colors": "Couleurs",
 		"colorText": "Texte",
 		"colorBackground": "Arrière-plan",
@@ -267,7 +267,8 @@
 			"maximize": "Paramètres en pleine largeur",
 			"full": "Paramètres en pleine largeur",
 			"width": "Paramètres à {percent} % de largeur"
-		}
+		},
+		"rotation": "Rotation"
 	},
 	"theme": {
 		"title": "Thèmes",

@@ -35,9 +35,7 @@ export function registerBookmarkEditor(editor: Editor, pageId: string) {
 }
 
 /** Text spots are shown this far below the top edge, so they are not hidden behind the toolbar */
-function readingOffset() {
-	return Math.round(window.innerHeight * 0.2);
-}
+const READING_SHARE = 0.2;
 
 interface SyncBinding { type: Y.XmlFragment, doc: Y.Doc, mapping: Map<unknown, unknown> }
 
@@ -124,7 +122,7 @@ export function useBookmarks() {
 		const ed = editor();
 		if (!ed || !state.pageId) return null;
 		const coords = ed.view.coordsAtPos(Math.min(pos, ed.state.doc.content.size));
-		const anchor = scroll.anchorAt(coords.top + window.scrollY - readingOffset()) ?? { block: 0, offset: 0 };
+		const anchor = scroll.anchorAt(scroll.docYAt(coords, READING_SHARE)) ?? { block: 0, offset: 0 };
 		return { pageId: state.pageId, name: defaultName(snippet(ed, pos)), kind: "text", rel: relFromPos(ed, pos), offset: 0, anchor };
 	}
 
@@ -159,7 +157,7 @@ export function useBookmarks() {
 		}
 		if (bookmark.kind === "text") {
 			const coords = ed.view.coordsAtPos(pos);
-			scroll.jumpToY(coords.top + window.scrollY - readingOffset());
+			scroll.jumpToY(scroll.docYAt(coords, READING_SHARE));
 		} else {
 			const block = ed.state.doc.resolve(pos).index(0);
 			scroll.jumpToAnchor({ block, offset: bookmark.offset });

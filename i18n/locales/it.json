@@ -150,7 +150,7 @@
 		"title": "Proiettore",
 		"monitor": "Monitor",
 		"thisMonitor": "questo monitor",
-		"inheritMirror": "Usa la specchiatura delle impostazioni",
+		"inheritMirror": "Usa le impostazioni del progetto",
 		"mirrorX": "Specchia X",
 		"mirrorY": "Specchia Y",
 		"open": "Apri proiettore a schermo intero",
@@ -158,7 +158,7 @@
 		"close": "Chiudi",
 		"hint": "Ogni proiettore mostra la propria pagina e scorre in sincronia con tutte le finestre che mostrano la stessa pagina. Chiudi: Esc o doppio clic nel proiettore.",
 		"live": "Live",
-		"mirroring": "Specchiatura",
+		"mirroring": "Specchio e rotazione",
 		"waiting": "Proiettore TeleCat – in attesa della finestra principale…",
 		"numbered": "Proiettore {n}",
 		"remove": "Rimuovi proiettore",
@@ -221,10 +221,10 @@
 		"sidePadding": "Margine laterale",
 		"scrolling": "Scorrimento",
 		"reverse": "Scorri all’indietro",
-		"mirroring": "Specchiatura",
+		"mirroring": "Specchio e rotazione",
 		"mirrorX": "Specchia orizzontalmente (X)",
 		"mirrorY": "Specchia verticalmente (Y)",
-		"mirrorHint": "Il vetro del teleprompter di solito richiede solo la specchiatura orizzontale.",
+		"mirrorHint": "Il vetro del teleprompter richiede di solito solo lo specchio orizzontale. La rotazione gira la vista in anteprima e sul proiettore, ad es. per monitor montati in verticale.",
 		"colors": "Colori",
 		"colorText": "Testo",
 		"colorBackground": "Sfondo",
@@ -267,7 +267,8 @@
 			"maximize": "Impostazioni a larghezza piena",
 			"full": "Impostazioni a larghezza piena",
 			"width": "Impostazioni al {percent}% di larghezza"
-		}
+		},
+		"rotation": "Rotazione"
 	},
 	"theme": {
 		"title": "Temi",

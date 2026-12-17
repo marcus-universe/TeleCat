@@ -42,6 +42,7 @@
 			<legend>{{ t("settings.mirroring") }}</legend>
 			<UiSwitch v-model="store.settings.mirroredX" :label="t('settings.mirrorX')" />
 			<UiSwitch v-model="store.settings.mirroredY" :label="t('settings.mirrorY')" />
+			<UiSegmented v-model="store.settings.rotation" :label="t('settings.rotation')" :options="rotations" />
 			<p class="ui-hint">
 				{{ t("settings.mirrorHint") }}
 			</p>
@@ -53,5 +54,6 @@
 	import { useStore } from "@/stores/store";
 
 	const { t } = useI18n();
+	const rotations = rotationOptions();
 	const store = useStore();
 </script>

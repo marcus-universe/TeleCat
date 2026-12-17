@@ -150,7 +150,7 @@
 		"title": "Projektor",
 		"monitor": "Monitor",
 		"thisMonitor": "dieser Monitor",
-		"inheritMirror": "Spiegelung aus den Einstellungen übernehmen",
+		"inheritMirror": "Aus den Projekt-Einstellungen übernehmen",
 		"mirrorX": "Spiegeln X",
 		"mirrorY": "Spiegeln Y",
 		"open": "Vollbild-Projektor öffnen",
@@ -158,7 +158,7 @@
 		"close": "Schließen",
 		"hint": "Jeder Projektor zeigt seine eigene Page und scrollt synchron mit allen Fenstern, die dieselbe Page zeigen. Schließen: Esc oder Doppelklick im Projektor.",
 		"live": "Live",
-		"mirroring": "Spiegelung",
+		"mirroring": "Spiegelung und Rotation",
 		"waiting": "TeleCat-Projektor – warte auf das Hauptfenster…",
 		"numbered": "Projektor {n}",
 		"remove": "Projektor entfernen",
@@ -221,10 +221,10 @@
 		"sidePadding": "Seitenrand",
 		"scrolling": "Scrollen",
 		"reverse": "Rückwärts scrollen",
-		"mirroring": "Spiegelung",
+		"mirroring": "Spiegelung und Rotation",
 		"mirrorX": "Horizontal spiegeln (X)",
 		"mirrorY": "Vertikal spiegeln (Y)",
-		"mirrorHint": "Für Teleprompter-Glas meist nur horizontal spiegeln.",
+		"mirrorHint": "Für Teleprompter-Glas meist nur horizontal spiegeln. Die Rotation dreht die Ansicht in Vorschau und Projektor, z. B. für hochkant montierte Monitore.",
 		"colors": "Farben",
 		"colorText": "Text",
 		"colorBackground": "Hintergrund",
@@ -267,7 +267,8 @@
 			"maximize": "Einstellungen über die ganze Breite",
 			"full": "Einstellungen über die ganze Breite",
 			"width": "Einstellungen {percent} % breit"
-		}
+		},
+		"rotation": "Rotation"
 	},
 	"theme": {
 		"title": "Themes",

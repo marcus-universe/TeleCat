@@ -1,7 +1,8 @@
 <template>
 	<div
 		class="markdown-editor"
-		:class="{ 'is-preview': previewState }"
+		:class="{ 'is-preview': previewState, 'is-rotated': rotation !== 0 }"
+		:data-rotation="rotation"
 		:style="{ '--tc-highlight': store.settings.colorHighlight }"
 		@contextmenu="onContextMenu"
 	>
@@ -24,7 +25,8 @@
 	import { useProjectSession } from "~/composables/project/useProjectSession";
 	import { onAppEvent } from "~/composables/useAppEvents";
 	import { plainTextToHtml, splitBreakParagraphs } from "~/composables/useDocumentImport";
-	import { notifyContentReady } from "~/composables/useScrollEngine";
+	import { type Rotation, normalizeRotation } from "~/composables/useRotation";
+	import { notifyContentReady, notifyViewportChanged } from "~/composables/useScrollEngine";
 	import { tiptapEditorKey } from "~/composables/useTiptapEditor";
 
 	/**
@@ -36,6 +38,8 @@
 		/** Projector: never editable, own mirroring */
 		readonly?: boolean
 		mirror?: { x: boolean, y: boolean } | null
+		/** Projector: own rotation; otherwise the project setting */
+		rotation?: Rotation | null
 	}>();
 
 	const store = useStore();
@@ -45,6 +49,9 @@
 	const isClientMode = computed(() => store.isClientMode);
 	const mirrorX = computed(() => props.mirror ? props.mirror.x : store.settings.mirroredX);
 	const mirrorY = computed(() => props.mirror ? props.mirror.y : store.settings.mirroredY);
+	// Like mirroring, rotation only applies to the prompter view, never while editing
+	const rotation = computed<Rotation>(() => previewState.value ? normalizeRotation(props.rotation ?? store.settings.rotation) : 0);
+	watch(rotation, () => notifyViewportChanged(), { flush: "post" });
 	const canEdit = () => !props.readonly && !previewState.value && !store.isClientMode;
 
 	// Compute classes for the EditorContent so CSS can handle mirroring in SASS

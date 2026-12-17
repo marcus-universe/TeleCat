@@ -150,7 +150,7 @@
 		"title": "プロジェクター",
 		"monitor": "モニター",
 		"thisMonitor": "このモニター",
-		"inheritMirror": "設定のミラー設定を使用",
+		"inheritMirror": "プロジェクトの設定を使う",
 		"mirrorX": "ミラー X",
 		"mirrorY": "ミラー Y",
 		"open": "全画面プロジェクターを開く",
@@ -158,7 +158,7 @@
 		"close": "閉じる",
 		"hint": "各プロジェクターは独自のページを表示し、同じページを表示しているすべてのウィンドウと同期してスクロールします。閉じる：Esc またはプロジェクター内でダブルクリック。",
 		"live": "ライブ",
-		"mirroring": "ミラー",
+		"mirroring": "反転と回転",
 		"waiting": "TeleCat プロジェクター – メインウィンドウを待機中…",
 		"numbered": "プロジェクター {n}",
 		"remove": "プロジェクターを削除",
@@ -221,10 +221,10 @@
 		"sidePadding": "左右の余白",
 		"scrolling": "スクロール",
 		"reverse": "逆方向にスクロール",
-		"mirroring": "ミラー",
+		"mirroring": "反転と回転",
 		"mirrorX": "左右反転（X）",
 		"mirrorY": "上下反転（Y）",
-		"mirrorHint": "プロンプターのガラスには通常、左右反転のみが必要です。",
+		"mirrorHint": "プロンプターのガラスには通常、左右反転だけで十分です。回転はプレビューとプロジェクターの表示を回します（縦置きモニターなど）。",
 		"colors": "カラー",
 		"colorText": "テキスト",
 		"colorBackground": "背景",
@@ -267,7 +267,8 @@
 			"maximize": "設定を全幅で表示",
 			"full": "設定を全幅で表示",
 			"width": "設定の幅 {percent}%"
-		}
+		},
+		"rotation": "回転"
 	},
 	"theme": {
 		"title": "テーマ",

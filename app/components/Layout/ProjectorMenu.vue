@@ -71,6 +71,7 @@
 					<UiSwitch v-model="projector.inheritMirror" :label="t('projector.inheritMirror')" />
 					<UiSwitch v-model="projector.mirrorX" :label="t('projector.mirrorX')" :disabled="projector.inheritMirror" />
 					<UiSwitch v-model="projector.mirrorY" :label="t('projector.mirrorY')" :disabled="projector.inheritMirror" />
+					<UiSegmented v-model="projector.rotation" :label="t('settings.rotation')" :options="rotations" :disabled="projector.inheritMirror" />
 				</details>
 
 				<div class="projector-panel__actions">
@@ -109,6 +110,7 @@
 	import { projectorSupported, useProjector } from "~/composables/useProjector";
 
 	const { t } = useI18n();
+	const rotations = rotationOptions();
 	const supported = projectorSupported();
 	const {
 		projectors,

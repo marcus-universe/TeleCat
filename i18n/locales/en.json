@@ -150,7 +150,7 @@
 		"title": "Projector",
 		"monitor": "Monitor",
 		"thisMonitor": "this monitor",
-		"inheritMirror": "Use mirroring from settings",
+		"inheritMirror": "Use the project settings",
 		"mirrorX": "Mirror X",
 		"mirrorY": "Mirror Y",
 		"open": "Open fullscreen projector",
@@ -158,7 +158,7 @@
 		"close": "Close",
 		"hint": "Each projector shows its own page and scrolls in sync with every window showing the same page. Close: Esc or double-click in the projector.",
 		"live": "Live",
-		"mirroring": "Mirroring",
+		"mirroring": "Mirroring and rotation",
 		"waiting": "TeleCat projector – waiting for the main window…",
 		"numbered": "Projector {n}",
 		"remove": "Remove projector",
@@ -221,10 +221,10 @@
 		"sidePadding": "Side margin",
 		"scrolling": "Scrolling",
 		"reverse": "Scroll backwards",
-		"mirroring": "Mirroring",
+		"mirroring": "Mirroring and rotation",
 		"mirrorX": "Mirror horizontally (X)",
 		"mirrorY": "Mirror vertically (Y)",
-		"mirrorHint": "Teleprompter glass usually only needs horizontal mirroring.",
+		"mirrorHint": "Teleprompter glass usually needs horizontal mirroring only. Rotation turns the view in preview and projector, e.g. for monitors mounted upright.",
 		"colors": "Colours",
 		"colorText": "Text",
 		"colorBackground": "Background",
@@ -267,7 +267,8 @@
 			"maximize": "Settings at full width",
 			"full": "Settings at full width",
 			"width": "Settings {percent}% wide"
-		}
+		},
+		"rotation": "Rotation"
 	},
 	"theme": {
 		"title": "Themes",

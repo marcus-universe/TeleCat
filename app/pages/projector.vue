@@ -6,6 +6,7 @@
 			:page-id="session.state.pageId"
 			readonly
 			:mirror="mirror"
+			:rotation="rotation"
 		/>
 		<div v-else class="projector-waiting">
 			{{ t("projector.waiting") }}
@@ -42,6 +43,11 @@
 		const c = config.value;
 		if (!c || c.inheritMirror) return { x: store.settings.mirroredX, y: store.settings.mirroredY };
 		return { x: c.mirrorX, y: c.mirrorY };
+	});
+
+	const rotation = computed(() => {
+		const c = config.value;
+		return !c || c.inheritMirror ? store.settings.rotation : normalizeRotation(c.rotation);
 	});
 
 	function wantedPage(state: ProjectorBroadcast, c: ProjectorConfig) {

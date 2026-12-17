@@ -150,7 +150,7 @@
 		"title": "投影",
 		"monitor": "显示器",
 		"thisMonitor": "此显示器",
-		"inheritMirror": "使用设置中的镜像",
+		"inheritMirror": "使用项目设置",
 		"mirrorX": "镜像 X",
 		"mirrorY": "镜像 Y",
 		"open": "打开全屏投影",
@@ -158,7 +158,7 @@
 		"close": "关闭",
 		"hint": "每个投影窗口显示各自的页面，并与显示同一页面的所有窗口同步滚动。关闭：按 Esc 或在投影窗口中双击。",
 		"live": "直播",
-		"mirroring": "镜像",
+		"mirroring": "镜像与旋转",
 		"waiting": "TeleCat 投影 – 正在等待主窗口…",
 		"numbered": "投影 {n}",
 		"remove": "移除投影",
@@ -221,10 +221,10 @@
 		"sidePadding": "侧边距",
 		"scrolling": "滚动",
 		"reverse": "反向滚动",
-		"mirroring": "镜像",
+		"mirroring": "镜像与旋转",
 		"mirrorX": "水平镜像（X）",
 		"mirrorY": "垂直镜像（Y）",
-		"mirrorHint": "提词器玻璃通常只需水平镜像。",
+		"mirrorHint": "提词器玻璃通常只需水平镜像。旋转会转动预览和投影中的画面，例如用于竖装显示器。",
 		"colors": "颜色",
 		"colorText": "文本",
 		"colorBackground": "背景",
@@ -267,7 +267,8 @@
 			"maximize": "设置面板全宽显示",
 			"full": "设置面板全宽显示",
 			"width": "设置面板宽度 {percent}%"
-		}
+		},
+		"rotation": "旋转"
 	},
 	"theme": {
 		"title": "主题",
