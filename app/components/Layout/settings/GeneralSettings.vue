@@ -1,6 +1,7 @@
 <template>
 	<div class="settings-section">
 		<LayoutLanguageDropdown show-label class="settings-span" />
+		<SettingsPresets />
 		<UiSlider
 			:model-value="store.speed"
 			:label="t('settings.speed')"
@@ -52,6 +53,7 @@
 
 <script lang="ts" setup>
 	import { useStore } from "@/stores/store";
+	import SettingsPresets from "~/components/Layout/settings/SettingsPresets.vue";
 
 	const { t } = useI18n();
 	const rotations = rotationOptions();

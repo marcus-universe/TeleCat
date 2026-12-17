@@ -181,7 +181,9 @@
 		"ok": "OK",
 		"cancel": "Anuluj",
 		"close": "Zamknij",
-		"error": "Błąd"
+		"error": "Błąd",
+		"save": "Zapisz",
+		"delete": "Usuń"
 	},
 	"about": {
 		"version": "Wersja",
@@ -459,5 +461,27 @@
 		"doneDownloaded": "Gotowe – rozpoczęto pobieranie (pliki: {n}).",
 		"cancelled": "Anulowano – nic nie zapisano.",
 		"failed": "Eksport nie powiódł się. Szczegóły w konsoli."
+	},
+	"presets": {
+		"title": "Presety",
+		"hint": "Preset zapamiętuje wygląd: kolory, rozmiary czcionek, prędkość, kierunek, odbicie i obrót.",
+		"empty": "Brak zapisanych presetów.",
+		"saveAs": "Zapisz jako preset …",
+		"saveTitle": "Zapisz preset",
+		"nameLabel": "Nazwa presetu",
+		"namePlaceholder": "np. Studio A pionowo",
+		"apply": "Wczytaj preset: {name}",
+		"active": "aktywny",
+		"overwrite": "Nadpisz bieżącymi ustawieniami: {name}",
+		"delete": "Usuń preset: {name}",
+		"deleteTitle": "Usuń preset",
+		"deleteMessage": "Na pewno usunąć preset „{name}”?",
+		"storedOnServer": "Zapisano na serwerze „{name}”",
+		"storedLocal": "Zapisano na tym komputerze",
+		"server": "serwer synchronizacji",
+		"applied": "Wczytano preset „{name}”.",
+		"saved": "Zapisano preset „{name}”.",
+		"deleted": "Usunięto preset „{name}”.",
+		"failed": "Nie udało się. Szczegóły w konsoli."
 	}
 }

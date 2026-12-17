@@ -52,6 +52,8 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route("/api/projects", get(list_projects).post(create_project))
         .route("/api/projects/{id}", get(get_project).patch(rename_project).delete(delete_project))
         .route("/api/projects/{id}/state", get(get_state))
+        .route("/api/presets", get(list_presets).post(create_preset))
+        .route("/api/presets/{id}", axum::routing::put(update_preset).delete(delete_preset))
         .route("/api/network/sessions", get(list_sessions))
         .route("/api/network/sessions/{instance_id}", axum::routing::delete(kick_session))
         .route("/sync/{id}", get(sync_ws))
@@ -199,6 +201,54 @@ async fn delete_project(State(state): State<Arc<AppState>>, Path(id): Path<Strin
     state.rooms.close(&id).await;
     if !state.store.delete_project(&id).await? {
         return Err(not_found());
+    }
+    Ok(StatusCode::NO_CONTENT)
+}
+
+// ---------- presets ----------
+
+/// Upper bound for one preset: it only holds a handful of settings
+const MAX_PRESET_BYTES: usize = 64 * 1024;
+
+#[derive(Deserialize)]
+struct PresetBody {
+    name: String,
+    data: serde_json::Value,
+}
+
+fn checked_preset(body: &PresetBody) -> AppResult<&str> {
+    let name = body.name.trim();
+    if name.is_empty() || name.chars().count() > 120 {
+        return Err(AppError(StatusCode::BAD_REQUEST, "Name must have 1 to 120 characters".into()));
+    }
+    if !body.data.is_object() || body.data.to_string().len() > MAX_PRESET_BYTES {
+        return Err(AppError(StatusCode::BAD_REQUEST, "Invalid preset data".into()));
+    }
+    Ok(name)
+}
+
+async fn list_presets(State(state): State<Arc<AppState>>) -> AppResult<Json<serde_json::Value>> {
+    Ok(Json(serde_json::to_value(state.store.list_presets().await?).unwrap_or_default()))
+}
+
+async fn create_preset(State(state): State<Arc<AppState>>, Json(body): Json<PresetBody>) -> AppResult<(StatusCode, Json<serde_json::Value>)> {
+    let name = checked_preset(&body)?;
+    let preset = state.store.save_preset(&uuid::Uuid::new_v4().to_string(), name, &body.data).await?;
+    Ok((StatusCode::CREATED, Json(serde_json::to_value(preset).unwrap_or_default())))
+}
+
+async fn update_preset(State(state): State<Arc<AppState>>, Path(id): Path<String>, Json(body): Json<PresetBody>) -> AppResult<Json<serde_json::Value>> {
+    let name = checked_preset(&body)?;
+    if !state.store.preset_exists(&id).await? {
+        return Err(AppError(StatusCode::NOT_FOUND, "Preset not found".into()));
+    }
+    let preset = state.store.save_preset(&id, name, &body.data).await?;
+    Ok(Json(serde_json::to_value(preset).unwrap_or_default()))
+}
+
+async fn delete_preset(State(state): State<Arc<AppState>>, Path(id): Path<String>) -> AppResult<StatusCode> {
+    if !state.store.delete_preset(&id).await? {
+        return Err(AppError(StatusCode::NOT_FOUND, "Preset not found".into()));
     }
     Ok(StatusCode::NO_CONTENT)
 }

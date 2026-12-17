@@ -181,7 +181,9 @@
 		"ok": "OK",
 		"cancel": "Abbrechen",
 		"close": "Schließen",
-		"error": "Fehler"
+		"error": "Fehler",
+		"save": "Speichern",
+		"delete": "Löschen"
 	},
 	"about": {
 		"version": "Version",
@@ -459,5 +461,27 @@
 		"doneDownloaded": "Fertig – Download gestartet ({n} Datei(en)).",
 		"cancelled": "Abgebrochen – nichts gespeichert.",
 		"failed": "Export fehlgeschlagen. Details stehen in der Konsole."
+	},
+	"presets": {
+		"title": "Presets",
+		"hint": "Ein Preset merkt sich die Darstellung: Farben, Schriftgrößen, Geschwindigkeit, Richtung, Spiegelung und Rotation.",
+		"empty": "Noch keine Presets gespeichert.",
+		"saveAs": "Als Preset speichern …",
+		"saveTitle": "Preset speichern",
+		"nameLabel": "Name des Presets",
+		"namePlaceholder": "z. B. Studio A hochkant",
+		"apply": "Preset laden: {name}",
+		"active": "aktiv",
+		"overwrite": "Mit den aktuellen Einstellungen überschreiben: {name}",
+		"delete": "Preset löschen: {name}",
+		"deleteTitle": "Preset löschen",
+		"deleteMessage": "Preset „{name}“ wirklich löschen?",
+		"storedOnServer": "Gespeichert auf dem Server „{name}“",
+		"storedLocal": "Gespeichert auf diesem Rechner",
+		"server": "Sync-Server",
+		"applied": "Preset „{name}“ geladen.",
+		"saved": "Preset „{name}“ gespeichert.",
+		"deleted": "Preset „{name}“ gelöscht.",
+		"failed": "Das hat nicht geklappt. Details stehen in der Konsole."
 	}
 }

@@ -181,7 +181,9 @@
 		"ok": "OK",
 		"cancel": "Annulla",
 		"close": "Chiudi",
-		"error": "Errore"
+		"error": "Errore",
+		"save": "Salva",
+		"delete": "Elimina"
 	},
 	"about": {
 		"version": "Versione",
@@ -459,5 +461,27 @@
 		"doneDownloaded": "Fatto – download avviato ({n} file).",
 		"cancelled": "Annullato – nulla è stato salvato.",
 		"failed": "Esportazione non riuscita. Dettagli nella console."
+	},
+	"presets": {
+		"title": "Preset",
+		"hint": "Un preset ricorda l’aspetto: colori, dimensioni dei caratteri, velocità, direzione, specchio e rotazione.",
+		"empty": "Nessun preset salvato.",
+		"saveAs": "Salva come preset …",
+		"saveTitle": "Salva preset",
+		"nameLabel": "Nome del preset",
+		"namePlaceholder": "es. Studio A verticale",
+		"apply": "Carica preset: {name}",
+		"active": "attivo",
+		"overwrite": "Sovrascrivi con le impostazioni attuali: {name}",
+		"delete": "Elimina preset: {name}",
+		"deleteTitle": "Elimina preset",
+		"deleteMessage": "Eliminare davvero il preset «{name}»?",
+		"storedOnServer": "Salvato sul server «{name}»",
+		"storedLocal": "Salvato su questo computer",
+		"server": "server di sincronizzazione",
+		"applied": "Preset «{name}» caricato.",
+		"saved": "Preset «{name}» salvato.",
+		"deleted": "Preset «{name}» eliminato.",
+		"failed": "Non ha funzionato. Dettagli nella console."
 	}
 }

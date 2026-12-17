@@ -188,3 +188,41 @@ async fn sqlite_file_persists_across_restart() {
 fn uuid_like() -> String {
     format!("{:x}", std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos())
 }
+
+#[tokio::test]
+async fn presets_crud() {
+    let (_server, addr) = start(Some("secret"), "sqlite::memory:").await;
+    let (status, _) = http(addr, "GET", "/api/presets", None, None).await;
+    assert_eq!(status, 401);
+    let (_, body) = http(addr, "POST", "/api/auth", Some(r#"{"password":"secret"}"#), None).await;
+    let token = serde_json::from_str::<serde_json::Value>(&body).unwrap()["token"].as_str().unwrap().to_string();
+    let t = Some(token.as_str());
+
+    let (status, body) = http(addr, "POST", "/api/presets", Some(r#"{"name":" Studio A ","data":{"speed":80,"rotation":90}}"#), t).await;
+    assert_eq!(status, 201, "{body}");
+    let created: serde_json::Value = serde_json::from_str(&body).unwrap();
+    assert_eq!(created["name"], "Studio A");
+    assert_eq!(created["data"]["rotation"], 90);
+    let id = created["id"].as_str().unwrap();
+
+    let (status, _) = http(addr, "POST", "/api/presets", Some(r#"{"name":"","data":{}}"#), t).await;
+    assert_eq!(status, 400);
+    let (status, _) = http(addr, "POST", "/api/presets", Some(r#"{"name":"x","data":[1]}"#), t).await;
+    assert_eq!(status, 400);
+
+    let (status, body) = http(addr, "PUT", &format!("/api/presets/{id}"), Some(r#"{"name":"Studio B","data":{"speed":60}}"#), t).await;
+    assert_eq!(status, 200, "{body}");
+    let (status, _) = http(addr, "PUT", "/api/presets/nope", Some(r#"{"name":"x","data":{}}"#), t).await;
+    assert_eq!(status, 404);
+
+    let (_, body) = http(addr, "GET", "/api/presets", None, t).await;
+    let list: serde_json::Value = serde_json::from_str(&body).unwrap();
+    assert_eq!(list.as_array().unwrap().len(), 1);
+    assert_eq!(list[0]["name"], "Studio B");
+    assert_eq!(list[0]["data"]["speed"], 60);
+
+    let (status, _) = http(addr, "DELETE", &format!("/api/presets/{id}"), None, t).await;
+    assert_eq!(status, 204);
+    let (status, _) = http(addr, "DELETE", &format!("/api/presets/{id}"), None, t).await;
+    assert_eq!(status, 404);
+}

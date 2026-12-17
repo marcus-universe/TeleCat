@@ -181,7 +181,9 @@
 		"ok": "OK",
 		"cancel": "Annuler",
 		"close": "Fermer",
-		"error": "Erreur"
+		"error": "Erreur",
+		"save": "Enregistrer",
+		"delete": "Supprimer"
 	},
 	"about": {
 		"version": "Version",
@@ -459,5 +461,27 @@
 		"doneDownloaded": "Terminé – téléchargement lancé ({n} fichier(s)).",
 		"cancelled": "Annulé – rien n’a été enregistré.",
 		"failed": "L’export a échoué. Détails dans la console."
+	},
+	"presets": {
+		"title": "Préréglages",
+		"hint": "Un préréglage mémorise l’apparence : couleurs, tailles de police, vitesse, sens, miroir et rotation.",
+		"empty": "Aucun préréglage enregistré.",
+		"saveAs": "Enregistrer comme préréglage …",
+		"saveTitle": "Enregistrer le préréglage",
+		"nameLabel": "Nom du préréglage",
+		"namePlaceholder": "p. ex. Studio A vertical",
+		"apply": "Charger le préréglage : {name}",
+		"active": "actif",
+		"overwrite": "Remplacer par les réglages actuels : {name}",
+		"delete": "Supprimer le préréglage : {name}",
+		"deleteTitle": "Supprimer le préréglage",
+		"deleteMessage": "Vraiment supprimer le préréglage « {name} » ?",
+		"storedOnServer": "Enregistré sur le serveur « {name} »",
+		"storedLocal": "Enregistré sur cet ordinateur",
+		"server": "serveur de synchronisation",
+		"applied": "Préréglage « {name} » chargé.",
+		"saved": "Préréglage « {name} » enregistré.",
+		"deleted": "Préréglage « {name} » supprimé.",
+		"failed": "Cela n’a pas fonctionné. Détails dans la console."
 	}
 }

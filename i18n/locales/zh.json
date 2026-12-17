@@ -181,7 +181,9 @@
 		"ok": "确定",
 		"cancel": "取消",
 		"close": "关闭",
-		"error": "错误"
+		"error": "错误",
+		"save": "保存",
+		"delete": "删除"
 	},
 	"about": {
 		"version": "版本",
@@ -459,5 +461,27 @@
 		"doneDownloaded": "完成：已开始下载（{n} 个文件）。",
 		"cancelled": "已取消，未保存任何内容。",
 		"failed": "导出失败。详情请查看控制台。"
+	},
+	"presets": {
+		"title": "预设",
+		"hint": "预设会记住外观：颜色、字号、速度、方向、镜像和旋转。",
+		"empty": "还没有保存的预设。",
+		"saveAs": "保存为预设…",
+		"saveTitle": "保存预设",
+		"nameLabel": "预设名称",
+		"namePlaceholder": "例如：演播室 A 竖屏",
+		"apply": "加载预设：{name}",
+		"active": "使用中",
+		"overwrite": "用当前设置覆盖：{name}",
+		"delete": "删除预设：{name}",
+		"deleteTitle": "删除预设",
+		"deleteMessage": "确定要删除预设“{name}”吗？",
+		"storedOnServer": "保存在服务器“{name}”上",
+		"storedLocal": "保存在这台电脑上",
+		"server": "同步服务器",
+		"applied": "已加载预设“{name}”。",
+		"saved": "已保存预设“{name}”。",
+		"deleted": "已删除预设“{name}”。",
+		"failed": "操作失败。详情请查看控制台。"
 	}
 }

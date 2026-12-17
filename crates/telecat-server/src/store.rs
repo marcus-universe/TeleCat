@@ -29,6 +29,17 @@ pub struct ProjectSummary {
     pub updated_at: i64,
 }
 
+/// Saved appearance settings (colours, typography, speed, mirroring, rotation), shared by all clients
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Preset {
+    pub id: String,
+    pub name: String,
+    /// Opaque to the server: the client's settings object
+    pub data: serde_json::Value,
+    pub updated_at: i64,
+}
+
 /// Raw persisted document: compacted state + pending incremental updates (in order)
 pub struct StoredDoc {
     pub state: Option<Vec<u8>>,
@@ -68,6 +79,12 @@ CREATE TABLE IF NOT EXISTS server_settings (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS presets (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    data TEXT NOT NULL,
+    updated_at BIGINT NOT NULL
+);
 "#;
 
 const POSTGRES_SCHEMA: &str = r#"
@@ -95,6 +112,12 @@ CREATE TABLE IF NOT EXISTS auth_tokens (
 CREATE TABLE IF NOT EXISTS server_settings (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS presets (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    data TEXT NOT NULL,
+    updated_at BIGINT NOT NULL
 );
 "#;
 
@@ -309,8 +332,50 @@ impl Store {
         }
         Ok(())
     }
-}
 
+    // ---------- presets ----------
+
+    pub async fn list_presets(&self) -> Result<Vec<Preset>> {
+        let rows = sqlx::query("SELECT id, name, data, updated_at FROM presets ORDER BY name")
+            .fetch_all(&self.pool)
+            .await?;
+        Ok(rows
+            .iter()
+            .map(|row| Preset {
+                id: row.get(0),
+                name: row.get(1),
+                data: serde_json::from_str(&row.get::<String, _>(2)).unwrap_or_default(),
+                updated_at: row.get(3),
+            })
+            .collect())
+    }
+
+    /// Creates the preset or replaces name and data of an existing one
+    pub async fn save_preset(&self, id: &str, name: &str, data: &serde_json::Value) -> Result<Preset> {
+        let now = now_ms();
+        let json = data.to_string();
+        let mut tx = self.pool.begin().await?;
+        sqlx::query("DELETE FROM presets WHERE id = $1").bind(id).execute(&mut *tx).await?;
+        sqlx::query("INSERT INTO presets (id, name, data, updated_at) VALUES ($1, $2, $3, $4)")
+            .bind(id)
+            .bind(name)
+            .bind(json)
+            .bind(now)
+            .execute(&mut *tx)
+            .await?;
+        tx.commit().await?;
+        Ok(Preset { id: id.into(), name: name.into(), data: data.clone(), updated_at: now })
+    }
+
+    pub async fn preset_exists(&self, id: &str) -> Result<bool> {
+        Ok(sqlx::query("SELECT 1 FROM presets WHERE id = $1").bind(id).fetch_optional(&self.pool).await?.is_some())
+    }
+
+    pub async fn delete_preset(&self, id: &str) -> Result<bool> {
+        let res = sqlx::query("DELETE FROM presets WHERE id = $1").bind(id).execute(&self.pool).await?;
+        Ok(res.rows_affected() > 0)
+    }
+}
 fn row_to_summary(row: &sqlx::any::AnyRow) -> ProjectSummary {
     ProjectSummary {
         id: row.get("id"),

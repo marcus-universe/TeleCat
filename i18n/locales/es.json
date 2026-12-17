@@ -181,7 +181,9 @@
 		"ok": "Aceptar",
 		"cancel": "Cancelar",
 		"close": "Cerrar",
-		"error": "Error"
+		"error": "Error",
+		"save": "Guardar",
+		"delete": "Eliminar"
 	},
 	"about": {
 		"version": "Versión",
@@ -459,5 +461,27 @@
 		"doneDownloaded": "Listo – descarga iniciada ({n} archivo(s)).",
 		"cancelled": "Cancelado – no se guardó nada.",
 		"failed": "La exportación falló. Detalles en la consola."
+	},
+	"presets": {
+		"title": "Ajustes guardados",
+		"hint": "Un ajuste guardado recuerda la apariencia: colores, tamaños de letra, velocidad, dirección, espejo y rotación.",
+		"empty": "Aún no hay ajustes guardados.",
+		"saveAs": "Guardar como ajuste …",
+		"saveTitle": "Guardar ajuste",
+		"nameLabel": "Nombre del ajuste",
+		"namePlaceholder": "p. ej. Estudio A vertical",
+		"apply": "Cargar ajuste: {name}",
+		"active": "activo",
+		"overwrite": "Sobrescribir con los ajustes actuales: {name}",
+		"delete": "Eliminar ajuste: {name}",
+		"deleteTitle": "Eliminar ajuste",
+		"deleteMessage": "¿Eliminar de verdad el ajuste «{name}»?",
+		"storedOnServer": "Guardado en el servidor «{name}»",
+		"storedLocal": "Guardado en este equipo",
+		"server": "servidor de sincronización",
+		"applied": "Ajuste «{name}» cargado.",
+		"saved": "Ajuste «{name}» guardado.",
+		"deleted": "Ajuste «{name}» eliminado.",
+		"failed": "No ha funcionado. Detalles en la consola."
 	}
 }

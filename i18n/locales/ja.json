@@ -181,7 +181,9 @@
 		"ok": "OK",
 		"cancel": "キャンセル",
 		"close": "閉じる",
-		"error": "エラー"
+		"error": "エラー",
+		"save": "保存",
+		"delete": "削除"
 	},
 	"about": {
 		"version": "バージョン",
@@ -459,5 +461,27 @@
 		"doneDownloaded": "完了：ダウンロードを開始しました（{n} ファイル）。",
 		"cancelled": "キャンセルしました。何も保存されていません。",
 		"failed": "エクスポートに失敗しました。詳細はコンソールを確認してください。"
+	},
+	"presets": {
+		"title": "プリセット",
+		"hint": "プリセットは表示の設定を記憶します：色、文字サイズ、速度、方向、反転、回転。",
+		"empty": "保存されたプリセットはまだありません。",
+		"saveAs": "プリセットとして保存…",
+		"saveTitle": "プリセットを保存",
+		"nameLabel": "プリセット名",
+		"namePlaceholder": "例：スタジオA 縦置き",
+		"apply": "プリセットを読み込む：{name}",
+		"active": "適用中",
+		"overwrite": "現在の設定で上書き：{name}",
+		"delete": "プリセットを削除：{name}",
+		"deleteTitle": "プリセットを削除",
+		"deleteMessage": "プリセット「{name}」を本当に削除しますか？",
+		"storedOnServer": "サーバー「{name}」に保存",
+		"storedLocal": "このコンピューターに保存",
+		"server": "同期サーバー",
+		"applied": "プリセット「{name}」を読み込みました。",
+		"saved": "プリセット「{name}」を保存しました。",
+		"deleted": "プリセット「{name}」を削除しました。",
+		"failed": "うまくいきませんでした。詳細はコンソールを確認してください。"
 	}
 }

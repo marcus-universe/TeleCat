@@ -181,7 +181,9 @@
 		"ok": "OK",
 		"cancel": "Cancel",
 		"close": "Close",
-		"error": "Error"
+		"error": "Error",
+		"save": "Save",
+		"delete": "Delete"
 	},
 	"about": {
 		"version": "Version",
@@ -459,5 +461,27 @@
 		"doneDownloaded": "Done – download started ({n} file(s)).",
 		"cancelled": "Cancelled – nothing was saved.",
 		"failed": "Export failed. See the console for details."
+	},
+	"presets": {
+		"title": "Presets",
+		"hint": "A preset remembers the appearance: colours, font sizes, speed, direction, mirroring and rotation.",
+		"empty": "No presets saved yet.",
+		"saveAs": "Save as preset …",
+		"saveTitle": "Save preset",
+		"nameLabel": "Preset name",
+		"namePlaceholder": "e.g. Studio A upright",
+		"apply": "Load preset: {name}",
+		"active": "active",
+		"overwrite": "Overwrite with the current settings: {name}",
+		"delete": "Delete preset: {name}",
+		"deleteTitle": "Delete preset",
+		"deleteMessage": "Really delete the preset “{name}”?",
+		"storedOnServer": "Stored on the server “{name}”",
+		"storedLocal": "Stored on this computer",
+		"server": "sync server",
+		"applied": "Preset “{name}” loaded.",
+		"saved": "Preset “{name}” saved.",
+		"deleted": "Preset “{name}” deleted.",
+		"failed": "That did not work. See the console for details."
 	}
 }
