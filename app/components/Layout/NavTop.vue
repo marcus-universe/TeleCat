@@ -74,7 +74,7 @@
 			<template v-if="showEditorControls && !isNarrow">
 				<UiIconButton
 					size="lg"
-					icon="preview"
+					:icon="previewState ? 'edit' : 'preview'"
 					:label="t('nav.preview')"
 					:pressed="previewState"
 					@click="store.switchPreviewState()"
@@ -125,7 +125,7 @@
 	>
 		<UiIconButton
 			size="lg"
-			icon="preview"
+			:icon="previewState ? 'edit' : 'preview'"
 			class="nav-dock__preview"
 			:label="t('nav.preview')"
 			:pressed="previewState"
