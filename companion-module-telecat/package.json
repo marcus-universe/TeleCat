@@ -1,0 +1,25 @@
+{
+	"name": "companion-module-telecat",
+	"version": "1.0.0",
+	"description": "Bitfocus Companion module for the TeleCat teleprompter",
+	"main": "src/main.js",
+	"type": "module",
+	"scripts": {
+		"package": "companion-module-build",
+		"test": "node test/protocol.test.js"
+	},
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/marcus-universe/TeleCat.git"
+	},
+	"engines": {
+		"node": "^22.8"
+	},
+	"dependencies": {
+		"@companion-module/base": "~1.14.1"
+	},
+	"devDependencies": {
+		"@companion-module/tools": "^2.4.0"
+	}
+}

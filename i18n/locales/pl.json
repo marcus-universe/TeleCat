@@ -305,7 +305,8 @@
 		"sources": {
 			"keyboard": "Klawiatura",
 			"midi": "MIDI",
-			"gamepad": "Kontroler"
+			"gamepad": "Kontroler",
+			"companion": "Companion"
 		},
 		"enable": {
 			"keyboard": "Włącz skróty klawiszowe",
@@ -514,5 +515,32 @@
 		"faster": "Szybciej",
 		"prevPage": "Poprzednia strona",
 		"nextPage": "Następna strona"
+	},
+	"companion": {
+		"enable": "Włącz dostęp dla Companion",
+		"enableHint": "Włącza udostępnianie tego komputera w sieci. Z tego samego udostępniania korzystają inni klienci TeleCat i przeglądarki.",
+		"statusOff": "Dostęp wyłączony",
+		"statusWaiting": "Gotowe, Companion jeszcze się nie połączył",
+		"statusConnected": "Połączone Companion: {n}",
+		"serverHint": "TeleCat działa tu na serwerze. Companion łączy się z tym adresem.",
+		"offlineHint": "Companion wymaga aplikacji desktopowej albo serwera TeleCat. W tej przeglądarce TeleCat działa bez serwera.",
+		"connection": "Dane połączenia",
+		"connectionHint": "Moduł Companion sam znajdzie ten komputer w sieci. Jeśli nie, wpisz tam te wartości ręcznie.",
+		"address": "Adres IP",
+		"port": "Port",
+		"password": "Hasło",
+		"passwordSet": "ustawione",
+		"passwordNone": "brak, dostęp jest otwarty",
+		"name": "Nazwa",
+		"setPassword": "Ustaw hasło (opcjonalnie)",
+		"newPassword": "Nowe hasło",
+		"passwordHint": "Hasło dotyczy każdego dostępu do tego komputera: Companion, innych klientów TeleCat i przeglądarek.",
+		"connected": "Połączone instancje Companion",
+		"noneConnected": "Companion jeszcze się nie połączył.",
+		"setup": "Konfiguracja w Companion",
+		"step1": "Zaimportuj moduł „TeleCat” w Companion.",
+		"step2": "Dodaj połączenie TeleCat i wybierz ten komputer z listy.",
+		"step3": "Przypisz akcje do przycisków. Jako cel wybierz wszystkie instancje, jedną instancję albo projektor.",
+		"moduleHint": "Moduł znajduje się w projekcie TeleCat, w folderze"
 	}
 }

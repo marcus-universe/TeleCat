@@ -12,3 +12,4 @@ crates/*/target
 .vscode
 .idea
 *.sqlite
+companion-module-telecat

@@ -305,7 +305,8 @@
 		"sources": {
 			"keyboard": "Клавиатура",
 			"midi": "MIDI",
-			"gamepad": "Контроллер"
+			"gamepad": "Контроллер",
+			"companion": "Companion"
 		},
 		"enable": {
 			"keyboard": "Включить сочетания клавиш",
@@ -514,5 +515,32 @@
 		"faster": "Быстрее",
 		"prevPage": "Предыдущая страница",
 		"nextPage": "Следующая страница"
+	},
+	"companion": {
+		"enable": "Включить доступ для Companion",
+		"enableHint": "Включает общий доступ к этому компьютеру в сети. Тем же доступом пользуются другие клиенты TeleCat и браузеры.",
+		"statusOff": "Доступ выключен",
+		"statusWaiting": "Готово, Companion ещё не подключён",
+		"statusConnected": "Подключено Companion: {n}",
+		"serverHint": "Здесь TeleCat работает на сервере. Companion подключается по этому адресу.",
+		"offlineHint": "Для Companion нужно настольное приложение или сервер TeleCat. В этом браузере TeleCat работает без сервера.",
+		"connection": "Данные подключения",
+		"connectionHint": "Модуль Companion сам находит этот компьютер в сети. Если нет, введите там эти значения вручную.",
+		"address": "IP-адрес",
+		"port": "Порт",
+		"password": "Пароль",
+		"passwordSet": "задан",
+		"passwordNone": "нет, доступ открыт",
+		"name": "Имя",
+		"setPassword": "Задать пароль (необязательно)",
+		"newPassword": "Новый пароль",
+		"passwordHint": "Пароль действует для любого доступа к этому компьютеру: Companion, другие клиенты TeleCat и браузеры.",
+		"connected": "Подключённые экземпляры Companion",
+		"noneConnected": "Companion ещё не подключён.",
+		"setup": "Настройка в Companion",
+		"step1": "Импортируйте модуль «TeleCat» в Companion.",
+		"step2": "Добавьте подключение TeleCat и выберите этот компьютер в списке.",
+		"step3": "Назначьте действия кнопкам. В качестве цели выберите все экземпляры, один экземпляр или проектор.",
+		"moduleHint": "Модуль находится в проекте TeleCat, в папке"
 	}
 }

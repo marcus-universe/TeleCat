@@ -1,6 +1,9 @@
 <template>
 	<div class="settings-section controls-settings">
-		<UiTabs v-model="source" :tabs="sourceTabs" :label="t('controls.sourceLabel')">
+		<UiTabs v-model="source" :tabs="allTabs" :label="t('controls.sourceLabel')">
+			<template #companion>
+				<CompanionSettings />
+			</template>
 			<template v-for="tab in sourceTabs" :key="tab.id" #[tab.id]>
 				<div class="settings-section">
 					<!-- Device header: enable + status + activity LED -->
@@ -119,6 +122,7 @@
 <script lang="ts" setup>
 	import type { ControlActionDef, ControlActionId } from "~/composables/controls/actions";
 	import type { Binding, InputSource } from "~/composables/controls/bindings";
+	import CompanionSettings from "~/components/Layout/settings/CompanionSettings.vue";
 	import { CONTROL_ACTIONS } from "~/composables/controls/actions";
 	import {
 		cancelCapture,
@@ -144,6 +148,9 @@
 		{ id: "midi", label: t("controls.sources.midi"), icon: "midi" },
 		{ id: "gamepad", label: t("controls.sources.gamepad"), icon: "gamepad" }
 	]);
+
+	// Companion is not an input device with bindings: it has its own panel
+	const allTabs = computed(() => [...sourceTabs.value, { id: "companion", label: t("controls.sources.companion"), icon: "companion" }]);
 
 	const enabled = computed<Record<Source, boolean>>(() => ({
 		keyboard: controlConfig.keyboardEnabled,

@@ -305,7 +305,8 @@
 		"sources": {
 			"keyboard": "キーボード",
 			"midi": "MIDI",
-			"gamepad": "コントローラー"
+			"gamepad": "コントローラー",
+			"companion": "Companion"
 		},
 		"enable": {
 			"keyboard": "キーボードショートカットを有効化",
@@ -514,5 +515,32 @@
 		"faster": "速く",
 		"prevPage": "前のページ",
 		"nextPage": "次のページ"
+	},
+	"companion": {
+		"enable": "Companion からのアクセスを有効にする",
+		"enableHint": "このコンピューターのネットワーク共有をオンにします。ほかの TeleCat クライアントやブラウザーも同じ共有を使います。",
+		"statusOff": "アクセスはオフです",
+		"statusWaiting": "準備完了。Companion はまだ接続されていません",
+		"statusConnected": "接続中の Companion：{n}",
+		"serverHint": "ここでは TeleCat はサーバー上で動いています。Companion はこのアドレスに接続します。",
+		"offlineHint": "Companion にはデスクトップアプリか TeleCat サーバーが必要です。このブラウザーでは TeleCat はサーバーなしで動いています。",
+		"connection": "接続情報",
+		"connectionHint": "Companion のモジュールはネットワーク上でこのコンピューターを自動で見つけます。見つからない場合は、次の値を手入力してください。",
+		"address": "IP アドレス",
+		"port": "ポート",
+		"password": "パスワード",
+		"passwordSet": "設定済み",
+		"passwordNone": "なし（誰でもアクセス可）",
+		"name": "名前",
+		"setPassword": "パスワードを設定（任意）",
+		"newPassword": "新しいパスワード",
+		"passwordHint": "パスワードはこのコンピューターへのすべてのアクセスに適用されます：Companion、ほかの TeleCat クライアント、ブラウザー。",
+		"connected": "接続中の Companion",
+		"noneConnected": "Companion はまだ接続されていません。",
+		"setup": "Companion での設定",
+		"step1": "Companion で「TeleCat」モジュールをインポートします。",
+		"step2": "TeleCat の接続を追加し、一覧からこのコンピューターを選びます。",
+		"step3": "ボタンにアクションを割り当てます。対象は、すべてのインスタンス、1つのインスタンス、またはプロジェクターから選べます。",
+		"moduleHint": "モジュールは TeleCat プロジェクト内の次のフォルダーにあります："
 	}
 }

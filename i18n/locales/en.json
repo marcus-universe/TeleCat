@@ -305,7 +305,8 @@
 		"sources": {
 			"keyboard": "Keyboard",
 			"midi": "MIDI",
-			"gamepad": "Controller"
+			"gamepad": "Controller",
+			"companion": "Companion"
 		},
 		"enable": {
 			"keyboard": "Enable keyboard shortcuts",
@@ -514,5 +515,32 @@
 		"faster": "Faster",
 		"prevPage": "Previous page",
 		"nextPage": "Next page"
+	},
+	"companion": {
+		"enable": "Enable Companion access",
+		"enableHint": "Switches on network sharing for this computer. Other TeleCat clients and browsers use the same sharing.",
+		"statusOff": "Access is off",
+		"statusWaiting": "Ready, no Companion connected yet",
+		"statusConnected": "Companion connected: {n}",
+		"serverHint": "TeleCat runs on a server here. Companion connects to this address.",
+		"offlineHint": "Companion needs the desktop app or a TeleCat server. In this browser TeleCat runs without a server.",
+		"connection": "Connection details",
+		"connectionHint": "The Companion module finds this computer on the network by itself. If it does not, enter these values there by hand.",
+		"address": "IP address",
+		"port": "Port",
+		"password": "Password",
+		"passwordSet": "set",
+		"passwordNone": "none, access is open",
+		"name": "Name",
+		"setPassword": "Set a password (optional)",
+		"newPassword": "New password",
+		"passwordHint": "The password applies to every access to this computer: Companion, other TeleCat clients and browsers.",
+		"connected": "Connected Companion instances",
+		"noneConnected": "No Companion connected yet.",
+		"setup": "Setup in Companion",
+		"step1": "Import the “TeleCat” module in Companion.",
+		"step2": "Add a TeleCat connection and pick this computer from the list.",
+		"step3": "Put actions on buttons. As target choose all instances, one instance or one projector.",
+		"moduleHint": "The module is in the TeleCat project, in the folder"
 	}
 }

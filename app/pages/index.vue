@@ -320,10 +320,8 @@
 </template>
 
 <script lang="ts" setup>
-	import type { EmbeddedInfo } from "~/composables/project/serverTarget";
 	import type { DiscoveredServer } from "~/composables/useServerDiscovery";
 	import type { ProjectSummary } from "~/stores/network";
-	import { invoke } from "@tauri-apps/api/core";
 	import ConfirmDialog from "~/components/Layout/ConfirmDialog.vue";
 	import NamePromptDialog from "~/components/Layout/NamePromptDialog.vue";
 	import { copyProject, createProjectFromData, migrateLegacyLocalProjects } from "~/composables/project/projectFiles";
@@ -388,14 +386,11 @@
 	const nameDialogMode = ref<"create" | "rename">("create");
 	const pendingRenameId = ref<string | null>(null);
 
-	const shareBusy = ref(false);
-	const shareError = ref("");
+	const { embedded, addresses: shareAddresses, busy: shareBusy, error: shareError, setShared, setName, setPassword } = useServerShare();
 	const shareName = ref("");
 	const sharePassword = ref("");
 
 	let pollTimer: ReturnType<typeof setInterval> | null = null;
-
-	const embedded = computed(() => (target.kind === "embedded" ? target.info as EmbeddedInfo | null : null));
 
 	const localLabel = computed(() => {
 		if (target.kind === "embedded") return t("dashboard.thisComputer");
@@ -444,12 +439,6 @@
 			if (server.url !== network.serverUrl) options.push({ value: server.url, label: server.serverName });
 		}
 		return options;
-	});
-
-	const shareAddresses = computed(() => {
-		const info = embedded.value;
-		if (!info) return [];
-		return info.addresses.map((address) => `http://${address}:${info.lanPort ?? 4000}`);
 	});
 
 	function formatDate(value: number) {
@@ -673,26 +662,12 @@
 
 	// ---------- desktop sharing ----------
 
-	async function runShare(task: () => Promise<EmbeddedInfo>) {
-		shareBusy.value = true;
-		shareError.value = "";
-		try {
-			target.info = await task();
-			shareName.value = target.info.serverName;
-		} catch (e) {
-			shareError.value = String(e);
-		} finally {
-			shareBusy.value = false;
-		}
+	async function onShareToggle(enabled: boolean) {
+		await setShared(enabled);
 	}
 
-	function onShareToggle(enabled: boolean) {
-		runShare(() => invoke<EmbeddedInfo>("server_set_shared", { enabled }));
-	}
-
-	function saveShareName() {
-		if (!shareName.value.trim()) return;
-		runShare(() => invoke<EmbeddedInfo>("server_configure", { settings: { name: shareName.value.trim() } }));
+	async function saveShareName() {
+		if (await setName(shareName.value)) shareName.value = target.info?.serverName ?? shareName.value;
 	}
 
 	function saveSharePassword() {
@@ -702,11 +677,11 @@
 		}
 		const password = sharePassword.value;
 		sharePassword.value = "";
-		runShare(() => invoke<EmbeddedInfo>("server_configure", { settings: { password } }));
+		setPassword(password);
 	}
 
 	function removeSharePassword() {
-		runShare(() => invoke<EmbeddedInfo>("server_configure", { settings: { password: "" } }));
+		setPassword("");
 	}
 
 	onMounted(async () => {

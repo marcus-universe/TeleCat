@@ -305,7 +305,8 @@
 		"sources": {
 			"keyboard": "键盘",
 			"midi": "MIDI",
-			"gamepad": "控制器"
+			"gamepad": "控制器",
+			"companion": "Companion"
 		},
 		"enable": {
 			"keyboard": "启用键盘快捷键",
@@ -514,5 +515,32 @@
 		"faster": "加速",
 		"prevPage": "上一页",
 		"nextPage": "下一页"
+	},
+	"companion": {
+		"enable": "启用 Companion 访问",
+		"enableHint": "开启这台电脑的网络共享。其他 TeleCat 客户端和浏览器也使用同一共享。",
+		"statusOff": "访问已关闭",
+		"statusWaiting": "已就绪，尚无 Companion 连接",
+		"statusConnected": "已连接的 Companion：{n}",
+		"serverHint": "这里的 TeleCat 运行在服务器上。Companion 连接到这个地址。",
+		"offlineHint": "Companion 需要桌面应用或 TeleCat 服务器。在这个浏览器中，TeleCat 没有使用服务器。",
+		"connection": "连接信息",
+		"connectionHint": "Companion 模块会在网络中自动找到这台电脑。如果找不到，请在那里手动填写这些值。",
+		"address": "IP 地址",
+		"port": "端口",
+		"password": "密码",
+		"passwordSet": "已设置",
+		"passwordNone": "无，访问是开放的",
+		"name": "名称",
+		"setPassword": "设置密码（可选）",
+		"newPassword": "新密码",
+		"passwordHint": "密码适用于对这台电脑的所有访问：Companion、其他 TeleCat 客户端和浏览器。",
+		"connected": "已连接的 Companion",
+		"noneConnected": "尚无 Companion 连接。",
+		"setup": "在 Companion 中设置",
+		"step1": "在 Companion 中导入“TeleCat”模块。",
+		"step2": "添加一个 TeleCat 连接，并在列表中选择这台电脑。",
+		"step3": "把动作分配给按钮。目标可以选择全部实例、单个实例或某个投影。",
+		"moduleHint": "模块位于 TeleCat 项目中的文件夹："
 	}
 }

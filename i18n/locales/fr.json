@@ -305,7 +305,8 @@
 		"sources": {
 			"keyboard": "Clavier",
 			"midi": "MIDI",
-			"gamepad": "Manette"
+			"gamepad": "Manette",
+			"companion": "Companion"
 		},
 		"enable": {
 			"keyboard": "Activer les raccourcis clavier",
@@ -514,5 +515,32 @@
 		"faster": "Plus rapide",
 		"prevPage": "Page précédente",
 		"nextPage": "Page suivante"
+	},
+	"companion": {
+		"enable": "Activer l’accès Companion",
+		"enableHint": "Active le partage réseau de cet ordinateur. Les autres clients TeleCat et les navigateurs utilisent le même partage.",
+		"statusOff": "Accès désactivé",
+		"statusWaiting": "Prêt, aucun Companion connecté",
+		"statusConnected": "Companion connectés : {n}",
+		"serverHint": "TeleCat fonctionne ici sur un serveur. Companion se connecte à cette adresse.",
+		"offlineHint": "Companion nécessite l’application de bureau ou un serveur TeleCat. Dans ce navigateur, TeleCat fonctionne sans serveur.",
+		"connection": "Données de connexion",
+		"connectionHint": "Le module Companion trouve cet ordinateur sur le réseau tout seul. Sinon, saisissez-y ces valeurs à la main.",
+		"address": "Adresse IP",
+		"port": "Port",
+		"password": "Mot de passe",
+		"passwordSet": "défini",
+		"passwordNone": "aucun, l’accès est ouvert",
+		"name": "Nom",
+		"setPassword": "Définir un mot de passe (facultatif)",
+		"newPassword": "Nouveau mot de passe",
+		"passwordHint": "Le mot de passe vaut pour tous les accès à cet ordinateur : Companion, autres clients TeleCat et navigateurs.",
+		"connected": "Instances Companion connectées",
+		"noneConnected": "Aucun Companion connecté.",
+		"setup": "Configuration dans Companion",
+		"step1": "Importer le module « TeleCat » dans Companion.",
+		"step2": "Créer une connexion TeleCat et choisir cet ordinateur dans la liste.",
+		"step3": "Placer des actions sur les boutons. Comme cible, choisir toutes les instances, une instance ou un projecteur.",
+		"moduleHint": "Le module se trouve dans le projet TeleCat, dans le dossier"
 	}
 }
