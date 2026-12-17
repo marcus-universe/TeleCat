@@ -542,5 +542,28 @@
 		"step2": "Créer une connexion TeleCat et choisir cet ordinateur dans la liste.",
 		"step3": "Placer des actions sur les boutons. Comme cible, choisir toutes les instances, une instance ou un projecteur.",
 		"moduleHint": "Le module se trouve dans le projet TeleCat, dans le dossier"
+	},
+	"update": {
+		"title": "Mises à jour",
+		"installed": "Installée : v{version}",
+		"check": "Rechercher des mises à jour",
+		"checking": "Recherche de mises à jour …",
+		"current": "TeleCat est à jour.",
+		"available": "La version {version} est disponible.",
+		"install": "Installer et redémarrer",
+		"download": "Télécharger",
+		"openRelease": "Ouvrir la page de la version",
+		"later": "Plus tard",
+		"notes": "Nouveautés",
+		"downloading": "Téléchargement de la mise à jour …",
+		"downloadingPercent": "Téléchargement de la mise à jour … {percent} %",
+		"installing": "Installation en cours, TeleCat va redémarrer …",
+		"error": "La recherche de mises à jour a échoué : {message}",
+		"hintAuto": "TeleCat télécharge la mise à jour, l’installe et redémarre. Les projets ouverts sont enregistrés avant.",
+		"hintManual": "Téléchargez le fichier et installez-le par-dessus la version existante.",
+		"hintAndroid": "Téléchargez l’APK et touchez-le pour l’installer. Android demande une fois si les applications de cette source sont autorisées.",
+		"hintIos": "Les applications iOS ne peuvent pas se mettre à jour elles-mêmes. Installez la nouvelle version via TestFlight ou de la même manière que la première.",
+		"hintLinux": "Téléchargez le paquet pour votre distribution (deb, rpm) sur la page de la version. La version AppImage se met à jour elle-même.",
+		"hintWeb": "La version navigateur provient du serveur TeleCat. Mettez le serveur à jour (par exemple l’image Docker) et cette page le sera aussi."
 	}
 }

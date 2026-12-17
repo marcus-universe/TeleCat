@@ -48,6 +48,8 @@
 				{{ t("settings.mirrorHint") }}
 			</p>
 		</fieldset>
+
+		<LayoutUpdatePanel class="settings-span" />
 	</div>
 </template>
 

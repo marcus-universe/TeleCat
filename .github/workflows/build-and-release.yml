@@ -50,6 +50,12 @@ jobs:
             os: ubuntu-22.04
             args: ""
             rust_targets: ""
+    env:
+      # Private key of the update signature (public half: src-tauri/tauri.conf.json).
+      # Without it the installers are built as usual, but the release gets no latest.json
+      # and installed apps cannot update themselves to it.
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
 
@@ -75,17 +81,30 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build
+        shell: bash
         run: |
           node scripts/prebuild.js
-          pnpm tauri build ${{ matrix.args }}
+          if [ -n "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+            pnpm tauri build ${{ matrix.args }} --config '{"bundle":{"createUpdaterArtifacts":true}}'
+          else
+            echo "::warning::No TAURI_SIGNING_PRIVATE_KEY secret: no update packages for the in-app updater."
+            pnpm tauri build ${{ matrix.args }}
+          fi
 
       - name: Collect installers
         shell: bash
         run: |
           mkdir -p out
           find src-tauri/target -path '*/release/bundle/*' -type f \
-            \( -name '*.dmg' -o -name '*.exe' -o -name '*.msi' -o -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' \) \
+            \( -name '*.dmg' -o -name '*.exe' -o -name '*.msi' -o -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' \
+               -o -name '*.sig' -o -name '*.app.tar.gz' \) \
             -exec cp {} out/ \;
+          # The macOS update package has no version in its name
+          VERSION=$(node -p "require('./package.json').version")
+          for f in out/*.app.tar.gz out/*.app.tar.gz.sig; do
+            [ -e "$f" ] || continue
+            mv "$f" "$(echo "$f" | sed "s/\.app\.tar\.gz/_${VERSION}_universal.app.tar.gz/")"
+          done
           ls -l out
           [ -n "$(ls -A out)" ] || { echo "::error::no installers were built"; exit 1; }
 
@@ -325,6 +344,14 @@ jobs:
           if ls release/*_unsigned.ipa >/dev/null 2>&1; then
             echo "> The iOS .ipa is unsigned. Install it with a tool that signs it with your own Apple ID (AltStore, Sideloadly)." >> "$NOTES"
           fi
+
+          # latest.json tells installed desktop apps about this version (in-app updater)
+          if node scripts/make-latest-json.mjs release "$TAG" "$GITHUB_REPOSITORY" "$VERSION"; then
+            :
+          else
+            echo "> No signed update packages: installed apps do not offer this version as an in-app update." >> "$NOTES"
+          fi
+          rm -f release/*.sig
 
           ls -l release
           gh release create "$TAG" release/* --draft --title "TeleCat $VERSION" \

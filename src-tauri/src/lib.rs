@@ -1,4 +1,5 @@
 mod sync_server;
+mod updater;
 
 #[cfg(windows)]
 use tauri::Manager;
@@ -50,9 +51,16 @@ pub fn run() {
             sync_server::server_info,
             sync_server::server_set_shared,
             sync_server::server_configure,
-            sync_server::discover_servers
+            sync_server::discover_servers,
+            updater::update_mode,
+            updater::update_check,
+            updater::update_install
         ])
         .setup(|app| {
+            // Self-update for desktop builds (signed packages from the GitHub release)
+            #[cfg(desktop)]
+            app.handle().plugin(tauri_plugin_updater::Builder::new().build())?;
+
             // Local sync server: projects of this computer, optionally shared in the LAN
             sync_server::start(app.handle());
 

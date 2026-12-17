@@ -542,5 +542,28 @@
 		"step2": "Crea una connessione TeleCat e scegli questo computer dall’elenco.",
 		"step3": "Assegna le azioni ai pulsanti. Come destinazione scegli tutte le istanze, un’istanza o un proiettore.",
 		"moduleHint": "Il modulo si trova nel progetto TeleCat, nella cartella"
+	},
+	"update": {
+		"title": "Aggiornamenti",
+		"installed": "Installata: v{version}",
+		"check": "Cerca aggiornamenti",
+		"checking": "Ricerca di aggiornamenti …",
+		"current": "TeleCat è aggiornato.",
+		"available": "La versione {version} è disponibile.",
+		"install": "Installa e riavvia",
+		"download": "Scarica",
+		"openRelease": "Apri la pagina della versione",
+		"later": "Più tardi",
+		"notes": "Novità",
+		"downloading": "Download dell’aggiornamento …",
+		"downloadingPercent": "Download dell’aggiornamento … {percent} %",
+		"installing": "Installazione in corso, TeleCat si riavvia tra poco …",
+		"error": "La ricerca di aggiornamenti non è riuscita: {message}",
+		"hintAuto": "TeleCat scarica l’aggiornamento, lo installa e si riavvia. I progetti aperti vengono salvati prima.",
+		"hintManual": "Scarica il file e installalo sopra la versione esistente.",
+		"hintAndroid": "Scarica l’APK e toccalo per installarlo. Android chiede una volta se le app da questa origine sono consentite.",
+		"hintIos": "Le app iOS non possono aggiornarsi da sole. Installa la nuova versione tramite TestFlight o nello stesso modo della prima.",
+		"hintLinux": "Scarica il pacchetto per la tua distribuzione (deb, rpm) dalla pagina della versione. La versione AppImage si aggiorna da sola.",
+		"hintWeb": "La versione browser arriva dal server TeleCat. Aggiorna il server (ad esempio l’immagine Docker) e anche questa pagina sarà aggiornata."
 	}
 }

@@ -542,5 +542,28 @@
 		"step2": "Dodaj połączenie TeleCat i wybierz ten komputer z listy.",
 		"step3": "Przypisz akcje do przycisków. Jako cel wybierz wszystkie instancje, jedną instancję albo projektor.",
 		"moduleHint": "Moduł znajduje się w projekcie TeleCat, w folderze"
+	},
+	"update": {
+		"title": "Aktualizacje",
+		"installed": "Zainstalowana: v{version}",
+		"check": "Sprawdź aktualizacje",
+		"checking": "Sprawdzanie aktualizacji …",
+		"current": "TeleCat jest aktualny.",
+		"available": "Dostępna jest wersja {version}.",
+		"install": "Zainstaluj i uruchom ponownie",
+		"download": "Pobierz",
+		"openRelease": "Otwórz stronę wydania",
+		"later": "Później",
+		"notes": "Co nowego",
+		"downloading": "Pobieranie aktualizacji …",
+		"downloadingPercent": "Pobieranie aktualizacji … {percent} %",
+		"installing": "Instalowanie aktualizacji, TeleCat zaraz uruchomi się ponownie …",
+		"error": "Sprawdzanie aktualizacji nie powiodło się: {message}",
+		"hintAuto": "TeleCat pobiera aktualizację, instaluje ją i uruchamia się ponownie. Otwarte projekty są wcześniej zapisywane.",
+		"hintManual": "Pobierz plik i zainstaluj go na istniejącej wersji.",
+		"hintAndroid": "Pobierz plik APK i dotknij go, aby zainstalować. Android zapyta raz, czy aplikacje z tego źródła są dozwolone.",
+		"hintIos": "Aplikacje iOS nie mogą aktualizować się same. Zainstaluj nową wersję przez TestFlight lub tak samo jak pierwszą.",
+		"hintLinux": "Pobierz pakiet dla swojej dystrybucji (deb, rpm) ze strony wydania. Wersja AppImage aktualizuje się sama.",
+		"hintWeb": "Wersja przeglądarkowa pochodzi z serwera TeleCat. Zaktualizuj serwer (na przykład obraz Dockera), a ta strona też będzie aktualna."
 	}
 }

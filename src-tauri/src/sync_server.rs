@@ -93,6 +93,15 @@ async fn start_inner(app: &AppHandle) -> anyhow::Result<()> {
     server.serve(listener, std::future::pending()).await
 }
 
+impl EmbeddedServer {
+    /// Persist open documents (async variant of `flush_blocking`)
+    pub async fn flush(&self) {
+        if let Some(server) = self.server.get() {
+            server.flush().await;
+        }
+    }
+}
+
 /// Persist open documents before the app exits
 pub fn flush_blocking(app: &AppHandle) {
     let state = app.state::<EmbeddedServer>();

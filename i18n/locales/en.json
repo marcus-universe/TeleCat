@@ -542,5 +542,28 @@
 		"step2": "Add a TeleCat connection and pick this computer from the list.",
 		"step3": "Put actions on buttons. As target choose all instances, one instance or one projector.",
 		"moduleHint": "The module is in the TeleCat project, in the folder"
+	},
+	"update": {
+		"title": "Updates",
+		"installed": "Installed: v{version}",
+		"check": "Check for updates",
+		"checking": "Checking for updates …",
+		"current": "TeleCat is up to date.",
+		"available": "Version {version} is available.",
+		"install": "Install and restart",
+		"download": "Download",
+		"openRelease": "Open release page",
+		"later": "Later",
+		"notes": "What is new",
+		"downloading": "Downloading update …",
+		"downloadingPercent": "Downloading update … {percent} %",
+		"installing": "Installing update, TeleCat restarts in a moment …",
+		"error": "The update check failed: {message}",
+		"hintAuto": "TeleCat downloads the update, installs it and restarts. Open projects are saved first.",
+		"hintManual": "Download the file and install it over the existing version.",
+		"hintAndroid": "Download the APK and tap it to install. Android asks once whether apps from this source are allowed.",
+		"hintIos": "iOS apps cannot update themselves. Install the new version through TestFlight or the same way as the first one.",
+		"hintLinux": "Download the package for your distribution (deb, rpm) from the release page. The AppImage version updates itself.",
+		"hintWeb": "The browser version comes from the TeleCat server. Update the server (for example the Docker image) and this page is up to date too."
 	}
 }

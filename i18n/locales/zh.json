@@ -542,5 +542,28 @@
 		"step2": "添加一个 TeleCat 连接，并在列表中选择这台电脑。",
 		"step3": "把动作分配给按钮。目标可以选择全部实例、单个实例或某个投影。",
 		"moduleHint": "模块位于 TeleCat 项目中的文件夹："
+	},
+	"update": {
+		"title": "更新",
+		"installed": "已安装：v{version}",
+		"check": "检查更新",
+		"checking": "正在检查更新 …",
+		"current": "TeleCat 已是最新版本。",
+		"available": "版本 {version} 可用。",
+		"install": "安装并重启",
+		"download": "下载",
+		"openRelease": "打开发布页面",
+		"later": "稍后",
+		"notes": "新功能",
+		"downloading": "正在下载更新 …",
+		"downloadingPercent": "正在下载更新 … {percent} %",
+		"installing": "正在安装更新，TeleCat 即将重启 …",
+		"error": "检查更新失败：{message}",
+		"hintAuto": "TeleCat 会下载并安装更新，然后重启。打开的项目会先保存。",
+		"hintManual": "下载文件并覆盖安装现有版本。",
+		"hintAndroid": "下载 APK 并点按安装。Android 会询问一次是否允许来自此来源的应用。",
+		"hintIos": "iOS 应用无法自行更新。请通过 TestFlight 或与首次相同的方式安装新版本。",
+		"hintLinux": "从发布页面下载适合你的发行版的软件包（deb、rpm）。AppImage 版本会自行更新。",
+		"hintWeb": "浏览器版本由 TeleCat 服务器提供。更新服务器（例如 Docker 镜像）后，此页面也会是最新的。"
 	}
 }

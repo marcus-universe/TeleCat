@@ -34,7 +34,14 @@
 	"productName": "TeleCat",
 	"version": "2.0.0",
 	"identifier": "com.marcusuniverse.telecat",
-	"plugins": {},
+	"plugins": {
+		"updater": {
+			"pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEU0RUREMjUwNUFDNUE2MUIKUldRYnBzVmFVTkx0NU5NS1FYTkQrclluaElwRjlvRm41d3ZVSXFWOEozSll0dFM4ZTdhZzUzVVkK",
+			"endpoints": [
+				"https://github.com/marcus-universe/TeleCat/releases/latest/download/latest.json"
+			]
+		}
+	},
 	"app": {
 		"windows": [
 			{

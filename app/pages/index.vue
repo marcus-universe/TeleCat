@@ -1,5 +1,7 @@
 <template>
 	<div class="dashboard">
+		<!-- Only visible when the daily check found a newer version -->
+		<LayoutUpdatePanel banner />
 		<!-- Where the projects live + this computer as sync server: one panel -->
 		<section class="server-panel" aria-labelledby="server-heading">
 			<header class="server-panel__head">
