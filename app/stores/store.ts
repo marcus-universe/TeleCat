@@ -1,8 +1,8 @@
 import type { Rotation } from "@/composables/useRotation";
-import { normalizeRotation } from "@/composables/useRotation";
 import { acceptHMRUpdate, defineStore } from "pinia";
 import { applyThemeFromStore } from "@/composables/applyThemeFromStore";
 import { persistClientOverrides } from "@/composables/useClientStylePersistence";
+import { normalizeRotation } from "@/composables/useRotation";
 import { useNetworkStore } from "@/stores/network";
 import { DEFAULT_TEXT_CONTENT, getDefaultProjectData } from "../../shared/defaultProjectData";
 

@@ -1,5 +1,5 @@
-import type { Rotation } from "@/composables/useRotation";
 import type { UnlistenFn } from "@tauri-apps/api/event";
+import type { Rotation } from "@/composables/useRotation";
 import { isTauri } from "@tauri-apps/api/core";
 import { emit, listen } from "@tauri-apps/api/event";
 import { WebviewWindow } from "@tauri-apps/api/webviewWindow";

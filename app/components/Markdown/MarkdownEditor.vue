@@ -14,6 +14,7 @@
 </template>
 
 <script lang="ts" setup>
+	import type { Rotation } from "~/composables/useRotation";
 	import Collaboration from "@tiptap/extension-collaboration";
 	import { EditorContent, useEditor } from "@tiptap/vue-3";
 	import EditBar from "~/components/Markdown/EditBar.vue";
@@ -25,7 +26,7 @@
 	import { useProjectSession } from "~/composables/project/useProjectSession";
 	import { onAppEvent } from "~/composables/useAppEvents";
 	import { plainTextToHtml, splitBreakParagraphs } from "~/composables/useDocumentImport";
-	import { type Rotation, normalizeRotation } from "~/composables/useRotation";
+	import { normalizeRotation } from "~/composables/useRotation";
 	import { notifyContentReady, notifyViewportChanged } from "~/composables/useScrollEngine";
 	import { tiptapEditorKey } from "~/composables/useTiptapEditor";
 
