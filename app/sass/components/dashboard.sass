@@ -1,0 +1,332 @@
+// Dashboard + remote control page. Only UI tokens (--ui-*, --space-*, --fs-*)
+// are used here; the prompter colours never leak into these screens.
+
+.dashboard:not(svg),
+.control-page
+    max-inline-size: 110rem
+    margin-inline: auto
+    padding: calc(var(--navHeight) + var(--space-4)) var(--space-4) var(--space-6)
+    color: var(--ui-text)
+    font-family: var(--ui-font)
+    font-size: var(--fs-md)
+    overflow: visible
+
+.control-page
+    max-inline-size: 72rem
+
+.control-settings-section
+    margin-block-start: 0
+    padding: 0
+    border: none
+    background: transparent
+
+.dashboard-header,
+.control-header
+    h1
+        margin: 0 0 var(--space-1)
+        font-size: var(--fs-xxl)
+        font-weight: 700
+        line-height: 1.2
+
+    p,
+    .dashboard-subtitle
+        margin: 0 0 var(--space-5)
+        color: var(--ui-text-muted)
+
+.dashboard-section,
+.control-section
+    margin-block-end: var(--space-5)
+    overflow: visible
+
+    h2
+        margin: 0 0 var(--space-3)
+        font-size: var(--fs-xl)
+        font-weight: 600
+
+.dashboard-toolbar
+    display: flex
+    flex-wrap: wrap
+    gap: var(--space-3)
+    justify-content: space-between
+    align-items: center
+    padding: var(--space-4)
+    border: 0.1rem solid var(--ui-border-subtle)
+    border-radius: var(--radius-l)
+    background: var(--ui-surface)
+
+.server-config
+    display: flex
+    flex-wrap: wrap
+    gap: var(--space-2)
+    align-items: center
+
+    label
+        font-size: var(--fs-sm)
+        color: var(--ui-text-muted)
+
+    .server-select
+        min-inline-size: min(32rem, 100%)
+
+    .server-custom-url
+        min-inline-size: min(28rem, 100%)
+
+    .server-scan-port
+        inline-size: 9rem
+
+.spinning .tc-icon
+    @media (prefers-reduced-motion: no-preference)
+        animation: tc-spin 1s linear infinite
+
+@keyframes tc-spin
+    to
+        transform: rotate(360deg)
+
+.dashboard-actions
+    display: flex
+    flex-wrap: wrap
+    gap: var(--space-2)
+
+.project-grid
+    display: grid
+    grid-template-columns: repeat(auto-fill, minmax(min(28rem, 100%), 1fr))
+    gap: var(--space-3)
+
+// The whole card is clickable via the title button's ::after overlay, so the
+// card has a real, focusable, named control (instead of <article @click>).
+.project-card
+    position: relative
+    display: grid
+    grid-template-columns: 1fr auto
+    grid-template-areas: "title actions" "meta meta" "badges badges"
+    align-items: start
+    gap: var(--space-1) var(--space-2)
+    padding: var(--space-4)
+    border: 0.1rem solid var(--ui-border-subtle)
+    border-radius: var(--radius-l)
+    background: var(--ui-surface)
+
+    @media (hover: hover)
+        &:hover
+            border-color: var(--ui-accent)
+
+    &:has(.project-open:focus-visible)
+        outline: 0.2rem solid var(--ui-focus)
+        outline-offset: 0.2rem
+
+    h3
+        grid-area: title
+        margin: 0
+        font-size: var(--fs-lg)
+        line-height: 1.3
+        overflow-wrap: anywhere
+
+    .project-open
+        all: unset
+        cursor: pointer
+
+        &::after
+            content: ""
+            position: absolute
+            inset: 0
+            border-radius: inherit
+
+        &:focus-visible
+            outline: none
+
+    .project-card-actions
+        grid-area: actions
+        position: relative
+        z-index: 1
+        display: flex
+        gap: var(--space-1)
+
+.project-meta
+    grid-area: meta
+    margin: 0
+    font-size: var(--fs-sm)
+    color: var(--ui-text-muted)
+
+.project-badges
+    grid-area: badges
+    display: flex
+    flex-wrap: wrap
+    gap: var(--space-1)
+
+    &:empty
+        display: none
+
+.dashboard-empty,
+.control-empty
+    padding: var(--space-5)
+    text-align: center
+    color: var(--ui-text-muted)
+    border: 0.1rem dashed var(--ui-border-subtle)
+    border-radius: var(--radius-m)
+
+.table-scroll
+    overflow-x: auto
+    overscroll-behavior-x: contain
+    border-radius: var(--radius-s)
+
+.sessions-table
+    inline-size: 100%
+    min-inline-size: 60rem
+    white-space: nowrap
+    border-collapse: collapse
+    font-size: var(--fs-sm)
+
+    th,
+    td
+        padding: var(--space-2) var(--space-3)
+        text-align: start
+        border-block-end: 0.1rem solid var(--ui-border-subtle)
+
+    th
+        color: var(--ui-text-muted)
+        font-weight: 600
+
+// ---------- Server panel (connection + sharing) ----------
+
+.section-head
+    display: flex
+    flex-wrap: wrap
+    align-items: center
+    justify-content: space-between
+    gap: var(--space-2) var(--space-3)
+    margin-block-end: var(--space-3)
+
+    h2
+        margin: 0
+
+.server-panel
+    container-type: inline-size
+    margin-block-end: var(--space-5)
+    padding: var(--space-4)
+    border: 0.1rem solid var(--ui-border-subtle)
+    border-radius: var(--radius-l)
+    background: var(--ui-surface)
+
+.server-panel__head
+    display: flex
+    align-items: center
+    gap: var(--space-2)
+    margin-block-end: var(--space-3)
+
+    h1
+        margin: 0
+        font-size: var(--fs-xl)
+        font-weight: 600
+        line-height: 1.2
+
+// Stacked in narrow panels; connection | sharing side by side when there is room
+.server-panel__groups
+    display: grid
+    gap: var(--space-4)
+
+@container (min-width: 760px)
+    .server-panel__groups:has(> .server-group + .server-group)
+        grid-template-columns: 1fr 1fr
+        gap: 0
+
+        > .server-group + .server-group
+            padding-inline-start: var(--space-4)
+            margin-inline-start: var(--space-4)
+            border-inline-start: 0.1rem solid var(--ui-border-subtle)
+
+@container (max-width: 759.98px)
+    .server-group + .server-group
+        padding-block-start: var(--space-4)
+        border-block-start: 0.1rem solid var(--ui-border-subtle)
+
+.server-group
+    display: flex
+    flex-direction: column
+    gap: var(--space-3)
+    min-inline-size: 0
+    margin: 0
+    padding: 0
+    border: 0
+
+    legend
+        float: left
+        inline-size: 100%
+        margin: 0
+        padding: 0
+        color: var(--ui-text-muted)
+        font-size: var(--fs-xs)
+        font-weight: 600
+        letter-spacing: 0.06em
+        text-transform: uppercase
+
+        + *
+            clear: both
+
+// Label sits closer to its control than to the next field (proximity)
+.server-field
+    display: flex
+    flex-direction: column
+    gap: var(--space-1)
+    min-inline-size: 0
+
+    > label,
+    .server-label
+        color: var(--ui-text-muted)
+        font-size: var(--fs-sm)
+
+.server-row
+    display: flex
+    flex-wrap: wrap
+    gap: var(--space-2)
+
+    .ui-select,
+    .ui-input
+        flex: 1 1 16rem
+        min-inline-size: 0
+
+    .ui-btn
+        flex: none
+
+.server-row--tight
+    flex-wrap: nowrap
+    gap: var(--space-1)
+
+    .ui-input
+        flex: 1 1 auto
+
+.share-credentials
+    display: grid
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr))
+    gap: var(--space-3)
+
+.share-hint
+    margin: calc(var(--space-2) * -1) 0 0
+
+.server-origin
+    margin: 0
+    font-weight: 600
+
+.share-addresses
+    display: flex
+    flex-wrap: wrap
+    gap: var(--space-2)
+    margin: 0
+    padding: 0
+    list-style: none
+
+    code
+        padding: 0.2rem 0.6rem
+        border-radius: var(--radius-s, 0.4rem)
+        background: var(--ui-hover)
+        font-size: var(--fs-sm)
+        user-select: all
+
+.share-error
+    margin: 0
+    color: var(--ui-danger)
+    font-size: var(--fs-sm)
+
+.project-copy
+    position: relative
+    z-index: 1
+    max-inline-size: 18rem
+    font-size: var(--fs-sm)

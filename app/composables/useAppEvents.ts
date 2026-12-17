@@ -2,13 +2,9 @@
 export interface AppEventMap {
 	"file:new": void
 	"file:openContent": { content: string, extension?: string }
-	"file:importContent": { content: string, extension?: string }
+	"file:importContent": { content: string, mode: "replace" | "insert" }
 	"file:save": void
 	"file:saveAs": void
-	"file:export:docx": void
-	"file:export:odt": void
-	"file:export:md": void
-	"file:export:pdf": void
 	"app:exit": void
 }
 

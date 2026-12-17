@@ -1,0 +1,15 @@
+node_modules
+.nuxt
+.output
+.data
+data
+dist
+src-tauri/target
+src-tauri/gen
+crates/*/target
+.DS_Store
+.git
+.vscode
+.idea
+*.sqlite
+companion-module-telecat

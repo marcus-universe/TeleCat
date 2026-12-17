@@ -1,200 +1,275 @@
+// #####################################
+// Top navigation bar + bottom dashboard button
+// Colours come from the --ui-* theme tokens only.
+// #####################################
 
-nav
-    background: rgba(var(--prompt_bg), 0.7)
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.5)
+nav.nav-top
     position: fixed
-    transform: translateY(0%)
-    top: 0
-    left: 0
-    width: calc(100% - var(--navIconSize))
-    backdrop-filter: blur(10px)
+    inset-block-start: 0
+    inset-inline: 0
     z-index: 99
-    margin: 0
-    padding: var(--navPadding)
-    -webkit-app-region: drag 
+    // Three columns: the playback group sits in the true centre whatever the side groups' widths
+    display: grid
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr)
+    align-items: center
+    gap: var(--space-3)
+    box-sizing: border-box
+    min-block-size: var(--navHeight)
+    padding: var(--space-3) var(--space-4)
+    background: color-mix(in oklab, var(--ui-surface) 92%, transparent)
+    border-block-end: 0.1rem solid var(--ui-border-subtle)
+    backdrop-filter: blur(1rem)
+    color: var(--ui-text)
+    font-family: var(--ui-font)
+    -webkit-app-region: drag
+    // The menus adapt to the bar's own width, not the viewport's
+    container: nav / inline-size
 
+    a, button, select, input, [popover]
+        -webkit-app-region: no-drag
 
-    .nav-wrapper
-        width: 100%
-        transition: opacity 0.3s ease
-        opacity: 1
-        .gap1
-            transition: opacity 0.3s ease
-        &.only-logo
-            // hide right and middle control groups smoothly
-            .flex_end,
-            .gap1:last-child
-                opacity: 0
-                pointer-events: none
-            // also disable pointer events for all descendants to prevent clicks
-            .flex_end *,
-            .gap1:last-child *
-                pointer-events: none !important
-                
+    // Collapsed: slide out of view; `inert` (set in NavTop) removes it from focus order
+    &.is-collapsed
+        translate: 0 -100%
+        visibility: hidden
 
-            // keep the left group visible (logo)
-            .flex_start
-                opacity: 1
-                pointer-events: auto
-        // Make all interactive controls inside the nav non-draggable so they remain clickable
-        .PlayIconWrapper,
-        .DirectionIconWrapper,
-        .PreviewIconWrapper,
-        .FullscreenIconWrapper,
-        .settingsButton,
-        .logo,
-        .logo_colored
-            -webkit-app-region: no-drag
-            pointer-events: auto
+    @media (prefers-reduced-motion: no-preference)
+        transition: translate 0.2s ease, visibility 0s
+        &.is-collapsed
+            transition: translate 0.2s ease, visibility 0s 0.2s
 
-        .logo_colored
-            width: var(--navIconSize)
-            height: var(--navIconSize)
-            fill: var(--color_p)
-        .PlayIconWrapper, .DirectionIconWrapper, .PreviewIconWrapper, .FullscreenIconWrapper, .settingsButton
-            position: relative
+// Small tab at the top edge, only rendered while the nav is collapsed
+.nav-handle
+    position: fixed
+    inset-block-start: var(--navHeight)
+    inset-inline-start: 50%
+    translate: -50% 0
+    z-index: 99
+    display: grid
+    place-items: center
+    inline-size: 5.6rem
+    block-size: 2.4rem
+    padding: 0
+    border: 0.1rem solid var(--ui-border-subtle)
+    border-block-start: 0
+    border-radius: 0 0 var(--radius-m) var(--radius-m)
+    background: color-mix(in oklab, var(--ui-surface) 92%, transparent)
+    backdrop-filter: blur(1rem)
+    color: var(--ui-text-muted)
+    cursor: pointer
+    -webkit-app-region: no-drag
+
+    .tc-icon
+        --icon-size: 2rem
+
+    &:focus-visible
+        outline: 0.3rem solid var(--ui-focus)
+        outline-offset: 0.2rem
+        color: var(--ui-text)
+
+    @media (hover: hover)
+        &:hover
+            color: var(--ui-text)
+            background: var(--ui-hover)
+
+.nav-top__collapse
+    --icon-size: 2rem
+    color: var(--ui-text-muted)
+
+// The editor toolbar starts below the expand handle instead of under it
+:root.nav-collapsed
+    .tc-editbar
+        padding-block-start: 2.6rem
+    .tc-editbar-spacer
+        block-size: 8.4rem
+
+.nav-top__group
+    display: flex
+    align-items: center
+    gap: var(--space-1)
+
+.nav-top__group
+    grid-column: 1
+    justify-self: start
+    // Side groups never push into the centre group
+    min-inline-size: 0
+    max-inline-size: 100%
+
+.nav-top__group--center
+    grid-column: 2
+    justify-self: center
+    padding-inline: var(--space-2)
+    border-inline: 0.1rem solid var(--ui-border-subtle)
+
+.nav-top__group--end
+    grid-column: 3
+    justify-self: end
+
+.nav-top__brand
+    display: inline-grid
+    place-items: center
+    min-inline-size: var(--nav-btn-size)
+    min-block-size: var(--nav-btn-size)
+    margin-inline-end: var(--space-2)
+    border-radius: var(--radius-s)
+    color: var(--ui-accent)
+
+    .nav-top__logo
+        --icon-size: 3.2rem
+
+    @media (hover: hover)
+        &:hover
+            background: var(--ui-hover)
+
+// Toggle icon states
+.ui-icon-btn
+    .is-flipped
+        rotate: 180deg
+    .is-rotated
+        rotate: -90deg
+
+@media (prefers-reduced-motion: no-preference)
+    .ui-icon-btn .tc-icon
+        transition: rotate 0.3s ease
+
+// Text button in the nav (e.g. "Datei")
+.nav-text-btn
+    min-block-size: var(--nav-btn-size)
+    font-size: var(--fs-lg)
+
+    .tc-icon
+        --icon-size: 1.6rem
+        color: var(--ui-text-muted)
+
+// "Datei": text while there is room, a folder icon once the bar gets tight
+.file-menu__trigger .file-menu__icon
+    display: none
+
+@container nav (inline-size < 96rem)
+    .file-menu__trigger
+        min-inline-size: var(--nav-btn-size)
+        padding-inline: var(--space-1)
+        justify-content: center
+        .file-menu__label,
+        .file-menu__chevron
+            display: none
+        .file-menu__icon
+            --icon-size: var(--nav-icon-size)
             display: block
-            width: var(--navIconSize)
-            height: var(--navIconSize)
+            color: var(--ui-text)
 
-        .PlayIcon, .DirectionIcon, .PreviewIcon, .FullscreenIcon, .settingsButton
-            width: var(--navIconSize)
-            height: var(--navIconSize)
-            svg
-                position: absolute
-                width: var(--navIconSize)
-                height: var(--navIconSize)
-                left: 0
-                top: 0
-                transform: translate(-50%, -50%)
-                opacity: 0
-                transform: scale(0) rotate(0deg)
-                transition: opacity 0.3s ease, transform 0.3s ease
-        .settingsButton
-            display: flex
-            align-items: center
-            justify-content: center
-            cursor: pointer
-            svg
-                opacity: 1
-                transform: scale(1) rotate(0deg)
-                transition: transform 0.5s ease
-            &.spinning-open svg
-                // animation: tc-spin-open 0.5s ease forwards
-                transform: scale(1) rotate(-90deg)
-            &.spinning-close svg
-                // animation: tc-spin-close 0.5s ease forwards 
-                transform: scale(1) rotate(0deg)
-            &:active svg
-                transform: scale(1)
-        .DirectionIcon
-            svg
-                transition: opacity 0s ease, transform 1s ease
-                transform: scale(1) rotate(0deg)
-                opacity: 0
+@media (max-width: 739px)
+    // Narrow: plain row, the groups share the space
+    nav.nav-top
+        display: flex
+        gap: var(--space-1)
+        padding-inline: var(--space-2)
+    .nav-top__group--center
+        margin-inline: auto
+    .nav-top__group--end
+        margin-inline-start: auto
+    .nav-top__group--center + .nav-top__group--end
+        margin-inline-start: 0
+    .nav-top__group--center
+        border-inline: 0
+        padding-inline: 0
 
-        .PlayIcon, .PreviewIcon, .FullscreenIcon
-            &.active
-                svg
-                    
-                    opacity: 1
-                    transform: scale(1)
-        .DirectionIcon
-            &.active
-                svg
-                    transform: scale(1) rotate(180deg)
-                    opacity: 1
+.nav-bottom
+    position: fixed
+    inset-block-end: var(--space-4)
+    inset-inline-start: 50%
+    translate: -50% 0
+    z-index: 99
 
-            
-            
-        svg
-            width: var(--navIconSize)
-            height: var(--navIconSize)
-            fill: var(--color_p)
-            cursor: pointer  
+    .ui-icon-btn
+        box-shadow: var(--ui-shadow)
 
+// #####################################
+// Phones: bottom dock with the playback + view controls (thumb zone)
+// #####################################
 
-        .logo
-            width: var(--navIconSize)
-            height: var(--navIconSize)
+// Space the dock takes from the bottom edge; 0 when there is no dock.
+// Used by the prompter padding, the settings sheet and the direction arrow.
+:root
+    --dockHeight: 0px
 
-        // File menu next to logo
-        .file-menu
-            position: relative
-            -webkit-app-region: no-drag
-            pointer-events: auto
-            .fileMenuButton
-                background: transparent
-                border: none
-                color: var(--color_p)
-                
-                font-size: 2rem
-                padding: 0.25rem 0.5rem
-                cursor: pointer
-                border-radius: 6px
-                transition: background 0.2s ease
-                &:hover
-                    background: rgba(255,255,255,0.06)
-            .fileMenuDropdown
-                position: absolute
-                top: calc(100% + 4px)
-                left: 0
-                min-width: 180px
-                background: rgba(var(--prompt_bg), 0.95)
-                backdrop-filter: blur(10px)
-                border: 1px solid rgba(255,255,255,0.1)
-                border-radius: 8px
-                padding: 6px 0
-                list-style: none
-                margin: 0
-                box-shadow: 0 6px 16px rgba(0,0,0,0.35)
-                opacity: 0
-                pointer-events: none
-                transform: translateY(-6px)
-                transition: opacity 0.15s ease, transform 0.15s ease
-                &.open
-                    opacity: 1
-                    transform: translateY(0)
-                    pointer-events: auto
-                li
-                    position: relative
-                    button
-                        width: 100%
-                        text-align: left
-                        background: transparent
-                        border: none
-                        color: var(--color_p)
-                        padding: 8px 12px
-                        font-size: 1.2rem
-                        cursor: pointer
-                        &:hover
-                            background: rgba(255,255,255,0.08)
-                    &:hover > .fileSubMenu
-                        display: block
-                    &.has-sub > .fileSubMenu
-                        position: absolute
-                        top: -6px
-                        left: 100%
-                        min-width: 160px
-                        background: rgba(var(--prompt_bg), 0.95)
-                        border: 1px solid rgba(255,255,255,0.1)
-                        border-radius: 8px
-                        padding: 6px 0
-                        list-style: none
-                        margin: 0
-                        box-shadow: 0 6px 16px rgba(0,0,0,0.35)
-                        display: none
-                    &.has-sub:hover > .fileSubMenu
-                        display: block
+:root:has(.nav-dock)
+    --dockHeight: calc(var(--nav-btn-size) + var(--space-2) * 2 + env(safe-area-inset-bottom, 0px))
+    // Focused elements are scrolled clear of the dock (WCAG 2.4.11)
+    scroll-padding-block-end: var(--dockHeight)
 
-@keyframes tc-spin-open
-    0%
-        transform: scale(1) rotate(0deg)
-    100%
-        transform: scale(0.5) rotate(-90deg)
+    // The logo already leads to the dashboard; the floating button would sit on the dock
+    .nav-bottom
+        display: none
 
-@keyframes tc-spin-close
-    0%
-        transform: scale(0.5) rotate(0deg)
-    100%
-        transform: scale(1) rotate(90deg)
+.nav-dock
+    position: fixed
+    inset-inline: 0
+    inset-block-end: 0
+    z-index: 99
+    box-sizing: border-box
+    display: grid
+    // Fixed slots keep Play in the middle even when fullscreen is unavailable
+    grid-template-columns: repeat(2, minmax(0, 1fr)) auto repeat(2, minmax(0, 1fr))
+    align-items: center
+    justify-items: center
+    min-block-size: var(--dockHeight)
+    padding-block: var(--space-2) max(var(--space-2), env(safe-area-inset-bottom, 0px))
+    padding-inline: max(var(--space-3), env(safe-area-inset-left, 0px)) max(var(--space-3), env(safe-area-inset-right, 0px))
+    background: color-mix(in oklab, var(--ui-surface) 92%, transparent)
+    border-block-start: 0.1rem solid var(--ui-border-subtle)
+    backdrop-filter: blur(1rem)
+    font-family: var(--ui-font)
+
+.nav-dock__preview
+    grid-column: 1
+.nav-dock__direction
+    grid-column: 2
+.nav-dock__play
+    grid-column: 3
+.nav-dock__fullscreen
+    grid-column: 4
+.nav-dock__settings
+    grid-column: 5
+
+// Play is the primary action: larger and filled with the accent colour
+.nav-dock .nav-dock__play
+    --icon-size: 3rem
+    min-inline-size: 6.4rem
+    min-block-size: var(--nav-btn-size)
+    border-radius: var(--radius-pill)
+    background: var(--ui-accent)
+    border-color: var(--ui-accent)
+    color: var(--ui-accent-text)
+
+    &[aria-pressed="true"]
+        background: var(--ui-accent)
+        color: var(--ui-accent-text)
+
+    @media (hover: hover)
+        &:not(:disabled):hover,
+        &[aria-pressed="true"]:hover
+            background: color-mix(in oklab, var(--ui-accent) 85%, var(--ui-bg))
+
+// Compact top bar on phones: the brand and menu labels give up spacing, not tap size
+@media (max-width: 739.98px)
+    nav.nav-top
+        padding-block: max(var(--space-2), env(safe-area-inset-top, 0px)) var(--space-2)
+        padding-inline: max(var(--space-2), env(safe-area-inset-left, 0px)) max(var(--space-2), env(safe-area-inset-right, 0px))
+
+    .nav-top__group
+        min-inline-size: 0
+
+    .nav-top__brand
+        margin-inline-end: 0
+
+    .nav-text-btn
+        padding-inline: var(--space-2)
+        font-size: var(--fs-md)
+
+    .nav-bottom
+        inset-block-end: max(var(--space-4), env(safe-area-inset-bottom, 0px))
+
+// Content can scroll clear of the floating dashboard button
+:root:has(.nav-bottom):not(:has(.nav-dock)) main
+    padding-block-end: calc(var(--nav-btn-size) + var(--space-4) * 2 + env(safe-area-inset-bottom, 0px))

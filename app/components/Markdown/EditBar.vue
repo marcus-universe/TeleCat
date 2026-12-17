@@ -2,12 +2,13 @@
 	<!-- Render only when shown and editor available -->
 	<div v-if="show && editor">
 		<!-- Fixed toolbar -->
-		<div class="tc-editbar" role="toolbar" aria-label="Textformatierung">
+		<div class="tc-editbar" role="toolbar" :aria-label="t('editor.toolbar')">
 			<div class="button-group">
 				<button
 					type="button"
 					:class="{ 'is-active': editor.isActive('heading', { level: 1 }) }"
 					:aria-pressed="editor.isActive('heading', { level: 1 })"
+					:title="t('editor.h1')"
 					@click="editor.chain().focus().toggleHeading({ level: 1 }).run()"
 				>
 					H1
@@ -16,6 +17,7 @@
 					type="button"
 					:class="{ 'is-active': editor.isActive('heading', { level: 2 }) }"
 					:aria-pressed="editor.isActive('heading', { level: 2 })"
+					:title="t('editor.h2')"
 					@click="editor.chain().focus().toggleHeading({ level: 2 }).run()"
 				>
 					H2
@@ -24,6 +26,7 @@
 					type="button"
 					:class="{ 'is-active': editor.isActive('heading', { level: 3 }) }"
 					:aria-pressed="editor.isActive('heading', { level: 3 })"
+					:title="t('editor.h3')"
 					@click="editor.chain().focus().toggleHeading({ level: 3 }).run()"
 				>
 					H3
@@ -32,6 +35,7 @@
 					type="button"
 					:class="{ 'is-active': editor.isActive('paragraph') }"
 					:aria-pressed="editor.isActive('paragraph')"
+					:title="t('editor.paragraph')"
 					@click="editor.chain().focus().setParagraph().run()"
 				>
 					P
@@ -45,7 +49,8 @@
 					:disabled="!editor.can().chain().focus().toggleBold().run()"
 					:class="{ 'is-active': editor.isActive('bold') }"
 					:aria-pressed="editor.isActive('bold')"
-					title="Bold"
+					:title="t('editor.bold')"
+					:aria-label="t('editor.bold')"
 					@click="editor.chain().focus().toggleBold().run()"
 				>
 					<Icons icon="bold" customclass="icon" />
@@ -56,7 +61,8 @@
 					:disabled="!editor.can().chain().focus().toggleItalic().run()"
 					:class="{ 'is-active': editor.isActive('italic') }"
 					:aria-pressed="editor.isActive('italic')"
-					title="Italic"
+					:title="t('editor.italic')"
+					:aria-label="t('editor.italic')"
 					@click="editor.chain().focus().toggleItalic().run()"
 				>
 					<Icons icon="italic" customclass="icon" />
@@ -67,7 +73,8 @@
 					:disabled="!editor.can().chain().focus().toggleStrike().run()"
 					:class="{ 'is-active': editor.isActive('strike') }"
 					:aria-pressed="editor.isActive('strike')"
-					title="Strike"
+					:title="t('editor.strike')"
+					:aria-label="t('editor.strike')"
 					@click="editor.chain().focus().toggleStrike().run()"
 				>
 					<Icons icon="strike" customclass="icon" />
@@ -78,7 +85,8 @@
 					:disabled="!editor.can().chain().focus().toggleHighlight().run()"
 					:class="{ 'is-active': editor.isActive('highlight') }"
 					:aria-pressed="editor.isActive('highlight')"
-					title="Mark"
+					:title="t('editor.mark')"
+					:aria-label="t('editor.mark')"
 					@click="editor.chain().focus().toggleHighlight().run()"
 				>
 					<Icons icon="mark" customclass="icon" />
@@ -88,7 +96,8 @@
 					type="button"
 					:class="{ 'is-active': editor.isActive('codeBlock') }"
 					:aria-pressed="editor.isActive('codeBlock')"
-					title="Codeblock"
+					:title="t('editor.codeBlock')"
+					:aria-label="t('editor.codeBlock')"
 					@click="editor.chain().focus().toggleCodeBlock().run()"
 				>
 					<Icons icon="code" customclass="icon" />
@@ -97,7 +106,8 @@
 					type="button"
 					:class="{ 'is-active': editor.isActive('blockquote') }"
 					:aria-pressed="editor.isActive('blockquote')"
-					title="Blockquote"
+					:title="t('editor.blockquote')"
+					:aria-label="t('editor.blockquote')"
 					@click="editor.chain().focus().toggleBlockquote().run()"
 				>
 					<Icons icon="blockquote" customclass="icon" />
@@ -107,7 +117,8 @@
 					type="button"
 					:class="{ 'is-active': editor.isActive('bulletList') }"
 					:aria-pressed="editor.isActive('bulletList')"
-					title="Bullet List"
+					:title="t('editor.bulletList')"
+					:aria-label="t('editor.bulletList')"
 					@click="editor.chain().focus().toggleBulletList().run()"
 				>
 					<Icons icon="bulletlist" customclass="icon" />
@@ -116,7 +127,8 @@
 					type="button"
 					:class="{ 'is-active': editor.isActive('orderedList') }"
 					:aria-pressed="editor.isActive('orderedList')"
-					title="Ordered List"
+					:title="t('editor.orderedList')"
+					:aria-label="t('editor.orderedList')"
 					@click="editor.chain().focus().toggleOrderedList().run()"
 				>
 					<Icons icon="orderedlist" customclass="icon" />
@@ -142,6 +154,7 @@
 	import ImageResizer from "~/components/Markdown/ImageResizer.vue";
 	// Accept the TipTap editor instance and visibility flag
 	const _props = defineProps<{ editor: any, show: boolean }>();
+	const { t } = useI18n();
 </script>
 
 <style lang="scss" scoped>

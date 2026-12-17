@@ -1,9 +1,11 @@
 {
 	"$schema": "../gen/schemas/desktop-schema.json",
 	"identifier": "main",
-	"description": "Capabilities for the main window",
+	"description": "Capabilities for all platforms (desktop, Android, iOS)",
 	"windows": [
-		"main"
+		"main",
+		"projector",
+		"projector-*"
 	],
 	"permissions": [
 		"core:path:default",
@@ -11,24 +13,7 @@
 		"core:window:default",
 		"core:app:default",
 		"core:resources:default",
-		"core:menu:default",
-		"core:tray:default",
 		"shell:allow-open",
-		{
-			"identifier": "shell:allow-execute",
-			"allow": [
-				{
-					"name": "exec-sh",
-					"cmd": "sh",
-					"args": [
-						"-c",
-						{
-							"validator": "\\S+"
-						}
-					]
-				}
-			]
-		},
 		"notification:default",
 		"os:allow-platform",
 		"os:allow-arch",
@@ -38,7 +23,6 @@
 		"fs:allow-document-read",
 		"fs:allow-document-write",
 		"store:default",
-		"core:window:allow-set-fullscreen",
 		"dialog:default"
 	]
 }

@@ -70,7 +70,7 @@ pnpm generate         # Static site generation for web
 
 ## File Handling System
 
-**Key composable**: `useTelecatFileHandler.ts` + `useFileConverter.ts`
+**Key composables**: `useTelecatFileHandler.ts` (.telecat) + `export/` (File → Export…: `exportModel.ts` parses the editor HTML once, `toDocx/toPdf/toOdt/toMarkdown.ts` write it, `useExport.ts` builds single/merged files)
 
 ```typescript
 // Supported formats
