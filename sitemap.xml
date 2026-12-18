@@ -1,28 +1,134 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-
-  <url>
-    <loc>https://marcus-universe.github.io/TeleCat/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
-
-  <url>
-    <loc>https://marcus-universe.github.io/TeleCat/about</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-
-  <url>
-    <loc>https://github.com/marcus-universe/TeleCat</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-
-  <url>
-    <loc>https://github.com/marcus-universe/TeleCat/blob/main/README.md</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+	<url>
+		<loc>https://marcus-universe.github.io/TeleCat/</loc>
+		<xhtml:link rel="alternate" hreflang="en" href="https://marcus-universe.github.io/TeleCat/"/>
+		<xhtml:link rel="alternate" hreflang="de" href="https://marcus-universe.github.io/TeleCat/de/"/>
+	</url>
+	<url>
+		<loc>https://marcus-universe.github.io/TeleCat/de/</loc>
+		<xhtml:link rel="alternate" hreflang="en" href="https://marcus-universe.github.io/TeleCat/"/>
+		<xhtml:link rel="alternate" hreflang="de" href="https://marcus-universe.github.io/TeleCat/de/"/>
+	</url>
+	<url>
+		<loc>https://marcus-universe.github.io/TeleCat/download/</loc>
+		<xhtml:link rel="alternate" hreflang="en" href="https://marcus-universe.github.io/TeleCat/download/"/>
+		<xhtml:link rel="alternate" hreflang="de" href="https://marcus-universe.github.io/TeleCat/de/download/"/>
+	</url>
+	<url>
+		<loc>https://marcus-universe.github.io/TeleCat/de/download/</loc>
+		<xhtml:link rel="alternate" hreflang="en" href="https://marcus-universe.github.io/TeleCat/download/"/>
+		<xhtml:link rel="alternate" hreflang="de" href="https://marcus-universe.github.io/TeleCat/de/download/"/>
+	</url>
+	<url>
+		<loc>https://marcus-universe.github.io/TeleCat/docs/</loc>
+		<xhtml:link rel="alternate" hreflang="en" href="https://marcus-universe.github.io/TeleCat/docs/"/>
+		<xhtml:link rel="alternate" hreflang="de" href="https://marcus-universe.github.io/TeleCat/de/docs/"/>
+	</url>
+	<url>
+		<loc>https://marcus-universe.github.io/TeleCat/de/docs/</loc>
+		<xhtml:link rel="alternate" hreflang="en" href="https://marcus-universe.github.io/TeleCat/docs/"/>
+		<xhtml:link rel="alternate" hreflang="de" href="https://marcus-universe.github.io/TeleCat/de/docs/"/>
+	</url>
+	<url>
+		<loc>https://marcus-universe.github.io/TeleCat/docs/getting-started/</loc>
+		<xhtml:link rel="alternate" hreflang="en" href="https://marcus-universe.github.io/TeleCat/docs/getting-started/"/>
+		<xhtml:link rel="alternate" hreflang="de" href="https://marcus-universe.github.io/TeleCat/de/docs/getting-started/"/>
+	</url>
+	<url>
+		<loc>https://marcus-universe.github.io/TeleCat/de/docs/getting-started/</loc>
+		<xhtml:link rel="alternate" hreflang="en" href="https://marcus-universe.github.io/TeleCat/docs/getting-started/"/>
+		<xhtml:link rel="alternate" hreflang="de" href="https://marcus-universe.github.io/TeleCat/de/docs/getting-started/"/>
+	</url>
+	<url>
+		<loc>https://marcus-universe.github.io/TeleCat/docs/writing/</loc>
+		<xhtml:link rel="alternate" hreflang="en" href="https://marcus-universe.github.io/TeleCat/docs/writing/"/>
+		<xhtml:link rel="alternate" hreflang="de" href="https://marcus-universe.github.io/TeleCat/de/docs/writing/"/>
+	</url>
+	<url>
+		<loc>https://marcus-universe.github.io/TeleCat/de/docs/writing/</loc>
+		<xhtml:link rel="alternate" hreflang="en" href="https://marcus-universe.github.io/TeleCat/docs/writing/"/>
+		<xhtml:link rel="alternate" hreflang="de" href="https://marcus-universe.github.io/TeleCat/de/docs/writing/"/>
+	</url>
+	<url>
+		<loc>https://marcus-universe.github.io/TeleCat/docs/prompting/</loc>
+		<xhtml:link rel="alternate" hreflang="en" href="https://marcus-universe.github.io/TeleCat/docs/prompting/"/>
+		<xhtml:link rel="alternate" hreflang="de" href="https://marcus-universe.github.io/TeleCat/de/docs/prompting/"/>
+	</url>
+	<url>
+		<loc>https://marcus-universe.github.io/TeleCat/de/docs/prompting/</loc>
+		<xhtml:link rel="alternate" hreflang="en" href="https://marcus-universe.github.io/TeleCat/docs/prompting/"/>
+		<xhtml:link rel="alternate" hreflang="de" href="https://marcus-universe.github.io/TeleCat/de/docs/prompting/"/>
+	</url>
+	<url>
+		<loc>https://marcus-universe.github.io/TeleCat/docs/controls/</loc>
+		<xhtml:link rel="alternate" hreflang="en" href="https://marcus-universe.github.io/TeleCat/docs/controls/"/>
+		<xhtml:link rel="alternate" hreflang="de" href="https://marcus-universe.github.io/TeleCat/de/docs/controls/"/>
+	</url>
+	<url>
+		<loc>https://marcus-universe.github.io/TeleCat/de/docs/controls/</loc>
+		<xhtml:link rel="alternate" hreflang="en" href="https://marcus-universe.github.io/TeleCat/docs/controls/"/>
+		<xhtml:link rel="alternate" hreflang="de" href="https://marcus-universe.github.io/TeleCat/de/docs/controls/"/>
+	</url>
+	<url>
+		<loc>https://marcus-universe.github.io/TeleCat/docs/network/</loc>
+		<xhtml:link rel="alternate" hreflang="en" href="https://marcus-universe.github.io/TeleCat/docs/network/"/>
+		<xhtml:link rel="alternate" hreflang="de" href="https://marcus-universe.github.io/TeleCat/de/docs/network/"/>
+	</url>
+	<url>
+		<loc>https://marcus-universe.github.io/TeleCat/de/docs/network/</loc>
+		<xhtml:link rel="alternate" hreflang="en" href="https://marcus-universe.github.io/TeleCat/docs/network/"/>
+		<xhtml:link rel="alternate" hreflang="de" href="https://marcus-universe.github.io/TeleCat/de/docs/network/"/>
+	</url>
+	<url>
+		<loc>https://marcus-universe.github.io/TeleCat/docs/docker/</loc>
+		<xhtml:link rel="alternate" hreflang="en" href="https://marcus-universe.github.io/TeleCat/docs/docker/"/>
+		<xhtml:link rel="alternate" hreflang="de" href="https://marcus-universe.github.io/TeleCat/de/docs/docker/"/>
+	</url>
+	<url>
+		<loc>https://marcus-universe.github.io/TeleCat/de/docs/docker/</loc>
+		<xhtml:link rel="alternate" hreflang="en" href="https://marcus-universe.github.io/TeleCat/docs/docker/"/>
+		<xhtml:link rel="alternate" hreflang="de" href="https://marcus-universe.github.io/TeleCat/de/docs/docker/"/>
+	</url>
+	<url>
+		<loc>https://marcus-universe.github.io/TeleCat/docs/remote-control/</loc>
+		<xhtml:link rel="alternate" hreflang="en" href="https://marcus-universe.github.io/TeleCat/docs/remote-control/"/>
+		<xhtml:link rel="alternate" hreflang="de" href="https://marcus-universe.github.io/TeleCat/de/docs/remote-control/"/>
+	</url>
+	<url>
+		<loc>https://marcus-universe.github.io/TeleCat/de/docs/remote-control/</loc>
+		<xhtml:link rel="alternate" hreflang="en" href="https://marcus-universe.github.io/TeleCat/docs/remote-control/"/>
+		<xhtml:link rel="alternate" hreflang="de" href="https://marcus-universe.github.io/TeleCat/de/docs/remote-control/"/>
+	</url>
+	<url>
+		<loc>https://marcus-universe.github.io/TeleCat/docs/projector/</loc>
+		<xhtml:link rel="alternate" hreflang="en" href="https://marcus-universe.github.io/TeleCat/docs/projector/"/>
+		<xhtml:link rel="alternate" hreflang="de" href="https://marcus-universe.github.io/TeleCat/de/docs/projector/"/>
+	</url>
+	<url>
+		<loc>https://marcus-universe.github.io/TeleCat/de/docs/projector/</loc>
+		<xhtml:link rel="alternate" hreflang="en" href="https://marcus-universe.github.io/TeleCat/docs/projector/"/>
+		<xhtml:link rel="alternate" hreflang="de" href="https://marcus-universe.github.io/TeleCat/de/docs/projector/"/>
+	</url>
+	<url>
+		<loc>https://marcus-universe.github.io/TeleCat/docs/companion/</loc>
+		<xhtml:link rel="alternate" hreflang="en" href="https://marcus-universe.github.io/TeleCat/docs/companion/"/>
+		<xhtml:link rel="alternate" hreflang="de" href="https://marcus-universe.github.io/TeleCat/de/docs/companion/"/>
+	</url>
+	<url>
+		<loc>https://marcus-universe.github.io/TeleCat/de/docs/companion/</loc>
+		<xhtml:link rel="alternate" hreflang="en" href="https://marcus-universe.github.io/TeleCat/docs/companion/"/>
+		<xhtml:link rel="alternate" hreflang="de" href="https://marcus-universe.github.io/TeleCat/de/docs/companion/"/>
+	</url>
+	<url>
+		<loc>https://marcus-universe.github.io/TeleCat/docs/reference/</loc>
+		<xhtml:link rel="alternate" hreflang="en" href="https://marcus-universe.github.io/TeleCat/docs/reference/"/>
+		<xhtml:link rel="alternate" hreflang="de" href="https://marcus-universe.github.io/TeleCat/de/docs/reference/"/>
+	</url>
+	<url>
+		<loc>https://marcus-universe.github.io/TeleCat/de/docs/reference/</loc>
+		<xhtml:link rel="alternate" hreflang="en" href="https://marcus-universe.github.io/TeleCat/docs/reference/"/>
+		<xhtml:link rel="alternate" hreflang="de" href="https://marcus-universe.github.io/TeleCat/de/docs/reference/"/>
+	</url>
+	<url><loc>https://marcus-universe.github.io/TeleCat/app/</loc></url>
 </urlset>
