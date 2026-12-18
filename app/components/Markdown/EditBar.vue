@@ -143,20 +143,14 @@
 
 		<!-- Spacer to avoid overlap with fixed bar -->
 		<div class="tc-editbar-spacer" aria-hidden="true" />
-		<!-- mount-only resizer so images in editor are resizable -->
-		<ImageResizer style="display: none" />
 	</div>
 </template>
 
 <script lang="ts" setup>
 	import Icons from "~/components/Design/Icons.vue";
 	import ImageDropdown from "~/components/Markdown/ImageDropdown.vue";
-	import ImageResizer from "~/components/Markdown/ImageResizer.vue";
+
 	// Accept the TipTap editor instance and visibility flag
 	const _props = defineProps<{ editor: any, show: boolean }>();
 	const { t } = useI18n();
 </script>
-
-<style lang="scss" scoped>
-/* Image dropdown styles live in components/Markdown/ImageDropdown.vue */
-</style>

@@ -228,4 +228,9 @@
 		}
 		setWindowFullscreen(fullscreen);
 	});
+
+	// Esc and the browser UI leave fullscreen without going through the store (in the app the window decides)
+	useEventListener(document, "fullscreenchange", () => {
+		if (!document.fullscreenElement && !("__TAURI_INTERNALS__" in window)) store.fullscreen = false;
+	});
 </script>

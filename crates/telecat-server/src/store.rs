@@ -8,7 +8,7 @@ use sqlx::{AnyPool, Row};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Backend {
+enum Backend {
     Sqlite,
     Postgres,
 }
@@ -152,9 +152,6 @@ impl Store {
         Ok(store)
     }
 
-    pub fn backend(&self) -> Backend {
-        self.backend
-    }
 
     async fn migrate(&self) -> Result<()> {
         if self.backend == Backend::Sqlite {
@@ -219,14 +216,6 @@ impl Store {
         Ok(res.rows_affected() > 0)
     }
 
-    pub async fn touch_project(&self, id: &str) -> Result<()> {
-        sqlx::query("UPDATE projects SET updated_at = $1 WHERE id = $2")
-            .bind(now_ms())
-            .bind(id)
-            .execute(&self.pool)
-            .await?;
-        Ok(())
-    }
 
     pub async fn delete_project(&self, id: &str) -> Result<bool> {
         // Explicit child deletes: the Any driver does not guarantee FK cascades on every backend
@@ -376,6 +365,7 @@ impl Store {
         Ok(res.rows_affected() > 0)
     }
 }
+
 fn row_to_summary(row: &sqlx::any::AnyRow) -> ProjectSummary {
     ProjectSummary {
         id: row.get("id"),

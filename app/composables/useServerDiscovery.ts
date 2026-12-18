@@ -69,10 +69,8 @@ export async function probeServer(baseUrl: string, timeoutMs = 800): Promise<Dis
 	const url = baseUrl.replace(/\/$/, "");
 	if (!url) return null;
 
-	const controller = new AbortController();
-	const timer = setTimeout(() => controller.abort(), timeoutMs);
 	try {
-		const res = await fetch(`${url}/api/discover`, { signal: controller.signal });
+		const res = await fetch(`${url}/api/discover`, { signal: AbortSignal.timeout(timeoutMs) });
 		if (!res.ok) return null;
 		const data = await res.json();
 		if (!isTelecatDiscoverResponse(data)) return null;
@@ -88,8 +86,22 @@ export async function probeServer(baseUrl: string, timeoutMs = 800): Promise<Dis
 		};
 	} catch {
 		return null;
-	} finally {
-		clearTimeout(timer);
+	}
+}
+
+/**
+ * Whether a scan may start without a click. Chromium asks for permission before a public page
+ * (GitHub Pages) reaches the local network; that question should follow the scan button.
+ */
+export async function canScanUnasked() {
+	if (isTauri() || window.location.protocol !== "https:") return true;
+	try {
+		const states = await Promise.all(["local-network", "loopback-network"].map((name) =>
+			navigator.permissions.query({ name: name as PermissionName })
+		));
+		return states.every(({ state }) => state === "granted");
+	} catch {
+		return true; // browser without this permission
 	}
 }
 
@@ -181,14 +193,6 @@ export function useServerDiscovery() {
 	const scanning = ref(false);
 	const scanPort = ref(loadScanPort());
 
-	function setScanPort(port: number) {
-		const normalized = Math.min(65535, Math.max(1, Math.floor(port) || DEFAULT_SCAN_PORT));
-		scanPort.value = normalized;
-		if (import.meta.client) {
-			localStorage.setItem(SCAN_PORT_KEY, String(normalized));
-		}
-	}
-
 	/** Removes this computer's own server and duplicates (same server id) */
 	function finish(found: Map<string, DiscoveredServer>) {
 		const own = useServerTarget().info?.serverId;
@@ -248,12 +252,17 @@ export function useServerDiscovery() {
 	async function validateServerUrl(url: string): Promise<DiscoveredServer | null> {
 		const normalized = normalizeApiUrl(url, scanPort.value);
 		if (!normalized) return null;
-		return probeServer(normalized, 1500);
+		const found = await probeServer(normalized, 1500);
+		if (found) return found;
+		// Full address without a port: also try the default port of http/https (reverse proxy)
+		const typed = URL.canParse(url.trim()) ? new URL(url.trim()) : null;
+		if (!typed || !/^https?:$/.test(typed.protocol) || typed.port || typed.origin === normalized) return null;
+		return probeServer(typed.origin, 1500);
 	}
 
 	function selectServer(url: string) {
 		if (url) storeServer(url);
 	}
 
-	return { servers, scanning, scanPort, setScanPort, scanServers, validateServerUrl, selectServer };
+	return { servers, scanning, scanPort, scanServers, validateServerUrl, selectServer };
 }

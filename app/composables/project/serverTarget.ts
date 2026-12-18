@@ -37,17 +37,15 @@ const target = reactive({
 
 let initPromise: Promise<void> | null = null;
 
-async function fetchJson<T>(url: string, timeoutMs = 1500): Promise<T | null> {
-	const controller = new AbortController();
-	const timer = setTimeout(() => controller.abort(), timeoutMs);
+/** Server info; null = answered, but not a TeleCat server; undefined = no answer in time */
+async function fetchServerInfo(base: string, timeoutMs: number): Promise<ServerInfo | null | undefined> {
 	try {
-		const res = await fetch(url, { signal: controller.signal });
-		if (!res.ok) return null;
-		return await res.json() as T;
+		const res = await fetch(`${base}/api/discover`, { signal: AbortSignal.timeout(timeoutMs) });
+		if (!res.ok || !res.headers.get("content-type")?.includes("json")) return null;
+		const info = await res.json() as ServerInfo;
+		return info?.name === "TeleCat" ? info : null;
 	} catch {
-		return null;
-	} finally {
-		clearTimeout(timer);
+		return undefined;
 	}
 }
 
@@ -68,11 +66,16 @@ async function detect() {
 		console.error("Embedded sync server not available");
 		return;
 	}
-	const info = await fetchJson<ServerInfo>(`${window.location.origin}/api/discover`);
-	if (info?.name === "TeleCat") {
-		target.kind = "origin";
-		target.localUrl = window.location.origin;
-		target.info = info;
+	// The result is final for this window, so a slow network gets more than one chance
+	for (const timeoutMs of [1500, 3000, 6000]) {
+		const info = await fetchServerInfo(window.location.origin, timeoutMs);
+		if (info === undefined) continue;
+		if (info) {
+			target.kind = "origin";
+			target.localUrl = window.location.origin;
+			target.info = info;
+		}
+		return;
 	}
 }
 
@@ -89,7 +92,7 @@ export async function refreshLocalInfo() {
 		const info = await invoke<EmbeddedInfo>("server_info");
 		target.info = info;
 	} else if (target.kind === "origin") {
-		const info = await fetchJson<ServerInfo>(`${target.localUrl}/api/discover`);
+		const info = await fetchServerInfo(target.localUrl, 1500);
 		if (info) target.info = info;
 	}
 	return target.info;

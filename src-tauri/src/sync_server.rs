@@ -44,6 +44,13 @@ impl EmbeddedServer {
         let port = *self.local_port.get().ok_or("sync server not running")?;
         Ok(EmbeddedInfo { info: server.info().await, local_url: format!("http://127.0.0.1:{port}") })
     }
+
+    /// Persist open documents (async variant of `flush_blocking`)
+    pub async fn flush(&self) {
+        if let Some(server) = self.server.get() {
+            server.flush().await;
+        }
+    }
 }
 
 fn host_name() -> String {
@@ -91,15 +98,6 @@ async fn start_inner(app: &AppHandle) -> anyhow::Result<()> {
     }
 
     server.serve(listener, std::future::pending()).await
-}
-
-impl EmbeddedServer {
-    /// Persist open documents (async variant of `flush_blocking`)
-    pub async fn flush(&self) {
-        if let Some(server) = self.server.get() {
-            server.flush().await;
-        }
-    }
 }
 
 /// Persist open documents before the app exits

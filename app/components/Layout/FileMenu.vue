@@ -33,10 +33,12 @@
 			<button v-if="canExport" type="button" class="ui-menu-item" aria-haspopup="dialog" @click="run(openExport)">
 				<DesignIcons icon="export" />{{ t("fileMenu.exportEllipsis") }}
 			</button>
-			<hr>
-			<button type="button" class="ui-menu-item" @click="run(onSaveAs)">
-				<DesignIcons icon="save" />{{ t("fileMenu.saveAs") }}
-			</button>
+			<template v-if="canExport">
+				<hr>
+				<button type="button" class="ui-menu-item" @click="run(onSaveAs)">
+					<DesignIcons icon="save" />{{ t("fileMenu.saveAs") }}
+				</button>
+			</template>
 		</div>
 
 		<ExportDialog v-if="canExport" :open="exportOpen" @close="exportOpen = false" />
@@ -71,10 +73,13 @@
 	const { triggerId, popoverId, popoverEl, triggerAttrs, onTriggerClick, onToggle, close } = usePopoverMenu();
 
 	const route = useRoute();
+	const routeProjectId = computed(() => ("id" in route.params ? route.params.id : undefined));
 	const importState = ref<"idle" | "loading" | "choose" | "error">("idle");
 	const importFileName = ref("");
 	const importError = ref("");
 	let importedHtml = "";
+	/** Cancelling or starting another import outdates the one still running */
+	let importRun = 0;
 
 	const { state: session } = useProjectSession();
 	/** Export works on the open project (all its pages) */
@@ -109,13 +114,19 @@
 		return `${t("dashboard.localProjectDefaultName")} ${new Date().toLocaleString()}`;
 	}
 
+	function showError(fileName: string, message: string) {
+		importFileName.value = fileName;
+		importError.value = message;
+		importState.value = "error";
+	}
+
 	async function onNew() {
+		const name = newProjectName();
 		try {
-			const id = await createProjectFromData(newProjectName(), null, targetServer());
-			emitAppEvent("file:new", undefined);
-			await openCreated(id);
+			await openCreated(await createProjectFromData(name, null, targetServer()));
 		} catch (e) {
 			console.error("Project creation failed:", e);
+			showError(name, e instanceof Error ? e.message : String(e));
 		}
 	}
 
@@ -130,12 +141,14 @@
 				await openCreated(await createProjectFromFile(file, targetServer()));
 			} catch (err) {
 				console.error("Failed to open .telecat/.json file:", err);
+				showError(file.name, t("import.failed", { name: file.name }));
 			}
 		};
 		input.click();
 	}
 
 	function resetImport() {
+		importRun++;
 		importState.value = "idle";
 		importedHtml = "";
 	}
@@ -144,10 +157,12 @@
 	async function onImport() {
 		const file = await pickImportFile();
 		if (!file) return;
+		const run = ++importRun;
 		importFileName.value = file.name;
 		importState.value = "loading";
 		try {
 			const doc = await importDocument(file);
+			if (run !== importRun) return;
 			if (!doc.html.trim()) throw new Error("empty");
 			if (route.path.startsWith("/project")) {
 				importedHtml = doc.html;
@@ -155,14 +170,15 @@
 				return;
 			}
 			const id = await createProjectFromData(doc.name, { textContent: doc.html }, targetServer());
+			if (run !== importRun) return;
 			resetImport();
 			await openCreated(id);
 		} catch (err) {
+			if (run !== importRun) return;
 			console.error("Import failed:", err);
-			importError.value = err instanceof UnsupportedImportError
+			showError(file.name, err instanceof UnsupportedImportError
 				? t("import.unsupported")
-				: (err as Error)?.message === "empty" ? t("import.empty", { name: file.name }) : t("import.failed", { name: file.name });
-			importState.value = "error";
+				: (err as Error)?.message === "empty" ? t("import.empty", { name: file.name }) : t("import.failed", { name: file.name }));
 		}
 	}
 
@@ -172,7 +188,7 @@
 	}
 
 	function onSaveAs() {
-		const name = network.projects.find((p) => p.id === route.params.id)?.name ?? "TeleCat";
+		const name = network.projects.find((p) => p.id === routeProjectId.value)?.name ?? "TeleCat";
 		saveTelecatFile(name);
 	}
 </script>

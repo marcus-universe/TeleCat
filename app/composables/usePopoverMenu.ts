@@ -36,7 +36,7 @@ export function usePopoverMenu() {
 		id: triggerId,
 		commandfor: popoverId,
 		command: "toggle-popover",
-		"aria-haspopup": "true",
+		"aria-haspopup": "true" as const,
 		"aria-expanded": isOpen.value
 	}));
 

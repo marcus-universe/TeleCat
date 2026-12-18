@@ -1,6 +1,6 @@
 <template>
 	<label class="lang-dropdown" :class="{ 'lang-dropdown--labelled': showLabel }">
-		<span :class="showLabel ? 'ui-field-label' : 'visually-hidden'">{{ t("language.label") }}</span>
+		<span :class="{ 'visually-hidden': !showLabel }">{{ t("language.label") }}</span>
 		<select :value="locale" class="ui-select" @change="onChange">
 			<!-- Each language in its own name and script, tagged so screen readers pronounce it correctly -->
 			<option v-for="item in options" :key="item.code" :value="item.code" :lang="item.language">

@@ -1,11 +1,8 @@
 // Simple global event bus using EventTarget for app-wide actions without extra deps
 export interface AppEventMap {
-	"file:new": void
-	"file:openContent": { content: string, extension?: string }
+
 	"file:importContent": { content: string, mode: "replace" | "insert" }
-	"file:save": void
-	"file:saveAs": void
-	"app:exit": void
+
 }
 
 const target = new EventTarget();

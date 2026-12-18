@@ -243,11 +243,6 @@ export function htmlToBlocks(html: string, highlight = DEFAULT_HIGHLIGHT): Block
 	return blocks;
 }
 
-/** Plain text of inline runs (for alt text, outlines, file names) */
-export function inlineText(inlines: Inline[]) {
-	return inlines.map((i) => (i.kind === "text" ? i.text : i.kind === "break" ? "\n" : "")).join("");
-}
-
 /** Section titles become level-1 headings when requested */
 export function sectionBlocks(doc: ExportDocument, section: ExportSection): Block[] {
 	if (!doc.sectionTitles || !section.title.trim()) return section.blocks;
@@ -340,8 +335,19 @@ export function fileSafeName(name: string, fallback = "TeleCat") {
 	return cleaned || fallback;
 }
 
-/** CSS colour → "RRGGBB" (for DOCX/ODT/PDF); null if it cannot be parsed */
+const colorCache = new Map<string, string | null>();
+
+/** CSS colour → "RRGGBB" (for DOCX/ODT/PDF); null if it cannot be parsed. Called per word, hence the cache */
 export function cssColorToHex(color: string): string | null {
+	let hex = colorCache.get(color);
+	if (hex === undefined) {
+		hex = parseCssColor(color);
+		colorCache.set(color, hex);
+	}
+	return hex;
+}
+
+function parseCssColor(color: string): string | null {
 	const ctx = document.createElement("canvas").getContext("2d");
 	if (!ctx) return null;
 	ctx.fillStyle = "#000000";

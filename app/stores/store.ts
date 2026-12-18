@@ -4,9 +4,6 @@ import { applyThemeFromStore } from "@/composables/applyThemeFromStore";
 import { persistClientOverrides } from "@/composables/useClientStylePersistence";
 import { normalizeRotation } from "@/composables/useRotation";
 import { useNetworkStore } from "@/stores/network";
-import { DEFAULT_TEXT_CONTENT, getDefaultProjectData } from "../../shared/defaultProjectData";
-
-export { DEFAULT_TEXT_CONTENT, getDefaultProjectData };
 
 export const useStore = defineStore("store", {
 	state: () => {
@@ -17,19 +14,8 @@ export const useStore = defineStore("store", {
 			isClientMode: false,
 			clientOverrides: null as Record<string, unknown> | null,
 			speed: 80,
-			textContent: DEFAULT_TEXT_CONTENT,
 			settings: {
 				open: false,
-				mouseOverSettings: false,
-				mouseOverSettingsButton: false,
-				mouseSourceType: "mouse",
-				serverList: [] as string[],
-				IPBase: "192.168.1.",
-				websocketServer: {
-					active: false,
-					connected: false,
-					host: "192.168.20.100:6969"
-				},
 				mirroredX: false,
 				mirroredY: false,
 				/** Rotation of the prompter view in preview/projector: 0 | 90 | 180 | 270 */
@@ -46,20 +32,13 @@ export const useStore = defineStore("store", {
 				pSize: 1.5,
 				pLineHeight: 1.5,
 				pSpacing: 1,
-				editFontScale: 1.5,
 				sidePadding: 6.4
 			}
 		};
 	},
-	getters: {
-		// getter
-	},
 	actions: {
 		switchPreviewState() {
 			this.previewState = !this.previewState;
-		},
-		togglePlayState() {
-			this.playState = !this.playState;
 		},
 		/** Play/stop as triggered by the user: playing always switches to the preview. */
 		togglePlayback() {
@@ -88,23 +67,9 @@ export const useStore = defineStore("store", {
 		toggleFullscreen() {
 			this.fullscreen = !this.fullscreen;
 		},
-		setMouseSettingsButtonOver(value: boolean) {
-			this.settings.mouseOverSettingsButton = value;
-		},
-		setServerList(servers: string[]) {
-			this.settings.serverList = servers;
-		},
-		setWebsocketConnected(value: boolean) {
-			this.settings.websocketServer.connected = value;
-		},
-		toggleWebsocketServer() {
-			this.settings.websocketServer.active
-				= !this.settings.websocketServer.active;
-		},
 		exportSettings() {
 			return {
 				speed: this.speed,
-				textContent: this.textContent,
 				mirroredX: this.settings.mirroredX,
 				mirroredY: this.settings.mirroredY,
 				rotation: this.settings.rotation,
@@ -126,7 +91,7 @@ export const useStore = defineStore("store", {
 
 		applyClientOverrides(payload: Record<string, unknown>) {
 			this.clientOverrides = { ...(this.clientOverrides ?? {}), ...payload };
-			this.applyOverrideValues(payload);
+			this.applyValues(payload);
 			applyThemeFromStore(this);
 
 			if (import.meta.client && this.isClientMode) {
@@ -137,7 +102,7 @@ export const useStore = defineStore("store", {
 			}
 		},
 
-		applyOverrideValues(data: Record<string, unknown>) {
+		applyValues(data: Record<string, unknown>) {
 			if (data.speed !== undefined) this.speed = data.speed as number;
 			if (data.mirroredX !== undefined) this.settings.mirroredX = data.mirroredX as boolean;
 			if (data.mirroredY !== undefined) this.settings.mirroredY = data.mirroredY as boolean;
@@ -156,47 +121,11 @@ export const useStore = defineStore("store", {
 			if (data.sidePadding !== undefined) this.settings.sidePadding = data.sidePadding as number;
 		},
 
-		importSettings(data: any, options?: { syncPlayback?: boolean, applyMirror?: boolean }) {
-			if (!data || typeof data !== "object") return;
-
-			if (data.speed !== undefined) this.speed = data.speed;
-			if (data.textContent !== undefined) this.textContent = data.textContent;
-
-			if (options?.applyMirror !== false) {
-				if (data.mirroredX !== undefined) this.settings.mirroredX = data.mirroredX;
-				if (data.mirroredY !== undefined) this.settings.mirroredY = data.mirroredY;
-				if (data.rotation !== undefined) this.settings.rotation = normalizeRotation(data.rotation);
-			}
-
-			if (data.colorText !== undefined) this.settings.colorText = data.colorText;
-			if (data.colorTheme !== undefined) this.settings.colorTheme = data.colorTheme;
-			if (data.colorBackground !== undefined) this.settings.colorBackground = data.colorBackground;
-			if (data.colorHighlight !== undefined) this.settings.colorHighlight = data.colorHighlight;
-
-			if (data.fontScale !== undefined) this.settings.fontScale = data.fontScale;
-			if (data.h1Scale !== undefined) this.settings.h1Scale = data.h1Scale;
-			if (data.h2Scale !== undefined) this.settings.h2Scale = data.h2Scale;
-			if (data.h3Scale !== undefined) this.settings.h3Scale = data.h3Scale;
-
-			if (data.pSize !== undefined) this.settings.pSize = data.pSize;
-			if (data.pLineHeight !== undefined) this.settings.pLineHeight = data.pLineHeight;
-			if (data.pSpacing !== undefined) this.settings.pSpacing = data.pSpacing;
-			if (data.sidePadding !== undefined) this.settings.sidePadding = data.sidePadding;
-
-			if (data.direction !== undefined) this.settings.direction = data.direction;
-
-			if (options?.syncPlayback) {
-				if (data.playState !== undefined) this.playState = data.playState;
-				if (data.previewState !== undefined) this.previewState = data.previewState;
-				if (data.scrollY !== undefined && import.meta.client) {
-					window.scrollTo({ top: data.scrollY as number, behavior: "instant" as ScrollBehavior });
-				}
-			}
-
-			if (this.isClientMode && this.clientOverrides) {
-				this.applyOverrideValues(this.clientOverrides);
-			}
-
+		/** Takes over values of the open document (a client's own overrides win) */
+		importSettings(data: Record<string, unknown>) {
+			this.applyValues(data);
+			if (data.direction !== undefined) this.settings.direction = data.direction as boolean;
+			if (this.isClientMode && this.clientOverrides) this.applyValues(this.clientOverrides);
 			applyThemeFromStore(this);
 		},
 
@@ -207,12 +136,6 @@ export const useStore = defineStore("store", {
 			} else {
 				this.clientOverrides = null;
 			}
-		},
-
-		applyDefaultProjectData() {
-			this.importSettings(getDefaultProjectData());
-			this.previewState = true;
-			this.playState = false;
 		}
 	}
 });

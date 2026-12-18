@@ -1,5 +1,6 @@
 import type { ActionRunner } from "./actions";
 import type { GamepadInput, KeyInput, MidiInput } from "./bindings";
+import { effectScope } from "vue";
 import { getActionDef } from "./actions";
 import { cancelCapture, capture, controlConfig, deliverCapture, findBindings } from "./bindings";
 
@@ -13,8 +14,13 @@ import { cancelCapture, capture, controlConfig, deliverCapture, findBindings } f
 let runner: ActionRunner | null = null;
 let initialized = false;
 
-export function setActionRunner(fn: ActionRunner | null) {
+export function setActionRunner(fn: ActionRunner) {
 	runner = fn;
+}
+
+/** Removes a page's runner, unless the next page has already registered its own */
+export function clearActionRunner(fn: ActionRunner) {
+	if (runner === fn) runner = null;
 }
 
 /* ---------- Shared status (for the settings UI) ---------- */
@@ -61,7 +67,7 @@ function isFunctionKey(code: string) {
 function targetHandlesKeys(target: EventTarget | null) {
 	if (!(target instanceof HTMLElement)) return false;
 	if (target.isContentEditable) return "editable" as const;
-	return target.closest("input, textarea, select, button, a[href], [role=tab], [role=switch], [role=menuitem], dialog") ? "interactive" as const : false;
+	return target.closest("input, textarea, select, button, summary, a[href], [role=tab], [role=switch], [role=menuitem], dialog") ? "interactive" as const : false;
 }
 
 function onKeydown(event: KeyboardEvent) {
@@ -331,9 +337,12 @@ export function initControlInputs() {
 	});
 	refreshGamepads();
 
-	watch(() => controlConfig.gamepadEnabled, refreshGamepads);
-	watch(() => controlConfig.midiEnabled, (enabled) => {
-		if (enabled) enableMidi();
-		else inputStatus.midiState = "off";
-	}, { immediate: true });
+	// Detached: this runs inside a component hook, but the watchers must outlive that component
+	effectScope(true).run(() => {
+		watch(() => controlConfig.gamepadEnabled, refreshGamepads);
+		watch(() => controlConfig.midiEnabled, (enabled) => {
+			if (enabled) enableMidi();
+			else inputStatus.midiState = "off";
+		}, { immediate: true });
+	});
 }

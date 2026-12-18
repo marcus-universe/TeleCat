@@ -5,12 +5,13 @@ use crate::rooms::{self, Outgoing};
 use crate::AppState;
 use axum::body::Bytes;
 use axum::extract::ws::{Message as WsMessage, WebSocket, WebSocketUpgrade};
-use axum::extract::{ConnectInfo, Path, Query, Request, State};
+use axum::extract::{ConnectInfo, DefaultBodyLimit, Path, Query, Request, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Json, Router};
+use base64::engine::general_purpose::STANDARD as BASE64;
 use base64::Engine;
 use futures_util::{SinkExt, StreamExt};
 use serde::Deserialize;
@@ -43,13 +44,13 @@ fn not_found() -> AppError {
     AppError(StatusCode::NOT_FOUND, "Project not found".into())
 }
 
-fn b64() -> base64::engine::GeneralPurpose {
-    base64::engine::general_purpose::STANDARD
-}
+/// Upper bound for a new project: its initial state (base64) contains all inline images.
+/// Every other route keeps axum's 2 MB default.
+const MAX_PROJECT_BYTES: usize = 64 * 1024 * 1024;
 
 pub fn router(state: Arc<AppState>) -> Router {
     let protected = Router::new()
-        .route("/api/projects", get(list_projects).post(create_project))
+        .route("/api/projects", get(list_projects).post(create_project).layer(DefaultBodyLimit::max(MAX_PROJECT_BYTES)))
         .route("/api/projects/{id}", get(get_project).patch(rename_project).delete(delete_project))
         .route("/api/projects/{id}/state", get(get_state))
         .route("/api/presets", get(list_presets).post(create_preset))
@@ -110,7 +111,9 @@ async fn login(State(state): State<Arc<AppState>>, Json(body): Json<LoginBody>) 
         // No password set: nothing to log in to, any (empty) token works
         return Ok(Json(json!({ "token": "" })));
     };
-    if !auth::verify_password(&body.password, &hash) {
+    // Argon2 is slow on purpose: keep it off the threads that serve the live connections
+    let valid = tokio::task::spawn_blocking(move || auth::verify_password(&body.password, &hash)).await.unwrap_or(false);
+    if !valid {
         // Slow down guessing
         tokio::time::sleep(Duration::from_millis(600)).await;
         return Err(AppError(StatusCode::UNAUTHORIZED, "Wrong password".into()));
@@ -153,7 +156,7 @@ struct CreateBody {
 async fn create_project(State(state): State<Arc<AppState>>, Json(body): Json<CreateBody>) -> AppResult<Response> {
     let initial = match body.state.as_deref().filter(|s| !s.is_empty()) {
         Some(encoded) => {
-            let bytes = b64()
+            let bytes = BASE64
                 .decode(encoded)
                 .map_err(|_| AppError(StatusCode::BAD_REQUEST, "state is not base64".into()))?;
             if !rooms::validate_update(&bytes) {
@@ -256,7 +259,7 @@ async fn delete_preset(State(state): State<Arc<AppState>>, Path(id): Path<String
 async fn get_state(State(state): State<Arc<AppState>>, Path(id): Path<String>) -> AppResult<Json<serde_json::Value>> {
     let project = state.store.get_project(&id).await?.ok_or_else(not_found)?;
     let bytes = state.rooms.encode_state(&id).await?;
-    Ok(Json(json!({ "project": project, "state": b64().encode(bytes) })))
+    Ok(Json(json!({ "project": project, "state": BASE64.encode(bytes) })))
 }
 
 // ---------- sessions ----------

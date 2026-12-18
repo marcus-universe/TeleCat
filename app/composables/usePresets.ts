@@ -4,6 +4,7 @@ import { TYPOGRAPHY_KEYS } from "@/composables/themes/builtinThemes";
 import { apiFetch } from "@/composables/useTelecatServer";
 import { useNetworkStore } from "@/stores/network";
 import { useStore } from "@/stores/store";
+import { randomUUID } from "~/utils/uuid";
 
 /**
  * Settings presets: the appearance of the prompter (colours, typography,
@@ -55,7 +56,7 @@ function writeLocal(list: SettingsPreset[]) {
 }
 
 function sorted(list: SettingsPreset[]) {
-	return [...list].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+	return list.toSorted((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
 }
 
 export function usePresets() {
@@ -80,19 +81,24 @@ export function usePresets() {
 	}
 
 	async function refresh() {
+		const target = base.value;
 		loading.value = true;
 		try {
-			if (!base.value) {
-				presets.value = sorted(readLocal());
-				serverName.value = "";
+			let list: SettingsPreset[];
+			let name = "";
+			if (target) {
+				list = await apiFetch<SettingsPreset[]>("/api/presets", {}, target);
+				const info = await fetch(`${target}/api/discover`).then((r) => r.json()).catch(() => null) as { serverName?: string } | null;
+				name = info?.serverName ?? "";
 			} else {
-				presets.value = sorted(await apiFetch<SettingsPreset[]>("/api/presets", {}, base.value));
-				const info = await fetch(`${base.value}/api/discover`).then((r) => r.json()).catch(() => null) as { serverName?: string } | null;
-				serverName.value = info?.serverName ?? "";
+				list = readLocal();
 			}
-			loadedFor = base.value;
+			if (target !== base.value) return; // another server was selected meanwhile
+			presets.value = sorted(list);
+			serverName.value = name;
+			loadedFor = target;
 		} finally {
-			loading.value = false;
+			if (target === base.value) loading.value = false;
 		}
 	}
 
@@ -105,7 +111,7 @@ export function usePresets() {
 		const body = { name: name.trim(), data: currentData() };
 		let saved: SettingsPreset;
 		if (!base.value) {
-			saved = { id: crypto.randomUUID(), ...body, updatedAt: Date.now() };
+			saved = { id: randomUUID(), ...body, updatedAt: Date.now() };
 			writeLocal([...readLocal(), saved]);
 		} else {
 			saved = await apiFetch<SettingsPreset>("/api/presets", { method: "POST", body: JSON.stringify(body) }, base.value);

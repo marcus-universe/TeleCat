@@ -1,7 +1,8 @@
+import { getDefaultProjectData } from "#shared/defaultProjectData";
 import { generateHTML, generateJSON, getSchema } from "@tiptap/core";
 import { prosemirrorJSONToYXmlFragment, yXmlFragmentToProsemirrorJSON } from "@tiptap/y-tiptap";
 import * as Y from "yjs";
-import { getDefaultProjectData } from "../../../shared/defaultProjectData";
+import { randomUUID } from "~/utils/uuid";
 import { contentExtensions } from "./editorExtensions";
 
 /**
@@ -127,17 +128,12 @@ export function contentFragment(doc: Y.Doc, pageId: string) {
 }
 
 function newId() {
-	return crypto.randomUUID().slice(0, 8);
+	return randomUUID().slice(0, 8);
 }
 
-export function defaultPageSettings(): Record<PageKey, unknown> {
+function defaultPageSettings(): Record<PageKey, unknown> {
 	const defaults = getDefaultProjectData() as Record<string, unknown>;
 	return Object.fromEntries(PAGE_KEYS.map((key) => [key, defaults[key]])) as Record<PageKey, unknown>;
-}
-
-export function defaultGlobals(): Record<GlobalKey, unknown> {
-	const defaults = getDefaultProjectData() as Record<string, unknown>;
-	return Object.fromEntries(GLOBAL_KEYS.map((key) => [key, defaults[key]])) as Record<GlobalKey, unknown>;
 }
 
 /** Pages in display order; tolerant of concurrent edits (duplicates, missing order entries) */
@@ -186,7 +182,7 @@ function schema() {
 }
 
 /** Writes HTML into an (empty) page fragment using the editor schema */
-export function fillFragmentFromHtml(fragment: Y.XmlFragment, html: string) {
+function fillFragmentFromHtml(fragment: Y.XmlFragment, html: string) {
 	const json = generateJSON(html || "<p></p>", contentExtensions());
 	prosemirrorJSONToYXmlFragment(schema(), json, fragment);
 }
@@ -333,21 +329,4 @@ export interface TelecatFileV2 {
 
 export function isTelecatFileV2(data: unknown): data is TelecatFileV2 {
 	return !!data && typeof data === "object" && (data as TelecatFileV2).version === 2 && typeof (data as TelecatFileV2).state === "string";
-}
-
-/** Replaces the whole content of `doc` with the content of a v2 file / another doc state */
-export function replaceDocContent(doc: Y.Doc, state: string) {
-	const incoming = new Y.Doc();
-	Y.applyUpdate(incoming, base64ToBytes(state));
-	doc.transact(() => {
-		for (const id of listPages(doc).map((p) => p.id)) deletePage(doc, id);
-		const globals = readGlobals(incoming);
-		for (const [key, value] of Object.entries(globals)) projectMap(doc).set(key, value);
-		for (const page of listPages(incoming)) {
-			const id = addPage(doc, { name: page.name, settings: readPageSettings(incoming, page.id) });
-			const json = yXmlFragmentToProsemirrorJSON(contentFragment(incoming, page.id));
-			prosemirrorJSONToYXmlFragment(schema(), json, contentFragment(doc, id));
-		}
-	});
-	incoming.destroy();
 }

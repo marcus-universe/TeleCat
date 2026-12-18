@@ -1,5 +1,5 @@
 <template>
-	<Html class="overflow-x-hidden" :lang="head.htmlAttrs?.lang" :dir="head.htmlAttrs?.dir">
+	<Html :lang="head.htmlAttrs?.lang" :dir="head.htmlAttrs?.dir">
 		<Body>
 			<NuxtLayout>
 				<NuxtPage />

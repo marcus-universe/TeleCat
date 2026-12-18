@@ -18,7 +18,10 @@ let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
 let wantConnected = false;
 let wsSessionReady = false;
 let lastJoin: { role?: SessionRole, projectId?: string, pageId?: string | null } = {};
-const wsQueue: Record<string, unknown>[] = [];
+const WS_QUEUE_MAX = 50;
+/** Queued remote commands expire: they are only meaningful right away (covers connecting and joining) */
+const WS_COMMAND_TTL = 3000;
+const wsQueue: { message: Record<string, unknown>, at: number }[] = [];
 /** Last reported status; sent again after every (re)join, since the server keeps it per connection */
 let lastStatus: SessionStatus | null = null;
 const wsHandlers = new Map<string, WsHandler[]>();
@@ -28,18 +31,27 @@ function currentBase(): string | null {
 	return resolveServerUrl(network.serverUrl);
 }
 
-export async function apiFetch<T>(path: string, options: RequestInit = {}, baseOverride?: string | null): Promise<T> {
-	const network = useNetworkStore();
+/** Limit for small requests, so an unreachable server does not block the UI until the OS gives up */
+export const METADATA_TIMEOUT = 8000;
+
+export interface ApiOptions {
+	method?: "GET" | "POST" | "PATCH" | "PUT" | "DELETE"
+	/** JSON text */
+	body?: string
+	/** Not for project content, which can take long on a slow network */
+	timeoutMs?: number
+}
+
+export async function apiFetch<T>(path: string, options: ApiOptions = {}, baseOverride?: string | null): Promise<T> {
 	const base = baseOverride ?? currentBase();
 	if (!base) throw new Error("No sync server available");
-	const headers: Record<string, string> = {
-		"Content-Type": "application/json",
-		...(options.headers as Record<string, string> ?? {})
-	};
-	if (network.instanceId) headers["X-Instance-Id"] = network.instanceId;
+	const { method, body, timeoutMs } = options;
+	// Without a body there is no extra header, which saves cross-origin GETs the CORS preflight
+	const headers: Record<string, string> = body === undefined ? {} : { "Content-Type": "application/json" };
 	const token = getServerToken(base);
 	if (token) headers.Authorization = `Bearer ${token}`;
-	const res = await fetch(`${base}${path}`, { ...options, headers });
+	const signal = timeoutMs ? AbortSignal.timeout(timeoutMs) : undefined;
+	const res = await fetch(`${base}${path}`, { method, body, headers, signal });
 	if (res.status === 401) throw new AuthRequiredError(base);
 	if (!res.ok) {
 		const err = await res.json().catch(() => ({ error: res.statusText }));
@@ -55,7 +67,11 @@ function dispatchWs(type: string, data: Record<string, unknown>) {
 
 function flushWsQueue() {
 	if (!ws || ws.readyState !== WebSocket.OPEN || !wsSessionReady) return;
-	for (const message of wsQueue.splice(0)) ws.send(JSON.stringify(message));
+	const oldestCommand = Date.now() - WS_COMMAND_TTL;
+	for (const { message, at } of wsQueue.splice(0)) {
+		if (at < oldestCommand && String(message.type).startsWith("control:")) continue;
+		ws.send(JSON.stringify(message));
+	}
 }
 
 function sendSessionJoin() {
@@ -141,11 +157,12 @@ function openSocket() {
 	};
 
 	socket.onerror = () => {
-		network.setConnected(false);
+		if (ws === socket) network.setConnected(false);
 	};
 }
 
-function connectWebSocket(role?: SessionRole, projectId?: string, pageId?: string | null) {
+/** Connects (or re-joins) the session channel */
+function joinSession(role: SessionRole, projectId?: string, pageId?: string | null) {
 	lastJoin = { role, projectId, pageId };
 	wantConnected = true;
 	openSocket();
@@ -174,9 +191,10 @@ function disconnectWebSocket() {
 function sendWs(message: Record<string, unknown>) {
 	if (ws?.readyState === WebSocket.OPEN && wsSessionReady) {
 		ws.send(JSON.stringify(message));
-	} else {
-		wsQueue.push(message);
+		return;
 	}
+	if (wsQueue.length >= WS_QUEUE_MAX) wsQueue.shift();
+	wsQueue.push({ message, at: Date.now() });
 }
 
 export function useTelecatServer() {
@@ -188,14 +206,17 @@ export function useTelecatServer() {
 	}
 
 	async function fetchProjects(base?: string | null) {
-		const projects = await apiFetch<ProjectSummary[]>("/api/projects", {}, base);
-		if (base === undefined) network.setProjects(projects);
+		const requested = base ?? currentBase();
+		const projects = await apiFetch<ProjectSummary[]>("/api/projects", { timeoutMs: METADATA_TIMEOUT }, requested);
+		// Ignore a late answer of the previously selected server
+		if (base === undefined && requested === currentBase()) network.setProjects(projects);
 		return projects;
 	}
 
 	async function fetchNetworkSessions() {
-		const sessions = await apiFetch<NetworkSession[]>("/api/network/sessions");
-		network.setNetworkSessions(sessions);
+		const requested = currentBase();
+		const sessions = await apiFetch<NetworkSession[]>("/api/network/sessions", { timeoutMs: METADATA_TIMEOUT }, requested);
+		if (requested === currentBase()) network.setNetworkSessions(sessions);
 		return sessions;
 	}
 
@@ -229,10 +250,6 @@ export function useTelecatServer() {
 		network.setProjects(network.projects.map((p) => p.id === id ? { ...p, name } : p));
 	}
 
-	function joinSession(role: SessionRole, projectId?: string, pageId?: string | null) {
-		connectWebSocket(role, projectId, pageId);
-	}
-
 	/** Reports the page shown by this instance (visible in session lists / control page) */
 	function updateSessionPage(pageId: string | null) {
 		if (lastJoin.pageId === pageId) return;
@@ -248,10 +265,15 @@ export function useTelecatServer() {
 		});
 	}
 
-	function leaveSession() {
+	/**
+	 * Leaves the session of a project page. With page transitions the next page is
+	 * mounted before the old one unmounts: a channel it has already joined stays open.
+	 */
+	function leaveSession(projectId: string) {
+		if (network.projectId === projectId) network.setProjectId(null);
+		if (lastJoin.projectId !== projectId) return;
 		lastStatus = null;
 		disconnectWebSocket();
-		network.setProjectContext(null, null);
 	}
 
 	/** Reconnects the session channel after the selected server changed */
@@ -344,10 +366,6 @@ export function useTelecatServer() {
 		sendWs({ type: "control:switchProject", targetInstanceId, projectId });
 	}
 
-	function onSessionJoined(handler: WsHandler) {
-		onWsMessage("session:joined", handler);
-	}
-
 	function onWsMessage(type: string, handler: WsHandler) {
 		const list = wsHandlers.get(type) ?? [];
 		list.push(handler);
@@ -381,9 +399,7 @@ export function useTelecatServer() {
 		requestClientState,
 		sendClientStateResponse,
 		sendSwitchProject,
-		onSessionJoined,
 		onWsMessage,
-		connectWebSocket,
 		disconnectWebSocket
 	};
 }

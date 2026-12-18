@@ -81,13 +81,11 @@ export async function documentToOdt(doc: ExportDocument): Promise<Blob> {
 		if (name) return name;
 		name = `PQ${quoteStyles.size + 1}`;
 		quoteStyles.set(key, name);
-		paragraphStyleXml.push(`<style:style style:name="${name}" style:family="paragraph" style:parent-style-name="${parent}"><style:paragraph-properties fo:margin-left="${(depth * 1).toFixed(2)}cm" fo:padding-left="0.3cm" fo:border-left="0.06cm solid #b4b4c8"/>${parent === "Quotations" ? "" : ""}</style:style>`);
+		paragraphStyleXml.push(`<style:style style:name="${name}" style:family="paragraph" style:parent-style-name="${parent}"><style:paragraph-properties fo:margin-left="${(depth * 1).toFixed(2)}cm" fo:padding-left="0.3cm" fo:border-left="0.06cm solid #b4b4c8"/></style:style>`);
 		return name;
 	}
 
-	let pageBreakStyle = false;
 	function withPageBreak(styleName: string) {
-		pageBreakStyle = true;
 		const name = `PB_${styleName}`;
 		if (!paragraphStyleXml.some((x) => x.includes(`style:name="${name}"`))) {
 			paragraphStyleXml.push(`<style:style style:name="${name}" style:family="paragraph" style:parent-style-name="${styleName}"><style:paragraph-properties fo:break-before="page"/></style:style>`);
@@ -126,7 +124,7 @@ export async function documentToOdt(doc: ExportDocument): Promise<Blob> {
 
 	const body: string[] = [];
 	/** Open <text:list> elements: [level, ordered, listId] */
-	let openLists: { ordered: boolean, list: number }[] = [];
+	const openLists: { ordered: boolean, list: number }[] = [];
 	const closeListsTo = (depth: number) => {
 		while (openLists.length > depth) {
 			body.push("</text:list-item></text:list>");
@@ -194,8 +192,6 @@ export async function documentToOdt(doc: ExportDocument): Promise<Blob> {
 		}
 		closeListsTo(0);
 	}
-	openLists = [];
-	void pageBreakStyle;
 
 	const listLevels = (ordered: boolean) => Array.from({ length: 10 }, (_, i) => {
 		const level = i + 1;

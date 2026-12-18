@@ -297,7 +297,10 @@ function tick(ts: number) {
 		if (ts - lastPersist >= PERSIST_INTERVAL) persist(currentAnchor);
 	} else if (ready && followTarget && !userActive) {
 		const target = yFromAnchor(followTarget);
-		const diff = target - scrollPos();
+		// Scroll offsets snap to whole pixels: ease on the fractional position, or small steps never arrive
+		const actual = scrollPos();
+		const from = Math.abs(pos - actual) < 1 ? pos : actual;
+		const diff = target - from;
 		if (Math.abs(diff) < 0.75) {
 			currentAnchor = followTarget;
 			if (!store.playState) followTarget = null;
@@ -305,7 +308,7 @@ function tick(ts: number) {
 			scrollToY(target);
 			currentAnchor = followTarget;
 		} else {
-			scrollToY(scrollPos() + diff * Math.min(1, dt * 12));
+			scrollToY(from + diff * Math.min(1, dt * 12));
 			currentAnchor = anchorFromY(scrollPos());
 		}
 		keepRunning = true;
@@ -362,8 +365,9 @@ function userScrolled() {
 	pos = scrollPos();
 	currentAnchor = anchorFromY(scrollPos());
 	// Scrolling by hand during playback takes over driving this page
-	if (doc && state.pageId && store.playState && !isDriver()) {
-		setPlayback(doc, state.pageId, { driver: awareness()?.clientID ?? null });
+	const me = awareness()?.clientID ?? null;
+	if (doc && state.pageId && store.playState && !isDriver() && playbackMap(doc).get(state.pageId)?.driver !== me) {
+		setPlayback(doc, state.pageId, { driver: me });
 	}
 	if (performance.now() - lastPublish >= PUBLISH_INTERVAL / 2) publish(currentAnchor, true);
 	schedulePersistAfterManual();
@@ -604,18 +608,14 @@ export function useScrollEngine() {
 		manualJump(maxScroll());
 	}
 
-	function setPlayState(playing: boolean) {
-		store.playState = playing;
-	}
-
 	function handleControlCommand(command: string) {
 		switch (command) {
 			case "play":
 				if (!store.previewState) store.switchPreviewState();
-				setPlayState(true);
+				store.playState = true;
 				break;
 			case "stop":
-				setPlayState(false);
+				store.playState = false;
 				break;
 			case "scrollUp":
 				scrollStep("up");
@@ -662,7 +662,7 @@ export function useScrollEngine() {
 		scrollStep,
 		jumpToStart,
 		jumpToEnd,
-		setPlayState,
+
 		handleControlCommand
 	};
 }

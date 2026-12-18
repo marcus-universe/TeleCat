@@ -5,6 +5,8 @@
  * status. Reconnects on its own.
  */
 const RECONNECT_MS = 3000
+/** Every login costs the server a password hash: do not repeat a rejected one every few seconds */
+const AUTH_RETRY_MS = 30000
 
 export class TelecatConnection {
 	/**
@@ -18,6 +20,9 @@ export class TelecatConnection {
 		this.timer = null
 		this.closed = false
 		this.clients = []
+		/** Login token, reused for reconnects; null = log in first */
+		this.token = null
+		this.joined = false
 	}
 
 	get httpBase() {
@@ -44,15 +49,13 @@ export class TelecatConnection {
 		this.ws = null
 	}
 
-	retry() {
+	retry(delay = RECONNECT_MS) {
 		clearTimeout(this.timer)
-		if (!this.closed) this.timer = setTimeout(() => this.connect(), RECONNECT_MS)
+		if (!this.closed) this.timer = setTimeout(() => this.connect(), delay)
 	}
 
-	async connect() {
-		if (this.closed) return
-		this.handlers.onStatus('connecting')
-		let token = ''
+	/** Logs in; false if that failed or the connection was stopped meanwhile */
+	async login() {
 		try {
 			const res = await fetch(`${this.httpBase}/api/auth`, {
 				method: 'POST',
@@ -60,21 +63,29 @@ export class TelecatConnection {
 				body: JSON.stringify({ password: this.options.password ?? '' }),
 				signal: AbortSignal.timeout(5000),
 			})
+			if (this.closed) return false
 			if (res.status === 401) {
 				this.handlers.onStatus('auth', 'Wrong password')
-				this.retry()
-				return
+				this.retry(AUTH_RETRY_MS)
+				return false
 			}
 			if (!res.ok) throw new Error(`HTTP ${res.status}`)
-			token = (await res.json()).token ?? ''
+			this.token = (await res.json()).token ?? ''
+			return !this.closed
 		} catch (error) {
+			if (this.closed) return false
 			this.handlers.onStatus('error', `TeleCat not reachable at ${this.httpBase} (${error.message})`)
 			this.retry()
-			return
+			return false
 		}
-		if (this.closed) return
+	}
 
-		const url = `${this.httpBase.replace(/^http/, 'ws')}/ws${token ? `?token=${encodeURIComponent(token)}` : ''}`
+	async connect() {
+		if (this.closed) return
+		this.handlers.onStatus('connecting')
+		if (this.token === null && !(await this.login())) return
+
+		const url = `${this.httpBase.replace(/^http/, 'ws')}/ws${this.token ? `?token=${encodeURIComponent(this.token)}` : ''}`
 		const ws = new WebSocket(url)
 		this.ws = ws
 		ws.onopen = () => {
@@ -95,7 +106,10 @@ export class TelecatConnection {
 			} catch {
 				return
 			}
-			if (data.type === 'session:joined') this.handlers.onStatus('ok')
+			if (data.type === 'session:joined') {
+				this.joined = true
+				this.handlers.onStatus('ok')
+			}
 			if ((data.type === 'session:joined' || data.type === 'clients:list') && Array.isArray(data.clients)) {
 				this.clients = data.clients.filter((c) => c.role !== 'control')
 				this.handlers.onClients(this.clients)
@@ -105,6 +119,9 @@ export class TelecatConnection {
 		ws.onclose = () => {
 			if (this.ws !== ws) return
 			this.ws = null
+			// Closed before joining: the token may be outdated (password changed), so log in again
+			if (!this.joined) this.token = null
+			this.joined = false
 			this.clients = []
 			this.handlers.onClients(this.clients)
 			if (!this.closed) {

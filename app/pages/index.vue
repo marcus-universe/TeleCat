@@ -188,7 +188,7 @@
 						</span>
 						<select
 							v-if="copyTargets.length"
-							class="ui-select ui-select--small project-copy"
+							class="ui-select project-copy"
 							:aria-label="`${t('dashboard.copyTo')}: ${project.name}`"
 							@change="onCopy(project.id, project.name, $event)"
 						>
@@ -329,7 +329,7 @@
 	import { copyProject, createProjectFromData, migrateLegacyLocalProjects } from "~/composables/project/projectFiles";
 	import { AuthRequiredError, initServerTarget, loginToServer, refreshLocalInfo, resolveServerUrl, useServerTarget } from "~/composables/project/serverTarget";
 	import { useLocalProjects } from "~/composables/useLocalProjects";
-	import { CUSTOM_SERVER_OPTION, useServerDiscovery } from "~/composables/useServerDiscovery";
+	import { canScanUnasked, CUSTOM_SERVER_OPTION, useServerDiscovery } from "~/composables/useServerDiscovery";
 	import { useNetworkStore } from "~/stores/network";
 	import { useStore } from "~/stores/store";
 
@@ -349,6 +349,7 @@
 		kickSession,
 		joinSession,
 		reconnect,
+		disconnectWebSocket,
 		onWsMessage
 	} = useTelecatServer();
 	const { servers: discoveredServers, scanning, scanPort, scanServers, validateServerUrl, selectServer } = useServerDiscovery();
@@ -392,7 +393,14 @@
 	const shareName = ref("");
 	const sharePassword = ref("");
 
-	let pollTimer: ReturnType<typeof setInterval> | null = null;
+	let pollTimer: ReturnType<typeof setInterval> | undefined;
+	let unmounted = false;
+	/** Only the latest refreshAll() may change the state (an unreachable server answers late) */
+	let refreshRun = 0;
+
+	onWsMessage("network:update", () => {
+		fetchProjects().catch(() => {});
+	});
 
 	const localLabel = computed(() => {
 		if (target.kind === "embedded") return t("dashboard.thisComputer");
@@ -459,17 +467,20 @@
 	}
 
 	async function refreshAll() {
+		const run = ++refreshRun;
 		loading.value = true;
 		try {
 			if (isOffline.value) {
 				await localProjectsStore.fetchLocalProjects();
-				network.setNetworkSessions([]);
+				if (run === refreshRun) network.setNetworkSessions([]);
 				return;
 			}
 			await Promise.all([fetchProjects(), fetchNetworkSessions()]);
+			if (run !== refreshRun) return;
 			authFailed.value = false;
 			serverError.value = false;
 		} catch (e) {
+			if (run !== refreshRun) return;
 			if (e instanceof AuthRequiredError) {
 				authFailed.value = true;
 				if (!passwordServer.value) {
@@ -483,7 +494,7 @@
 			}
 			network.setProjects([]);
 		} finally {
-			loading.value = false;
+			if (run === refreshRun) loading.value = false;
 		}
 	}
 
@@ -496,10 +507,9 @@
 		network.setProjects([]);
 		network.setNetworkSessions([]);
 		await refreshAll();
-		if (!isOffline.value) {
-			joinSession("control");
-			reconnect();
-		}
+		if (unmounted) return;
+		if (isOffline.value) disconnectWebSocket();
+		else joinSession("control");
 	}
 
 	function onServerSelect(value: string) {
@@ -689,25 +699,27 @@
 	onMounted(async () => {
 		initServerUrl();
 		await initServerTarget();
+		if (unmounted) return;
 		if (target.kind === "origin") network.setServerUrl("");
 		shareName.value = target.info?.serverName ?? "";
 		if (network.serverUrl && !knownServers.value.some((s) => s.url === network.serverUrl)) {
 			const server = await validateServerUrl(network.serverUrl);
+			if (unmounted) return;
 			if (server) manualServers.value = [server];
 		}
-		onWsMessage("network:update", () => {
-			fetchProjects().catch(() => {});
-		});
 		if (target.kind === "embedded" && target.localUrl) {
 			try {
 				await migrateLegacyLocalProjects(target.localUrl);
 			} catch (e) {
 				console.error("Migration of local projects failed:", e);
 			}
+			if (unmounted) return;
 		}
 		await refreshAll();
+		if (unmounted) return;
 		if (!isOffline.value) joinSession("control");
-		if (target.kind !== "origin") scanServers().catch(() => {});
+		if (target.kind !== "origin" && await canScanUnasked()) scanServers().catch(() => {});
+		if (unmounted) return;
 		pollTimer = setInterval(() => {
 			if (isOffline.value || authFailed.value) return;
 			fetchProjects().catch(() => {});
@@ -717,6 +729,7 @@
 	});
 
 	onUnmounted(() => {
-		if (pollTimer) clearInterval(pollTimer);
+		unmounted = true;
+		clearInterval(pollTimer);
 	});
 </script>

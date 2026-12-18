@@ -1,3 +1,4 @@
+import { isTauri } from "@tauri-apps/api/core";
 import { zipSync } from "fflate";
 
 export interface OutputFile {
@@ -28,7 +29,16 @@ function download(blob: Blob, name: string) {
 	setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
-/** One file: native save dialog where available (desktop app, Chromium), else a download */
+/** The app's own webviews on macOS, Linux and mobile have no file picker, and some ignore download links */
+async function saveNative(file: OutputFile, description: string): Promise<SaveResult> {
+	const [{ save }, { writeFile }] = await Promise.all([import("@tauri-apps/plugin-dialog"), import("@tauri-apps/plugin-fs")]);
+	const path = await save({ defaultPath: file.name, filters: [{ name: description, extensions: [file.name.split(".").pop()!] }] });
+	if (!path) return "cancelled";
+	await writeFile(path, new Uint8Array(await file.blob.arrayBuffer()));
+	return "saved";
+}
+
+/** One file: save dialog where available (app, Chromium), else a download */
 export async function saveFile(file: OutputFile, description: string): Promise<SaveResult> {
 	const win = window as PickerWindow;
 	if (win.showSaveFilePicker) {
@@ -47,6 +57,7 @@ export async function saveFile(file: OutputFile, description: string): Promise<S
 			console.warn("Save dialog failed, downloading instead", error);
 		}
 	}
+	if (isTauri()) return saveNative(file, description);
 	download(file.blob, file.name);
 	return "downloaded";
 }
@@ -89,7 +100,9 @@ export async function saveFiles(files: OutputFile[], zipName: string): Promise<S
 	}
 	const entries: Record<string, Uint8Array> = {};
 	for (const file of named) entries[file.name] = new Uint8Array(await file.blob.arrayBuffer());
-	const zip = zipSync(entries, { level: 6 });
-	download(new Blob([zip as BlobPart], { type: "application/zip" }), zipName);
+	const mime = "application/zip";
+	const blob = new Blob([zipSync(entries, { level: 6 }) as BlobPart], { type: mime });
+	if (isTauri()) return saveNative({ name: zipName, blob, mime }, "ZIP");
+	download(blob, zipName);
 	return "downloaded";
 }

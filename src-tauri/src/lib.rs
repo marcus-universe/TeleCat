@@ -46,6 +46,9 @@ fn allow_web_midi(window: &tauri::WebviewWindow) {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_shell::init())
+        .plugin(tauri_plugin_fs::init())
+        .plugin(tauri_plugin_store::Builder::new().build())
         .manage(sync_server::EmbeddedServer::default())
         .invoke_handler(tauri::generate_handler![
             sync_server::server_info,
@@ -70,20 +73,18 @@ pub fn run() {
                 let quit_i = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
                 let menu = Menu::with_items(app, &[&quit_i])?;
 
-                let _tray = TrayIconBuilder::new()
-                    .menu(&menu)
-                    .show_menu_on_left_click(true)
-                    .icon(app.default_window_icon().unwrap().clone())
-                    .on_menu_event(|app, event| match event.id.as_ref() {
-                        "quit" => {
+                let mut tray = TrayIconBuilder::new().menu(&menu).show_menu_on_left_click(true).on_menu_event(
+                    |app, event| {
+                        if event.id.as_ref() == "quit" {
                             sync_server::flush_blocking(app);
                             app.exit(0);
                         }
-                        other => {
-                            println!("menu item {} not handled", other);
-                        }
-                    })
-                    .build(app)?;
+                    },
+                );
+                if let Some(icon) = app.default_window_icon() {
+                    tray = tray.icon(icon.clone());
+                }
+                tray.build(app)?;
             }
 
             #[cfg(windows)]
@@ -93,11 +94,6 @@ pub fn run() {
 
             Ok(())
         })
-        .plugin(tauri_plugin_shell::init())
-        .plugin(tauri_plugin_notification::init())
-        .plugin(tauri_plugin_os::init())
-        .plugin(tauri_plugin_fs::init())
-        .plugin(tauri_plugin_store::Builder::new().build())
         .build(tauri::generate_context!())
         .expect("error while building tauri application")
         .run(|app, event| {

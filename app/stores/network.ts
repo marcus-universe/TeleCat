@@ -1,9 +1,9 @@
 import type { SessionStatus } from "@/composables/project/remoteProtocol";
 import { acceptHMRUpdate, defineStore } from "pinia";
+import { randomUUID } from "~/utils/uuid";
 
 /** Live session as reported by the sync server (`/ws`, `/api/network/sessions`) */
 export interface NetworkSession {
-	online?: boolean
 	connectionId: number
 	instanceId: string
 	instanceName: string
@@ -19,8 +19,6 @@ export interface NetworkSession {
 	/** Live state the instance reports (see remoteProtocol.ts) */
 	status?: SessionStatus
 }
-
-export type ClientSession = NetworkSession;
 
 export interface ProjectSummary {
 	id: string
@@ -38,7 +36,7 @@ function getOrCreateInstanceId() {
 	if (import.meta.client) {
 		let id = sessionStorage.getItem(TAB_INSTANCE_KEY);
 		if (!id) {
-			id = crypto.randomUUID();
+			id = randomUUID();
 			sessionStorage.setItem(TAB_INSTANCE_KEY, id);
 		}
 		return id;
@@ -64,12 +62,11 @@ export const useNetworkStore = defineStore("network", {
 		instanceId: getOrCreateInstanceId(),
 		instanceName: getInstanceName(),
 		projectId: null as string | null,
-		projectRole: null as "host" | "client" | null,
+
 		connected: false,
 		projects: [] as ProjectSummary[],
 		networkSessions: [] as NetworkSession[],
-		connectedClients: [] as ClientSession[],
-		serverUrlInput: ""
+		connectedClients: [] as NetworkSession[]
 	}),
 	actions: {
 		setServerUrl(url: string) {
@@ -82,14 +79,12 @@ export const useNetworkStore = defineStore("network", {
 			if (import.meta.client) {
 				const stored = localStorage.getItem("telecat-server-url");
 				this.serverUrl = (stored ?? fallback).replace(/\/$/, "");
-				this.serverUrlInput = this.serverUrl;
 			} else {
 				this.serverUrl = fallback.replace(/\/$/, "");
 			}
 		},
-		setProjectContext(projectId: string | null, role: "host" | "client" | null) {
+		setProjectId(projectId: string | null) {
 			this.projectId = projectId;
-			this.projectRole = role;
 		},
 		setConnected(value: boolean) {
 			this.connected = value;
@@ -100,7 +95,7 @@ export const useNetworkStore = defineStore("network", {
 		setNetworkSessions(sessions: NetworkSession[]) {
 			this.networkSessions = sessions;
 		},
-		setConnectedClients(clients: ClientSession[]) {
+		setConnectedClients(clients: NetworkSession[]) {
 			this.connectedClients = clients;
 		},
 		setInstanceName(name: string) {

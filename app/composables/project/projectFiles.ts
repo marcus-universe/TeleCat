@@ -59,6 +59,8 @@ export async function createProjectFromFile(file: File, serverUrl?: string | nul
 	if (isTelecatFileV2(data)) {
 		return createProjectFromState(data.name || fallbackName, data.state, serverUrl);
 	}
+	// v1 files always contain the text; anything else is some other JSON file
+	if (!data || typeof data !== "object" || typeof (data as Record<string, unknown>).textContent !== "string") throw new Error("Not a TeleCat file");
 	return createProjectFromData(fallbackName, data as Record<string, unknown>, serverUrl);
 }
 

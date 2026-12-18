@@ -147,13 +147,14 @@ impl TelecatServer {
         http::router(self.state.clone())
     }
 
-    /// Binds and serves until the future completes. Returns the bound address via `on_bound`.
+    /// Binds a listener for [`Self::serve`] and returns it with its actual address (port 0 = any free port)
     pub async fn bind(&self, addr: SocketAddr) -> Result<(TcpListener, SocketAddr)> {
         let listener = TcpListener::bind(addr).await.with_context(|| format!("binding {addr}"))?;
         let local = listener.local_addr()?;
         Ok((listener, local))
     }
 
+    /// Serves until `shutdown` completes
     pub async fn serve(&self, listener: TcpListener, shutdown: impl std::future::Future<Output = ()> + Send + 'static) -> Result<()> {
         let app = self.router().into_make_service_with_connect_info::<SocketAddr>();
         axum::serve(listener, app).with_graceful_shutdown(shutdown).await?;

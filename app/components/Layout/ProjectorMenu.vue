@@ -218,8 +218,7 @@
 	gap: var(--space-2);
 	padding: var(--space-3);
 	border: 0.1rem solid var(--ui-border);
-	border-radius: var(--radius-md, 0.8rem);
-	background: var(--ui-surface-2, transparent);
+	border-radius: 0.8rem;
 }
 
 .projector-card__head {

@@ -2,7 +2,7 @@
 # TeleCat sync server + web UI: static Rust binary in a scratch image (no Node, no nginx at runtime).
 
 # ---- 1. Web UI (Nuxt SPA, served from /) ----
-FROM node:22-alpine AS web
+FROM node:24-alpine AS web
 WORKDIR /app
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH NUXT_APP_BASE_URL=/ NUXT_PUBLIC_API_BASE=
 RUN corepack enable

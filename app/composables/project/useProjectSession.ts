@@ -6,12 +6,11 @@ import { WebsocketProvider } from "y-websocket";
 import * as Y from "yjs";
 import { applyThemeFromStore } from "@/composables/applyThemeFromStore";
 import { useLocalProjects } from "@/composables/useLocalProjects";
-import { apiFetch } from "@/composables/useTelecatServer";
+import { apiFetch, METADATA_TIMEOUT } from "@/composables/useTelecatServer";
 import { useNetworkStore } from "@/stores/network";
 import { useStore } from "@/stores/store";
 import {
 	addPage as addPageToDoc,
-	contentFragment,
 	deletePage as deletePageFromDoc,
 	duplicatePage as duplicatePageInDoc,
 	GLOBAL_KEYS,
@@ -64,6 +63,10 @@ let ownAwareness: Awareness | null = null;
 let cleanup: (() => void)[] = [];
 let applying = false;
 let bindingInstalled = false;
+/** Project this window wants open; set before openProject() has finished */
+let wantedProjectId: string | null = null;
+/** Counts openProject()/closeProject() calls, so an open that is still waiting notices it is outdated */
+let openRun = 0;
 const beforeCloseHooks = new Set<() => void>();
 
 function pick(source: Record<string, unknown>, keys: readonly string[]) {
@@ -164,7 +167,11 @@ function defaultPageName(index: number) {
 export function setPage(pageId: string | null) {
 	state.pageId = pageId;
 	if (pageId && state.projectId && state.role === "main" && import.meta.client) {
-		localStorage.setItem(LAST_PAGE_KEY + state.projectId, pageId);
+		try {
+			localStorage.setItem(LAST_PAGE_KEY + state.projectId, pageId);
+		} catch {
+			// Remembering the page is optional (storage full or blocked)
+		}
 	}
 	applyDocToStore();
 	const awareness = awarenessRef.value;
@@ -174,7 +181,8 @@ export function setPage(pageId: string | null) {
 	}
 }
 
-export function closeProject() {
+/** Releases the open document with its connection */
+function teardown() {
 	for (const hook of beforeCloseHooks) {
 		try {
 			hook();
@@ -200,9 +208,27 @@ export function closeProject() {
 	state.status = "idle";
 }
 
-export async function openProject(projectId: string, options: { serverUrl?: string, pageId?: string | null, role?: WindowRole } = {}) {
+/**
+ * Closes the open project. With `projectId` only if that project is still the
+ * wanted one: with page transitions the next project page is already mounted
+ * when the previous one unmounts. Returns whether it was closed.
+ */
+export function closeProject(projectId?: string) {
+	if (projectId !== undefined && wantedProjectId !== projectId) return false;
+	openRun++;
+	wantedProjectId = null;
+	teardown();
+	return true;
+}
+
+/** Opens a project; false if it was closed or replaced by another one while opening */
+export async function openProject(projectId: string, options: { serverUrl?: string, pageId?: string | null, role?: WindowRole } = {}): Promise<boolean> {
+	const run = ++openRun;
+	const outdated = () => run !== openRun;
+	wantedProjectId = projectId;
 	await initServerTarget();
-	closeProject();
+	if (outdated()) return false;
+	teardown();
 	installBinding();
 
 	const network = useNetworkStore();
@@ -215,13 +241,15 @@ export async function openProject(projectId: string, options: { serverUrl?: stri
 	if (base) {
 		// REST check first: tells "password required" and "not found" apart from network problems
 		try {
-			await apiFetch(`/api/projects/${encodeURIComponent(projectId)}`, {}, base);
+			await apiFetch(`/api/projects/${encodeURIComponent(projectId)}`, { timeoutMs: METADATA_TIMEOUT }, base);
 		} catch (e) {
+			if (outdated()) return false;
 			state.status = e instanceof AuthRequiredError
 				? "unauthorized"
 				: (e as Error).message === "Project not found" ? "notFound" : "error";
 			if (state.status !== "error") throw e;
 		}
+		if (outdated()) return false;
 	}
 
 	const doc = new Y.Doc();
@@ -232,7 +260,10 @@ export async function openProject(projectId: string, options: { serverUrl?: stri
 		const p = new WebsocketProvider(toWsUrl(base, "/sync"), projectId, doc, {
 			params: token ? { token } : {},
 			disableBc: true,
-			maxBackoffTime: 4000
+			maxBackoffTime: 4000,
+			// The server does not echo awareness to its sender, so a window that is alone in a project receives
+			// nothing and y-websocket would reconnect after 30 s of silence. Sync requests are always answered.
+			resyncInterval: 20_000
 		});
 		provider = p;
 		awarenessRef.value = p.awareness;
@@ -272,12 +303,15 @@ export async function openProject(projectId: string, options: { serverUrl?: stri
 
 	if (provider) await waitForSync(provider);
 	else await idb!.whenSynced;
-	if (docRef.value !== doc) return; // closed/reopened meanwhile
+	if (outdated()) return false;
 	state.synced = true;
 
 	if (isDocEmpty(doc) && state.role === "main") {
 		let legacy: Record<string, unknown> | null = null;
-		if (!base) legacy = (await useLocalProjects().getLocalProject(projectId))?.data ?? null;
+		if (!base) {
+			legacy = (await useLocalProjects().getLocalProject(projectId))?.data ?? null;
+			if (outdated()) return false;
+		}
 		initDocFromLegacy(doc, legacy, defaultPageName(1));
 	}
 
@@ -307,6 +341,7 @@ export async function openProject(projectId: string, options: { serverUrl?: stri
 		.find((id) => id && state.pages.some((p) => p.id === id));
 	setPage(wanted ?? state.pages[0]?.id ?? null);
 	applyThemeFromStore(useStore());
+	return true;
 }
 
 // ---------- page operations (main window) ----------
@@ -382,7 +417,6 @@ export function useProjectSession() {
 		duplicatePage,
 		deletePage,
 		movePage,
-		stepPage,
-		fragmentFor: (pageId: string) => (docRef.value ? contentFragment(docRef.value, pageId) : null)
+		stepPage
 	};
 }

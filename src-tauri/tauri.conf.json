@@ -27,9 +27,9 @@
 	},
 	"build": {
 		"beforeBuildCommand": "pnpm generate",
-		"frontendDist": "../dist",
-		"beforeDevCommand": "pnpm dev",
-		"devUrl": "http://localhost:3000/TeleCat/"
+		"frontendDist": "../.output/public",
+		"beforeDevCommand": "pnpm dev:web",
+		"devUrl": "http://localhost:3000/"
 	},
 	"productName": "TeleCat",
 	"version": "2.0.0",

@@ -46,7 +46,7 @@
 	const direction = computed(() => store.settings.direction);
 	const isClientMode = computed(() => store.isClientMode);
 
-	const projectId = computed(() => route.params.id as string);
+	const projectId = computed(() => ("id" in route.params ? route.params.id : ""));
 	// Commands from remotes (remote page, Companion) and the live status they show
 	useRemoteHost(projectId);
 	const serverUrl = computed(() => (route.query.server as string | undefined) ?? network.serverUrl);
@@ -109,13 +109,15 @@
 	async function initProject() {
 		const isClient = role.value === "client";
 		store.setClientMode(isClient);
-		network.setProjectContext(projectId.value, role.value);
+		network.setProjectId(projectId.value);
 		try {
-			await session.openProject(projectId.value, {
+			const opened = await session.openProject(projectId.value, {
 				serverUrl: serverUrl.value,
 				pageId: (route.query.page as string | undefined) ?? null,
 				role: "main"
 			});
+			// Left or replaced while opening
+			if (!opened) return;
 		} catch (e) {
 			console.error("Opening project failed:", e);
 			return;
@@ -137,9 +139,8 @@
 	});
 
 	onUnmounted(() => {
-		session.closeProject();
-		store.playState = false;
-		leaveSession();
+		if (session.closeProject(projectId.value)) store.playState = false;
+		leaveSession(projectId.value);
 	});
 </script>
 
@@ -161,6 +162,6 @@
 }
 
 .project-status {
-	top: calc(var(--navHeight) + var(--space-8, 3rem));
+	top: calc(var(--navHeight) + 3rem);
 }
 </style>

@@ -1,0 +1,17 @@
+# Publishes the website (branch "website") together with the web app from main.
+# The steps are in .github/workflows/deploy.yml on the website branch.
+name: Deploy website
+
+on:
+  push:
+    branches: [main]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    uses: marcus-universe/TeleCat/.github/workflows/deploy.yml@website

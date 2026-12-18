@@ -118,7 +118,7 @@
 		: t("bookmarks.title"));
 
 	const groups = computed(() => {
-		const pages = [...session.pages].sort((a, b) => Number(b.id === session.pageId) - Number(a.id === session.pageId));
+		const pages = session.pages.toSorted((a, b) => Number(b.id === session.pageId) - Number(a.id === session.pageId));
 		return pages
 			.map((page) => ({ pageId: page.id, pageName: page.name, items: bookmarks.all.value.filter((b) => b.pageId === page.id) }))
 			.filter((group) => group.items.length);

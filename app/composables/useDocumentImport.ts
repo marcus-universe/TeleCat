@@ -68,8 +68,11 @@ export function splitBreakParagraphs(html: string) {
 	return doc.body.innerHTML;
 }
 
-/** UTF-8 with fallback to Windows-1252 (older Windows text files) */
+/** UTF-16 with byte order mark, UTF-8, or else Windows-1252 (older Windows text files) */
 function decodeText(buffer: ArrayBuffer) {
+	const [first, second] = new Uint8Array(buffer);
+	if (first === 0xFF && second === 0xFE) return new TextDecoder("utf-16le").decode(buffer);
+	if (first === 0xFE && second === 0xFF) return new TextDecoder("utf-16be").decode(buffer);
 	try {
 		return new TextDecoder("utf-8", { fatal: true }).decode(buffer);
 	} catch {
@@ -120,7 +123,7 @@ interface PdfLine {
 
 function median(values: number[]) {
 	if (!values.length) return 0;
-	const sorted = [...values].sort((a, b) => a - b);
+	const sorted = values.toSorted((a, b) => a - b);
 	return sorted[Math.floor(sorted.length / 2)]!;
 }
 
@@ -151,17 +154,18 @@ const BULLET = /^[•▪◦‣●○■□–—-]\s+/;
 const NUMBERED = /^\d{1,3}[.)]\s+/;
 
 async function pdfToHtml(buffer: ArrayBuffer) {
-	const pdfjs = await import("pdfjs-dist");
+	// The legacy build brings polyfills for the older webviews the app runs in
+	const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
 	if (!pdfjs.GlobalWorkerOptions.workerSrc) {
-		const { default: workerUrl } = await import("pdfjs-dist/build/pdf.worker.min.mjs?url");
+		const { default: workerUrl } = await import("pdfjs-dist/legacy/build/pdf.worker.min.mjs?url");
 		pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
 	}
 	const loadingTask = pdfjs.getDocument({ data: new Uint8Array(buffer) });
-	const pdf = await loadingTask.promise;
 	const lines: PdfLine[] = [];
 	const pageBreaks = new Set<number>();
 
 	try {
+		const pdf = await loadingTask.promise;
 		for (let pageNo = 1; pageNo <= pdf.numPages; pageNo++) {
 			const page = await pdf.getPage(pageNo);
 			// Loads the fonts so their real names (…-Bold, …-Italic) are known

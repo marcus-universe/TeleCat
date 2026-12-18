@@ -76,7 +76,8 @@
 </template>
 
 <script lang="ts" setup>
-	import { getDefaultProjectData, useStore } from "@/stores/store";
+	import { getDefaultProjectData } from "#shared/defaultProjectData";
+	import { useStore } from "@/stores/store";
 	import { UI_COLOR_KEYS, useThemes } from "~/composables/useThemes";
 	import { contrastRatio, hexToRgbString, toHexColor } from "~/utils/color";
 	import ThemePicker from "./ThemePicker.vue";

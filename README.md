@@ -19,7 +19,9 @@ Open Source Teleprompter App for you and your cat😺!
     <li>📜 Teleprompter</li>
     <li>🪶 Lightweight & Fast</li>
     <li>🔎 Open Source (MIT Licence)</li>
-    <li>📝 Markdown Editor</li>
+    <li>📝 Rich Text Editor with Markdown Input</li>
+    <li>📄 Import & Export (Word, PDF, Markdown, ODT)</li>
+    <li>🔄 Real-Time Sync & Remote Control</li>
     <li>⏩ Speed Control</li>
     <li>🌈 Customizable</li>
 </ul>
@@ -28,32 +30,46 @@ Open Source Teleprompter App for you and your cat😺!
 <a href="https://github.com/marcus-universe/TeleCat/releases/latest" target="_blank">
     <img width="200" src="https://raw.githubusercontent.com/marcus-universe/TeleCat/main/public/SVG/download.svg" alt="logo">
 </a>
-<a href="https://marcus-universe.github.io/TeleCat/" target="_blank">
+<a href="https://marcus-universe.github.io/TeleCat/app/" target="_blank">
     <img width="200" src="https://raw.githubusercontent.com/marcus-universe/TeleCat/main/public/SVG/webview.svg" alt="logo">
 </a>
 
 <h2>🐳 Docker Compose</h2>
 
+One container serves the web UI and the sync server for all devices in the network.
+
 ```bash
+git clone https://github.com/marcus-universe/TeleCat.git
+cd TeleCat
 docker compose up -d
 ```
 
-Open http://localhost:3003
+Open http://localhost:4000, or http://&lt;ip of the host&gt;:4000 on other devices. Desktop apps find the server with "Scan for servers" on the dashboard.
 
-**docker-compose.yml:**
+The included [docker-compose.yml](docker-compose.yml) stores the projects in Postgres. These variables can be set in a `.env` file next to it:
+
+| Variable | Default | Meaning |
+| :-- | :-- | :-- |
+| `TELECAT_PORT` | `4000` | Port on the host |
+| `TELECAT_NAME` | `TeleCat Server` | Name shown in the app |
+| `TELECAT_PASSWORD` | none | Clients have to enter this password once |
+| `POSTGRES_PASSWORD` | `telecat` | Password of the database |
+
+Without Postgres the server uses a SQLite file in `/data`:
+
 ```yaml
 services:
   telecat:
-    image: marcusuniverseofficial/telecat:latest
+    build: .
+    restart: unless-stopped
     ports:
-      - "3003:80"
+      - "4000:4000"
     volumes:
-      - ./data:/app/data
-    environment:
-      TELECAT_DB_PATH: /app/data/sb.sqlite
-      TELECAT_PORT: "4000"
-```
+      - telecat-data:/data
 
+volumes:
+  telecat-data:
+```
 
 ## ⌨️Default Keyboard Shortcuts
 

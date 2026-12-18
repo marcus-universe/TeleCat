@@ -30,7 +30,7 @@ services:
     volumes:
       - telecat-db:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U telecat -d telecat"]
+      test: [CMD-SHELL, pg_isready -U telecat -d telecat]
       interval: 5s
       timeout: 3s
       retries: 10

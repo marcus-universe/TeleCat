@@ -233,7 +233,7 @@
 	display: flex;
 	align-items: center;
 	gap: var(--space-1);
-	border-radius: var(--radius-sm, 0.6rem);
+	border-radius: var(--radius-s);
 }
 
 .page-menu__row.is-current {

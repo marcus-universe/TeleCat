@@ -20,19 +20,6 @@
     border: none
     background: transparent
 
-.dashboard-header,
-.control-header
-    h1
-        margin: 0 0 var(--space-1)
-        font-size: var(--fs-xxl)
-        font-weight: 700
-        line-height: 1.2
-
-    p,
-    .dashboard-subtitle
-        margin: 0 0 var(--space-5)
-        color: var(--ui-text-muted)
-
 .dashboard-section,
 .control-section
     margin-block-end: var(--space-5)
@@ -42,36 +29,6 @@
         margin: 0 0 var(--space-3)
         font-size: var(--fs-xl)
         font-weight: 600
-
-.dashboard-toolbar
-    display: flex
-    flex-wrap: wrap
-    gap: var(--space-3)
-    justify-content: space-between
-    align-items: center
-    padding: var(--space-4)
-    border: 0.1rem solid var(--ui-border-subtle)
-    border-radius: var(--radius-l)
-    background: var(--ui-surface)
-
-.server-config
-    display: flex
-    flex-wrap: wrap
-    gap: var(--space-2)
-    align-items: center
-
-    label
-        font-size: var(--fs-sm)
-        color: var(--ui-text-muted)
-
-    .server-select
-        min-inline-size: min(32rem, 100%)
-
-    .server-custom-url
-        min-inline-size: min(28rem, 100%)
-
-    .server-scan-port
-        inline-size: 9rem
 
 .spinning .tc-icon
     @media (prefers-reduced-motion: no-preference)

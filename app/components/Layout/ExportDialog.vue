@@ -123,6 +123,7 @@
 
 <script lang="ts" setup>
 	import type { ExportFormat } from "~/composables/export/useExport";
+	import { fileSafeName } from "~/composables/export/exportModel";
 	import { saveFile, saveFiles } from "~/composables/export/saveFiles";
 	import { buildExport, EXPORT_FORMATS, formatInfo } from "~/composables/export/useExport";
 	import { useProjectSession } from "~/composables/project/useProjectSession";
@@ -141,6 +142,7 @@
 	const { t } = useI18n();
 	const network = useNetworkStore();
 	const route = useRoute();
+	const routeProjectId = computed(() => ("id" in route.params ? route.params.id : undefined));
 	const { state: session, doc } = useProjectSession();
 	const formId = useId();
 	const allBox = ref<HTMLInputElement | null>(null);
@@ -168,14 +170,14 @@
 
 	const { fetchProjects } = useTelecatServer();
 	const fetchedName = ref<string | null>(null);
-	const projectName = computed(() => network.projects.find((p) => p.id === route.params.id)?.name ?? fetchedName.value ?? "TeleCat");
+	const projectName = computed(() => network.projects.find((p) => p.id === routeProjectId.value)?.name ?? fetchedName.value ?? "TeleCat");
 
 	/** Project opened directly from another server: look its name up there (for file names) */
 	async function resolveProjectName() {
-		if (network.projects.some((p) => p.id === route.params.id)) return;
+		if (network.projects.some((p) => p.id === routeProjectId.value)) return;
 		try {
 			const server = (route.query.server as string | undefined) ?? network.serverUrl;
-			fetchedName.value = (await fetchProjects(server)).find((p) => p.id === route.params.id)?.name ?? null;
+			fetchedName.value = (await fetchProjects(server)).find((p) => p.id === routeProjectId.value)?.name ?? null;
 		} catch {
 			// Offline / no server: keep the generic name
 		}
@@ -297,7 +299,7 @@
 			});
 			const result = files.length === 1
 				? await saveFile(files[0]!, formatInfo(merge.value ? mergeFormat.value : (pageFormats[selected.value[0]!.id] ?? "pdf")).label)
-				: await saveFiles(files, `${projectName.value}.zip`);
+				: await saveFiles(files, `${fileSafeName(projectName.value)}.zip`);
 			if (result === "cancelled") {
 				status.value = "cancelled";
 				return;
@@ -456,7 +458,7 @@
 
 .export-segmented__input:checked + .export-segmented__option {
 	background: var(--ui-accent);
-	color: var(--ui-on-accent, #fff);
+	color: var(--ui-accent-text);
 }
 
 .export-segmented__input:focus-visible + .export-segmented__option,

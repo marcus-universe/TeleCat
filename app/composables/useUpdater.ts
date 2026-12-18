@@ -141,7 +141,7 @@ export function useUpdater() {
 		if (Date.now() - last < CHECK_INTERVAL_MS) return;
 		await check();
 		// A failed background check is not worth an error message
-		if (state.status === "error") state.status = "idle";
+		if ((state.status as UpdateStatus) === "error") state.status = "idle";
 	}
 
 	/** Downloads and installs (auto mode only); the app restarts when it is done */
@@ -164,5 +164,5 @@ export function useUpdater() {
 		}
 	}
 
-	return { state: readonly(state), current, platform: updatePlatform(), releasesUrl: RELEASES_URL, check, checkIfDue, install };
+	return { state: readonly(state), current, platform: updatePlatform(), check, checkIfDue, install };
 }

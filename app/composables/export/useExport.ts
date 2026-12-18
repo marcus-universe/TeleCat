@@ -57,9 +57,18 @@ export interface ExportRequest {
 	highlight?: string
 }
 
+type ProgressHandler = (done: number, total: number) => void;
+
 /** Builds the output files for an export request */
-export async function buildExport(ydoc: Y.Doc, request: ExportRequest, onProgress?: (done: number, total: number) => void): Promise<OutputFile[]> {
-	clearImageCache();
+export async function buildExport(ydoc: Y.Doc, request: ExportRequest, onProgress?: ProgressHandler): Promise<OutputFile[]> {
+	try {
+		return await renderFiles(ydoc, request, onProgress);
+	} finally {
+		clearImageCache();
+	}
+}
+
+async function renderFiles(ydoc: Y.Doc, request: ExportRequest, onProgress?: ProgressHandler): Promise<OutputFile[]> {
 	const projectName = fileSafeName(request.projectName);
 	if (request.merge) {
 		onProgress?.(0, 1);

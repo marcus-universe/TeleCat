@@ -4,11 +4,11 @@ version = "2.0.0"
 description = "Open Source Teleprompter App"
 authors = [ "MarcusUniverse" ]
 license = "MIT"
-repository = "https://github.com/NicolaSpadari/nuxtor"
+repository = "https://github.com/marcus-universe/TeleCat"
 edition = "2021"
 
 [lib]
-name = "nuxtor_lib"
+name = "telecat_lib"
 crate-type = [
   "staticlib",
   "cdylib",
@@ -21,15 +21,15 @@ features = [ ]
 
 [dependencies]
 tauri-plugin-shell = "2.3"
-tauri-plugin-notification = "2.3"
-tauri-plugin-os = "2.3"
 tauri-plugin-fs = "2.4"
 tauri-plugin-store = "2.4"
-serde_json = "1"
-tokio = { version = "1.44.1", features = [ "full" ] }
-futures-util = "0.3.31"
-once_cell = "1.21.3"
 tauri-plugin-dialog = "2"
+# Used by the code tauri::generate_context!() expands to
+serde_json = "1"
+tokio = { version = "1.44.1", features = [
+  "sync",
+  "time"
+] }
 anyhow = "1"
 telecat-server = { path = "../crates/telecat-server" }
 
@@ -48,3 +48,10 @@ features = [ "tray-icon" ]
 [dependencies.serde]
 version = "1"
 features = [ "derive" ]
+
+# Smaller installers. No `panic = "abort"`: a panic in one task of the embedded sync server
+# must not take down the whole app.
+[profile.release]
+codegen-units = 1
+lto = "thin"
+strip = true

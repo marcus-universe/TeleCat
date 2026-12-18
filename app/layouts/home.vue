@@ -1,5 +1,5 @@
 <template>
-	<div :class="{ 'is-control-page': isControlPage }">
+	<div>
 		<LayoutNavTop v-if="!isControlPage" />
 		<LayoutSettings v-if="!isClientMode && !isControlPage" />
 		<LayoutNavBottom v-if="!isDashboard && !isControlPage" />

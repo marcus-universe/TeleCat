@@ -6,6 +6,7 @@ import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { availableMonitors, currentMonitor, getCurrentWindow, PhysicalPosition, PhysicalSize } from "@tauri-apps/api/window";
 import { useProjectSession } from "@/composables/project/useProjectSession";
 import { useStore } from "@/stores/store";
+import { randomUUID } from "~/utils/uuid";
 
 /**
  * Projectors: borderless fullscreen windows on other monitors (like the OBS
@@ -49,7 +50,7 @@ export interface ProjectorMonitor {
 
 function newProjector(partial: Partial<ProjectorConfig> = {}): ProjectorConfig {
 	return {
-		id: crypto.randomUUID().slice(0, 6),
+		id: randomUUID().slice(0, 6),
 		monitorName: null,
 		pageId: null,
 		inheritMirror: true,
@@ -224,7 +225,6 @@ export function useProjector() {
 		openProjector,
 		closeProjector,
 		closeAll,
-		openAll,
 		toggleAll,
 		addProjector,
 		removeProjector

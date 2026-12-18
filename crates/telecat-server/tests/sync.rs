@@ -294,3 +294,17 @@ async fn remote_control_targets_and_status() {
     let sessions: serde_json::Value = serde_json::from_str(&body).unwrap();
     assert!(sessions.as_array().unwrap().iter().any(|s| s["client"] == "companion"));
 }
+
+/// Inline photos make a project larger than axum's 2 MB default body limit
+#[tokio::test]
+async fn create_project_accepts_states_with_large_images() {
+    use base64::Engine;
+    let (_server, addr) = start(None, "sqlite::memory:").await;
+    let doc = Doc::new();
+    let text = doc.get_or_insert_text("t");
+    text.insert(&mut doc.transact_mut(), 0, &"x".repeat(5 * 1024 * 1024));
+    let update = doc.transact().encode_state_as_update_v1(&StateVector::default());
+    let state = base64::engine::general_purpose::STANDARD.encode(update);
+    let body = serde_json::json!({ "id": "big", "name": "Big", "state": state }).to_string();
+    assert_eq!(http(addr, "POST", "/api/projects", Some(&body), None).await.0, 201);
+}

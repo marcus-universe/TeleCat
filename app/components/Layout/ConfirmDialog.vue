@@ -1,8 +1,6 @@
 <template>
 	<UiDialog :open="show" :title="title" @close="emit('cancel')">
-		<!-- eslint-disable-next-line vue/no-v-html -->
-		<div v-if="rawHtml" v-html="message" />
-		<p v-else-if="message">
+		<p v-if="message">
 			{{ message }}
 		</p>
 		<template #actions>
@@ -30,7 +28,7 @@
 		message?: string
 		confirmText?: string
 		cancelText?: string
-		rawHtml?: boolean
+
 		/** Destructive action: danger styling and focus starts on Cancel */
 		destructive?: boolean
 	}>(), {
@@ -38,7 +36,7 @@
 		message: "",
 		confirmText: "",
 		cancelText: "",
-		rawHtml: false,
+
 		destructive: false
 	});
 

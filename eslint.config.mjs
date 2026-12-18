@@ -15,7 +15,7 @@ export default eslintConfig(
 		rules: {
 			curly: "off",
 			"no-console": "off",
-			"no-new-func": "off",
+
 			"style/semi": ["error", "always"],
 			"style/indent": ["error", "tab"],
 			"style/quote-props": ["warn", "as-needed"],

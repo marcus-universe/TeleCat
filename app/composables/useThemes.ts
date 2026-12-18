@@ -12,6 +12,7 @@
 import type { PrompterColors, TelecatTheme, ThemeTypography, UiColorKey, UiColors } from "./themes/builtinThemes";
 import { useStore } from "@/stores/store";
 import { contrastRatio, hexToRgbString, toHexColor } from "~/utils/color";
+import { randomUUID } from "~/utils/uuid";
 import { BUILT_IN_THEMES, DEFAULT_THEME_ID, TYPOGRAPHY_KEYS, UI_COLOR_KEYS } from "./themes/builtinThemes";
 
 export type { TelecatTheme, UiColorKey } from "./themes/builtinThemes";
@@ -180,7 +181,7 @@ export function useThemes() {
 
 	/** Save the current UI + prompter style (optionally sizes) as a new custom theme */
 	function saveAsNew(name: string, includeTypography: boolean) {
-		const theme = snapshot(name, includeTypography, `custom-${crypto.randomUUID()}`);
+		const theme = snapshot(name, includeTypography, `custom-${randomUUID()}`);
 		state.custom = [...state.custom, theme];
 		state.activeId = theme.id;
 		state.uiOverrides = {};

@@ -1,5 +1,6 @@
+import { getDefaultProjectData } from "#shared/defaultProjectData";
 import { isTauri } from "@tauri-apps/api/core";
-import { getDefaultProjectData } from "../../shared/defaultProjectData";
+import { randomUUID } from "~/utils/uuid";
 
 /**
  * Local projects are stored on this machine only (no server needed).
@@ -97,7 +98,7 @@ export function useLocalProjects() {
 		const backend = await getBackend();
 		const now = new Date().toISOString();
 		const summary: LocalProjectSummary = {
-			id: `${LOCAL_PROJECT_PREFIX}${crypto.randomUUID()}`,
+			id: `${LOCAL_PROJECT_PREFIX}${randomUUID()}`,
 			name: name?.trim() || `${useNuxtApp().$i18n.t("dashboard.localProjectDefaultName")} ${new Date().toLocaleString(useNuxtApp().$i18n.locale.value)}`,
 			created_at: now,
 			updated_at: now
@@ -117,17 +118,6 @@ export function useLocalProjects() {
 		const summary = index.find((p) => p.id === id);
 		if (!summary || !data) return null;
 		return { ...summary, data };
-	}
-
-	async function saveLocalProject(id: string, data: Record<string, unknown>) {
-		const backend = await getBackend();
-		const index = await readIndex();
-		const summary = index.find((p) => p.id === id);
-		if (!summary) return;
-		summary.updated_at = new Date().toISOString();
-		await backend.set(`project:${id}`, data);
-		await writeIndex(index);
-		await backend.save();
 	}
 
 	async function renameLocalProject(id: string, name: string) {
@@ -153,7 +143,7 @@ export function useLocalProjects() {
 		fetchLocalProjects,
 		createLocalProject,
 		getLocalProject,
-		saveLocalProject,
+
 		renameLocalProject,
 		deleteLocalProject
 	};

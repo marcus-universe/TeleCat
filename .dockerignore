@@ -1,4 +1,4 @@
-node_modules
+**/node_modules
 .nuxt
 .output
 .data
@@ -9,6 +9,9 @@ src-tauri/gen
 crates/*/target
 .DS_Store
 .git
+.github
+.env
+.env.*
 .vscode
 .idea
 *.sqlite

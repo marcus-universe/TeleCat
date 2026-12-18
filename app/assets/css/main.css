@@ -97,7 +97,7 @@
 /* Derived tokens (tints via oklab mixing, see visual-design/color) */
 :root {
 	--ui-hover: color-mix(in oklab, var(--ui-surface) 88%, var(--ui-text));
-	--ui-active: color-mix(in oklab, var(--ui-surface) 78%, var(--ui-text));
+
 	--ui-accent-soft: color-mix(in oklab, var(--ui-accent) 22%, var(--ui-surface));
 	--ui-danger-soft: color-mix(in oklab, var(--ui-danger) 20%, var(--ui-surface));
 	--ui-success-soft: color-mix(in oklab, var(--ui-success) 20%, var(--ui-surface));

@@ -81,6 +81,7 @@ impl Sessions {
 
     pub async fn disconnect(&self, id: u64) {
         let had_session = self.conns.lock().await.remove(&id).and_then(|c| c.info).is_some();
+        self.pending_state.lock().await.retain(|_, requester| *requester != id);
         if had_session {
             self.broadcast_network().await;
         }
@@ -295,7 +296,8 @@ impl Sessions {
             }
             "client:state:response" => {
                 let Some(instance_id) = str_field(&msg, "instanceId") else { return };
-                if let Some(requester) = self.pending_state.lock().await.remove(&instance_id) {
+                let requester = self.pending_state.lock().await.remove(&instance_id);
+                if let Some(requester) = requester {
                     self.reply(requester, &Value::Object(msg)).await;
                 }
             }

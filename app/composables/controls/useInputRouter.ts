@@ -1,6 +1,6 @@
 import { createActionRunner } from "./actions";
 import { controlConfig } from "./bindings";
-import { initControlInputs, setActionRunner } from "./inputs";
+import { clearActionRunner, initControlInputs, setActionRunner } from "./inputs";
 
 /**
  * Activates keyboard / MIDI / gamepad actions for the current page.
@@ -14,7 +14,5 @@ export function useInputRouter() {
 		setActionRunner(runner);
 	});
 
-	onUnmounted(() => {
-		setActionRunner(null);
-	});
+	onUnmounted(() => clearActionRunner(runner));
 }

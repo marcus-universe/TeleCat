@@ -11,7 +11,7 @@ use std::time::Duration;
 use tokio::sync::Mutex;
 pub use crate::outbox::Outgoing;
 use yrs::encoding::read::Cursor;
-use yrs::sync::{Awareness, AwarenessUpdate, Message, MessageReader, SyncMessage};
+use yrs::sync::{Awareness, Message, MessageReader, SyncMessage};
 use yrs::updates::decoder::{Decode, DecoderV1};
 use yrs::updates::encoder::Encode;
 use yrs::{ClientID, Doc, ReadTxn, StateVector, Transact, Update};
@@ -231,13 +231,18 @@ impl Rooms {
                 return;
             }
         }
-        rooms.remove(&room.project_id);
+        // The project may have been closed and opened again since: never drop the newer room
+        if rooms.get(&room.project_id).is_some_and(|current| Arc::ptr_eq(current, room)) {
+            rooms.remove(&room.project_id);
+        }
         tracing::debug!("unloaded project {}", room.project_id);
     }
 
     /// Full document state (from memory if open, otherwise from storage)
     pub async fn encode_state(&self, project_id: &str) -> Result<Vec<u8>> {
-        if let Some(room) = self.rooms.lock().await.get(project_id).cloned() {
+        // Own statement: inside `if let` the lock on all rooms would be held while encoding
+        let open = self.rooms.lock().await.get(project_id).cloned();
+        if let Some(room) = open {
             let inner = room.inner.lock().await;
             return Ok(full_state(inner.awareness.doc()));
         }
@@ -247,12 +252,15 @@ impl Rooms {
 
     /// Disconnects everyone from a project (e.g. after it was deleted) and drops the room
     pub async fn close(&self, project_id: &str) {
-        if let Some(room) = self.rooms.lock().await.remove(project_id) {
+        let closed = self.rooms.lock().await.remove(project_id);
+        if let Some(room) = closed {
             let mut inner = room.inner.lock().await;
             for peer in inner.peers.values() {
                 let _ = peer.tx.send(Outgoing::Close);
             }
             inner.peers.clear();
+            // Deleted: the scheduled unload has nothing left to persist
+            inner.pending_updates = 0;
             inner.generation += 1;
         }
     }
@@ -299,9 +307,4 @@ impl RoomInner {
             }
         }
     }
-}
-
-/// Awareness updates carry JSON state per client; exposed for tests/diagnostics
-pub fn awareness_update_clients(update: &AwarenessUpdate) -> usize {
-    update.clients.len()
 }

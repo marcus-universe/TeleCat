@@ -256,8 +256,12 @@ export async function documentToPdf(doc: ExportDocument): Promise<Blob> {
 			}
 			if (token.kind === "space" && line.length === 0) continue;
 			if (token.width > maxWidth && token.kind === "text") {
-				queue.unshift(...splitLongToken(token, maxWidth, format.size));
-				continue;
+				const parts = splitLongToken(token, maxWidth, format.size);
+				// A single character wider than the line cannot be split further: it overflows
+				if (parts.length > 1) {
+					queue.unshift(...parts);
+					continue;
+				}
 			}
 			if (token.kind !== "space" && line.length && width + token.width > maxWidth) finish();
 			line.push(token);

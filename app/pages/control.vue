@@ -168,6 +168,7 @@
 	import { useNetworkStore } from "@/stores/network";
 	import ControlClientStyling from "~/components/Layout/ControlClientStyling.vue";
 	import { PAGE_LEVEL_COMMANDS } from "~/composables/project/remoteProtocol";
+	import { initServerTarget } from "~/composables/project/serverTarget";
 	import {
 		loadControlClientStyle,
 		persistControlClientStyle
@@ -185,7 +186,7 @@
 	const network = useNetworkStore();
 	const {
 		initServerUrl,
-		connectWebSocket,
+		joinSession,
 		requestClientsList,
 		sendControlCommand,
 		sendControlStyle,
@@ -380,8 +381,9 @@
 
 	const clientStyle = ref<ClientStyleModel>(defaultClientStyle());
 	const isHydrating = ref(false);
-	let styleDebounce: ReturnType<typeof setTimeout> | null = null;
-	let pollTimer: ReturnType<typeof setInterval> | null = null;
+	let styleDebounce: ReturnType<typeof setTimeout> | undefined;
+	let pollTimer: ReturnType<typeof setInterval> | undefined;
+	let unmounted = false;
 
 	/** Overrides only exist for instances opened as follower ("client"), one at a time */
 	const styleClient = computed(() => {
@@ -414,26 +416,34 @@
 	});
 
 	watch(clientStyle, () => {
-		if (styleDebounce) clearTimeout(styleDebounce);
+		clearTimeout(styleDebounce);
+		// Values loaded from the client or from storage are not edits: sending them back would pin them as overrides
+		if (isHydrating.value) return;
 		styleDebounce = setTimeout(() => {
 			const client = styleClient.value;
-			if (isHydrating.value || !client) return;
+			if (!client) return;
 			persistControlClientStyle(client.instanceId, clientStyle.value);
 			sendControlStyle({ ...clientStyle.value }, { projectId: client.projectId ?? undefined, targetInstanceId: client.instanceId });
 		}, 150);
 	}, { deep: true });
 
-	onMounted(() => {
+	onMounted(async () => {
 		initServerUrl();
-		connectWebSocket("control");
+		// Needed when this page is loaded directly (reload, bookmark) and not via the dashboard
+		await initServerTarget();
+		if (unmounted) return;
+		joinSession("control");
 		refreshClients();
 		// Status changes arrive by push; the poll only covers a missed update
-		pollTimer = setInterval(() => requestClientsList(), 10000);
+		pollTimer = setInterval(() => {
+			if (network.connected) requestClientsList();
+		}, 10000);
 	});
 
 	onUnmounted(() => {
-		if (pollTimer) clearInterval(pollTimer);
-		if (styleDebounce) clearTimeout(styleDebounce);
+		unmounted = true;
+		clearInterval(pollTimer);
+		clearTimeout(styleDebounce);
 	});
 </script>
 

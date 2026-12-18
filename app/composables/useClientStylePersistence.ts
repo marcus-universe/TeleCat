@@ -11,13 +11,14 @@ function controlStyleKey(instanceId: string) {
 	return `${CONTROL_STYLE_PREFIX}:${instanceId}`;
 }
 
+// Overrides belong to the instance id, which lives in sessionStorage: both end with the tab
 export function loadPersistedClientOverrides(
 	projectId: string,
 	instanceId: string
 ): Record<string, unknown> | null {
 	if (!import.meta.client) return null;
 	try {
-		const raw = localStorage.getItem(clientOverridesKey(projectId, instanceId));
+		const raw = sessionStorage.getItem(clientOverridesKey(projectId, instanceId));
 		if (!raw) return null;
 		const parsed = JSON.parse(raw) as unknown;
 		return parsed && typeof parsed === "object" ? parsed as Record<string, unknown> : null;
@@ -32,7 +33,7 @@ export function persistClientOverrides(
 	overrides: Record<string, unknown>
 ) {
 	if (!import.meta.client) return;
-	localStorage.setItem(clientOverridesKey(projectId, instanceId), JSON.stringify(overrides));
+	sessionStorage.setItem(clientOverridesKey(projectId, instanceId), JSON.stringify(overrides));
 }
 
 export function loadControlClientStyle(instanceId: string): Partial<ClientStyleModel> | null {

@@ -22,7 +22,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  NODE_VERSION: "23"
+  NODE_VERSION: "24"
   # The project's Tauri CLI (2.8) cannot build iOS without a signing identity; "--no-sign"
   # exists since 2.11. Only the iOS job uses this newer CLI.
   TAURI_IOS_CLI: "@tauri-apps/cli@2.13.1"
@@ -57,7 +57,7 @@ jobs:
       TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
       TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install Linux build dependencies
         if: runner.os == 'Linux'
@@ -65,8 +65,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libssl-dev build-essential curl wget file libxdo-dev
 
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: pnpm/action-setup@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
@@ -83,7 +83,6 @@ jobs:
       - name: Build
         shell: bash
         run: |
-          node scripts/prebuild.js
           if [ -n "$TAURI_SIGNING_PRIVATE_KEY" ]; then
             pnpm tauri build ${{ matrix.args }} --config '{"bundle":{"createUpdaterArtifacts":true}}'
           else
@@ -108,7 +107,7 @@ jobs:
           ls -l out
           [ -n "$(ls -A out)" ] || { echo "::error::no installers were built"; exit 1; }
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: telecat-${{ matrix.name }}
           path: out/
@@ -125,16 +124,16 @@ jobs:
       ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
       ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "17"
       - name: Point Tauri to the Android NDK
         run: echo "NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
 
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: pnpm/action-setup@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
@@ -151,7 +150,6 @@ jobs:
 
       - name: Generate the Android project
         run: |
-          node scripts/prebuild.js
           pnpm tauri android init --ci
           node scripts/mobile-patch.mjs android
 
@@ -193,7 +191,7 @@ jobs:
           rm -f "$KEYSTORE"
           ls -l out
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: telecat-android
           path: out/
@@ -214,9 +212,9 @@ jobs:
       # app-store-connect (TestFlight / App Store), release-testing (ad hoc) or debugging
       IOS_EXPORT_METHOD: ${{ vars.IOS_EXPORT_METHOD || 'app-store-connect' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
@@ -233,12 +231,15 @@ jobs:
 
       - name: Generate the iOS project
         run: |
-          node scripts/prebuild.js
+          # A secret that is not set arrives as an empty string, and the Tauri CLI rejects an
+          # empty team id ("`apple.development-team` is empty") instead of treating it as unset
+          [ -n "$APPLE_DEVELOPMENT_TEAM" ] || unset APPLE_DEVELOPMENT_TEAM
           pnpm dlx "$TAURI_IOS_CLI" ios init --ci
           node scripts/mobile-patch.mjs ios
 
       - name: Build
         run: |
+          [ -n "$APPLE_DEVELOPMENT_TEAM" ] || unset APPLE_DEVELOPMENT_TEAM
           if [ -n "$APPLE_API_KEY_BASE64" ]; then
             export APPLE_API_KEY_PATH="$RUNNER_TEMP/AuthKey_${APPLE_API_KEY}.p8"
             echo "$APPLE_API_KEY_BASE64" | base64 --decode > "$APPLE_API_KEY_PATH"
@@ -261,7 +262,7 @@ jobs:
           cp "$IPA" "out/TeleCat_${VERSION}_ios${IPA_SUFFIX}.ipa"
           ls -l out
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: telecat-ios
           path: out/
@@ -275,8 +276,8 @@ jobs:
       run:
         working-directory: companion-module-telecat
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
       - run: npm ci
@@ -286,7 +287,7 @@ jobs:
           VERSION=$(jq -r .version package.json)
           mkdir -p ../out
           cp telecat-*.tgz "../out/companion-module-telecat-${VERSION}.tgz"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: telecat-companion
           path: out/
@@ -303,8 +304,8 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           path: release
           pattern: telecat-*

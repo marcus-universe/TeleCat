@@ -69,8 +69,6 @@
 	watch(() => props.open, (open) => nextTick(() => sync(open)));
 	onMounted(() => sync(props.open));
 	onBeforeUnmount(() => dialogEl.value?.open && dialogEl.value.close());
-
-	defineExpose({ dialogEl });
 </script>
 
 <style>

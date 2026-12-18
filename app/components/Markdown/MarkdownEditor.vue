@@ -139,11 +139,6 @@
 </script>
 
 <style>
-.tiptap-wrapper {
-	display: block;
-	width: 100%;
-}
-
 .markdown-editor {
 	display: flex;
 	flex-direction: column;
