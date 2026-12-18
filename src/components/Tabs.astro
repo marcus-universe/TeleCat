@@ -1,0 +1,80 @@
+---
+// One slot per tab, named like its id. The first tab (or `active`) is open in the HTML already.
+interface Props { label: string; id: string; items: { id: string; label: string }[]; active?: string }
+const { label, id, items, active = items[0]!.id } = Astro.props;
+const panels = await Promise.all(items.map(item => Astro.slots.render(item.id)));
+---
+
+<div class="tabs" id={id}>
+	<div class="list" role="tablist" aria-label={label} focusgroup="tablist nomemory">
+		{items.map(item => (
+			<button type="button" role="tab" id={`${id}-tab-${item.id}`} aria-controls={`${id}-${item.id}`} aria-selected={item.id === active ? "true" : "false"} focusgroupstart={item.id === active ? "" : undefined}>{item.label}</button>
+		))}
+	</div>
+	{items.map((item, i) => (
+		<div class="panel" role="tabpanel" id={`${id}-${item.id}`} aria-labelledby={`${id}-tab-${item.id}`} hidden={item.id === active ? undefined : "until-found" as never}><div class="inner"><Fragment set:html={panels[i]} /></div></div>
+	))}
+</div>
+
+<style>
+	.list {
+		display: flex;
+		gap: 0.25rem;
+		overflow-x: auto;
+		scrollbar-width: thin;
+		box-shadow: inset 0 -2px var(--line);
+	}
+	[role="tab"] {
+		position: relative;
+		flex: none;
+		min-block-size: 3rem;
+		padding: 0.4rem 1.1rem;
+		border: 0;
+		background: none;
+		color: var(--muted);
+		font-weight: 600;
+		cursor: pointer;
+
+		&::after { content: ""; position: absolute; inset: auto 0.6rem 0; border-block-end: 4px solid transparent; border-radius: 4px; }
+		&:hover { color: var(--text); }
+		&[aria-selected="true"] { color: var(--text); }
+		&[aria-selected="true"]::after { border-color: var(--arrow); }
+		&:focus-visible { outline-offset: -4px; }
+	}
+	/* On the inner box: a closed panel would keep its own padding */
+	.inner { padding-block-start: 1.5rem; }
+	/* Without script every panel is open */
+	@media (scripting: none) {
+		.list { display: none; }
+		.panel[hidden] { display: block; content-visibility: visible; }
+	}
+</style>
+
+<script>
+	import { polyfill } from "@microsoft/focusgroup-polyfill/shadowless";
+
+	function select(tab: HTMLElement) {
+		const list = tab.parentElement!;
+		for (const other of list.querySelectorAll<HTMLElement>('[role="tab"]')) {
+			const on = other === tab;
+			other.setAttribute("aria-selected", String(on));
+			other.toggleAttribute("focusgroupstart", on);
+			const panel = document.getElementById(other.getAttribute("aria-controls")!)!;
+			if (on) panel.removeAttribute("hidden");
+			else panel.setAttribute("hidden", "until-found");
+		}
+		// Keep the tab in view without moving the page
+		const left = tab.offsetLeft - list.offsetLeft;
+		if (left < list.scrollLeft || left + tab.offsetWidth > list.scrollLeft + list.clientWidth) list.scrollTo({ left: left - 24 });
+	}
+
+	for (const tabs of document.querySelectorAll<HTMLElement>(".tabs")) {
+		const list = tabs.querySelector<HTMLElement>('[role="tablist"]')!;
+		for (const tab of list.querySelectorAll<HTMLElement>('[role="tab"]')) {
+			tab.addEventListener("click", () => select(tab));
+			tab.addEventListener("focus", () => select(tab));
+			document.getElementById(tab.getAttribute("aria-controls")!)!.addEventListener("beforematch", () => select(tab));
+		}
+	}
+	if (!("focusgroup" in HTMLElement.prototype)) polyfill(document.body);
+</script>

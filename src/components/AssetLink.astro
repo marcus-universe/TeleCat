@@ -1,0 +1,31 @@
+---
+// Download button for one kind of file. Holds both states, the browser switches between them when GitHub has news.
+import { downloadText } from "../i18n/download";
+import { release } from "../lib/release-build";
+import { assetOf, noteOf, sizeOf, type Kind } from "../lib/releases";
+import { asLang } from "../lib/site";
+interface Props { kind: Kind; quiet?: boolean }
+const { kind, quiet = false } = Astro.props;
+const lang = asLang(Astro.currentLocale);
+const t = downloadText[lang];
+const asset = assetOf(release, kind);
+const version = release.tag_name.replace(/^v/, "");
+---
+
+<div class="asset" data-kind={kind} data-has={asset ? "" : undefined}>
+	<a class:list={["btn", !quiet && "btn--primary"]} href={asset?.browser_download_url ?? release.html_url}>
+		<span>{t.buttons[kind]}</span> <span class="size">{asset && sizeOf(asset.size, lang)}</span>
+	</a>
+	<p class="missing"><b>{t.buttons[kind]}:</b> <span data-text={t.missing}>{t.missing.replace("{version}", version)}</span></p>
+	<p class="note">{asset && noteOf(kind, asset.name, lang)}</p>
+</div>
+
+<style>
+	.asset { max-inline-size: 22rem; }
+	.size { font-weight: 500; font-size: 0.9em; }
+	.missing, .note { color: var(--muted); font-size: var(--fs-s); line-height: 1.4; }
+	.missing { padding: 0.5rem 0.9rem; border: 2px dashed var(--line); border-radius: 0.9rem; }
+	.note { margin-block-start: 0.7rem; }
+	.note:empty { display: none; }
+	.asset[data-has] .missing, .asset:not([data-has]) .btn { display: none; }
+</style>

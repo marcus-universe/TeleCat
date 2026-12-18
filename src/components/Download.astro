@@ -1,0 +1,197 @@
+---
+import { downloadText } from "../i18n/download";
+import Base from "../layouts/Base.astro";
+import { composePostgres, composeSimple, dockerRun } from "../lib/docker";
+import { release } from "../lib/release-build";
+import { assetOf, dateOf, type Kind } from "../lib/releases";
+import { base, href, INSTALL_URL, RELEASES, type Lang } from "../lib/site";
+import AssetLink from "./AssetLink.astro";
+import CodeBlock from "./CodeBlock.astro";
+import DockerDiagram from "./diagrams/DockerDiagram.astro";
+import Icon from "./Icon.astro";
+import PlatformIcon from "./PlatformIcon.astro";
+import Tabs from "./Tabs.astro";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = downloadText[lang];
+const version = release.tag_name.replace(/^v/, "");
+const hasLinux = (["deb", "rpm", "appimage"] as Kind[]).some(k => assetOf(release, k));
+const groups = [
+	{ title: t.desktop, rows: [["windows", ["exe", "msi"]], ["macos", ["dmg"]], ["linux", []]] },
+	{ title: t.mobile, rows: [["android", ["apk"]], ["ios", ["ipa"]]] }
+] as { title: string; rows: [keyof typeof t.platforms, Kind[]][] }[];
+const distros = t.linux.distros;
+---
+
+<Base lang={lang} title={t.title} description={t.description}>
+	<div class="wrap page" data-lang={lang}>
+		<header class="top">
+			<h1>{t.h1}</h1>
+			<p class="intro">{t.intro}</p>
+			<a class="btn btn--primary mine" href="#desktop" data-for={t.forYou} data-linux={t.toLinux} hidden><Icon name="download" /><span></span></a>
+			<p class="version">
+				<span data-version={t.version}>{t.version.replace("{version}", version).replace("{date}", dateOf(release.published_at, lang))}</span>
+				<a data-notes href={release.html_url}>{t.notes}</a>
+				<a href={RELEASES}>{t.all}</a>
+			</p>
+		</header>
+
+		{groups.map((group, i) => (
+			<section id={i ? "mobile" : "desktop"}>
+				<h2>{group.title}</h2>
+				<ul class="platforms" role="list">
+					{group.rows.map(([id, kinds]) => (
+						<li data-os={id}>
+							<PlatformIcon name={id} />
+							<div class="about"><h3>{t.platforms[id].name}</h3><p>{t.platforms[id].text}</p></div>
+							<div class="files">
+								{kinds.map((kind, n) => <AssetLink kind={kind} quiet={n > 0} />)}
+								{id === "linux" && <a class="btn" href="#linux">{t.toLinux}</a>}
+							</div>
+						</li>
+					))}
+				</ul>
+			</section>
+		))}
+
+		<section id="linux">
+			<h2>{t.linux.title}</h2>
+			<p class="lead">{t.linux.text}</p>
+			<p class="warn" data-linux-missing hidden={hasLinux} data-text={t.linux.warn}>{t.linux.warn.replace("{version}", version)}</p>
+			<Tabs id="distro" label={t.linux.tabs} items={distros}>
+				{distros.map(d => (
+					<Fragment slot={d.id}>
+						<p class="lead">{d.text}</p>
+						<CodeBlock label={t.linux.terminal} code={`curl -fsSL ${INSTALL_URL}/${d.script}.sh | bash`} />
+						<p class="after-code"><a href={`${base}install/${d.script}.sh`}>{t.linux.read}</a></p>
+						<p class="direct">{t.linux.direct}</p>
+						<div class="files">{d.kinds.map(kind => <AssetLink kind={kind as Kind} quiet />)}</div>
+					</Fragment>
+				))}
+			</Tabs>
+		</section>
+
+		<section id="docker">
+			<h2>{t.docker.title}</h2>
+			<p class="lead">{t.docker.text}</p>
+			<div class="docker">
+				<div>
+					<Tabs id="docker-way" label={t.docker.tabs} items={[{ id: "compose", label: t.docker.compose }, { id: "run", label: t.docker.run }, { id: "postgres", label: t.docker.postgres }]}>
+						<Fragment slot="compose"><p class="lead">{t.docker.composeText}</p><CodeBlock label="docker-compose.yml" code={composeSimple} /></Fragment>
+						<Fragment slot="run"><p class="lead">{t.docker.runText}</p><CodeBlock label={t.linux.terminal} code={dockerRun} /></Fragment>
+						<Fragment slot="postgres"><p class="lead">{t.docker.postgresText}</p><CodeBlock label="docker-compose.yml" code={composePostgres} /></Fragment>
+					</Tabs>
+					<p class="after-code">{t.docker.after}</p>
+					<p class="after-code"><a href={href("docs/docker/", lang)}>{t.docker.docs}</a></p>
+				</div>
+				<DockerDiagram />
+			</div>
+		</section>
+
+		<section id="companion">
+			<h2>{t.companion.title}</h2>
+			<p class="lead">{t.companion.text} <a href={href("docs/companion/", lang)}>{t.companion.docs}</a></p>
+			<AssetLink kind="companion" quiet />
+		</section>
+
+		<section class="next">
+			<h2>{t.next.title}</h2>
+			<ul>{t.next.links.map(([path, label]) => <li><a href={href(path!, lang)}>{label}</a></li>)}</ul>
+		</section>
+	</div>
+</Base>
+
+<style>
+	.page { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(3.5rem, 8vw, 6rem); padding-block: clamp(2rem, 6vw, 4.500rem) clamp(4rem, 9vw, 7rem); }
+	.intro { margin-block: 0.8rem 1.6rem; font-size: var(--fs-l); }
+	.version { display: flex; flex-wrap: wrap; gap: 0.25rem 1.4rem; margin-block-start: 1.4rem; color: var(--muted); }
+	h2 { margin-block-end: 1.25rem; }
+	.lead { max-inline-size: 44rem; margin-block-end: 1.25rem; }
+	.platforms { display: grid; }
+	.platforms li {
+		display: grid;
+		grid-template-columns: 3.25rem minmax(0, 1fr);
+		gap: 1rem 1.25rem;
+		padding-block: 1.6rem;
+		border-block-start: 2px solid var(--line);
+	}
+	.platforms li > :global(svg) { inline-size: 3.25rem; color: var(--accent); }
+	.about p { max-inline-size: 36rem; margin-block-start: 0.3rem; color: var(--muted); }
+	.files { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1rem 1.1rem; }
+	.platforms .files { grid-column: 2; }
+	@media (width >= 60rem) {
+		.platforms li { grid-template-columns: 3.25rem minmax(0, 1fr) minmax(0, 26rem); align-items: center; }
+		.platforms .files { grid-column: 3; }
+	}
+	@media (width < 30rem) { .platforms .files { grid-column: 1 / -1; } }
+	.warn { max-inline-size: 44rem; margin-block-end: 1.5rem; padding: 0.8rem 1.1rem; border-radius: 0.9rem; background: var(--surface-2); }
+	.after-code { margin-block-start: 0.9rem; }
+	.direct { margin-block: 1.6rem 0.8rem; }
+	.docker { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+	@media (width >= 64rem) { .docker { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; } }
+	.next ul { display: grid; gap: 0.6rem; padding-inline-start: 1.2rem; }
+</style>
+
+<script>
+	import { API_LATEST, assetOf, dateOf, noteOf, sizeOf, type Kind, type Release } from "../lib/releases";
+	import { asLang } from "../lib/site";
+
+	const page = document.querySelector<HTMLElement>(".page")!;
+	const lang = asLang(page.dataset.lang);
+
+	function detect() {
+		const agent = navigator.userAgent;
+		if (/Android/i.test(agent)) return "android";
+		// iPads call themselves Macs, only the touch screen gives them away
+		if (/iPhone|iPad|iPod/.test(agent) || (/Mac/.test(agent) && navigator.maxTouchPoints > 1)) return "ios";
+		if (/Windows/.test(agent)) return "windows";
+		if (/Mac/.test(agent)) return "macos";
+		if (/Linux|X11/.test(agent) && !/CrOS/.test(agent)) return "linux";
+		return null;
+	}
+
+	// The big button goes straight to the file for this device, or to its section
+	function suggest() {
+		const os = detect();
+		const button = page.querySelector<HTMLAnchorElement>(".mine")!;
+		if (!os) return;
+		const row = page.querySelector<HTMLElement>(`[data-os="${os}"]`)!;
+		const file = row.querySelector<HTMLAnchorElement>(".asset[data-has] a");
+		button.hidden = os !== "linux" && !file;
+		button.href = os === "linux" ? "#linux" : file?.href ?? "#desktop";
+		button.querySelector("span")!.textContent = os === "linux" ? button.dataset.linux! : button.dataset.for!.replace("{os}", row.querySelector("h3")!.textContent!);
+	}
+
+	function show(release: Release) {
+		const version = release.tag_name.replace(/^v/, "");
+		const fill = (element: HTMLElement, text: string) => { element.textContent = text.replace("{version}", version).replace("{date}", dateOf(release.published_at, lang)); };
+		for (const box of page.querySelectorAll<HTMLElement>(".asset")) {
+			const kind = box.dataset.kind as Kind;
+			const asset = assetOf(release, kind);
+			box.toggleAttribute("data-has", Boolean(asset));
+			fill(box.querySelector(".missing span")!, box.querySelector<HTMLElement>(".missing span")!.dataset.text!);
+			box.querySelector("a")!.href = asset?.browser_download_url ?? release.html_url;
+			box.querySelector(".size")!.textContent = asset ? sizeOf(asset.size, lang) : "";
+			box.querySelector(".note")!.textContent = asset ? noteOf(kind, asset.name, lang) : "";
+		}
+		const versionText = page.querySelector<HTMLElement>("[data-version]")!;
+		fill(versionText, versionText.dataset.version!);
+		page.querySelector<HTMLAnchorElement>("[data-notes]")!.href = release.html_url;
+		const warning = page.querySelector<HTMLElement>("[data-linux-missing]")!;
+		fill(warning, warning.dataset.text!);
+		warning.hidden = (["deb", "rpm", "appimage"] as Kind[]).some(kind => assetOf(release, kind));
+		suggest();
+	}
+
+	// Open the tab that fits the distribution, as far as the browser tells
+	const agent = navigator.userAgent;
+	const distro = /Ubuntu|Debian/i.test(agent) ? "debian" : /Fedora/i.test(agent) ? "fedora" : /SUSE/i.test(agent) ? "opensuse" : null;
+	if (distro) document.getElementById(`distro-tab-${distro}`)?.click();
+
+	suggest();
+	fetch(API_LATEST, { headers: { accept: "application/vnd.github+json" } })
+		.then(response => response.ok ? response.json() : Promise.reject(new Error(String(response.status))))
+		.then(show)
+		.catch(() => { /* Offline or rate limit: the page keeps the data from its last build */ });
+</script>

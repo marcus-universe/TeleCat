@@ -1,0 +1,36 @@
+---
+import { createHash } from "node:crypto";
+import CopyButton from "./CopyButton.astro";
+// `code` as a property, or a <code> element as content (that is how MDX passes ``` blocks)
+interface Props { code?: string; label?: string }
+const { code, label } = Astro.props;
+const html = code === undefined ? await Astro.slots.render("default") : "";
+const counter = (Astro.locals as { codeBlocks?: number });
+counter.codeBlocks = (counter.codeBlocks ?? 0) + 1;
+const id = `code-${createHash("sha1").update((code ?? html) + counter.codeBlocks).digest("hex").slice(0, 8)}`;
+---
+
+<div class="code">
+	<div class="bar">{label && <span>{label}</span>}<CopyButton for={id} /></div>
+	<pre id={id} tabindex="0">{code === undefined ? <Fragment set:html={html} /> : <code>{code}</code>}</pre>
+</div>
+
+<style>
+	.code {
+		border-radius: 1rem;
+		background: var(--glass);
+		color: #e9e7ff;
+		box-shadow: inset 0 0 0 1px light-dark(transparent, #383f6b);
+		--focus: #ffb08a;
+	}
+	.bar {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		padding: 0.5rem 0.5rem 0 1.15rem;
+		color: #b3b7da;
+		font-size: 0.95rem;
+		& > :global(.copy-box) { margin-inline-start: auto; }
+	}
+	pre { padding: 0.5rem 1.15rem 1.1rem; overflow-x: auto; line-height: 1.6; tab-size: 2; border-radius: 0 0 1rem 1rem; }
+</style>

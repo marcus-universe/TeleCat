@@ -1,0 +1,83 @@
+---
+// Copies the text of the <pre> in the same .code block
+import { ui } from "../i18n/ui";
+import { asLang } from "../lib/site";
+import Icon from "./Icon.astro";
+const t = ui[asLang(Astro.currentLocale)];
+interface Props { for: string }
+const { for: target } = Astro.props;
+---
+
+<span class="copy-box">
+	<button class="copy" type="button" command="--copy" commandfor={target}><Icon name="copy" />{t.copy}</button>
+	<span class="bubble" role="status" data-ok={t.copied} data-fail={t.copyFailed}></span>
+</span>
+
+<style>
+	.copy-box { position: relative; display: inline-flex; }
+	.copy {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45em;
+		min-block-size: 2.75rem;
+		padding: 0.3rem 0.9rem;
+		border: 0;
+		border-radius: 0.7rem;
+		background: #2a2f55;
+		color: #f3f1ff;
+		font-weight: 600;
+		font-size: 0.95rem;
+		cursor: pointer;
+		--focus: #ffb08a;
+
+		&:hover { background: #3a4070; }
+		& :global(svg) { inline-size: 1.1rem; block-size: 1.1rem; }
+	}
+	.bubble {
+		position: absolute;
+		inset-block-start: calc(100% + 0.3rem);
+		inset-inline-end: 0;
+		z-index: 1;
+		padding: 0.15rem 0.7rem;
+		border-radius: 0.5rem;
+		background: var(--arrow);
+		color: var(--night);
+		font-size: 0.9rem;
+		font-weight: 700;
+		white-space: nowrap;
+		&:empty { display: none; }
+	}
+</style>
+
+<script>
+	const timers = new WeakMap<Element, number>();
+
+	async function copy(button: HTMLButtonElement) {
+		const pre = document.getElementById(button.getAttribute("commandfor")!)!;
+		const bubble = button.parentElement!.querySelector<HTMLElement>(".bubble")!;
+		clearTimeout(timers.get(bubble));
+		bubble.textContent = "";
+		let ok = true;
+		try {
+			await navigator.clipboard.writeText(pre.textContent!.trimEnd());
+		} catch {
+			ok = false;
+			getSelection()?.selectAllChildren(pre);
+		}
+		bubble.textContent = ok ? bubble.dataset.ok! : bubble.dataset.fail!;
+		timers.set(bubble, window.setTimeout(() => { bubble.textContent = ""; }, 2500));
+	}
+
+	if ("CommandEvent" in window) {
+		// "command" does not bubble, so catch it on the way down
+		document.addEventListener("command", (event) => {
+			const { command, source } = event as Event & { command: string; source: HTMLButtonElement };
+			if (command === "--copy") copy(source);
+		}, true);
+	} else {
+		document.addEventListener("click", (event) => {
+			const button = (event.target as Element).closest<HTMLButtonElement>('[command="--copy"]');
+			if (button) copy(button);
+		});
+	}
+</script>
