@@ -1,0 +1,124 @@
+name: Docker image
+
+# Publishes the sync server with the web UI to Docker Hub for amd64 and arm64.
+#  - A published release pushes its version, e.g. 2.0.0, 2.0 and latest (pre-releases: version only).
+#  - "Run workflow" pushes only the tag "edge", for testing.
+# Needs the secret DOCKERHUB_TOKEN (Docker Hub access token with Read & Write).
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  IMAGE: marcusuniverseofficial/telecat
+  DOCKERHUB_USERNAME: marcusuniverseofficial
+
+jobs:
+  # Every architecture builds on its own native runner: emulated Rust builds are very slow
+  build:
+    name: Build (${{ matrix.arch }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            os: ubuntu-latest
+          - arch: arm64
+            os: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          tags: telecat:test
+          cache-from: type=gha,scope=${{ matrix.arch }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.arch }}
+
+      - name: Test the image
+        run: |
+          docker run -d --name telecat -p 4000:4000 telecat:test
+          for _ in $(seq 1 30); do
+            if curl -fsS http://localhost:4000/api/discover && curl -fsS http://localhost:4000/ | grep -q __nuxt; then
+              docker exec telecat /telecat-server healthcheck
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs telecat
+          echo "::error::the container does not answer on port 4000"
+          exit 1
+
+      - uses: docker/login-action@v4
+        with:
+          username: ${{ env.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      # Without a tag: the publish job joins both architectures under the final tags
+      - name: Push
+        id: push
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
+          cache-from: type=gha,scope=${{ matrix.arch }}
+
+      - name: Save the digest
+        env:
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: |
+          mkdir -p digests
+          touch "digests/${DIGEST#sha256:}"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: digest-${{ matrix.arch }}
+          path: digests/
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    name: Publish
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: digests
+          pattern: digest-*
+          merge-multiple: true
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          username: ${{ env.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=edge,enable=${{ github.event_name == 'workflow_dispatch' }}
+
+      - name: Create the tags
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+        run: |
+          [ -n "$TAGS" ] || { echo "::error::no image tags: is the release tag a version like v2.0.0?"; exit 1; }
+          ARGS=()
+          while read -r tag; do ARGS+=(-t "$tag"); done <<< "$TAGS"
+          for file in digests/*; do ARGS+=("$IMAGE@sha256:$(basename "$file")"); done
+          docker buildx imagetools create "${ARGS[@]}"
+          docker buildx imagetools inspect "$(head -n 1 <<< "$TAGS")"
