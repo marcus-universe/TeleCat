@@ -1,0 +1,35 @@
+---
+// App screenshot in a simple device frame. The script for new ones: scripts/screenshots.mjs
+import { Image } from "astro:assets";
+import { shotOf } from "../lib/shots";
+import { asLang } from "../lib/site";
+interface Props { name: string; alt: string; device?: "laptop" | "phone"; sizes?: string; caption?: string }
+const { name, alt, device = "laptop", sizes, caption } = Astro.props;
+const src = shotOf(name, asLang(Astro.currentLocale));
+const phone = device === "phone";
+---
+
+<figure class:list={["shot", device]}>
+	<Image
+		src={src}
+		alt={alt}
+		widths={phone ? [390, 585, 780] : [480, 800, 1280, 1920]}
+		sizes={sizes ?? (phone ? "18rem" : "(width < 60rem) 92vw, 46rem")}
+		format="webp"
+		quality={82}
+		loading="lazy"
+	/>
+	{caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+	.shot :global(img) {
+		inline-size: 100%;
+		background: #000;
+		border: 0.45rem solid #2a2f55;
+		border-radius: 1rem;
+	}
+	.phone { inline-size: min(17.5rem, 78vw); }
+	.phone :global(img) { border-width: 0.6rem; border-radius: 2rem; }
+	figcaption { margin-block-start: 0.6rem; color: var(--muted); font-size: var(--fs-s); }
+</style>

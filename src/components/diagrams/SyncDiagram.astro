@@ -1,0 +1,21 @@
+---
+import { asLang } from "../../lib/site";
+import Device from "./Device.astro";
+import Diagram from "./Diagram.astro";
+const t = {
+	en: { label: "A laptop shares its projects on the network. A phone, a tablet and a second computer connect to it and all show the same line.", host: "Your computer", hostSub: "shares the project", edit: "Second computer", editSub: "edits with you", tablet: "Tablet", tabletSub: "follows", phone: "Phone", phoneSub: "controls", net: "Your network" },
+	de: { label: "Ein Laptop gibt seine Projekte im Netzwerk frei. Handy, Tablet und ein zweiter Rechner verbinden sich und zeigen alle dieselbe Zeile.", host: "Dein Rechner", hostSub: "gibt das Projekt frei", edit: "Zweiter Rechner", editSub: "schreibt mit", tablet: "Tablet", tabletSub: "folgt", phone: "Handy", phoneSub: "steuert", net: "Dein Netzwerk" }
+}[asLang(Astro.currentLocale)];
+interface Props { caption?: string }
+---
+
+<Diagram label={t.label} caption={Astro.props.caption} viewBox="0 0 500 430">
+	<rect class="zone" x="4" y="4" width="492" height="422" rx="22" />
+	<text class="soft" x="24" y="34">{t.net}</text>
+	<path class="wire" d="M250 212v34M250 232H86v24M250 232h164v24" />
+	<circle class="tip" cx="250" cy="232" r="5" />
+	<Device kind="laptop" x={250} y={44} s={1.15} label={t.host} sub={t.hostSub} />
+	<Device kind="laptop" x={96} y={264} label={t.edit} sub={t.editSub} />
+	<Device kind="tablet" x={262} y={264} label={t.tablet} sub={t.tabletSub} />
+	<Device kind="phone" x={414} y={264} label={t.phone} sub={t.phoneSub} />
+</Diagram>

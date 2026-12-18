@@ -1,0 +1,32 @@
+---
+import { asLang } from "../../lib/site";
+import Device from "./Device.astro";
+import Diagram from "./Diagram.astro";
+const t = {
+	en: { label: "The TeleCat computer feeds two projectors. Projector 1 is mirrored: its monitor lies under the prompter glass in front of the camera, so the reflection is readable. Projector 2 shows normal text on a stage monitor.", you: "TeleCat", p1: "Projector 1", p1s: "mirrored", p2: "Projector 2", p2s: "not mirrored", glass: "Glass", cam: "Camera", stage: "Stage monitor", word: "MEOW" },
+	de: { label: "Der TeleCat-Rechner versorgt zwei Projektoren. Projektor 1 ist gespiegelt: Sein Monitor liegt unter dem Prompter-Glas vor der Kamera, dadurch ist die Spiegelung lesbar. Projektor 2 zeigt normalen Text auf einem Bühnenmonitor.", you: "TeleCat", p1: "Projektor 1", p1s: "gespiegelt", p2: "Projektor 2", p2s: "nicht gespiegelt", glass: "Glas", cam: "Kamera", stage: "Bühnenmonitor", word: "MIAU" }
+}[asLang(Astro.currentLocale)];
+interface Props { caption?: string }
+---
+
+<Diagram label={t.label} caption={Astro.props.caption} viewBox="0 0 500 420">
+	<Device kind="laptop" x={250} y={8} label={t.you} />
+	<path class="wire" d="M250 122v22H128v18M250 144h124v18" /><path class="tip" d="M119 158h18l-9 14zM365 158h18l-9 14z" />
+	<text class="mid" x="128" y="192">{t.p1}</text><text class="mid soft" x="128" y="211">{t.p1s}</text>
+	<text class="mid" x="374" y="192">{t.p2}</text><text class="mid soft" x="374" y="211">{t.p2s}</text>
+
+	<g transform="translate(18 226)">
+		<rect class="case" x="150" y="46" width="52" height="38" rx="6" /><path class="case" d="M150 54l-16-8v38l16-8z" /><circle cx="184" cy="56" r="4" class="arrow" /><path class="case" d="M172 84h8l10 84h-6l-8-60-8 60h-6z" />
+		<path d="M20 112L34 12h72l14 100z" fill="#8d8dff" fill-opacity=".38" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round" />
+		<text class="mid" x="70" y="76" font-size="25" font-weight="800" fill="light-dark(#1b1f3a,#fff)">{t.word}</text>
+		<path d="M54 134V118M86 134V118" class="wire" stroke-dasharray="2 7" />
+		<path class="case" d="M14 136h112l14 34H0z" /><path class="glass" d="M19 141h102l9 24H10z" />
+		<text class="mid line-on" font-size="19" font-weight="800" transform="translate(70 161) scale(-1 1)">{t.word}</text>
+		<text class="soft" x="126" y="28">{t.glass}</text>
+	</g>
+	<g transform="translate(290 240)">
+		<path class="case" d="M76 108h16v30h24v8H52v-8h24z" /><rect class="case" width="168" height="110" rx="10" /><rect class="glass" x="8" y="8" width="152" height="94" rx="5" />
+		<text class="mid line-on" x="84" y="68" font-size="32" font-weight="800">{t.word}</text>
+		<text class="mid soft" x="84" y="170">{t.stage}</text>
+	</g>
+</Diagram>

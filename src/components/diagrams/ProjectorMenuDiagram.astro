@@ -1,0 +1,25 @@
+---
+import { asLang } from "../../lib/site";
+import Diagram from "./Diagram.astro";
+const t = {
+	en: { label: "The projector menu with five numbered settings, explained in the list below.", title: "Projector 1", live: "Live", monitor: "Monitor", mon: "2: DELL U2720Q", page: "Page", pageV: "Same as main window", mirror: "Mirroring and rotation", inherit: "Use the project settings", x: "Mirror X", y: "Mirror Y", open: "Open fullscreen projector", add: "Add projector" },
+	de: { label: "Das Projektor-Menü mit fünf nummerierten Einstellungen, erklärt in der Liste darunter.", title: "Projektor 1", live: "Live", monitor: "Monitor", mon: "2: DELL U2720Q", page: "Page", pageV: "Wie Hauptfenster", mirror: "Spiegelung und Rotation", inherit: "Projekt-Einstellungen", x: "Spiegeln X", y: "Spiegeln Y", open: "Vollbild-Projektor öffnen", add: "Projektor hinzufügen" }
+}[asLang(Astro.currentLocale)];
+---
+
+<Diagram label={t.label} viewBox="0 0 420 420" max="27rem">
+	<rect class="glass" x="50" y="4" width="364" height="412" rx="18" stroke="#6d73a3" stroke-width="1.500" />
+	<g fill="#f3f1ff">
+		<text x="72" y="40" font-size="19" font-weight="800">{t.title}</text>
+		<text x="72" y="76" fill="#b3b7da" font-size="15">{t.monitor}</text>
+		<text x="72" y="146" fill="#b3b7da" font-size="15">{t.page}</text>
+		{[[84, t.mon], [154, t.pageV]].map(([y, v]) => <g transform={`translate(72 ${y})`}><rect width="320" height="38" rx="9" fill="#1b1f3a" stroke="#6d73a3" stroke-width="1.500" /><text x="14" y="25" font-size="16">{v}</text><path d="M294 16l6 6 6-6" fill="none" stroke="#f3f1ff" stroke-width="2.500" stroke-linecap="round" /></g>)}
+		<text x="72" y="222" fill="#b3b7da" font-size="15">{t.mirror}</text>
+		<rect x="72" y="234" width="46" height="26" rx="13" fill="#3a4070" /><circle cx="86" cy="247" r="9" /><text x="130" y="253" font-size="16">{t.inherit}</text>
+		<rect x="72" y="274" width="46" height="26" rx="13" fill="#5e43ff" /><circle cx="104" cy="287" r="9" /><text x="130" y="293" font-size="16">{t.x}</text>
+		<rect x="236" y="274" width="46" height="26" rx="13" fill="#3a4070" /><circle cx="250" cy="287" r="9" /><text x="294" y="293" font-size="16">{t.y}</text>
+		<rect x="72" y="318" width="320" height="42" rx="10" /><text class="mid" x="232" y="345" fill="#14172e" font-weight="700">{t.open}</text>
+		<path d="M82 382v16M74 390h16" stroke="#f3f1ff" stroke-width="2.500" stroke-linecap="round" /><text x="102" y="396">{t.add}</text>
+	</g>
+	{[103, 173, 266, 339, 390].map((y, i) => <g class="num" transform={`translate(26 ${y})`}><circle r="15" /><text y="5">{i + 1}</text></g>)}
+</Diagram>

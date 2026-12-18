@@ -1,0 +1,22 @@
+---
+import { asLang } from "../../lib/site";
+import Device from "./Device.astro";
+import Diagram from "./Diagram.astro";
+const t = {
+	en: { label: "TeleCat finds servers in two ways at once: it calls out over mDNS, and it asks every address of the local network on port 4000.", you: "Your computer", one: "1. Calls out (mDNS)", oneSub: "Servers that announce", oneSub2: "themselves answer", two: "2. Knocks on port 4000", twoSub: "Asks every address of", twoSub2: "your network", desk: "Desktop app", dock: "Docker server" },
+	de: { label: "TeleCat findet Server auf zwei Wegen gleichzeitig: Es ruft per mDNS ins Netz und fragt jede Adresse im lokalen Netzwerk auf Port 4000.", you: "Dein Rechner", one: "1. Ruft ins Netz (mDNS)", oneSub: "Server, die sich", oneSub2: "ankündigen, antworten", two: "2. Klopft an Port 4000", twoSub: "Fragt jede Adresse", twoSub2: "in deinem Netzwerk", desk: "Desktop-App", dock: "Docker-Server" }
+}[asLang(Astro.currentLocale)];
+interface Props { caption?: string }
+---
+
+<Diagram label={t.label} caption={Astro.props.caption} viewBox="0 0 500 420">
+	<Device kind="laptop" x={250} y={8} label={t.you} />
+	<path class="wire" d="M222 126c-40 20-96 18-104 62" />
+	<path class="wire wire-off" d="M278 126c40 20 96 18 104 62" style="stroke:var(--accent)" />
+	<path class="tip" d="M110 186h16l-8 13zM374 186h16l-8 13z" />
+	<rect class="box" x="4" y="204" width="236" height="84" rx="14" /><rect class="box" x="260" y="204" width="236" height="84" rx="14" />
+	<text class="mid" x="122" y="230" font-size="16">{t.one}</text><text class="mid soft" x="122" y="252">{t.oneSub}</text><text class="mid soft" x="122" y="272">{t.oneSub2}</text>
+	<text class="mid" x="378" y="230" font-size="16">{t.two}</text><text class="mid soft" x="378" y="252">{t.twoSub}</text><text class="mid soft" x="378" y="272">{t.twoSub2}</text>
+	<Device kind="laptop" x={122} y={302} s={0.95} label={t.desk} />
+	<Device kind="server" x={378} y={302} label={t.dock} />
+</Diagram>

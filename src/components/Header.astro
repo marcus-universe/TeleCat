@@ -1,0 +1,211 @@
+---
+import { ui } from "../i18n/ui";
+import { base, href, switchLang, type Lang } from "../lib/site";
+import Icon from "./Icon.astro";
+import Logo from "./Logo.astro";
+import Wordmark from "./Wordmark.astro";
+
+interface Props { lang: Lang; path?: string; notFound?: boolean }
+const { lang, notFound } = Astro.props;
+const t = ui[lang];
+const here = Astro.url.pathname;
+const links = [
+	{ label: t.features, to: href("#features", lang), current: undefined },
+	{ label: t.download, to: href("download/", lang), current: here === href("download/", lang) },
+	{ label: t.docs, to: href("docs/", lang), current: here.startsWith(href("docs/", lang)) }
+];
+const other: Lang = lang === "de" ? "en" : "de";
+const otherHref = notFound ? href("", other) : switchLang(here, other);
+---
+
+<header class="site-header">
+	<a class="skip visually-hidden" href="#content">{t.skip}</a>
+	<div class="header-inner">
+		<a class="brand" href={lang === "de" ? `${base}de/` : base} aria-label={t.home}>
+			<Logo class="brand-mark" />
+			<Wordmark class="brand-word" />
+		</a>
+		<nav aria-label={t.navLabel}>
+			<button class="menu-button icon-btn" type="button" popovertarget="site-menu" aria-controls="site-menu">
+				<Icon name="menu" /><span class="visually-hidden">{t.menu}</span>
+			</button>
+			<ul id="site-menu" class="site-menu" popover="auto" role="list">
+				{links.map(l => <li><a href={l.to} aria-current={l.current ? "page" : undefined}>{l.label}</a></li>)}
+				<li><a href={otherHref} lang={other} hreflang={other} data-lang-link>{t.otherLang}</a></li>
+			</ul>
+		</nav>
+		<button class="theme icon-btn" type="button">
+			<span class="to-dark"><Icon name="moon" /><span class="visually-hidden">{t.toDark}</span></span>
+			<span class="to-light"><Icon name="sun" /><span class="visually-hidden">{t.toLight}</span></span>
+		</button>
+	</div>
+</header>
+
+<style>
+	.site-header {
+		position: sticky;
+		inset-block-start: 0;
+		z-index: 10;
+		background: color-mix(in oklab, var(--bg) 92%, transparent);
+		backdrop-filter: blur(10px);
+		view-transition-name: header;
+	}
+	.skip {
+		position: fixed;
+		inset: 0.5rem auto auto 0.5rem;
+		z-index: 11;
+		padding: 0.6rem 1rem;
+		border-radius: 0.6rem;
+		background: var(--arrow);
+		color: var(--night);
+		font-weight: 700;
+	}
+	.header-inner {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		min-block-size: var(--header);
+		max-inline-size: calc(var(--wide) + 2 * var(--gutter));
+		margin-inline: auto;
+		padding-inline: var(--gutter);
+
+		/* Keep the natural width of the row measurable */
+		& > * { flex-shrink: 0; white-space: nowrap; }
+	}
+	.brand {
+		display: flex;
+		align-items: center;
+		gap: 0.7rem;
+		margin-inline-end: auto;
+		padding-block: 0.4rem;
+		color: light-dark(var(--violet), var(--lilac));
+	}
+	.brand-mark { inline-size: 3rem; }
+	.brand-word { block-size: 1.75rem; inline-size: auto; }
+
+	.site-menu a {
+		display: flex;
+		align-items: center;
+		min-block-size: 2.75rem;
+		padding-inline: 1rem;
+		border-radius: 0.7rem;
+		color: var(--text);
+		font-weight: 600;
+		text-decoration: none;
+
+		&:hover { background: var(--surface-2); }
+		&[aria-current="page"] {
+			text-decoration: underline;
+			text-decoration-color: var(--accent);
+			text-decoration-thickness: 3px;
+			text-underline-offset: 0.45em;
+		}
+	}
+	.menu-button { anchor-name: --menu-button; }
+	.site-menu {
+		position: fixed;
+		inset: auto;
+		inset-block-start: var(--header);
+		inset-block-start: anchor(--menu-button bottom);
+		inset-inline-end: var(--gutter);
+		inline-size: min(80dvw, 18rem);
+		max-block-size: calc(100dvh - 6rem);
+		margin: 0.4rem 0 0;
+		padding: 0.5rem;
+		overflow: auto;
+		border: 2px solid var(--line);
+		border-radius: 1.1rem;
+		background: var(--surface);
+		color: var(--text);
+		font-size: 1.15rem;
+	}
+	.is-wide {
+		& .menu-button { display: none; }
+		& .site-menu {
+			position: static;
+			display: flex;
+			inline-size: auto;
+			max-block-size: none;
+			margin: 0;
+			padding: 0;
+			overflow: visible;
+			border: 0;
+			background: none;
+			font-size: 1.0625rem;
+		}
+	}
+	.is-measuring * { transition: none !important; }
+
+	/* The button offers the opposite of what is on screen. Works without script for the system setting. */
+	.to-light { display: none; }
+	@media (prefers-color-scheme: dark) {
+		.to-light { display: contents; }
+		.to-dark { display: none; }
+	}
+	:global(:root:has(> head > meta[name="color-scheme"][content="dark"])) {
+		& .to-light { display: contents; }
+		& .to-dark { display: none; }
+	}
+	:global(:root:has(> head > meta[name="color-scheme"][content="light"])) {
+		& .to-light { display: none; }
+		& .to-dark { display: contents; }
+	}
+</style>
+
+<script>
+	// Collapse the navigation only when the row does not fit, whatever the language or text size
+	const header = document.querySelector<HTMLElement>(".site-header")!;
+	const inner = header.querySelector<HTMLElement>(".header-inner")!;
+	const menu = document.getElementById("site-menu")!;
+	let lastWidth = 0;
+
+	function layout() {
+		const isWide = header.classList.contains("is-wide");
+		const width = header.clientWidth;
+		if (!isWide && width <= lastWidth) return;
+		lastWidth = width;
+		const wasOpen = menu.matches(":popover-open");
+		header.classList.add("is-measuring", "is-wide");
+		menu.removeAttribute("popover");
+		const fits = inner.scrollWidth <= inner.clientWidth;
+		header.classList.toggle("is-wide", fits);
+		if (!fits) {
+			menu.setAttribute("popover", "auto");
+			if (wasOpen) menu.showPopover();
+		}
+		requestAnimationFrame(() => header.classList.remove("is-measuring"));
+	}
+	const observer = new ResizeObserver(layout);
+	observer.observe(header);
+	observer.observe(menu);
+	layout();
+	menu.addEventListener("click", (event) => {
+		if ((event.target as Element).closest("a") && menu.matches(":popover-open")) menu.hidePopover();
+	});
+
+	// Theme: no stored value = follow the system
+	const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]')!;
+	const system = matchMedia("(prefers-color-scheme: dark)");
+	const KEY = "telecat-site-theme";
+	header.querySelector(".theme")!.addEventListener("click", () => {
+		const systemScheme = system.matches ? "dark" : "light";
+		const shown = meta.content === "light dark" ? systemScheme : meta.content;
+		const target = shown === "dark" ? "light" : "dark";
+		meta.content = target === systemScheme ? "light dark" : target;
+		try {
+			if (target === systemScheme) localStorage.removeItem(KEY);
+			else localStorage.setItem(KEY, target);
+		} catch {
+			// Storage blocked: the choice lasts for this page only
+		}
+	});
+	addEventListener("storage", (event) => {
+		if (event.key === KEY) meta.content = event.newValue ?? "light dark";
+	});
+
+	// Keep the section when switching the language (docs use the same anchors in both languages)
+	document.querySelector<HTMLAnchorElement>("[data-lang-link]")?.addEventListener("click", (event) => {
+		const link = event.currentTarget as HTMLAnchorElement;
+		if (location.hash && document.querySelector("[data-same-anchors]")) link.hash = location.hash;
+	});
+</script>

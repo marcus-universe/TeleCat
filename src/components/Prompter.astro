@@ -1,0 +1,282 @@
+---
+import { landing } from "../i18n/landing";
+import type { Lang } from "../lib/site";
+import CatHead from "./CatHead.astro";
+import Icon from "./Icon.astro";
+interface Props { lang: Lang }
+const t = landing[Astro.props.lang].hero;
+---
+
+<div class="prompter" data-play={t.play} data-pause={t.pause}>
+	<div class="rig">
+		<CatHead />
+		<div class="glass">
+			<div class="window">
+				<div class="script">
+					<h1>{t.h1}</h1>
+					{t.script.map(line => <p>{line}</p>)}
+				</div>
+			</div>
+			<svg class="arrow" viewBox="0 0 20 24" aria-hidden="true"><path d="M2 3.500C2 1.800 3.800.8 5.200 1.700l12 8.400c1.300.9 1.300 2.900 0 3.800l-12 8.400C3.800 23.200 2 22.200 2 20.500z" /></svg>
+		</div>
+		<svg class="paws" viewBox="0 0 220 46" aria-hidden="true">
+			<g fill="#7d74ff" stroke="#1b1f3a" stroke-width="7"><rect x="4" y="4" width="62" height="38" rx="19" /><rect x="154" y="4" width="62" height="38" rx="19" /></g>
+			<path d="M26 30v10M44 30v10M176 30v10M194 30v10" stroke="#1b1f3a" stroke-width="6" stroke-linecap="round" />
+		</svg>
+		<div class="deck" role="group" aria-label={t.controls}>
+			<button class="toggle" type="button">
+				<span class="i-play"><Icon name="play" /></span><span class="i-pause"><Icon name="pause" /></span>
+				<span class="label">{t.play}</span>
+			</button>
+			<label class="speed"><span>{t.speed}</span><input type="range" min="10" max="150" value="60" /></label>
+			<button class="mirror" type="button" aria-pressed="false"><Icon name="mirror" /><span>{t.mirror}</span></button>
+		</div>
+	</div>
+</div>
+
+<style>
+	.prompter { --line-y: 44%; padding-inline: clamp(0rem, 3vw, 2rem); }
+	.rig {
+		position: relative;
+		max-inline-size: 58rem;
+		margin-inline: auto;
+		padding-block-start: clamp(5.4rem, 14.500vw, 9.600rem);
+		isolation: isolate;
+	}
+
+	/* Glass and deck are the two trapezoids of the logo */
+	.glass, .deck { position: relative; }
+	.glass::before, .deck::before {
+		content: "";
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+	}
+	.glass { block-size: clamp(15rem, 38vh, 23rem); }
+	.glass::before {
+		border: clamp(0.5rem, 1.4vw, 0.9rem) solid transparent;
+		border-radius: 1.4rem;
+		background:
+			linear-gradient(170deg, #14183a, var(--glass) 55%) padding-box,
+			linear-gradient(45deg, var(--violet) 24%, var(--lilac)) border-box;
+		transform: perspective(60rem) rotateX(-13deg);
+		transform-origin: 50% 100%;
+	}
+	.window {
+		position: absolute;
+		inset: clamp(0.5rem, 1.4vw, 0.9rem) 9% clamp(0.5rem, 1.4vw, 0.9rem) 11%;
+		overflow: clip;
+		mask: linear-gradient(transparent, #000 16%, #000 82%, transparent);
+	}
+	.script {
+		--on: var(--paper);
+		color: color-mix(in oklab, var(--paper) 38%, var(--glass));
+		padding-block-start: 2.4rem;
+		font-family: var(--display);
+		transition: scale 0.35s;
+
+		& > * {
+			font-size: clamp(1.65rem, 0.9rem + 3.1vw, 3.6rem);
+			font-weight: 700;
+			font-style: normal;
+			line-height: 1.16;
+			letter-spacing: -0.01em;
+			text-wrap: balance;
+			margin-block-end: 0.75em;
+			transition: color 0.3s;
+		}
+		& > h1 { font-weight: 800; font-style: italic; }
+		& > :global(.on) { color: var(--on); }
+		& > h1:only-of-type:not(:global(.seen)) { color: var(--on); }
+	}
+	.prompter:global(.mirrored) .script { scale: -1 1; }
+	.arrow {
+		position: absolute;
+		inset-block-start: calc(var(--line-y) - 1rem);
+		inset-inline-start: clamp(1.4rem, 5.200vw, 3.600rem);
+		block-size: clamp(1.5rem, 3vw, 2.2rem);
+		fill: var(--arrow);
+	}
+
+	.cat {
+		position: absolute;
+		z-index: -2;
+		inset-block-start: 0;
+		inset-inline-end: 11%;
+		inline-size: clamp(8rem, 22vw, 14.5rem);
+		overflow: visible;
+	}
+	.paws {
+		position: absolute;
+		inset-block-start: calc(clamp(5.4rem, 14.500vw, 9.600rem) - clamp(0.6rem, 1.7vw, 1.15rem));
+		inset-inline-end: 10%;
+		inline-size: clamp(8.600rem, 23.500vw, 15.600rem);
+	}
+
+	.deck {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem clamp(0.75rem, 3vw, 2rem);
+		margin-block-start: 0.35rem;
+		padding: 0.7rem 13%;
+		color: #fff;
+		font-weight: 600;
+		--focus: #fff;
+	}
+	.deck::before {
+		border-radius: 1rem;
+		background: linear-gradient(45deg, var(--violet) 40%, #7468ff);
+		transform: perspective(40rem) rotateX(24deg);
+		transform-origin: 50% 0;
+	}
+	.deck button {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5em;
+		min-block-size: 2.75rem;
+		padding: 0.3rem 1rem;
+		border: 2px solid #fff;
+		border-radius: 99rem;
+		background: none;
+		cursor: pointer;
+
+		& svg { flex: none; inline-size: 1.25rem; block-size: 1.25rem; }
+		&:hover { background: #ffffff2e; }
+	}
+	.deck .toggle { min-inline-size: 8.200rem; justify-content: center; background: #fff; color: var(--violet); }
+	.deck .toggle:hover { background: var(--paper); }
+	.deck .mirror[aria-pressed="true"] { background: #fff; color: var(--violet); }
+	.i-pause { display: none; }
+	.prompter:global(.playing) { & .i-play { display: none; } & .i-pause { display: contents; } }
+	.i-play { display: contents; }
+	.speed { display: flex; align-items: center; gap: 0.7rem; flex: 0 1 15rem; }
+	.speed input { flex: 1; min-inline-size: 3.500rem; block-size: 2.75rem; accent-color: #fff; cursor: pointer; }
+
+	@media (width < 40rem) {
+		.window { inset-inline: 14% 6%; }
+		.glass::before { transform: perspective(60rem) rotateX(-8deg); }
+		.deck { padding-inline: 8%; }
+		.deck::before { transform: perspective(40rem) rotateX(14deg); }
+		.deck button { flex: none; inline-size: 2.75rem; justify-content: center; padding-inline: 0; }
+		.deck .toggle { min-inline-size: 0; }
+		.deck .label, .deck .mirror span {
+			position: absolute; clip-path: inset(50%); inline-size: 1px; block-size: 1px; overflow: hidden; white-space: nowrap;
+		}
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.cat { animation: peek 0.8s 0.25s cubic-bezier(0.2, 1.4, 0.4, 1) backwards; }
+		.paws { animation: grab 0.35s 0.15s backwards; }
+		.cat :global(.eye) { animation: blink 5.5s 2s infinite; transform-box: fill-box; transform-origin: 50% 60%; }
+		.cat :global(.ear) { transform-box: fill-box; transform-origin: 50% 90%; animation: twitch 7s 3s infinite; }
+		.cat :global(.ear-r) { animation-delay: 4.300s; }
+		.prompter:global(.paused) :is(:global(.eye), :global(.ear)) { animation-play-state: paused; }
+	}
+	@keyframes peek { from { translate: 0 60%; } }
+	@keyframes grab { from { opacity: 0; translate: 0 60%; } }
+	@keyframes blink { 0%, 94%, 100% { scale: 1; } 97% { scale: 1 0.08; } }
+	@keyframes twitch { 0%, 92%, 100% { rotate: 0deg; } 94% { rotate: -7deg; } 96% { rotate: 4deg; } }
+</style>
+
+<script>
+	const root = document.querySelector<HTMLElement>(".prompter")!;
+	const glass = root.querySelector<HTMLElement>(".window")!;
+	const script = root.querySelector<HTMLElement>(".script")!;
+	const lines = [...script.children] as HTMLElement[];
+	const toggle = root.querySelector<HTMLButtonElement>(".toggle")!;
+	const label = toggle.querySelector<HTMLElement>(".label")!;
+	const speed = root.querySelector<HTMLInputElement>(".speed input")!;
+	const mirror = root.querySelector<HTMLButtonElement>(".mirror")!;
+	const eyes = root.querySelector<SVGGElement>(".eyes")!;
+	const calm = matchMedia("(prefers-reduced-motion: reduce)");
+
+	let playing = false;
+	let visible = true;
+	let y = 0;
+	let hold = 0; // seconds to wait before scrolling on
+	let last = 0;
+	let frame = 0;
+	let current: HTMLElement | null = null;
+
+	lines[0]!.classList.add("seen", "on");
+	current = lines[0]!;
+
+	function mark() {
+		// The line nearest to the reading arrow is bright
+		const readAt = glass.clientHeight * 0.44 + y;
+		let best = lines[0]!;
+		let distance = Infinity;
+		for (const line of lines) {
+			const top = line.offsetTop;
+			const gap = readAt < top ? top - readAt : Math.max(0, readAt - top - line.offsetHeight);
+			if (gap < distance) { distance = gap; best = line; }
+		}
+		if (best !== current) {
+			current?.classList.remove("on");
+			best.classList.add("on");
+			current = best;
+		}
+	}
+
+	function look(time: number) {
+		// The cat reads along: eyes sweep from left to right, then jump back
+		const sweep = (time / 1600) % 1;
+		const x = sweep < 0.85 ? -16 + (sweep / 0.85) * 26 : 10 - ((sweep - 0.85) / 0.15) * 26;
+		eyes.style.transform = `translate(${x}px, 16px)`;
+	}
+
+	function tick(time: number) {
+		const delta = Math.min((time - last) / 1000, 0.1);
+		last = time;
+		if (hold > 0) {
+			hold -= delta;
+		} else {
+			y += delta * Number(speed.value) * 0.75;
+			if (y > script.offsetHeight) y = -glass.clientHeight;
+			// Rest for a moment whenever the headline is back in place
+			else if (y >= 0 && y - delta * Number(speed.value) * 0.75 < 0) { y = 0; hold = 3.5; }
+			script.style.translate = `0 ${-y}px`;
+			mark();
+		}
+		look(time);
+		frame = requestAnimationFrame(tick);
+	}
+
+	function run() {
+		cancelAnimationFrame(frame);
+		if (playing && visible) {
+			last = performance.now();
+			frame = requestAnimationFrame(tick);
+		}
+	}
+
+	function setPlaying(value: boolean) {
+		playing = value;
+		root.classList.toggle("playing", value);
+		root.classList.toggle("paused", !value);
+		label.textContent = value ? root.dataset.pause! : root.dataset.play!;
+		run();
+	}
+
+	toggle.addEventListener("click", () => {
+		hold = 0;
+		setPlaying(!playing);
+	});
+	mirror.addEventListener("click", () => {
+		const on = mirror.getAttribute("aria-pressed") !== "true";
+		mirror.setAttribute("aria-pressed", String(on));
+		root.classList.toggle("mirrored", on);
+	});
+	new IntersectionObserver(([entry]) => {
+		visible = entry!.isIntersecting;
+		run();
+	}).observe(root);
+
+	if (!calm.matches) {
+		hold = 2.5;
+		setPlaying(true);
+	} else {
+		setPlaying(false);
+	}
+</script>

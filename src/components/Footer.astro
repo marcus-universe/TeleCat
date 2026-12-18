@@ -1,0 +1,37 @@
+---
+import { ui } from "../i18n/ui";
+import { APP_URL, href, REPO, type Lang } from "../lib/site";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+---
+
+<footer>
+	<div class="wrap">
+		<p>{t.footerMade}<br />{t.footerLicense}</p>
+		<ul role="list">
+			<li><a href={href("download/", lang)}>{t.download}</a></li>
+			<li><a href={href("docs/", lang)}>{t.docs}</a></li>
+			<li><a href={APP_URL}>{t.footerApp}</a></li>
+			<li><a href={REPO}>{t.footerSource}</a></li>
+			<li><a href={`${REPO}/issues`}>{t.footerIssues}</a></li>
+		</ul>
+	</div>
+</footer>
+
+<style>
+	footer {
+		border-block-start: 2px solid var(--line);
+		color: var(--muted);
+	}
+	.wrap {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 1.25rem 3rem;
+		padding-block: 2rem 2.5rem;
+	}
+	ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
+	a { display: inline-block; padding-block: 0.25rem; color: inherit; }
+	a:hover { color: var(--text); }
+</style>

@@ -1,0 +1,202 @@
+@layer reset, tokens, base, parts;
+
+@layer reset {
+	*, *::before, *::after { box-sizing: border-box; }
+	* { margin: 0; }
+	img, svg, video, iframe { display: block; max-inline-size: 100%; }
+	img { block-size: auto; }
+	button, input { font: inherit; color: inherit; }
+	ul[role="list"], ol[role="list"] { list-style: none; padding: 0; }
+}
+
+@layer tokens {
+	:root {
+		color-scheme: light dark;
+
+		&:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
+		&:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
+
+		/* Brand, from the logo */
+		--navy: #1b1f3a;
+		--night: #14172e;
+		--glass: #0b0d1e;
+		--violet: #5e43ff;
+		--lilac: #8d8dff;
+		--paper: #f3f1ff;
+		/* The reading arrow of the app */
+		--arrow: #ff8548;
+
+		--bg: light-dark(var(--paper), var(--night));
+		--surface: light-dark(#fff, var(--navy));
+		--surface-2: light-dark(#e7e3ff, #262b50);
+		--text: light-dark(var(--navy), var(--paper));
+		--muted: light-dark(#545a80, #b3b7da);
+		--line: light-dark(#cfc9f3, #383f6b);
+		--accent: light-dark(#4f35ea, #aeaaff);
+		--focus: light-dark(#4f35ea, #ffb08a);
+
+		--display: "Rubik Variable", "Rubik", system-ui, sans-serif;
+		--body: "Assistant Variable", "Assistant", system-ui, sans-serif;
+		--mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+
+		--fs-s: 0.9375rem;
+		--fs-m: 1.125rem;
+		--fs-l: clamp(1.2rem, 1.1rem + 0.5vw, 1.45rem);
+		--fs-h3: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
+		--fs-h2: clamp(1.75rem, 1.35rem + 1.9vw, 2.9rem);
+		--fs-h1: clamp(2.1rem, 1.5rem + 2.8vw, 3.75rem);
+
+		--gutter: clamp(1rem, 4vw, 2.5rem);
+		--wide: 76rem;
+		--header: 4.25rem;
+	}
+}
+
+@layer base {
+	html {
+		font-family: var(--body);
+		font-size: 100%;
+		background: var(--bg);
+		color: var(--text);
+		accent-color: var(--accent);
+		scroll-padding-block-start: calc(var(--header) + 1.25rem);
+		-webkit-text-size-adjust: none;
+		text-size-adjust: none;
+
+		@media (prefers-reduced-motion: no-preference) { scroll-behavior: smooth; }
+	}
+
+	body {
+		min-block-size: 100dvh;
+		display: grid;
+		grid-template-rows: auto 1fr auto;
+		grid-template-columns: minmax(0, 1fr);
+		font-size: var(--fs-m);
+		line-height: 1.55;
+	}
+
+	h1, h2, h3, h4 {
+		font-family: var(--display);
+		font-weight: 800;
+		line-height: 1.12;
+		text-wrap: balance;
+		letter-spacing: -0.01em;
+	}
+	h1, h2 { font-style: italic; }
+	h1 { font-size: var(--fs-h1); }
+	h2 { font-size: var(--fs-h2); }
+	h3 { font-size: var(--fs-h3); font-weight: 700; }
+	p, li, figcaption { text-wrap: pretty; }
+
+	a { color: var(--accent); text-underline-offset: 0.18em; text-decoration-thickness: 0.08em; }
+	a:hover { text-decoration-thickness: 0.16em; }
+
+	:focus-visible {
+		outline: 3px solid var(--focus);
+		outline-offset: 3px;
+		border-radius: 4px;
+	}
+	[tabindex="-1"]:focus { outline: none; }
+
+	code, kbd, pre { font-family: var(--mono); font-size: 0.88em; }
+	:not(pre) > code {
+		background: var(--surface-2);
+		padding: 0.1em 0.35em;
+		border-radius: 0.3em;
+		overflow-wrap: anywhere;
+	}
+	kbd {
+		display: inline-block;
+		min-inline-size: 1.8em;
+		padding: 0.1em 0.45em;
+		text-align: center;
+		background: var(--surface);
+		border: 1px solid var(--line);
+		border-block-end-width: 3px;
+		border-radius: 0.4em;
+		white-space: nowrap;
+	}
+	::selection { background: var(--violet); color: #fff; }
+
+	@media (prefers-reduced-motion: no-preference) {
+		@view-transition { navigation: auto; }
+	}
+}
+
+@layer parts {
+	.wrap {
+		inline-size: 100%;
+		max-inline-size: calc(var(--wide) + 2 * var(--gutter));
+		margin-inline: auto;
+		padding-inline: var(--gutter);
+	}
+
+	.visually-hidden:where(:not(:focus-within, :active)) {
+		position: absolute !important;
+		clip-path: inset(50%) !important;
+		overflow: hidden !important;
+		inline-size: 1px !important;
+		block-size: 1px !important;
+		margin: -1px !important;
+		padding: 0 !important;
+		border: 0 !important;
+		white-space: nowrap !important;
+	}
+
+	/* The pill with the violet offset shadow comes from the logo */
+	.btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.6em;
+		min-block-size: 3.1rem;
+		padding: 0.6rem 1.5rem;
+		border: 0;
+		border-radius: 99rem;
+		font-family: var(--display);
+		font-weight: 700;
+		font-size: 1.0625rem;
+		line-height: 1.2;
+		text-decoration: none;
+		text-align: center;
+		cursor: pointer;
+		color: var(--text);
+		background: var(--surface);
+		box-shadow: inset 0 0 0 2px var(--line);
+
+		&:hover { box-shadow: inset 0 0 0 2px var(--accent); }
+
+		& svg { flex: none; inline-size: 1.25em; block-size: 1.25em; }
+	}
+	.btn:focus-visible { border-radius: 99rem; }
+	.btn--primary {
+		color: var(--night);
+		background: var(--arrow);
+		box-shadow: 0.3rem 0.35rem 0 var(--violet);
+
+		&:hover { box-shadow: 0.42rem 0.48rem 0 var(--violet); }
+		&:active { box-shadow: 0 0 0 var(--violet); translate: 0.3rem 0.35rem; }
+
+		@media (prefers-reduced-motion: no-preference) {
+			transition: box-shadow 0.12s, translate 0.12s;
+		}
+		@media (forced-colors: active) { border: 2px solid; }
+	}
+
+	.icon-btn {
+		display: inline-grid;
+		place-items: center;
+		min-inline-size: 2.75rem;
+		min-block-size: 2.75rem;
+		padding: 0;
+		border: 0;
+		border-radius: 0.8rem;
+		background: none;
+		cursor: pointer;
+
+		&:hover { background: var(--surface-2); }
+		& svg { inline-size: 1.4rem; block-size: 1.4rem; }
+	}
+
+	.stroke { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+}

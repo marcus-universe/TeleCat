@@ -1,0 +1,33 @@
+---
+import { asLang } from "../../lib/site";
+import Device from "./Device.astro";
+import Diagram from "./Diagram.astro";
+const t = {
+	en: { label: "Browsers and desktop apps reach the TeleCat container on port 4000. The container serves the web app and the sync server and stores projects in a volume or in Postgres.", host: "Your Docker host", web: "Web app", sync: "Sync server", box: "telecat container", port: "Port 4000", browser: "Browser", app: "Desktop app", phone: "Phone", vol: "Volume", volSub: "SQLite file", or: "or", pg: "Postgres", pgSub: "own container" },
+	de: { label: "Browser und Desktop-Apps erreichen den TeleCat-Container über Port 4000. Der Container liefert die Web-App und den Sync-Server aus und speichert Projekte in einem Volume oder in Postgres.", host: "Dein Docker-Host", web: "Web-App", sync: "Sync-Server", box: "telecat-Container", port: "Port 4000", browser: "Browser", app: "Desktop-App", phone: "Handy", vol: "Volume", volSub: "SQLite-Datei", or: "oder", pg: "Postgres", pgSub: "eigener Container" }
+}[asLang(Astro.currentLocale)];
+interface Props { caption?: string }
+---
+
+<Diagram label={t.label} caption={Astro.props.caption} viewBox="0 0 500 500">
+	<Device kind="tablet" x={86} y={6} label={t.browser} />
+	<Device kind="laptop" x={250} y={2} label={t.app} />
+	<Device kind="phone" x={414} y={2} label={t.phone} />
+	<path class="wire" d="M86 108v24h328v-24M250 118v48" />
+	<path class="tip" d="M241 160h18l-9 14z" />
+	<rect class="zone" x="4" y="176" width="492" height="320" rx="22" />
+	<text class="soft" x="24" y="206">{t.host}</text>
+	<rect class="brand" x="186" y="180" width="128" height="32" rx="16" /><text class="mid on-brand" x="250" y="202">{t.port}</text>
+	<rect class="box" x="80" y="224" width="340" height="112" rx="16" />
+	<text class="mid mono" x="250" y="250">{t.box}</text>
+	<rect class="brand" x="100" y="266" width="142" height="52" rx="12" /><text class="mid on-brand" x="171" y="298">{t.web}</text>
+	<rect class="brand" x="258" y="266" width="142" height="52" rx="12" /><text class="mid on-brand" x="329" y="298">{t.sync}</text>
+	<path class="wire" d="M329 336v22H150v24M329 358h21v24" />
+	{[[150, t.vol, t.volSub], [350, t.pg, t.pgSub]].map(([x, a, b]) => (
+		<g transform={`translate(${x} 384)`}>
+			<path class="box" d="M-72 14v66c0 8 32 14 72 14s72-6 72-14V14" /><ellipse class="box" cy="14" rx="72" ry="13" />
+			<text class="mid" y="52">{a}</text><text class="mid soft" y="74">{b}</text>
+		</g>
+	))}
+	<text class="mid soft" x="250" y="436">{t.or}</text>
+</Diagram>

@@ -1,0 +1,245 @@
+---
+import { Image } from "astro:assets";
+import { landing } from "../i18n/landing";
+import Base from "../layouts/Base.astro";
+import { shotOf } from "../lib/shots";
+import { APP_URL, href, REPO, type Lang } from "../lib/site";
+import CatHead from "./CatHead.astro";
+import DeviceIcons from "./DeviceIcons.astro";
+import ProjectorDiagram from "./diagrams/ProjectorDiagram.astro";
+import SyncDiagram from "./diagrams/SyncDiagram.astro";
+import Icon from "./Icon.astro";
+import Prompter from "./Prompter.astro";
+import Shot from "./Shot.astro";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = landing[lang];
+const f = t.features;
+const themes = [["catppuccin-mocha", "Catppuccin Mocha"], ["synthwave", "Synthwave"], ["nord", "Nord"], ["hello-kitty", "Hello Kitty"]] as const;
+---
+
+<Base lang={lang} title={t.title} description={t.description}>
+	<div class="marker" aria-hidden="true"><svg viewBox="0 0 20 24"><path d="M2 3.500C2 1.800 3.800.8 5.200 1.700l12 8.400c1.300.9 1.300 2.900 0 3.800l-12 8.400C3.800 23.200 2 22.200 2 20.500z" /></svg></div>
+
+	<section class="hero wrap">
+		<Prompter lang={lang} />
+		<p class="lede">{t.hero.lede}</p>
+		<div class="actions">
+			<a class="btn btn--primary" href={href("download/", lang)}><Icon name="download" />{t.hero.download}</a>
+			<a class="btn" href={APP_URL}>{t.hero.demo}</a>
+		</div>
+	</section>
+
+	<section class="demo wrap" id="demo">
+		<div class="demo-text">
+			<h2>{t.demo.title}</h2>
+			<p>{t.demo.text}</p>
+		</div>
+		<div class="stage" data-src={APP_URL} data-title={t.demo.frame}>
+			<Image src={shotOf("editor", lang)} alt={t.demo.alt} widths={[480, 800, 1280, 1920]} sizes="(width < 80rem) 92vw, 76rem" format="webp" loading="lazy" />
+			<div class="stage-actions">
+				<button class="btn btn--primary start" type="button"><Icon name="play" />{t.demo.start}</button>
+				<a class="btn" href={APP_URL} target="_blank" rel="noopener"><Icon name="external" />{t.demo.open}</a>
+			</div>
+		</div>
+	</section>
+
+	<div class="features wrap" id="features">
+		<h2 class="features-title">{f.title}</h2>
+
+		<section class="row write">
+			<div class="text"><h3>{f.write.title}</h3><p>{f.write.text}</p></div>
+			<div class="duo">
+				<Shot name="editor" alt={f.write.alt} />
+				<Shot name="prompter" alt={f.write.alt2} />
+			</div>
+		</section>
+
+		<section class="row flip">
+			<div class="text">
+				<h3>{f.remote.title}</h3><p>{f.remote.text}</p>
+				<p><a href={href("docs/remote-control/", lang)}>{t.docsLink.remote}</a></p>
+			</div>
+			<div class="phone-stage"><Shot name="remote" alt={f.remote.alt} device="phone" /></div>
+		</section>
+
+		<section class="row">
+			<div class="text">
+				<h3>{f.sync.title}</h3><p>{f.sync.text}</p>
+				<p><a href={href("docs/network/", lang)}>{t.docsLink.sync}</a></p>
+			</div>
+			<SyncDiagram />
+		</section>
+
+		<section class="row flip">
+			<div class="text">
+				<h3>{f.projector.title}</h3><p>{f.projector.text}</p>
+				<p><a href={href("docs/projector/", lang)}>{t.docsLink.projector}</a></p>
+			</div>
+			<ProjectorDiagram />
+		</section>
+
+		<section class="row">
+			<div class="text"><h3>{f.pages.title}</h3><p>{f.pages.text}</p></div>
+			<Shot name="pages" alt={f.pages.alt} />
+		</section>
+
+		<section class="row flip">
+			<div class="text">
+				<h3>{f.controls.title}</h3><p>{f.controls.text}</p>
+				<DeviceIcons label={f.controls.list} items={f.controls.items} />
+				<p><a href={href("docs/controls/", lang)}>{t.docsLink.controls}</a></p>
+			</div>
+			<Shot name="controls" alt={f.controls.alt} />
+		</section>
+
+		<section class="themes">
+			<div class="text"><h3>{f.themes.title}</h3><p>{f.themes.text}</p></div>
+			<ul role="list" tabindex="0" aria-label={f.themes.title}>
+				{themes.map(([id, name]) => <li><Shot name={`theme-${id}`} alt={f.themes.alt.replace("{name}", name)} caption={name} sizes="(width < 60rem) 75vw, 18rem" /></li>)}
+			</ul>
+		</section>
+
+		<section class="row">
+			<div class="text">
+				<h3>{f.files.title}</h3><p>{f.files.text}</p>
+				<p><a href={href("docs/writing/#import", lang)}>{t.docsLink.files}</a></p>
+			</div>
+			<Shot name="export" alt={f.files.alt} />
+		</section>
+	</div>
+
+	<section class="closing">
+		<div class="wrap">
+			<h2>{t.closing.title}</h2>
+			<div class="actions">
+				<a class="btn btn--primary" href={href("download/", lang)}><Icon name="download" />{t.closing.download}</a>
+				<a class="btn" href={REPO}><Icon name="github" />{t.closing.github}</a>
+			</div>
+			<CatHead />
+		</div>
+	</section>
+</Base>
+
+<style>
+	.hero { padding-block: clamp(0.5rem, 2vw, 1.5rem) clamp(3rem, 7vw, 5rem); overflow-x: clip; }
+	.lede {
+		max-inline-size: 38rem;
+		margin: 1.75rem auto 1.4rem;
+		font-size: var(--fs-l);
+		text-align: center;
+		text-wrap: balance;
+	}
+	.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem 1.25rem; }
+
+	.demo { display: grid; gap: 1.75rem; padding-block: clamp(2rem, 5vw, 4rem); }
+	.demo-text { max-inline-size: 42rem; }
+	.demo-text p { margin-block-start: 0.7rem; font-size: var(--fs-l); }
+	.stage {
+		position: relative;
+		display: grid;
+		aspect-ratio: 16 / 10;
+		overflow: hidden;
+		border: 0.5rem solid #2a2f55;
+		border-radius: 1.25rem;
+		background: #000;
+
+		& > :global(*) { grid-area: 1 / 1; }
+		& :global(img) { inline-size: 100%; block-size: 100%; object-fit: cover; object-position: top; opacity: 0.4; }
+		& :global(iframe) { inline-size: 100%; block-size: 100%; border: 0; }
+	}
+	.stage-actions { z-index: 1; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 1rem 1.25rem; padding: 1rem; }
+	@media (width < 48rem) {
+		.stage { aspect-ratio: 4 / 5; }
+		.stage.live { aspect-ratio: auto; block-size: min(80svh, 44rem); }
+	}
+
+	.features { display: grid; gap: clamp(4rem, 10vw, 8rem); padding-block: clamp(3rem, 8vw, 6rem); }
+	.features > *, .row > * { min-inline-size: 0; }
+	.features-title { margin-block-end: calc(-1 * clamp(1.5rem, 5vw, 4rem)); }
+	.features h3 { font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.2rem); font-weight: 800; }
+	.text { max-inline-size: 34rem; }
+	.text p { margin-block-start: 0.85rem; }
+
+	@media (width >= 60rem) {
+		.row {
+			display: grid;
+			grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+			align-items: center;
+			gap: 4rem;
+		}
+		.row.flip { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+		.row.flip > .text { order: 1; }
+	}
+	@media (width < 60rem) { .row { display: grid; gap: 1.75rem; } }
+
+	/* The prompter view leans over the editor it came from */
+	.write.row { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+	.duo { display: grid; gap: 1.25rem; }
+	@media (width >= 48rem) {
+		.duo { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0; }
+		.duo > :global(:first-child) { grid-area: 1 / 1 / 2 / 9; }
+		.duo > :global(:last-child) { grid-area: 1 / 6 / 2 / 13; margin-block-start: 7rem; z-index: 1; }
+	}
+
+	.phone-stage {
+		display: grid;
+		justify-items: center;
+		padding: 2.5rem 1rem 0;
+		max-block-size: 36rem;
+		overflow: hidden;
+		border-radius: 2rem;
+		background: linear-gradient(45deg, var(--violet) 24%, var(--lilac));
+	}
+
+	.themes .text { margin-block-end: 1.75rem; }
+	.themes ul {
+		display: grid;
+		grid-auto-flow: column;
+		grid-auto-columns: min(75%, 18rem);
+		gap: 1.1rem;
+		padding-block-end: 0.75rem;
+		overflow-x: auto;
+		scroll-snap-type: x proximity;
+	}
+	.themes li { scroll-snap-align: start; }
+	@media (width >= 60rem) { .themes ul { grid-auto-columns: 1fr; } }
+
+	.closing { margin-block-start: 2rem; background: var(--navy); color: var(--paper); color-scheme: dark; overflow: clip; }
+	.closing .wrap { display: grid; justify-items: center; gap: 1.75rem; padding-block: clamp(3rem, 8vw, 5.5rem) 0; text-align: center; }
+	.closing .wrap > :global(.cat) { inline-size: clamp(9rem, 20vw, 13rem); margin-block: 1rem -4.5rem; }
+	.closing h2 { max-inline-size: 20em; }
+
+	/* Reading arrow along the page, like the one in the prompter */
+	.marker { display: none; }
+	@supports ((animation-timeline: scroll()) and (animation-range: entry)) {
+		@media (width >= 84rem) and (prefers-reduced-motion: no-preference) {
+			.marker {
+				display: block;
+				position: fixed;
+				z-index: 5;
+				inset: 14vh auto auto 1.1rem;
+				inline-size: 1.15rem;
+				fill: var(--arrow);
+				animation: read linear both;
+				animation-timeline: scroll(root);
+			}
+		}
+	}
+	@keyframes read { to { translate: 0 68vh; } }
+</style>
+
+<script>
+	// Load the app only on request
+	const stage = document.querySelector<HTMLElement>(".stage")!;
+	stage.querySelector(".start")!.addEventListener("click", () => {
+		const frame = document.createElement("iframe");
+		frame.src = stage.dataset.src!;
+		frame.title = stage.dataset.title!;
+		frame.allow = "fullscreen; clipboard-read; clipboard-write; midi; gamepad";
+		stage.replaceChildren(frame);
+		stage.classList.add("live");
+		frame.focus();
+	});
+</script>

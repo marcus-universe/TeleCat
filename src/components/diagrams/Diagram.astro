@@ -1,0 +1,41 @@
+---
+// Frame for all drawings: one title for screen readers, a visible caption, shared colours
+interface Props { label: string; caption?: string; viewBox: string; max?: string }
+const { label, caption, viewBox, max = "40rem" } = Astro.props;
+---
+
+<figure class="diagram">
+	<div class="sheet">
+		<svg role="img" aria-label={label} viewBox={viewBox} style={`max-inline-size:${max}`}><slot /></svg>
+	</div>
+	{caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+	.sheet { padding: clamp(0.5rem, 2.500vw, 1.75rem); border-radius: 1.5rem; background: var(--surface-2); }
+	svg { inline-size: 100%; margin-inline: auto; font-family: var(--body); font-size: 17px; font-weight: 600; fill: var(--text); }
+	figcaption { margin-block-start: 0.7rem; color: var(--muted); font-size: var(--fs-s); }
+</style>
+
+<style is:global>
+	.diagram svg {
+		& .mid { text-anchor: middle; }
+		& .end { text-anchor: end; }
+		& .soft { fill: var(--muted); font-weight: 500; font-size: 15px; }
+		& .mono { font-family: var(--mono); font-size: 14.500px; font-weight: 500; }
+		& .box { fill: var(--surface); stroke: var(--line); stroke-width: 2; }
+		& .zone { fill: none; stroke: var(--line); stroke-width: 2.500; stroke-dasharray: 9 7; }
+		& .wire { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+		& .wire-off { stroke: var(--muted); stroke-dasharray: 3 9; }
+		& .tip { fill: var(--accent); }
+		& .brand { fill: #5e43ff; }
+		& .on-brand { fill: #fff; }
+		& .case { fill: #2a2f55; stroke: light-dark(#2a2f55, #5c649c); stroke-width: 1.500; }
+		& .glass { fill: #0b0d1e; }
+		& .line { fill: #6d73a3; }
+		& .line-on { fill: #f3f1ff; }
+		& .arrow { fill: var(--arrow); }
+		& .num circle { fill: var(--arrow); }
+		& .num text { fill: #14172e; font-weight: 800; text-anchor: middle; font-size: 15px; }
+	}
+</style>

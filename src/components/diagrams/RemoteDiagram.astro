@@ -1,0 +1,28 @@
+---
+import { asLang } from "../../lib/site";
+import Device from "./Device.astro";
+import Diagram from "./Diagram.astro";
+const t = {
+	en: { label: "The phone sends play to the TeleCat computer or server. It passes the command on to the ticked outputs. The output without a tick keeps standing still.", phone: "Phone", play: "Play", server: "Computer or server", a: "Main window", b: "Projector 1", c: "Tablet", on: "scrolls", off: "stands still" },
+	de: { label: "Das Handy schickt Play an den TeleCat-Rechner oder Server. Der gibt den Befehl an die angehakten Ausgaben weiter. Die Ausgabe ohne Haken bleibt stehen.", phone: "Handy", play: "Play", server: "Rechner oder Server", a: "Hauptfenster", b: "Projektor 1", c: "Tablet", on: "scrollt", off: "steht" }
+}[asLang(Astro.currentLocale)];
+interface Props { caption?: string }
+---
+
+<Diagram label={t.label} caption={Astro.props.caption} viewBox="0 0 500 400">
+	<Device kind="phone" x={76} y={20} label={t.phone} />
+	<path class="wire" d="M116 60h176" /><path class="tip" d="M286 51v18l14-9z" />
+	<rect class="brand" x="160" y="42" width="84" height="36" rx="18" /><path fill="#fff" d="M176 52v16l13-8z" /><text class="on-brand" x="196" y="66">{t.play}</text>
+	<Device kind="server" x={370} y={22} label={t.server} />
+	<path class="wire" d="M370 130v34H90v40M250 164v40" />
+	<path class="wire wire-off" d="M370 164h40v36" />
+	<path class="tip" d="M81 198h18l-9 14zM241 198h18l-9 14z" />
+	<Device kind="laptop" x={90} y={222} label={t.a} sub={t.on} /><Device kind="monitor" x={250} y={222} label={t.b} sub={t.on} />
+	<g opacity=".55"><Device kind="tablet" x={410} y={222} label={t.c} sub={t.off} /></g>
+	{[90, 250, 410].map((x, i) => (
+		<g transform={`translate(${x + 50} 212)`}>
+			<rect x="-13" y="-13" width="26" height="26" rx="7" class={i < 2 ? "brand" : "box"} />
+			{i < 2 && <path d="M-6 0l4.500 5L7-5" fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round" />}
+		</g>
+	))}
+</Diagram>

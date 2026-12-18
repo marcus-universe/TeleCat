@@ -1,0 +1,35 @@
+{
+	"name": "telecat-website",
+	"type": "module",
+	"version": "1.0.0",
+	"private": true,
+	"packageManager": "pnpm@10.18.1",
+	"description": "Landing page, downloads and docs for TeleCat",
+	"author": "MarcusUniverse",
+	"license": "MIT",
+	"engines": {
+		"node": ">=22.12"
+	},
+	"scripts": {
+		"dev": "astro dev",
+		"build": "astro build && pagefind --site dist",
+		"preview": "node scripts/preview.mjs",
+		"check": "astro check",
+		"check:links": "node scripts/check-links.mjs",
+		"screenshots": "node scripts/screenshots.mjs"
+	},
+	"dependencies": {
+		"@astrojs/mdx": "^8.2.0",
+		"@fontsource-variable/assistant": "^5.3.1",
+		"@fontsource-variable/rubik": "^5.3.1",
+		"astro": "^7.5.2",
+		"sharp": "^0.35.6"
+	},
+	"devDependencies": {
+		"@astrojs/check": "^0.9.12",
+		"@microsoft/focusgroup-polyfill": "^1.6.0",
+		"pagefind": "^1.6.0",
+		"playwright": "^1.66.1",
+		"typescript": "^5.9.3"
+	}
+}

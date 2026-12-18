@@ -1,0 +1,17 @@
+---
+import { logo } from "../lib/logo-paths";
+// The gradient id must be unique per instance on a page
+const id = `logo-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<svg viewBox="0 80 1080 920" aria-hidden="true" {...Astro.props}>
+	<defs>
+		<linearGradient id={id} x1="97" y1="952" x2="1025" y2="85" gradientUnits="userSpaceOnUse">
+			<stop offset=".24" stop-color="#5e43ff"></stop>
+			<stop offset="1" stop-color="#8d8dff"></stop>
+		</linearGradient>
+	</defs>
+	<path fill="#1b1f3a" d={logo.back}></path>
+	<path fill={`url(#${id})`} d={logo.frame}></path>
+	<path fill={`url(#${id})`} d={logo.face}></path>
+</svg>

@@ -1,0 +1,24 @@
+---
+// The cat from the logo, split into parts so eyes and ears can move (animated in Prompter.astro)
+import { cat } from "../lib/logo-paths";
+const id = `cat-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<svg class="cat" viewBox="125 158 834 740" aria-hidden="true" {...Astro.props}>
+	<defs>
+		<linearGradient id={id} x1="97" y1="952" x2="1025" y2="85" gradientUnits="userSpaceOnUse">
+			<stop offset=".24" stop-color="#5e43ff"></stop>
+			<stop offset="1" stop-color="#8d8dff"></stop>
+		</linearGradient>
+	</defs>
+	<path d={cat.head} fill={`url(#${id})`} stroke="#1b1f3a" stroke-width="84" stroke-linejoin="round" paint-order="stroke"></path>
+	<g fill="#1b1f3a">
+		<path class="ear ear-l" d={cat.earL}></path>
+		<path class="ear ear-r" d={cat.earR}></path>
+		<g class="eyes">
+			<path class="eye" d={cat.eyeL}></path>
+			<path class="eye" d={cat.eyeR}></path>
+		</g>
+		<path d={cat.mouth}></path>
+	</g>
+</svg>

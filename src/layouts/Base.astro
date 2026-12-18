@@ -1,0 +1,62 @@
+---
+import "@fontsource-variable/assistant/wght.css";
+import "@fontsource-variable/rubik/wght-italic.css";
+import "@fontsource-variable/rubik/wght.css";
+import assistant from "@fontsource-variable/assistant/files/assistant-latin-wght-normal.woff2?url";
+import rubik from "@fontsource-variable/rubik/files/rubik-latin-wght-italic.woff2?url";
+import "../styles/global.css";
+import { getImage } from "astro:assets";
+import card from "../assets/social-card.png";
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import { base, langs, SITE, switchLang, type Lang } from "../lib/site";
+
+interface Props { lang: Lang; title: string; description: string; notFound?: boolean }
+const { lang, title, description, notFound = false } = Astro.props;
+const path = Astro.url.pathname;
+const social = await getImage({ src: card, width: 1280, format: "png" });
+---
+
+<!doctype html>
+<html lang={lang}>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<meta name="color-scheme" content="light dark" />
+		<script is:inline>
+			try { document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem("telecat-site-theme") ?? "light dark"; } catch {}
+		</script>
+		<slot name="head-first" />
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f1ff" />
+		<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#14172e" />
+		<link rel="preload" href={rubik} as="font" type="font/woff2" crossorigin />
+		<link rel="preload" href={assistant} as="font" type="font/woff2" crossorigin />
+		<link rel="icon" href={`${base}favicon/favicon.ico`} sizes="32x32" />
+		<link rel="icon" href={`${base}logo.svg`} type="image/svg+xml" />
+		<link rel="apple-touch-icon" href={`${base}favicon/apple-touch-icon.png`} />
+		{notFound
+			? <meta name="robots" content="noindex" />
+			: <Fragment>
+				<link rel="canonical" href={SITE + path} />
+				{langs.map(l => <link rel="alternate" hreflang={l} href={SITE + switchLang(path, l)} />)}
+				<link rel="alternate" hreflang="x-default" href={SITE + switchLang(path, "en")} />
+			</Fragment>}
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="TeleCat" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={SITE + path} />
+		<meta property="og:image" content={SITE + social.src} />
+		<meta property="og:locale" content={lang === "de" ? "de_DE" : "en_US"} />
+		<meta name="twitter:card" content="summary_large_image" />
+	</head>
+	<body>
+		<Header lang={lang} notFound={notFound} />
+		<main id="content" tabindex="-1">
+			<slot />
+		</main>
+		<Footer lang={lang} />
+	</body>
+</html>

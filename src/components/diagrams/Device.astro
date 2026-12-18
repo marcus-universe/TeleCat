@@ -1,0 +1,33 @@
+---
+// A device whose screen shows prompter lines. x = centre, y = top.
+interface Props { kind: "laptop" | "phone" | "tablet" | "monitor" | "server"; x: number; y: number; label?: string; sub?: string; s?: number }
+const { kind, x, y, label, sub, s = 1 } = Astro.props;
+const size = { laptop: [120, 76], phone: [44, 80], tablet: [92, 70], monitor: [116, 74], server: [104, 76] }[kind] as [number, number];
+const [w, h] = size;
+const below = kind === "laptop" ? h + 12 : kind === "monitor" ? h + 16 : h;
+const inner = w - 12;
+const bars = [0.8, 0.95, 0.6, 0.85].map((f, i) => ({ y: 14 + i * ((h - 22) / 4), w: (inner - 18) * f, on: i === 1 }));
+---
+
+<g transform={`translate(${x} ${y})`}>
+	<g transform={`scale(${s}) translate(${-w / 2} 0)`}>
+		{kind === "laptop" && <path class="case" d={`M-14 ${h + 2}h${w + 28}l-5 9h${-(w + 18)}z`} />}
+		{kind === "monitor" && <path class="case" d={`M${w / 2 - 7} ${h}h14v9h14v6h-42v-6h14z`} />}
+		<rect class="case" width={w} height={h} rx={kind === "phone" ? 9 : 7} />
+		{kind === "server"
+			? [0, 1, 2].map(i => (
+				<g transform={`translate(8 ${8 + i * 21})`}>
+					<rect class="glass" width={w - 16} height="17" rx="4" />
+					<circle cx="11" cy="8.500" r="3.500" fill={i === 0 ? "#ff8548" : "#8d8dff"} />
+					<rect class="line" x="22" y="7" width={i === 1 ? 40 : 52} height="3" rx="1.500" />
+				</g>
+			))
+			: <Fragment>
+				<rect class="glass" x="6" y="6" width={inner} height={h - 12} rx="3" />
+				{bars.map(b => <rect class={b.on ? "line-on" : "line"} x="19" y={b.y} width={b.w} height="5" rx="2.500" />)}
+				<path class="arrow" d={`M9.500 ${bars[1]!.y - 2}l6 4.500-6 4.500z`} />
+			</Fragment>}
+	</g>
+	{label && <text class="mid" y={below * s + 21}>{label}</text>}
+	{sub && <text class="mid soft" y={below * s + 40}>{sub}</text>}
+</g>
