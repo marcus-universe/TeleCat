@@ -8,7 +8,7 @@ const panels = await Promise.all(items.map(item => Astro.slots.render(item.id)))
 <div class="tabs" id={id}>
 	<div class="list" role="tablist" aria-label={label} focusgroup="tablist nomemory">
 		{items.map(item => (
-			<button type="button" role="tab" id={`${id}-tab-${item.id}`} aria-controls={`${id}-${item.id}`} aria-selected={item.id === active ? "true" : "false"} focusgroupstart={item.id === active ? "" : undefined}>{item.label}</button>
+			<button type="button" role="tab" id={`${id}-tab-${item.id}`} data-panel={`${id}-${item.id}`} aria-selected={item.id === active ? "true" : "false"} focusgroupstart={item.id === active ? "" : undefined}>{item.label}</button>
 		))}
 	</div>
 	{items.map((item, i) => (
@@ -59,7 +59,7 @@ const panels = await Promise.all(items.map(item => Astro.slots.render(item.id)))
 			const on = other === tab;
 			other.setAttribute("aria-selected", String(on));
 			other.toggleAttribute("focusgroupstart", on);
-			const panel = document.getElementById(other.getAttribute("aria-controls")!)!;
+			const panel = document.getElementById(other.dataset.panel!)!;
 			if (on) panel.removeAttribute("hidden");
 			else panel.setAttribute("hidden", "until-found");
 		}
@@ -73,7 +73,7 @@ const panels = await Promise.all(items.map(item => Astro.slots.render(item.id)))
 		for (const tab of list.querySelectorAll<HTMLElement>('[role="tab"]')) {
 			tab.addEventListener("click", () => select(tab));
 			tab.addEventListener("focus", () => select(tab));
-			document.getElementById(tab.getAttribute("aria-controls")!)!.addEventListener("beforematch", () => select(tab));
+			document.getElementById(tab.dataset.panel!)!.addEventListener("beforematch", () => select(tab));
 		}
 	}
 	if (!("focusgroup" in HTMLElement.prototype)) polyfill(document.body);

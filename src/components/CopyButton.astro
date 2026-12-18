@@ -51,6 +51,7 @@ const { for: target } = Astro.props;
 
 <script>
 	const timers = new WeakMap<Element, number>();
+	let lastMessage = "";
 
 	async function copy(button: HTMLButtonElement) {
 		const pre = document.getElementById(button.getAttribute("commandfor")!)!;
@@ -64,7 +65,9 @@ const { for: target } = Astro.props;
 			ok = false;
 			getSelection()?.selectAllChildren(pre);
 		}
-		bubble.textContent = ok ? bubble.dataset.ok! : bubble.dataset.fail!;
+		// VoiceOver skips a message that equals the last one, an extra no-break space makes it new
+		const message = ok ? bubble.dataset.ok! : bubble.dataset.fail!;
+		bubble.textContent = lastMessage = message === lastMessage ? `${message}\u00a0` : message;
 		timers.set(bubble, window.setTimeout(() => { bubble.textContent = ""; }, 2500));
 	}
 
