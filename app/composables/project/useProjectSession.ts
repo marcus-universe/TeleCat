@@ -111,7 +111,9 @@ function installBinding() {
 	bindingInstalled = true;
 	const store = useStore();
 	effectScope(true).run(() => {
-		watch(() => storeValues(store), (values) => {
+		// One transaction for all of it: every change of the doc is read back into the store, so a theme
+		// saved without its colours would bring the old colours back
+		watch([() => storeValues(store), useProjectTheme()] as const, ([values, theme]) => {
 			const doc = docRef.value;
 			if (applying || !doc || !canWriteSettings(store)) return;
 			const page = pagesMap(doc).get(state.pageId!);
@@ -124,13 +126,8 @@ function installBinding() {
 				for (const key of GLOBAL_KEYS) {
 					if (values[key] !== undefined && globals.get(key) !== values[key]) globals.set(key, values[key]);
 				}
+				if (theme && JSON.stringify(theme) !== JSON.stringify(readTheme(doc))) writeTheme(doc, theme);
 			});
-		});
-
-		watch(useProjectTheme(), (theme) => {
-			const doc = docRef.value;
-			if (!theme || !doc || !canWriteSettings(store)) return;
-			if (JSON.stringify(theme) !== JSON.stringify(readTheme(doc))) writeTheme(doc, theme);
 		});
 
 		watch(() => store.playState, (playing) => {
