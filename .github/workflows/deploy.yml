@@ -1,0 +1,79 @@
+# Builds this website plus the web app (demo below /TeleCat/app/) and publishes both to GitHub Pages.
+# Runs on every push to "website". The workflow deploy-website.yml on main calls it as well,
+# so that the demo follows the app and the download page follows new releases.
+name: Deploy website
+
+on:
+  push:
+    branches: [website]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-website
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the website
+        uses: actions/checkout@v4
+        with:
+          ref: website
+          path: site
+
+      - name: Check out the web app
+        uses: actions/checkout@v4
+        with:
+          # Branch, tag or commit the demo is built from. Change it under Settings → Variables → DEMO_REF
+          ref: ${{ vars.DEMO_REF || 'main' }}
+          path: demo
+
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: site/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: |
+            site/pnpm-lock.yaml
+            demo/pnpm-lock.yaml
+
+      - name: Build the website
+        working-directory: site
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm check
+          pnpm build
+          pnpm check:links
+
+      - name: Build the web app for /TeleCat/app/
+        working-directory: demo
+        run: |
+          # Prerendering reads the base path from the config, an environment variable is not enough
+          sed -i 's#"/TeleCat/"#"/TeleCat/app/"#' nuxt.config.ts
+          grep -q '"/TeleCat/app/"' nuxt.config.ts || { echo "::error::Base path not found in nuxt.config.ts"; exit 1; }
+          pnpm install --frozen-lockfile
+          pnpm generate
+          grep -q '/TeleCat/app/' .output/public/index.html || { echo "::error::The app was built for the wrong path"; exit 1; }
+          mkdir -p ../site/dist/app
+          cp -R .output/public/. ../site/dist/app/
+
+      - name: Publish to the gh-pages branch
+        run: |
+          git clone --quiet --depth 1 --branch gh-pages "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" pages
+          rsync -a --delete --exclude=.git site/dist/ pages/
+          cd pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add --all
+          if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
+          git commit --quiet -m "Publish website"
+          git push --quiet

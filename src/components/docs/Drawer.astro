@@ -1,0 +1,123 @@
+---
+import { ui } from "../../i18n/ui";
+import type { DocsNav as Nav } from "../../lib/docs";
+import type { Lang } from "../../lib/site";
+import Icon from "../Icon.astro";
+import DocsNav from "./DocsNav.astro";
+interface Props { nav: Nav; lang: Lang }
+const { nav, lang } = Astro.props;
+const t = ui[lang];
+---
+
+<button class="drawer-open" type="button" aria-expanded="false" aria-controls="docs-drawer"><Icon name="book" />{t.docsMenu}</button>
+<dialog class="drawer" id="docs-drawer" aria-label={t.docsNav}>
+	<div class="scroller">
+		<nav class="sheet" aria-label={t.docsNav}>
+			<button class="icon-btn drawer-close" type="button" autofocus><Icon name="close" /><span class="visually-hidden">{t.docsClose}</span></button>
+			<DocsNav nav={nav} lang={lang} />
+		</nav>
+	</div>
+</dialog>
+
+<style>
+	.drawer-open {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		min-block-size: 2.9rem;
+		padding-inline: 0.9rem;
+		border: 2px solid var(--line);
+		border-radius: 0.9rem;
+		background: var(--surface);
+		font-weight: 600;
+		cursor: pointer;
+		& :global(svg) { flex: none; inline-size: 1.25rem; }
+	}
+	.drawer {
+		--drawer-width: min(20rem, 80dvw, 100dvw - 24px);
+		--drawer-backdrop: 0;
+		inset: 0;
+		inline-size: auto;
+		block-size: auto;
+		max-inline-size: none;
+		max-block-size: none;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		color: var(--text);
+		overflow: visible;
+
+		&::backdrop { background: #0b0d1e; opacity: calc(var(--drawer-backdrop) * 0.7); }
+	}
+	.scroller {
+		position: relative;
+		display: grid;
+		grid-template-columns: var(--drawer-width) 100%;
+		overflow-x: scroll;
+		overscroll-behavior: none;
+		scrollbar-width: none;
+		scroll-snap-type: x mandatory;
+
+		@media (prefers-reduced-motion: no-preference) { scroll-behavior: smooth; }
+		&::after { content: ""; scroll-snap-align: end; scroll-initial-target: nearest; }
+	}
+	.sheet {
+		block-size: 100svh;
+		padding: 0.75rem 0.75rem 2rem;
+		background: var(--surface);
+		overflow-y: auto;
+		scroll-snap-align: start;
+	}
+	.drawer-close { display: grid; margin-inline-start: auto; }
+
+	@supports (animation-timeline: scroll()) {
+		.drawer { timeline-scope: --drawer-fade; animation: fade-drawer linear both; animation-timeline: --drawer-fade; }
+		.scroller { scroll-timeline: --drawer-fade x; }
+	}
+</style>
+<style is:global>
+	@property --drawer-backdrop { syntax: "<number>"; inherits: true; initial-value: 0; }
+	@keyframes fade-drawer { 0% { --drawer-backdrop: 1; } 100% { --drawer-backdrop: 0; } }
+</style>
+
+<script>
+	// The swipe is native scrolling between two snap points, an observer closes the dialog once the sheet is gone
+	const drawer = document.querySelector<HTMLDialogElement>(".drawer")!;
+	const opener = document.querySelector<HTMLButtonElement>(".drawer-open")!;
+	const scroller = drawer.querySelector<HTMLElement>(".scroller")!;
+	const sheet = drawer.querySelector<HTMLElement>(".sheet")!;
+
+	async function open() {
+		drawer.showModal();
+		if (!CSS.supports("scroll-initial-target", "nearest")) {
+			scroller.scrollTo({ left: scroller.offsetWidth, behavior: "instant" });
+			await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+		}
+		scroller.scrollTo({ left: 0, behavior: "auto" });
+	}
+	const close = () => scroller.scrollTo({ left: scroller.offsetWidth, behavior: "auto" });
+
+	opener.addEventListener("click", open);
+	drawer.querySelector(".drawer-close")!.addEventListener("click", close);
+	drawer.addEventListener("click", (event) => { if (!sheet.contains(event.target as Node)) close(); });
+	drawer.addEventListener("cancel", (event) => {
+		if (!event.cancelable) return;
+		event.preventDefault();
+		close();
+	});
+
+	const visible = 1 / innerWidth;
+	new IntersectionObserver((entries) => {
+		const entry = entries.at(-1)!;
+		if (entry.intersectionRatio < visible) {
+			drawer.close();
+			opener.setAttribute("aria-expanded", "false");
+		}
+		if (entry.intersectionRatio === 1) opener.setAttribute("aria-expanded", "true");
+	}, { root: drawer, threshold: [visible, 1] }).observe(sheet);
+
+	if (!CSS.supports("animation-timeline: scroll()")) {
+		scroller.addEventListener("scroll", () => drawer.style.setProperty("--drawer-backdrop", String(1 - scroller.scrollLeft / sheet.offsetWidth)));
+	}
+</script>

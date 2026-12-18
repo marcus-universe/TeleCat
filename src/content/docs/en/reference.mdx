@@ -1,0 +1,77 @@
+---
+title: Reference and help
+description: Ports, file formats, updates, and what to do when something does not work.
+---
+
+## Which version can do what [#versions]
+
+| | Web demo | Docker | Desktop app | Mobile app |
+| --- | --- | --- | --- | --- |
+| Write and prompt | Yes | Yes | Yes | Yes |
+| Works without a network | Yes | No | Yes | Yes |
+| Sync with other devices | No | Yes | Yes | With a server |
+| Share its own projects | No | Yes | Yes | No |
+| Projectors | No | No | Yes | No |
+
+## Ports [#ports]
+
+| Port | Used for |
+| --- | --- |
+| 4000 TCP | Web app, sync, remote control and Companion |
+| 5353 UDP | Finding servers with mDNS |
+
+If port 4000 is taken, the desktop app uses the next free one, up to ten numbers higher.
+
+## File formats [#formats]
+
+| | Import | Export |
+| --- | --- | --- |
+| Word (.docx) | Yes | Yes |
+| PDF | Yes, if it contains text | Yes |
+| Markdown (.md) | Yes | Yes |
+| Text (.txt) | Yes | No |
+| ODT | No | Yes |
+| TeleCat project (.telecat) | Yes | Yes |
+
+## Updates [#updates]
+
+| Version | How to update |
+| --- | --- |
+| Windows, macOS, AppImage | Settings, tab **General**, **Check for updates**, then **Install and restart** |
+| deb, rpm | Run the [install script](/TeleCat/download/#linux) again |
+| Android | Download the new APK and install it over the old one |
+| iOS | Install the new IPA the same way as the first one |
+| Docker | [Pull the new image](/TeleCat/docs/docker/#update) |
+
+## Languages [#languages]
+
+The app speaks English, German, French, Spanish, Italian, Polish, Russian, Japanese and Chinese. You switch on the dashboard, at the top right.
+
+## Something does not work [#troubleshooting]
+
+### Windows or macOS warns about the app [#warning]
+
+The system does not know the publisher yet. On Windows, click **More info** and then **Run anyway**. On macOS, try to open the app once, then go to **System Settings → Privacy & Security** and click **Open Anyway**. Only do this with files from the [official releases](https://github.com/marcus-universe/TeleCat/releases).
+
+### Another device cannot open the address [#unreachable]
+
+1. Are both devices on the same network? Guest Wi-Fi is often separated.
+2. Is **Share on the network** still on, and is TeleCat running?
+3. Did you copy the port too? The address ends in `:4000` or a similar number.
+4. Does the firewall allow TeleCat in private networks?
+
+### The search finds no server [#not-found]
+
+Enter the address under **Custom URL…**. The search only covers your own network and only looks at port 4000. In the browser there is no search at all.
+
+### The shortcuts do nothing [#shortcuts]
+
+Switch to the preview, because shortcuts pause while you type. Then check in the settings under **Controls** that **Enable keyboard shortcuts** is on.
+
+### The AppImage does not start [#appimage]
+
+It needs FUSE 2. Install `fuse2` on Arch, `libfuse2` on Debian and older Ubuntu versions, or `libfuse2t64` on Ubuntu 24.04 and newer.
+
+### My problem is not listed [#more-help]
+
+[Open an issue on GitHub](https://github.com/marcus-universe/TeleCat/issues). Tell us your system, the TeleCat version and what you did just before it happened.

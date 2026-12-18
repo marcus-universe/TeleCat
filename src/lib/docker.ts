@@ -16,6 +16,7 @@ export const composeSimple = `services:
 
 volumes:
   telecat-data:
+    name: telecat-data
 `;
 
 /** Like docker-compose.yml in the main repository, with the published image */
@@ -50,6 +51,21 @@ export const composePostgres = `services:
 
 volumes:
   telecat-db:
+`;
+
+/** Host network, needed for mDNS announcements. Linux only. */
+export const composeHost = `services:
+  telecat:
+    image: ${IMAGE}
+    network_mode: host
+    environment:
+      TELECAT_MDNS: "1"
+    volumes:
+      - telecat-data:/data
+
+volumes:
+  telecat-data:
+    name: telecat-data
 `;
 
 export const dockerRun = `docker run -d \\

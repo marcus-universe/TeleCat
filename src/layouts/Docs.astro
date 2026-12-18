@@ -1,0 +1,137 @@
+---
+import type { MarkdownHeading } from "astro";
+import Drawer from "../components/docs/Drawer.astro";
+import DocsNav from "../components/docs/DocsNav.astro";
+import Search from "../components/docs/Search.astro";
+import { ui } from "../i18n/ui";
+import type { DocsNav as Nav } from "../lib/docs";
+import { REPO, type Lang } from "../lib/site";
+import Base from "./Base.astro";
+
+interface Props { lang: Lang; nav: Nav; title: string; description: string; slug?: string; headings?: MarkdownHeading[] }
+const { lang, nav, title, description, slug, headings = [] } = Astro.props;
+const t = ui[lang];
+const toc = headings.filter(h => h.depth === 2);
+const pages = nav.flatMap(g => g.pages);
+const at = pages.findIndex(p => p.slug === slug);
+const prev = at > 0 ? pages[at - 1] : undefined;
+const next = pages[at + 1];
+---
+
+<Base lang={lang} title={slug ? `${title} – TeleCat ${t.docs}` : title} description={description}>
+	<div class="docs wrap" data-same-anchors>
+		<aside class="side">
+			<Search lang={lang} />
+			<nav class="side-nav" aria-label={t.docsNav}><DocsNav nav={nav} lang={lang} /></nav>
+			<div class="side-drawer"><Drawer nav={nav} lang={lang} /></div>
+		</aside>
+
+		<article data-pagefind-body>
+			<h1 id="top">{title}</h1>
+			<p class="intro">{description}</p>
+			<div class="prose"><slot /></div>
+			<footer data-pagefind-ignore>
+				<nav class="pager" aria-label={`${t.prev} / ${t.next}`}>
+					{prev && <a class="btn" rel="prev" href={prev.url}><span class="dir">{t.prev}:</span> {prev.title}</a>}
+					{next && <a class="btn nxt" rel="next" href={next.url}><span class="dir">{t.next}:</span> {next.title}</a>}
+				</nav>
+				{slug && <p class="edit"><a href={`${REPO}/edit/website/src/content/docs/${lang}/${slug}.mdx`}>{t.editPage}</a></p>}
+			</footer>
+		</article>
+
+		{toc.length > 1 && (
+			<nav class="toc" aria-labelledby="toc-title">
+				<p id="toc-title">{t.onThisPage}</p>
+				<ul role="list">{toc.map(h => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
+			</nav>
+		)}
+	</div>
+</Base>
+
+<style>
+	.docs {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1.75rem 3.5rem;
+		align-items: start;
+		padding-block: 1.25rem 5rem;
+	}
+	.side { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.6rem; }
+	.side-nav, .toc { display: none; }
+	@media (width < 26rem) { .side { grid-template-columns: minmax(0, 1fr); } }
+	@media (scripting: none) { .side-nav { display: block; grid-column: 1 / -1; } .side-drawer { display: none; } }
+	@media (width >= 64rem) {
+		.docs { grid-template-columns: 16rem minmax(0, 1fr); padding-block-start: 2.5rem; }
+		.side { position: sticky; inset-block-start: calc(var(--header) + 1rem); grid-template-columns: minmax(0, 1fr); max-block-size: calc(100dvh - var(--header) - 2rem); overflow-y: auto; scrollbar-width: thin; padding: 4px; margin: -4px; }
+		.side-nav { display: block; }
+		.side-drawer { display: none; }
+	}
+	@media (width >= 82rem) {
+		.docs:has(.toc) { grid-template-columns: 15rem minmax(0, 1fr) 13rem; }
+		.toc { display: block; position: sticky; inset-block-start: calc(var(--header) + 1rem); }
+	}
+
+	article { min-inline-size: 0; max-inline-size: 48rem; }
+	h1 { font-size: clamp(2rem, 1.5rem + 2vw, 3rem); }
+	.intro { margin-block: 0.8rem 2rem; font-size: var(--fs-l); color: var(--muted); }
+
+	.toc p { font-family: var(--display); font-weight: 700; font-size: 0.95rem; margin-block-end: 0.4rem; }
+	.toc ul { scroll-target-group: auto; border-inline-start: 2px solid var(--line); }
+	.toc a {
+		display: block;
+		margin-inline-start: -2px;
+		padding: 0.3rem 0 0.3rem 0.9rem;
+		border-inline-start: 3px solid transparent;
+		color: var(--muted);
+		font-size: var(--fs-s);
+		line-height: 1.35;
+		text-decoration: none;
+		&:hover { color: var(--text); }
+		&:is(:target-current, :global(.target-current)) { color: var(--text); font-weight: 700; border-color: var(--arrow); }
+	}
+
+	.pager { display: flex; flex-wrap: wrap; gap: 0.9rem; margin-block-start: 3.5rem; }
+	.nxt { margin-inline-start: auto; }
+	.dir { color: var(--muted); font-weight: 500; }
+	.edit { margin-block-start: 1.75rem; font-size: var(--fs-s); }
+
+	.prose {
+		& > :global(* + *) { margin-block-start: 1.1rem; }
+		& > :global(h2) { margin-block-start: 3.25rem; font-size: clamp(1.5rem, 1.3rem + 0.9vw, 2rem); }
+		& > :global(h3) { margin-block-start: 2rem; }
+		& > :global(:is(h2, h3) + *) { margin-block-start: 0.75rem; }
+		& > :global(:is(.diagram, .shot, .code, .callout, .table-wrapper, .tabs)) { margin-block: 1.75rem; }
+		& > :global(:is(ul, ol)) { padding-inline-start: 1.4rem; }
+		& :global(li + li) { margin-block-start: 0.45rem; }
+		& :global(li::marker) { color: var(--accent); font-weight: 700; }
+		& :global(li > :is(ul, ol)) { margin-block-start: 0.45rem; padding-inline-start: 1.2rem; }
+	}
+</style>
+
+<script>
+	// Contents list: the browser marks the section itself where it can, the script tells assistive technology
+	const links = [...document.querySelectorAll<HTMLAnchorElement>(".toc a")];
+	const setCurrent = (current: HTMLAnchorElement | null | undefined) => {
+		for (const link of links) {
+			if (link === current) link.setAttribute("aria-current", "true");
+			else link.removeAttribute("aria-current");
+		}
+	};
+	if (CSS.supports("scroll-target-group: auto")) {
+		// :target-current moves on only after "scrollend", so read it two frames later
+		const sync = () => requestAnimationFrame(() => requestAnimationFrame(() => setCurrent(document.querySelector<HTMLAnchorElement>(".toc a:target-current"))));
+		sync();
+		document.addEventListener("scrollend", sync);
+	} else if (links.length) {
+		const targets = links.map(link => document.getElementById(decodeURIComponent(link.hash.slice(1)))!);
+		const observer = new IntersectionObserver(() => {
+			const passed = targets.filter(target => target.getBoundingClientRect().top < innerHeight * 0.3).length;
+			const current = links[passed - 1];
+			for (const link of links) link.classList.toggle("target-current", link === current);
+			setCurrent(current);
+		}, { rootMargin: "0px 0px -70% 0px", threshold: [0, 1] });
+		targets.forEach(target => observer.observe(target));
+	}
+	// Targets can take the focus, so the Tab key goes on from there
+	document.querySelectorAll<HTMLElement>(".prose :is(h2, h3)[id]").forEach(heading => { heading.tabIndex = -1; });
+</script>

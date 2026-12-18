@@ -1,0 +1,14 @@
+---
+import { asLang } from "../../lib/site";
+const label = asLang(Astro.currentLocale) === "de" ? "Tabelle" : "Table";
+---
+<div class="table-wrapper" tabindex="0" role="region" aria-label={label}><table><slot /></table></div>
+
+<style>
+	.table-wrapper { overflow-x: auto; }
+	table { inline-size: 100%; border-collapse: collapse; font-size: 1.05rem; line-height: 1.45; }
+	.table-wrapper :global(:is(th, td)) { padding: 0.65rem 1.2rem 0.65rem 0; text-align: start; vertical-align: top; border-block-end: 2px solid var(--line); }
+	.table-wrapper :global(th) { font-family: var(--display); font-size: 0.98rem; }
+	.table-wrapper :global(td:first-child) { min-inline-size: 8.500rem; }
+	.table-wrapper :global(td:first-child code) { white-space: nowrap; }
+</style>

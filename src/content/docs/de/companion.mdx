@@ -1,0 +1,49 @@
+---
+title: Companion und Stream Deck
+description: Leg Play, Tempo, Pages und Lesezeichen mit Bitfocus Companion auf echte Tasten.
+---
+
+[Bitfocus Companion](https://bitfocus.io/companion) verbindet Stream Decks und andere Bedienpulte mit deiner Software. Du brauchst Companion 4.0 oder neuer.
+
+## Einrichten [#setup]
+
+1. **In TeleCat:** Öffne die Einstellungen, Tab **Steuerung**, dann **Companion**. Schalte **Companion-Zugriff aktivieren** ein. Das schaltet auch die Freigabe im Netzwerk ein.
+2. **Modul holen:** Lade `companion-module-telecat` von der [Download-Seite](/TeleCat/de/download/#companion) und importiere es in Companion als Modul.
+3. **In Companion:** Lege eine **TeleCat**-Verbindung an und wähle deinen Rechner aus der Liste.
+4. Zieh eines der fertigen **Presets** auf eine Taste und drücke sie.
+
+Dein Rechner steht nicht in der Liste? Trage IP-Adresse, Port (meistens 4000) und Passwort von Hand ein. TeleCat zeigt alle drei unter **Verbindungsdaten**.
+
+Mit einem Docker-Server entfällt Schritt 1, du nimmst einfach die Adresse des Servers.
+
+## Das Ziel wählen [#targets]
+
+Jede Aktion fragt, was sie steuern soll:
+
+- **Alle Instanzen:** jedes geöffnete TeleCat an diesem Server
+- **Eine Instanz:** ein einzelner Rechner
+- **Ein Projektor:** nur diese Ausgabe
+
+## Aktionen [#actions]
+
+| Bereich | Aktionen |
+| --- | --- |
+| Wiedergabe | Play, Stop, Play/Stop, schneller, langsamer, Tempo setzen, Richtung wechseln |
+| Position | Hoch scrollen, runter scrollen, zum Anfang, zum Ende, zu einem Lesezeichen springen |
+| Pages | Nächste Page, vorige Page, eine bestimmte Page zeigen |
+| Ansicht | Vorschau umschalten, Spiegelung umschalten, Rotation setzen |
+
+Für eine **bestimmte Page** gibst du ihren Namen an oder ihre Position mit Raute: `#2` ist die zweite Page.
+
+## Tastenfarben und Variablen [#feedback]
+
+Tasten können leuchten, wenn etwas zutrifft. Im Modul heißen diese Feedbacks **Playing** (läuft), **Scrolling backwards** (scrollt rückwärts), **Page is shown** (Page wird gezeigt) und **Instance online** (Instanz verbunden).
+
+Diese Variablen zeigen Text auf einer Taste:
+
+| Variable | Zeigt |
+| --- | --- |
+| `$(telecat:instances)` | Anzahl der verbundenen Instanzen |
+| `$(telecat:playing_count)` | Wie viele gerade laufen |
+
+Für jede Instanz gibt es außerdem Variablen, die auf `_playing`, `_speed`, `_page` und `_project` enden. Companion listet sie mit vollem Namen auf.

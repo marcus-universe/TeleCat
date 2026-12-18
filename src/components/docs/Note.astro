@@ -1,0 +1,10 @@
+---
+interface Props { title?: string }
+---
+<div class="callout">{Astro.props.title && <p class="t">{Astro.props.title}</p>}<slot /></div>
+
+<style>
+	.callout { padding: 1rem 1.2rem; border-radius: 1rem; background: var(--surface-2); border-inline-start: 0.4rem solid var(--arrow); }
+	.t { font-family: var(--display); font-weight: 700; margin-block-end: 0.25rem; }
+	.callout > :global(* + *) { margin-block-start: 0.6rem; }
+</style>

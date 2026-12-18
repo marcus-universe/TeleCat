@@ -1,0 +1,120 @@
+---
+import { ui } from "../../i18n/ui";
+import { base, type Lang } from "../../lib/site";
+import Icon from "../Icon.astro";
+interface Props { lang: Lang }
+const t = ui[Astro.props.lang];
+---
+
+<button class="search-open" type="button" aria-haspopup="dialog"><Icon name="search" />{t.search}</button>
+
+<dialog class="search" aria-label={t.search} data-base={base} data-none={t.searchNone} data-count={t.searchCount} data-hint={t.searchHint} data-off={t.searchUnavailable} closedby="any">
+	<div class="row">
+		<Icon name="search" />
+		<input type="search" aria-label={t.search} placeholder={t.search} autocomplete="off" spellcheck="false" enterkeyhint="search" autofocus />
+		<button class="icon-btn close" type="button"><Icon name="close" /><span class="visually-hidden">{t.searchClose}</span></button>
+	</div>
+	<p class="status" role="status">{t.searchHint}</p>
+	<ul class="results" role="list"></ul>
+</dialog>
+
+<style>
+	.search-open {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		inline-size: 100%;
+		min-block-size: 2.9rem;
+		padding-inline: 0.9rem;
+		border: 2px solid var(--line);
+		border-radius: 0.9rem;
+		background: var(--surface);
+		color: var(--muted);
+		cursor: pointer;
+		&:hover { border-color: var(--accent); }
+		& :global(svg) { flex: none; inline-size: 1.25rem; }
+	}
+	@media (scripting: none) { .search-open { display: none; } }
+	.search {
+		inline-size: min(40rem, 100dvw - 2rem);
+		max-block-size: min(38rem, 100dvh - 4rem);
+		margin: 2rem auto auto;
+		padding: 0.75rem;
+		border: 2px solid var(--line);
+		border-radius: 1.25rem;
+		background: var(--surface);
+		color: var(--text);
+		overflow: auto;
+		overscroll-behavior: contain;
+
+		&::backdrop { background: #0b0d1eb3; }
+	}
+	.row { position: sticky; inset-block-start: 0; display: flex; align-items: center; gap: 0.6rem; background: var(--surface); & > :global(svg) { flex: none; inline-size: 1.4rem; margin-inline-start: 0.5rem; color: var(--muted); } }
+	input { flex: 1; min-inline-size: 0; min-block-size: 3rem; border: 0; background: none; font-size: 1.15rem; border-radius: 0.5rem; padding-inline: 0.4rem; }
+	input::-webkit-search-cancel-button { display: none; }
+	.status { padding: 0.5rem 0.6rem; color: var(--muted); font-size: var(--fs-s); }
+	.results :global(a) { display: block; padding: 0.7rem 0.8rem; border-radius: 0.8rem; color: inherit; text-decoration: none; }
+	.results :global(a:is(:hover, :focus-visible)) { background: var(--surface-2); }
+	.results :global(b) { display: block; font-family: var(--display); color: var(--accent); }
+	.results :global(span) { font-size: var(--fs-s); color: var(--muted); }
+	.results :global(mark) { background: none; color: var(--text); font-weight: 700; }
+</style>
+
+<script>
+	interface Hit { url: string; excerpt: string; meta: { title: string }; sub_results: { title: string; url: string; excerpt: string }[] }
+	interface Pagefind {
+		options(o: { baseUrl: string }): Promise<void>;
+		debouncedSearch(term: string): Promise<{ results: { data(): Promise<Hit> }[] } | null>;
+	}
+	const dialog = document.querySelector<HTMLDialogElement>(".search")!;
+	const input = dialog.querySelector("input")!;
+	const status = dialog.querySelector<HTMLElement>(".status")!;
+	const list = dialog.querySelector<HTMLElement>(".results")!;
+	const base = dialog.dataset.base!;
+	let index: Promise<Pagefind> | undefined;
+
+	// The index is made after the build and loaded on first use
+	const load = () => index ??= import(/* @vite-ignore */ `${base}pagefind/pagefind.js`).then(async (engine: Pagefind) => {
+		await engine.options({ baseUrl: base });
+		return engine;
+	});
+
+	for (const button of document.querySelectorAll(".search-open")) {
+		button.addEventListener("click", () => { dialog.showModal(); load().catch(() => {}); });
+	}
+	dialog.querySelector(".close")!.addEventListener("click", () => dialog.close());
+	// Browsers without closedby: a click on the backdrop hits the dialog itself
+	dialog.addEventListener("click", (event) => {
+		if (event.target !== dialog || "closedBy" in dialog) return;
+		const box = dialog.getBoundingClientRect();
+		if (event.clientY < box.top || event.clientY > box.bottom || event.clientX < box.left || event.clientX > box.right) dialog.close();
+	});
+	list.addEventListener("click", (event) => { if ((event.target as Element).closest("a")) dialog.close(); });
+
+	input.addEventListener("input", async () => {
+		const term = input.value.trim();
+		if (!term) { list.replaceChildren(); status.textContent = dialog.dataset.hint!; return; }
+		let found;
+		try {
+			found = await (await load()).debouncedSearch(term);
+		} catch {
+			index = undefined;
+			status.textContent = dialog.dataset.off!;
+			return;
+		}
+		if (!found || term !== input.value.trim()) return;
+		const pages = await Promise.all(found.results.slice(0, 6).map(r => r.data()));
+		const hits = pages.flatMap(page => page.sub_results.slice(0, 2).map(sub => ({ ...sub, page: page.meta.title })));
+		status.textContent = hits.length ? dialog.dataset.count!.replace("{n}", String(hits.length)) : dialog.dataset.none!;
+		list.replaceChildren(...hits.map(hit => {
+			const item = document.createElement("li");
+			const link = item.appendChild(document.createElement("a"));
+			link.href = hit.url;
+			const title = link.appendChild(document.createElement("b"));
+			title.textContent = hit.title === hit.page ? hit.page : `${hit.page}: ${hit.title}`;
+			// Pagefind escapes the page text and only adds <mark>
+			link.appendChild(document.createElement("span")).innerHTML = hit.excerpt;
+			return item;
+		}));
+	});
+</script>

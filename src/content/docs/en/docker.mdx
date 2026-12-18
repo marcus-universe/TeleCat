@@ -1,0 +1,96 @@
+---
+title: Docker
+description: Run your own TeleCat server that is always on. One container, one port, one volume.
+---
+
+<DockerDiagram caption="The container brings the web app and the sync server. Projects live in a volume or in Postgres." />
+
+## Quick start [#quick-start]
+
+You need a computer with [Docker](https://docs.docker.com/get-started/get-docker/). A small home server or a NAS is enough.
+
+1. Create a folder and save this as `docker-compose.yml`:
+
+<CodeBlock label="docker-compose.yml" code={props.composeSimple} />
+
+2. Start it in the same folder:
+
+```
+docker compose up -d
+```
+
+3. Open `http://localhost:4000`, or the address of the server from another device, for example `http://192.168.1.10:4000`.
+
+Without Compose, this one command does the same:
+
+<CodeBlock label="Terminal" code={props.dockerRun} />
+
+## Settings [#settings]
+
+Put settings under `environment:` in the compose file and run `docker compose up -d` again.
+
+| Name | Default | What it does |
+| --- | --- | --- |
+| `TELECAT_NAME` | TeleCat Server | Name that others see |
+| `TELECAT_PASSWORD` | empty | Password for all devices. Wins over one set in the app |
+| `TELECAT_MDNS` | 0 | 1 announces the server on the network, see [below](#mdns) |
+| `DATABASE_URL` | `sqlite:///data/telecat.sqlite` | Where projects are stored |
+| `TELECAT_PORT` | 4000 | Port inside the container |
+| `RUST_LOG` | info | How much the log says, for example `debug` |
+
+To use another port on your server, change only the first number: `"8080:4000"`.
+
+## With Postgres [#postgres]
+
+SQLite is enough for most people. If you already run Postgres or want to use its backup tools, take this version:
+
+<CodeBlock label="docker-compose.yml" code={props.composePostgres} />
+
+Put your own password into a file called `.env` in the same folder **before the first start**. Use letters and numbers, because it becomes part of an address:
+
+<CodeBlock label=".env" code={"POSTGRES_PASSWORD=change-me\nTELECAT_PASSWORD=secret-for-your-devices"} />
+
+## Let the app find the server [#mdns]
+
+<DockerNetworkDiagram caption="The search on port 4000 works either way. mDNS needs the host network." />
+
+The desktop app asks every address in your network on port 4000. Because of that, it finds a normal Docker server too, as long as you keep port 4000 and both are in the same network.
+
+If you want the server to announce itself with mDNS, it needs the host network. That works on Linux:
+
+<CodeBlock label="docker-compose.yml" code={props.composeHost} />
+
+With `network_mode: host` there is no `ports:` section. Change the port with `TELECAT_PORT`.
+
+## Update [#update]
+
+```
+docker compose pull
+docker compose up -d
+```
+
+Your projects stay in the volume.
+
+## Backup [#backup]
+
+**SQLite:** stop the server, pack the volume into a file and start it again. In the folder with the compose file:
+
+```
+docker compose stop
+docker run --rm -v telecat-data:/data -v "$PWD":/backup alpine tar czf /backup/telecat-backup.tgz -C /data .
+docker compose start
+```
+
+To restore, unpack the file into the volume:
+
+```
+docker compose stop
+docker run --rm -v telecat-data:/data -v "$PWD":/backup alpine tar xzf /backup/telecat-backup.tgz -C /data
+docker compose start
+```
+
+**Postgres:** this works while the server is running.
+
+```
+docker compose exec -T db pg_dump -U telecat telecat > telecat.sql
+```

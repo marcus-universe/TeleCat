@@ -6,6 +6,8 @@
 	img, svg, video, iframe { display: block; max-inline-size: 100%; }
 	img { block-size: auto; }
 	button, input { font: inherit; color: inherit; }
+	/* display rules below must not bring hidden elements back; "until-found" stays searchable */
+	[hidden]:not([hidden="until-found"]) { display: none !important; }
 	ul[role="list"], ol[role="list"] { list-style: none; padding: 0; }
 }
 

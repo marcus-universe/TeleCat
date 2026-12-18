@@ -1,0 +1,34 @@
+---
+// One docs chapter. The components below can be used in every .mdx file without importing them.
+import { render } from "astro:content";
+import { composeHost, composePostgres, composeSimple, dockerRun } from "../../lib/docker";
+import Docs from "../../layouts/Docs.astro";
+import type { DocsNav } from "../../lib/docs";
+import type { Lang } from "../../lib/site";
+import CodeBlock from "../CodeBlock.astro";
+import DiscoveryDiagram from "../diagrams/DiscoveryDiagram.astro";
+import DockerDiagram from "../diagrams/DockerDiagram.astro";
+import DockerNetworkDiagram from "../diagrams/DockerNetworkDiagram.astro";
+import ProjectorDiagram from "../diagrams/ProjectorDiagram.astro";
+import ProjectorMenuDiagram from "../diagrams/ProjectorMenuDiagram.astro";
+import RemoteDiagram from "../diagrams/RemoteDiagram.astro";
+import RemotePanel from "../diagrams/RemotePanel.astro";
+import StorageDiagram from "../diagrams/StorageDiagram.astro";
+import SyncDiagram from "../diagrams/SyncDiagram.astro";
+import Shot from "../Shot.astro";
+import Note from "./Note.astro";
+import Table from "./Table.astro";
+
+interface Props { lang: Lang; nav: DocsNav; slug: string }
+const { lang, nav, slug } = Astro.props;
+const page = nav.flatMap(g => g.pages).find(p => p.slug === slug)!;
+const { Content, headings } = await render(page.entry);
+const components = {
+	pre: CodeBlock, table: Table, CodeBlock, Note, Shot,
+	DiscoveryDiagram, DockerDiagram, DockerNetworkDiagram, ProjectorDiagram, ProjectorMenuDiagram, RemoteDiagram, RemotePanel, StorageDiagram, SyncDiagram
+};
+---
+
+<Docs lang={lang} nav={nav} title={page.title} description={page.description} slug={slug} headings={headings}>
+	<Content components={components} {...{ composeSimple, composeHost, composePostgres, dockerRun }} />
+</Docs>

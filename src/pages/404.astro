@@ -1,0 +1,60 @@
+---
+// GitHub Pages shows this for every unknown address, and that includes links into the web app:
+// /TeleCat/app/project/<id> is no file, the app itself works out what to show there.
+import CatHead from "../components/CatHead.astro";
+import { ui } from "../i18n/ui";
+import Base from "../layouts/Base.astro";
+import { APP_URL, base, href, langs } from "../lib/site";
+---
+
+<Base lang="en" title="TeleCat" description={ui.en.notFoundText} notFound>
+	<script slot="head-first" is:inline define:vars={{ base, app: APP_URL }}>
+		const path = location.pathname;
+		// The app used to live at /TeleCat/ itself
+		const old = /^(project|control|about)(\/|$)/.exec(path.slice(base.length));
+		if (old && path.startsWith(base)) {
+			location.replace(app + path.slice(base.length) + location.search + location.hash);
+		} else if (path.startsWith(app)) {
+			document.documentElement.style.visibility = "hidden";
+			const ready = new Promise(done => addEventListener("DOMContentLoaded", done));
+			fetch(app)
+				.then(response => response.ok ? response.text() : Promise.reject(new Error(String(response.status))))
+				.then(async shell => {
+					await ready;
+					document.open();
+					document.write(shell);
+					document.close();
+				})
+				.catch(() => { document.documentElement.style.visibility = ""; });
+		}
+	</script>
+	<div class="lost wrap">
+		<CatHead />
+		{langs.map(lang => (
+			<div lang={lang} data-lang={lang} hidden={lang === "de"}>
+				<h1>{ui[lang].notFoundTitle}</h1>
+				<p>{ui[lang].notFoundText}</p>
+				<p class="links">
+					<a class="btn" href={href("", lang)}>{ui[lang].home}</a>
+					<a class="btn" href={href("docs/", lang)}>{ui[lang].docs}</a>
+					<a class="btn" href={href("download/", lang)}>{ui[lang].download}</a>
+				</p>
+			</div>
+		))}
+	</div>
+</Base>
+
+<style>
+	.lost { display: grid; justify-items: center; align-content: center; gap: 2rem; padding-block: 3rem 5rem; text-align: center; }
+	.lost > :global(.cat) { inline-size: 11rem; rotate: -12deg; }
+	p { margin-block-start: 0.8rem; font-size: var(--fs-l); }
+	.links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.9rem; margin-block-start: 1.6rem; }
+</style>
+
+<script>
+	import { base } from "../lib/site";
+	if (location.pathname.startsWith(`${base}de/`)) {
+		document.documentElement.lang = "de";
+		document.querySelectorAll<HTMLElement>(".lost [data-lang]").forEach(block => { block.hidden = block.dataset.lang !== "de"; });
+	}
+</script>

@@ -1,0 +1,48 @@
+---
+import { ui } from "../../i18n/ui";
+import type { DocsNav } from "../../lib/docs";
+import { href, type Lang } from "../../lib/site";
+interface Props { nav: DocsNav; lang: Lang }
+const { nav, lang } = Astro.props;
+const here = Astro.url.pathname;
+const start = href("docs/", lang);
+---
+
+<ul role="list" class="docs-nav">
+	<li><a href={start} aria-current={here === start ? "page" : undefined}>{lang === "de" ? "Übersicht" : "Overview"}</a></li>
+	{nav.map(group => (
+		<li>
+			<p>{group.title}</p>
+			<ul role="list">
+				{group.pages.map(page => <li><a href={page.url} aria-current={here === page.url ? "page" : undefined}>{page.title}</a></li>)}
+			</ul>
+		</li>
+	))}
+</ul>
+
+<style>
+	p { margin: 1.4rem 0 0.35rem 0.9rem; font-family: var(--display); font-weight: 700; font-size: 0.95rem; }
+	a {
+		display: flex;
+		align-items: center;
+		min-block-size: 2.75rem;
+		padding: 0.3rem 0.9rem;
+		border-radius: 0.7rem;
+		color: var(--muted);
+		font-weight: 600;
+		text-decoration: none;
+
+		&:hover { background: var(--surface-2); color: var(--text); }
+		&[aria-current="page"] { background: var(--surface-2); color: var(--text); }
+		/* The reading arrow marks the open page */
+		&[aria-current="page"]::before {
+			content: "";
+			inline-size: 0.65rem;
+			block-size: 0.8rem;
+			margin-inline: -0.2rem 0.6rem;
+			background: var(--arrow);
+			clip-path: polygon(0 0, 100% 50%, 0 100%);
+		}
+	}
+	@media (width >= 64rem) { a { min-block-size: 2.3rem; } }
+</style>

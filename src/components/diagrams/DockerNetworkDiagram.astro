@@ -16,12 +16,12 @@ interface Props { caption?: string }
 			<text class="mid" x="123" y="32" font-size="19" font-weight="800">{i ? t.b : t.a}</text>
 			{i === 1 && <text class="mid soft" x="123" y="54">{t.bSub}</text>}
 			<Device kind="laptop" x={123} y={68} s={0.85} />
-			<path class={i ? "wire" : "wire wire-off"} d={i ? "M62 160v92" : "M62 160v34"} />
-			<path class="wire" d="M184 160v92" />
-			{i === 0 && <path d="M50 204l24 24M74 204l-24 24" stroke="var(--arrow)" stroke-width="5" stroke-linecap="round" />}
-			<text x="76" y="184" class="soft">{t.m}</text>
-			<text x="84" y="222" class="soft" font-weight="700">{i ? t.yes : t.no}</text>
-			<text x="174" y="246" class="end soft">{t.p}</text>
+			<path class={i ? "wire" : "wire wire-off"} d={i ? "M66 160v92" : "M66 160v34"} />
+			<path class="wire" d="M160 160v92" />
+			{i === 0 && <path d="M54 204l24 24M78 204l-24 24" stroke="var(--arrow)" stroke-width="5" stroke-linecap="round" />}
+			<text x="80" y="184" class="soft">{t.m}</text>
+			<text x="88" y="222" class="soft" font-weight="700">{i ? t.yes : t.no}</text>
+			<text x="170" y="204" class="soft">{t.p}</text>
 			{i === 0 && <rect class="zone" x="22" y="244" width="202" height="108" rx="14" />}
 			<Device kind="server" x={123} y={262} />
 		</g>

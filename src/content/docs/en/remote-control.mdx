@@ -1,0 +1,43 @@
+---
+title: Remote control
+description: Turn your phone into the remote for one screen or for all of them.
+---
+
+<RemoteDiagram caption="You tick the screens, the phone sends the command, the server passes it on." />
+
+## What you need [#requirements]
+
+- TeleCat with [network sharing](/TeleCat/docs/network/#share) switched on, or a [Docker server](/TeleCat/docs/docker/)
+- A phone or tablet on the same Wi-Fi
+- An open project on the computer you want to control
+
+The public web demo cannot be controlled remotely, because it has no server.
+
+## Connect your phone [#connect]
+
+1. Look up the address of your TeleCat. In the desktop app it is on the dashboard under **Reachable at**.
+2. Type it into the browser of your phone, for example `http://192.168.1.20:4000`.
+3. Enter the password if you have set one.
+4. Tap the **joystick icon** at the top.
+
+<Note title="Says “Not connected”?">
+Go back to the dashboard and open the remote with the joystick icon. If you open a saved link straight to the remote page, it has no connection yet.
+</Note>
+
+The TeleCat app for Android and iOS works as well: choose **Custom URL…** on its dashboard and enter the same address.
+
+## The buttons [#panel]
+
+<RemotePanel />
+
+1. **Targets.** Tick what you want to control: the main window, a projector, another device, or everything with **Select all**. You can also switch the project and the page for each one.
+2. **Position.** Jump to the start, scroll up, change the direction, scroll down, jump to the end.
+3. **Play and Stop.**
+4. **Speed.** Minus and plus change it in steps of 10.
+5. **Pages.** Previous and next page.
+
+If exactly one screen is ticked, you also see its bookmarks and can jump to them.
+
+## Change the look from afar [#styling]
+
+In **Client Styling** you set the speed, font size, side margin, colours, mirroring and rotation of the screens that only follow along. This is useful if a tablet hangs in the prompter and you cannot reach it. The editor of the host stays as it is.

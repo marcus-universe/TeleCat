@@ -1,0 +1,49 @@
+---
+title: Companion and Stream Deck
+description: Put play, speed, pages and bookmarks on real buttons with Bitfocus Companion.
+---
+
+[Bitfocus Companion](https://bitfocus.io/companion) connects Stream Decks and other control panels with your software. You need Companion 4.0 or newer.
+
+## Set it up [#setup]
+
+1. **In TeleCat:** open the settings, tab **Controls**, then **Companion**. Switch on **Enable Companion access**. This also switches on network sharing.
+2. **Get the module:** download `companion-module-telecat` from the [download page](/TeleCat/download/#companion) and import it in Companion as a module.
+3. **In Companion:** add a **TeleCat** connection and pick your computer from the list.
+4. Drag one of the ready-made **presets** onto a button and press it.
+
+Your computer is not in the list? Enter the IP address, the port (usually 4000) and the password by hand. TeleCat shows all three under **Connection details**.
+
+With a Docker server you skip step 1 and use the address of the server.
+
+## Choose a target [#targets]
+
+Every action asks what it should control:
+
+- **All instances:** every open TeleCat on this server
+- **One instance:** a single computer
+- **One projector:** only this output
+
+## Actions [#actions]
+
+| Area | Actions |
+| --- | --- |
+| Playback | Play, stop, play/stop, faster, slower, set speed, change direction |
+| Position | Scroll up, scroll down, to the start, to the end, jump to a bookmark |
+| Pages | Next page, previous page, show a page |
+| View | Toggle the preview, toggle mirroring, set the rotation |
+
+**Show page** accepts the name of a page, or its position with a hash sign: `#2` is the second page.
+
+## Button colours and variables [#feedback]
+
+Buttons can light up when something is true: **Playing**, **Scrolling backwards**, **Page is shown** or **Instance online**.
+
+These variables show text on a button:
+
+| Variable | Shows |
+| --- | --- |
+| `$(telecat:instances)` | Number of connected instances |
+| `$(telecat:playing_count)` | How many are playing |
+
+For each instance there are also variables that end in `_playing`, `_speed`, `_page` and `_project`. Companion lists them with their full names.

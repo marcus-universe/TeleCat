@@ -1,0 +1,43 @@
+---
+title: Fernbedienung
+description: Mach dein Handy zur Fernbedienung, für einen Bildschirm oder für alle.
+---
+
+<RemoteDiagram caption="Du hakst die Bildschirme an, das Handy schickt den Befehl, der Server gibt ihn weiter." />
+
+## Was du brauchst [#requirements]
+
+- TeleCat mit eingeschalteter [Freigabe im Netzwerk](/TeleCat/de/docs/network/#share) oder einen [Docker-Server](/TeleCat/de/docs/docker/)
+- Ein Handy oder Tablet im selben WLAN
+- Ein geöffnetes Projekt auf dem Rechner, den du steuern willst
+
+Die öffentliche Web-Demo lässt sich nicht fernsteuern, weil sie keinen Server hat.
+
+## Das Handy verbinden [#connect]
+
+1. Such die Adresse deines TeleCat. In der Desktop-App steht sie auf dem Dashboard unter **Erreichbar unter**.
+2. Tippe sie in den Browser deines Handys, zum Beispiel `http://192.168.1.20:4000`.
+3. Gib das Passwort ein, falls du eines gesetzt hast.
+4. Tippe oben auf das **Joystick-Symbol**.
+
+<Note title="Da steht „Nicht verbunden“?">
+Geh zurück zum Dashboard und öffne die Fernbedienung über das Joystick-Symbol. Rufst du einen gespeicherten Link direkt zur Fernbedienung auf, hat sie noch keine Verbindung.
+</Note>
+
+Die TeleCat-App für Android und iOS geht genauso: Wähle auf ihrem Dashboard **Eigene URL…** und gib dieselbe Adresse ein.
+
+## Die Bedienelemente [#panel]
+
+<RemotePanel />
+
+1. **Ziele.** Hake an, was du steuern willst: das Hauptfenster, einen Projektor, ein anderes Gerät oder mit **Alle auswählen** alles. Für jedes Ziel kannst du auch Projekt und Page wechseln.
+2. **Position.** Zum Anfang, hoch scrollen, Richtung wechseln, runter scrollen, zum Ende.
+3. **Play und Stop.**
+4. **Tempo.** Minus und Plus ändern es in Zehnerschritten.
+5. **Pages.** Vorige und nächste Page.
+
+Ist genau ein Bildschirm angehakt, siehst du auch seine Lesezeichen und kannst zu ihnen springen.
+
+## Das Aussehen aus der Ferne ändern [#styling]
+
+Unter **Client-Styling** stellst du Tempo, Schriftgröße, Seitenrand, Farben, Spiegelung und Rotation der Bildschirme ein, die nur folgen. Das hilft, wenn ein Tablet im Prompter steckt und du nicht herankommst. Der Editor des Hosts bleibt, wie er ist.

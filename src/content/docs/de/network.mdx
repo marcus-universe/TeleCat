@@ -1,0 +1,71 @@
+---
+title: Netzwerk und Server
+description: Wo deine Projekte liegen, wie du sie teilst und wie andere Geräte sie finden.
+---
+
+## Wo Projekte liegen [#storage]
+
+<StorageDiagram caption="Auf dem Dashboard wählst du, welchen der drei Orte du gerade siehst." />
+
+TeleCat hat keine Cloud und kein Konto. Ein Projekt liegt immer an einem dieser Orte:
+
+| Ort | Wer es öffnen kann | Gut für |
+| --- | --- | --- |
+| Dieser Browser (offline) | Nur dieser Browser auf diesem Gerät | Ausprobieren |
+| Dieser Rechner | Du, und andere, solange du ihn freigibst | Arbeiten mit der Desktop-App |
+| Ein Server | Jedes Gerät in deinem Netzwerk | Studios, Teams, feste Aufbauten |
+
+**Kopieren nach …** an einem Projekt kopiert es auf einen anderen Server.
+
+## Vom eigenen Rechner freigeben [#share]
+
+Die Desktop-App kann der Server für alle anderen sein. Docker brauchst du dafür nicht.
+
+<SyncDiagram caption="Ein Rechner gibt frei, alle anderen verbinden sich mit ihm." />
+
+1. Öffne in der Desktop-App das Dashboard.
+2. Such den Bereich **Dieser Rechner als Sync-Server** und schalte **Im Netzwerk freigeben** ein.
+3. Windows fragt eventuell nach der Firewall. Erlaube den Zugriff für **private Netzwerke**.
+4. TeleCat zeigt unter **Erreichbar unter** eine oder mehrere Adressen, zum Beispiel `http://192.168.1.20:4000`.
+
+Jedes Gerät im selben Netzwerk kann diese Adresse jetzt im Browser öffnen. Dort muss nichts installiert werden. TeleCat merkt sich den Schalter für den nächsten Start.
+
+<Note title="Port 4000 ist belegt?">
+Dann nimmt TeleCat den nächsten freien Port, zum Beispiel 4001. Verwende immer die Adresse, die in der App steht.
+</Note>
+
+## Einen Server finden [#find]
+
+<DiscoveryDiagram caption="„Server suchen“ macht beides gleichzeitig und zeigt alles, was antwortet." />
+
+**In der Desktop-App:** Klicke auf dem Dashboard auf **Server suchen** und wähle einen aus der Liste.
+
+**Im Browser:** Webseiten dürfen das Netzwerk nicht durchsuchen. Öffne die Adresse des Servers direkt oder wähle **Eigene URL…** und tippe sie ein.
+
+Die Suche findet deinen Server nicht? Gib die Adresse unter **Eigene URL…** ein. Das klappt auch über getrennte Netzwerke hinweg, solange sich die Geräte erreichen.
+
+## Ein Passwort setzen [#password]
+
+Ohne Passwort kann jeder in deinem Netzwerk die Projekte öffnen und bearbeiten. Um das zu ändern, gibst du unter **Passwort (optional)** eines ein und klickst auf **Passwort speichern**. Jedes Gerät wird einmal gefragt und merkt es sich dann.
+
+Ein neues Passwort meldet alle Geräte ab. Auf einem Docker-Server setzt du es [in der Compose-Datei](/TeleCat/de/docs/docker/#settings).
+
+<Note title="Lass TeleCat in deinem Netzwerk">
+TeleCat verschlüsselt Verbindungen nicht selbst. Öffne Port 4000 nicht ins Internet. Für den Zugriff von außen nimmst du ein VPN oder schaltest einen Reverse Proxy mit HTTPS davor.
+</Note>
+
+## Wer was darf [#roles]
+
+| Rolle | Darf |
+| --- | --- |
+| **Host** | Öffnet das Projekt und bearbeitet es. Mehrere Personen können gleichzeitig schreiben |
+| **Client** | Folgt nur. Gut für ein Tablet neben der Kamera |
+| **Dashboard** | Hat das Dashboard oder die Fernbedienung offen |
+
+Als Client trittst du mit dem Button **Als Client öffnen (nur folgen)** am Projekt bei.
+
+**Aktive Netzwerk-Sessions** auf dem Dashboard zeigt alle verbundenen Geräte. Dort kannst du auch eines trennen.
+
+## Wenn die Verbindung abbricht [#offline]
+
+Mach einfach weiter. TeleCat meldet, dass die Verbindung unterbrochen ist, behält deine Änderungen und schickt sie nach, sobald der Server wieder da ist.

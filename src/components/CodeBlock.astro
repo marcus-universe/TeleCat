@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import CopyButton from "./CopyButton.astro";
 // `code` as a property, or a <code> element as content (that is how MDX passes ``` blocks)
 interface Props { code?: string; label?: string }
-const { code, label } = Astro.props;
+const { code, label = "Terminal" } = Astro.props;
 const html = code === undefined ? await Astro.slots.render("default") : "";
 const counter = (Astro.locals as { codeBlocks?: number });
 counter.codeBlocks = (counter.codeBlocks ?? 0) + 1;
@@ -11,7 +11,7 @@ const id = `code-${createHash("sha1").update((code ?? html) + counter.codeBlocks
 ---
 
 <div class="code">
-	<div class="bar">{label && <span>{label}</span>}<CopyButton for={id} /></div>
+	<div class="bar"><span>{label}</span><CopyButton for={id} /></div>
 	<pre id={id} tabindex="0">{code === undefined ? <Fragment set:html={html} /> : <code>{code}</code>}</pre>
 </div>
 
