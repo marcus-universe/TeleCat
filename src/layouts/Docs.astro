@@ -118,8 +118,8 @@ const next = pages[at + 1];
 		}
 	};
 	if (CSS.supports("scroll-target-group: auto")) {
-		// :target-current moves on only after "scrollend", so read it two frames later
-		const sync = () => requestAnimationFrame(() => requestAnimationFrame(() => setCurrent(document.querySelector<HTMLAnchorElement>(".toc a:target-current"))));
+		// :target-current moves on only after "scrollend", so read it a moment later
+		const sync = () => setTimeout(() => setCurrent(document.querySelector<HTMLAnchorElement>(".toc a:target-current")), 150);
 		sync();
 		document.addEventListener("scrollend", sync);
 	} else if (links.length) {

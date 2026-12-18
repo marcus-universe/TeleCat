@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 const base = "/TeleCat/";
 const site = "https://marcus-universe.github.io";
 const dist = resolve(import.meta.dirname, "../dist");
-const pages = readdirSync(dist, { recursive: true }).filter(file => file.endsWith(".html"));
+const pages = readdirSync(dist, { recursive: true }).filter(file => file.endsWith(".html") && !/^old[\\/]/.test(file));
 const ids = new Map();
 const idsOf = file => ids.get(file) ?? ids.set(file, new Set([...readFileSync(file, "utf8").matchAll(/\sid="([^"]+)"/g)].map(m => m[1]))).get(file);
 const problems = [];

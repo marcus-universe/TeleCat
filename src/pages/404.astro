@@ -1,6 +1,6 @@
 ---
 // GitHub Pages shows this for every unknown address, and that includes links into the web app:
-// /TeleCat/app/project/<id> is no file, the app itself works out what to show there.
+// /TeleCat/app/project/<id> is no file, the app itself works out what to show there. Same for the old version in /TeleCat/old/.
 import CatHead from "../components/CatHead.astro";
 import { ui } from "../i18n/ui";
 import Base from "../layouts/Base.astro";
@@ -8,21 +8,22 @@ import { APP_URL, base, href, langs } from "../lib/site";
 ---
 
 <Base lang="en" title="TeleCat" description={ui.en.notFoundText} notFound>
-	<script slot="head-first" is:inline define:vars={{ base, app: APP_URL }}>
+	<script slot="head-first" is:inline define:vars={{ base, app: APP_URL, archive: `${base}old/` }}>
 		const path = location.pathname;
+		const shell = [app, archive].find(root => path.startsWith(root));
 		// The app used to live at /TeleCat/ itself
 		const old = /^(project|control|about)(\/|$)/.exec(path.slice(base.length));
 		if (old && path.startsWith(base)) {
 			location.replace(app + path.slice(base.length) + location.search + location.hash);
-		} else if (path.startsWith(app)) {
+		} else if (shell) {
 			document.documentElement.style.visibility = "hidden";
 			const ready = new Promise(done => addEventListener("DOMContentLoaded", done));
-			fetch(app)
+			fetch(shell)
 				.then(response => response.ok ? response.text() : Promise.reject(new Error(String(response.status))))
-				.then(async shell => {
+				.then(async html => {
 					await ready;
 					document.open();
-					document.write(shell);
+					document.write(html);
 					document.close();
 				})
 				.catch(() => { document.documentElement.style.visibility = ""; });

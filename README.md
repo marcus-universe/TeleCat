@@ -40,6 +40,10 @@ The search and the 404 page only work in `pnpm preview`, not in `pnpm dev`.
 
 **Screenshots:** start a TeleCat server with an empty throwaway database, then run `pnpm screenshots`. The top of the script explains the variables. It refuses to run against a server that already has projects.
 
+## The old version
+
+`public/old` is the site as it was published on 14 November 2025 (TeleCat 1.0.0, commit `d24f177` on `gh-pages`). It stays online at https://marcus-universe.github.io/TeleCat/old/. Only its paths were changed and search engines are asked to skip it. Do not edit it.
+
 ## Publishing
 
 A push to `website` runs `.github/workflows/deploy.yml`. It builds this site, builds the web app from `main` into `/TeleCat/app/` and writes both to the `gh-pages` branch. Everything else in that branch is replaced.
