@@ -121,6 +121,16 @@
 		<xhtml:link rel="alternate" hreflang="de" href="https://marcus-universe.github.io/TeleCat/de/docs/companion/"/>
 	</url>
 	<url>
+		<loc>https://marcus-universe.github.io/TeleCat/docs/osc/</loc>
+		<xhtml:link rel="alternate" hreflang="en" href="https://marcus-universe.github.io/TeleCat/docs/osc/"/>
+		<xhtml:link rel="alternate" hreflang="de" href="https://marcus-universe.github.io/TeleCat/de/docs/osc/"/>
+	</url>
+	<url>
+		<loc>https://marcus-universe.github.io/TeleCat/de/docs/osc/</loc>
+		<xhtml:link rel="alternate" hreflang="en" href="https://marcus-universe.github.io/TeleCat/docs/osc/"/>
+		<xhtml:link rel="alternate" hreflang="de" href="https://marcus-universe.github.io/TeleCat/de/docs/osc/"/>
+	</url>
+	<url>
 		<loc>https://marcus-universe.github.io/TeleCat/docs/reference/</loc>
 		<xhtml:link rel="alternate" hreflang="en" href="https://marcus-universe.github.io/TeleCat/docs/reference/"/>
 		<xhtml:link rel="alternate" hreflang="de" href="https://marcus-universe.github.io/TeleCat/de/docs/reference/"/>
