@@ -23,9 +23,6 @@ concurrency:
 
 env:
   NODE_VERSION: "24"
-  # The project's Tauri CLI (2.8) cannot build iOS without a signing identity; "--no-sign"
-  # exists since 2.11. Only the iOS job uses this newer CLI.
-  TAURI_IOS_CLI: "@tauri-apps/cli@2.13.1"
 
 jobs:
   # ---- Windows, macOS, Linux ----
@@ -151,7 +148,7 @@ jobs:
       - name: Generate the Android project
         run: |
           pnpm tauri android init --ci
-          node scripts/mobile-patch.mjs android
+          node scripts/android-patch.mjs
 
       - name: Build
         run: |
@@ -197,77 +194,6 @@ jobs:
           path: out/
           if-no-files-found: error
 
-  # ---- iOS (.ipa) ----
-  ios:
-    name: iOS
-    runs-on: macos-latest
-    env:
-      # Optional, from an Apple Developer account (App Store Connect API key with automatic
-      # signing). Without them the .ipa is unsigned: it only installs through tools that sign
-      # it again with your own Apple ID (AltStore, Sideloadly, Xcode).
-      APPLE_DEVELOPMENT_TEAM: ${{ secrets.APPLE_DEVELOPMENT_TEAM }}
-      APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
-      APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
-      APPLE_API_KEY_BASE64: ${{ secrets.APPLE_API_KEY_BASE64 }}
-      # app-store-connect (TestFlight / App Store), release-testing (ad hoc) or debugging
-      IOS_EXPORT_METHOD: ${{ vars.IOS_EXPORT_METHOD || 'app-store-connect' }}
-    steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v5
-      - uses: actions/setup-node@v7
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: aarch64-apple-ios
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: src-tauri
-          key: ios
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Generate the iOS project
-        run: |
-          # A secret that is not set arrives as an empty string, and the Tauri CLI rejects an
-          # empty team id ("`apple.development-team` is empty") instead of treating it as unset
-          [ -n "$APPLE_DEVELOPMENT_TEAM" ] || unset APPLE_DEVELOPMENT_TEAM
-          pnpm dlx "$TAURI_IOS_CLI" ios init --ci
-          node scripts/mobile-patch.mjs ios
-
-      - name: Build
-        run: |
-          [ -n "$APPLE_DEVELOPMENT_TEAM" ] || unset APPLE_DEVELOPMENT_TEAM
-          if [ -n "$APPLE_API_KEY_BASE64" ]; then
-            export APPLE_API_KEY_PATH="$RUNNER_TEMP/AuthKey_${APPLE_API_KEY}.p8"
-            echo "$APPLE_API_KEY_BASE64" | base64 --decode > "$APPLE_API_KEY_PATH"
-            pnpm dlx "$TAURI_IOS_CLI" ios build --ci --export-method "$IOS_EXPORT_METHOD"
-            rm -f "$APPLE_API_KEY_PATH"
-            echo "IPA_SUFFIX=" >> "$GITHUB_ENV"
-          else
-            echo "::warning::No Apple signing secrets: the .ipa is unsigned."
-            unset APPLE_DEVELOPMENT_TEAM APPLE_API_ISSUER APPLE_API_KEY
-            pnpm dlx "$TAURI_IOS_CLI" ios build --ci --no-sign
-            echo "IPA_SUFFIX=_unsigned" >> "$GITHUB_ENV"
-          fi
-
-      - name: Collect
-        run: |
-          VERSION=$(jq -r .version package.json)
-          mkdir -p out
-          IPA=$(find src-tauri/gen/apple/build -name '*.ipa' | head -1)
-          [ -n "$IPA" ] || { echo "::error::no .ipa was built"; exit 1; }
-          cp "$IPA" "out/TeleCat_${VERSION}_ios${IPA_SUFFIX}.ipa"
-          ls -l out
-
-      - uses: actions/upload-artifact@v7
-        with:
-          name: telecat-ios
-          path: out/
-          if-no-files-found: error
-
   # ---- Bitfocus Companion module ----
   companion:
     name: Companion module
@@ -296,8 +222,8 @@ jobs:
   # ---- Draft release with everything that was built ----
   release:
     name: Draft release
-    needs: [desktop, android, ios, companion]
-    # Desktop is required. A failed mobile or Companion build is listed in the notes instead
+    needs: [desktop, android, companion]
+    # Desktop is required. A failed Android or Companion build is listed in the notes instead
     # of blocking the release.
     if: ${{ !cancelled() && needs.desktop.result == 'success' && (github.event_name == 'push' || inputs.release) }}
     runs-on: ubuntu-latest
@@ -314,7 +240,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           ANDROID_RESULT: ${{ needs.android.result }}
-          IOS_RESULT: ${{ needs.ios.result }}
           COMPANION_RESULT: ${{ needs.companion.result }}
         run: |
           VERSION=$(jq -r .version package.json)
@@ -333,7 +258,6 @@ jobs:
           : > "$NOTES"
           MISSING=""
           [ "$ANDROID_RESULT" = "success" ] || MISSING="$MISSING Android"
-          [ "$IOS_RESULT" = "success" ] || MISSING="$MISSING iOS"
           [ "$COMPANION_RESULT" = "success" ] || MISSING="$MISSING Companion-module"
           if [ -n "$MISSING" ]; then
             echo "> Not included because the build failed:$MISSING" >> "$NOTES"
@@ -341,9 +265,6 @@ jobs:
           fi
           if ls release/*_test-signed.apk >/dev/null 2>&1; then
             echo "> The Android APK is signed with a throwaway key. Uninstall an older TeleCat build before installing it." >> "$NOTES"
-          fi
-          if ls release/*_unsigned.ipa >/dev/null 2>&1; then
-            echo "> The iOS .ipa is unsigned. Install it with a tool that signs it with your own Apple ID (AltStore, Sideloadly)." >> "$NOTES"
           fi
 
           # latest.json tells installed desktop apps about this version (in-app updater)

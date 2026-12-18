@@ -36,7 +36,7 @@
 	"identifier": "com.marcusuniverse.telecat",
 	"plugins": {
 		"updater": {
-			"pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEU0RUREMjUwNUFDNUE2MUIKUldRYnBzVmFVTkx0NU5NS1FYTkQrclluaElwRjlvRm41d3ZVSXFWOEozSll0dFM4ZTdhZzUzVVkK",
+			"pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDhBMUE4ODRDMjdCMUMzNjYKUldSbXc3RW5USWdhaWdvRVAxRko5WitvbkVMT251ajFnUVZMdGkyald5Ykx3VWM3NHBzUld2OTUK",
 			"endpoints": [
 				"https://github.com/marcus-universe/TeleCat/releases/latest/download/latest.json"
 			]

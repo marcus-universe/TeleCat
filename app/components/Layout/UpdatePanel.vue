@@ -82,7 +82,6 @@
 		if (state.mode === "auto") return t("update.hintAuto");
 		switch (platform) {
 		case "android": return t("update.hintAndroid");
-		case "ios": return t("update.hintIos");
 		case "linux": return t("update.hintLinux");
 		case "web": return t("update.hintWeb");
 		default: return t("update.hintManual");

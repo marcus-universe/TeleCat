@@ -85,7 +85,7 @@ export function projectorLabel(id: string) {
 	return `projector-${id}`;
 }
 
-/** Projectors are separate OS windows: desktop app only, not Android/iOS */
+/** Projectors are separate OS windows: desktop app only, not Android */
 export function projectorSupported() {
 	return import.meta.client && isTauri() && !isMobileApp();
 }

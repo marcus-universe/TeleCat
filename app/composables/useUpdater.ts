@@ -6,7 +6,7 @@ import { listen } from "@tauri-apps/api/event";
  * Update check for every platform.
  *  - "auto":   desktop builds that can replace themselves (Windows, macOS, Linux AppImage):
  *              signed package via the Tauri updater, installed from inside the app.
- *  - "manual": everything else (Android, iOS, deb/rpm, browser): the newest GitHub release
+ *  - "manual": everything else (Android, deb/rpm, browser): the newest GitHub release
  *              is looked up and the matching file offered as a download.
  */
 
@@ -15,7 +15,7 @@ const RELEASES_URL = `https://github.com/${REPO}/releases/latest`;
 const LAST_CHECK_KEY = "telecat-update-last-check";
 const CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
 
-export type UpdatePlatform = "windows" | "macos" | "linux" | "android" | "ios" | "web";
+export type UpdatePlatform = "windows" | "macos" | "linux" | "android" | "web";
 export type UpdateStatus = "idle" | "checking" | "current" | "available" | "downloading" | "installing" | "error";
 
 interface GithubRelease {
@@ -49,8 +49,7 @@ const state = reactive({
 export function updatePlatform(): UpdatePlatform {
 	if (!import.meta.client || !isTauri()) return "web";
 	const ua = navigator.userAgent;
-	if (/Android/i.test(ua)) return "android";
-	if (isMobileApp()) return "ios";
+	if (isMobileApp()) return "android";
 	if (/Windows/i.test(ua)) return "windows";
 	if (/Macintosh|Mac OS X/i.test(ua)) return "macos";
 	return "linux";
@@ -74,8 +73,8 @@ function pickAsset(release: GithubRelease, platform: UpdatePlatform) {
 		case "windows": return find(/-setup\.exe$/i) ?? find(/\.msi$/i);
 		case "macos": return find(/\.dmg$/i);
 		case "android": return find(/\.apk$/i);
-		// iOS cannot install a downloaded file, Linux has several package formats, the browser
-		// version comes from the server: all three get the release page
+		// Linux has several package formats, the browser version comes from the server: both get
+		// the release page
 		default: return undefined;
 	}
 }

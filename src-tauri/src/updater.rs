@@ -1,6 +1,6 @@
 //! In-app updates. Desktop builds that can replace themselves (Windows installer, macOS app,
 //! Linux AppImage) use the Tauri updater: signed packages from the GitHub release. Everything
-//! else (deb/rpm, Android, iOS) only gets told where to download; the UI handles that.
+//! else (deb/rpm, Android) only gets told where to download; the UI handles that.
 
 use serde::Serialize;
 

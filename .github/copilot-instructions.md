@@ -3,7 +3,7 @@
 TeleCat is an open source teleprompter for desktop, mobile and the browser.
 
 - **Frontend**: Nuxt 4 + Vue 3 + TypeScript as SPA (`ssr: false`), Pinia, TipTap 3, Sass, 9 UI languages
-- **App**: Tauri 2 (Windows, macOS, Linux, Android, iOS)
+- **App**: Tauri 2 (Windows, macOS, Linux, Android)
 - **Sync server**: Rust (axum, sqlx, yrs), embedded in the app and available as Docker image
 
 ## Project structure

@@ -513,7 +513,6 @@
 		"hintAuto": "TeleCat 会下载并安装更新，然后重启。打开的项目会先保存。",
 		"hintManual": "下载文件并覆盖安装现有版本。",
 		"hintAndroid": "下载 APK 并点按安装。Android 会询问一次是否允许来自此来源的应用。",
-		"hintIos": "iOS 应用无法自行更新。请通过 TestFlight 或与首次相同的方式安装新版本。",
 		"hintLinux": "从发布页面下载适合你的发行版的软件包（deb、rpm）。AppImage 版本会自行更新。",
 		"hintWeb": "浏览器版本由 TeleCat 服务器提供。更新服务器（例如 Docker 镜像）后，此页面也会是最新的。"
 	}

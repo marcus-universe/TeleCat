@@ -513,7 +513,6 @@
 		"hintAuto": "TeleCat pobiera aktualizację, instaluje ją i uruchamia się ponownie. Otwarte projekty są wcześniej zapisywane.",
 		"hintManual": "Pobierz plik i zainstaluj go na istniejącej wersji.",
 		"hintAndroid": "Pobierz plik APK i dotknij go, aby zainstalować. Android zapyta raz, czy aplikacje z tego źródła są dozwolone.",
-		"hintIos": "Aplikacje iOS nie mogą aktualizować się same. Zainstaluj nową wersję przez TestFlight lub tak samo jak pierwszą.",
 		"hintLinux": "Pobierz pakiet dla swojej dystrybucji (deb, rpm) ze strony wydania. Wersja AppImage aktualizuje się sama.",
 		"hintWeb": "Wersja przeglądarkowa pochodzi z serwera TeleCat. Zaktualizuj serwer (na przykład obraz Dockera), a ta strona też będzie aktualna."
 	}

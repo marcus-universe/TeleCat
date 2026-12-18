@@ -67,7 +67,7 @@ pub fn run() {
             // Local sync server: projects of this computer, optionally shared in the LAN
             sync_server::start(app.handle());
 
-            // Tray icon and menu exist on desktop only (Android and iOS have neither)
+            // Tray icon and menu exist on desktop only (Android has neither)
             #[cfg(desktop)]
             {
                 let quit_i = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;

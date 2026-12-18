@@ -513,7 +513,6 @@
 		"hintAuto": "TeleCat lädt das Update, installiert es und startet neu. Offene Projekte werden vorher gespeichert.",
 		"hintManual": "Lade die Datei herunter und installiere sie über die bestehende Version.",
 		"hintAndroid": "Lade die APK herunter und tippe sie zum Installieren an. Android fragt einmal, ob Apps aus dieser Quelle erlaubt sind.",
-		"hintIos": "iOS-Apps können sich nicht selbst aktualisieren. Installiere die neue Version über TestFlight oder auf demselben Weg wie die erste.",
 		"hintLinux": "Lade auf der Release-Seite das Paket für deine Distribution herunter (deb, rpm). Die AppImage-Version aktualisiert sich selbst.",
 		"hintWeb": "Die Browser-Version kommt vom TeleCat-Server. Aktualisiere den Server (z. B. das Docker-Image), dann ist auch diese Seite aktuell."
 	}
