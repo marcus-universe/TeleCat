@@ -1,9 +1,0 @@
----
-// Curls into the page from its left edge. The other end of this cat is in CatLean.astro.
-const id = `tail-${Math.random().toString(36).slice(2, 8)}`;
----
-
-<svg class="tail" viewBox="0 0 360 420" aria-hidden="true" {...Astro.props}>
-	<defs><linearGradient id={id} x1="0" y1="420" x2="300" y2="20" gradientUnits="userSpaceOnUse"><stop offset=".2" stop-color="#5e43ff"></stop><stop offset="1" stop-color="#8d8dff"></stop></linearGradient></defs>
-	<path fill={`url(#${id})`} d="M-40 262C70 238 168 206 200 140C216 104 206 82 180 80C160 79 158 92 150 106C136 130 98 128 88 98C70 44 130 -2 196 8C286 22 330 96 304 178C272 280 176 318 110 342C62 360 40 396 -40 420Z"></path>
-</svg>

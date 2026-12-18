@@ -37,7 +37,6 @@ const texts = {
 	}
 };
 
-const themes = { "catppuccin-mocha": "Catppuccin Mocha", "synthwave": "Synthwave", "nord": "Nord", "hello-kitty": "Hello Kitty" };
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 /** Every language starts with an empty dashboard. Never deletes anything unless SHOTS_RESET=1 is set. */
@@ -228,18 +227,6 @@ async function run(browser, lang) {
 	await shot(second, "dashboard");
 	await second.close();
 
-	// Themes
-	for (const [themeId, themeName] of Object.entries(themes)) {
-		await page.locator(".settingsButton").click();
-		await page.getByRole("tab", { name: t.l.appearance }).first().click();
-		const more = page.locator("[aria-expanded=false]", { hasText: lang === "de" ? "Alle Themes" : "Show all themes" });
-		if (await more.count()) await more.first().click();
-		await page.locator(".settings-content").getByText(themeName, { exact: true }).first().click();
-		await pause(300);
-		await page.locator(".settingsButton").click();
-		await toTop();
-		await shot(page, `theme-${themeId}`);
-	}
 	await desktop.close();
 }
 

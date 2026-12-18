@@ -29,7 +29,8 @@ const t = landing[Astro.props.lang].hero;
 				<span class="i-play"><Icon name="play" /></span><span class="i-pause"><Icon name="pause" /></span>
 			</button>
 			<svg class="paws" viewBox="0 0 262 46" aria-hidden="true">
-				<g class="paw"><rect x="4" y="4" width="62" height="38" rx="19" /><rect x="196" y="4" width="62" height="38" rx="19" /></g>
+				<defs><linearGradient id="paw" x1="0" y1="46" x2="262" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#5e43ff"></stop><stop offset="1" stop-color="#7a6dff"></stop></linearGradient></defs>
+				<g class="paw" fill="url(#paw)"><rect x="4" y="4" width="62" height="38" rx="19" /><rect x="196" y="4" width="62" height="38" rx="19" /></g>
 				<path d="M26 30v10M44 30v10M218 30v10M236 30v10" stroke="#1b1f3a" stroke-width="6" stroke-linecap="round" />
 			</svg>
 		</div>
@@ -39,7 +40,7 @@ const t = landing[Astro.props.lang].hero;
 <style>
 	.prompter { --line-y: 44%; padding-inline: clamp(0rem, 3vw, 2rem); }
 	.rig {
-		--screen: clamp(16rem, 42vh, 26rem);
+		--screen: clamp(16rem, 40vh, 26rem);
 		/* The tilt lifts the upper edge of the frame above its box */
 		--rise: calc(var(--screen) * 0.055);
 		--frame: clamp(0.5rem, 1.4vw, 0.9rem);
@@ -47,7 +48,8 @@ const t = landing[Astro.props.lang].hero;
 		position: relative;
 		max-inline-size: 58rem;
 		margin-inline: auto;
-		padding-block-start: clamp(5.4rem, 14.500vw, 9.600rem);
+		/* Eyes, nose and mouth are above the frame, only the chin is behind it */
+		padding-block-start: calc(var(--cat) * 0.74 + var(--rise));
 		isolation: isolate;
 	}
 
@@ -144,11 +146,11 @@ const t = landing[Astro.props.lang].hero;
 
 		& > :global(.cat) {
 			overflow: visible;
-			translate: 0 5%;
+			translate: 0px;
 			rotate: 0deg;
 			transform-origin: 50% 90%;
 		}
-		&:hover > :global(.cat) { translate: 0 -15%; rotate: -3deg; }
+		&:hover > :global(.cat) { translate: 0 -8%; rotate: -3deg; }
 	}
 	.paws {
 		position: absolute;
@@ -158,7 +160,7 @@ const t = landing[Astro.props.lang].hero;
 		overflow: visible;
 		pointer-events: none;
 	}
-	.paw { fill: light-dark(#7d74ff, #a5a1ff); stroke: light-dark(#1b1f3a, transparent); stroke-width: 7; }
+	.paw { stroke: light-dark(#1b1f3a, transparent); stroke-width: 7; }
 
 	@media (width < 40rem) {
 		.rig { --rise: calc(var(--screen) * 0.03); }
@@ -169,7 +171,7 @@ const t = landing[Astro.props.lang].hero;
 	@media (prefers-reduced-motion: no-preference) {
 		.perch > :global(.cat) {
 			animation: peek 0.8s 0.25s cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
-			transition: translate 0.45s cubic-bezier(0.2, 1.5, 0.4, 1), rotate 0.45s ease-out;
+			transition: translate 1.2s cubic-bezier(0.4, 0, 0.15, 1), rotate 1.2s cubic-bezier(0.4, 0, 0.15, 1);
 		}
 		.paws { animation: grab 0.35s 0.15s backwards; }
 		.perch :global(.eye) { animation: blink 5.5s 2s infinite; transform-box: fill-box; transform-origin: 50% 60%; }
@@ -190,6 +192,7 @@ const t = landing[Astro.props.lang].hero;
 	const script = root.querySelector<HTMLElement>(".script")!;
 	const pass = script.querySelector<HTMLElement>(".pass")!;
 	const lines = [...script.querySelectorAll<HTMLElement>(".pass > *")];
+	const perPass = pass.children.length;
 	const toggle = root.querySelector<HTMLButtonElement>(".toggle")!;
 	const eyes = root.querySelector<SVGGElement>(".eyes")!;
 
@@ -200,22 +203,29 @@ const t = landing[Astro.props.lang].hero;
 	let touching = false;
 	let last = 0;
 	let frame = 0;
-	let current = lines[0]!;
-	current.classList.add("seen", "on");
+	let current = 0;
+	lines[0]!.classList.add("seen");
+	light(0, true);
+
+	/** A line and its twin in the other pass, so nothing flickers when the text starts over */
+	function light(index: number, on: boolean) {
+		lines[index]!.classList.toggle("on", on);
+		lines[index + perPass]!.classList.toggle("on", on);
+	}
 
 	function mark() {
 		// The line nearest to the reading arrow is bright
 		const readAt = screen.clientHeight * 0.44 + screen.scrollTop;
 		let best = current;
 		let distance = Infinity;
-		for (const line of lines) {
+		for (const [i, line] of lines.entries()) {
 			const top = line.offsetTop;
 			const gap = readAt < top ? top - readAt : Math.max(0, readAt - top - line.offsetHeight);
-			if (gap < distance) { distance = gap; best = line; }
+			if (gap < distance) { distance = gap; best = i % perPass; }
 		}
 		if (best !== current) {
-			current.classList.remove("on");
-			best.classList.add("on");
+			light(current, false);
+			light(best, true);
 			current = best;
 		}
 	}

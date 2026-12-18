@@ -65,7 +65,11 @@ const en = {
 		themes: {
 			title: "27 themes, or your own",
 			text: "From plain black and white to Catppuccin, Nord and Synthwave. Change any colour and save the result as your own theme.",
-			alt: "TeleCat in the {name} theme"
+			alt: "TeleCat in the {name} theme",
+			stop: "Stop the moving themes",
+			go: "Let the themes move",
+			previous: "Previous themes",
+			next: "Next themes"
 		},
 		files: {
 			title: "Bring your script, take it with you",
@@ -152,7 +156,11 @@ const de: typeof en = {
 		themes: {
 			title: "27 Themes oder dein eigenes",
 			text: "Von schlichtem Schwarz-Weiß bis Catppuccin, Nord und Synthwave. Ändere jede Farbe und speichere das Ergebnis als eigenes Theme.",
-			alt: "TeleCat im Theme {name}"
+			alt: "TeleCat im Theme {name}",
+			stop: "Themes anhalten",
+			go: "Themes laufen lassen",
+			previous: "Vorherige Themes",
+			next: "Nächste Themes"
 		},
 		files: {
 			title: "Skript mitbringen, Skript mitnehmen",

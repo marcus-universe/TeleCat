@@ -1,5 +1,6 @@
 ---
 import { ui } from "../i18n/ui";
+import Icon from "./Icon.astro";
 import { APP_URL, href, REPO, type Lang } from "../lib/site";
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -10,11 +11,11 @@ const t = ui[lang];
 	<div class="wrap">
 		<p>{t.footerMade}<br />{t.footerLicense}</p>
 		<ul role="list">
-			<li><a href={href("download/", lang)}>{t.download}</a></li>
-			<li><a href={href("docs/", lang)}>{t.docs}</a></li>
-			<li><a href={APP_URL}>{t.footerApp}</a></li>
-			<li><a href={REPO}>{t.footerSource}</a></li>
-			<li><a href={`${REPO}/issues`}>{t.footerIssues}</a></li>
+			<li><a href={href("download/", lang)}><Icon name="download" />{t.download}</a></li>
+			<li><a href={href("docs/", lang)}><Icon name="book" />{t.docs}</a></li>
+			<li><a href={APP_URL}><Icon name="app" />{t.footerApp}</a></li>
+			<li><a href={REPO}><Icon name="github" />{t.footerSource}</a></li>
+			<li><a href={`${REPO}/issues`}><Icon name="bug" />{t.footerIssues}</a></li>
 		</ul>
 	</div>
 </footer>
@@ -27,11 +28,28 @@ const t = ui[lang];
 	.wrap {
 		display: flex;
 		flex-wrap: wrap;
+		align-items: center;
 		justify-content: space-between;
 		gap: 1.25rem 3rem;
 		padding-block: 2rem 2.5rem;
 	}
-	ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
-	a { display: inline-block; padding-block: 0.25rem; color: inherit; }
-	a:hover { color: var(--text); }
+	ul { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+	a {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5em;
+		min-block-size: 2.75rem;
+		padding-inline: 1rem;
+		border-radius: 99rem;
+		background: var(--surface);
+		box-shadow: inset 0 0 0 2px var(--line);
+		color: var(--text);
+		font-weight: 600;
+		font-size: 1rem;
+		text-decoration: none;
+
+		&:hover { box-shadow: inset 0 0 0 2px var(--accent); }
+		&:focus-visible { border-radius: 99rem; }
+		& svg { flex: none; inline-size: 1.2rem; block-size: 1.2rem; color: var(--accent); }
+	}
 </style>

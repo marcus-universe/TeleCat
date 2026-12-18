@@ -23,6 +23,8 @@ The search and the 404 page only work in `pnpm preview`, not in `pnpm dev`.
 
 To preview the demo too, run `node scripts/app-links.mjs <folder>` once on a generated web app and start the preview with `APP_DIR=<folder>`.
 
+The pictures of all themes come from the same preview: `node scripts/theme-shots.mjs`.
+
 ## Where things are
 
 | What | Where |

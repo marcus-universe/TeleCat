@@ -1,0 +1,186 @@
+---
+// All built-in themes as a strip that moves by itself. Pictures and list come from scripts/theme-shots.mjs.
+import { landing } from "../i18n/landing";
+import themes from "../lib/themes.json";
+import type { Lang } from "../lib/site";
+import Icon from "./Icon.astro";
+import Shot from "./Shot.astro";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = landing[lang].features.themes;
+---
+
+<section class="themes">
+	<div class="head">
+		<div class="text"><h3>{t.title}</h3><p>{t.text}</p></div>
+		<div class="controls" hidden>
+			<button class="previous" type="button" aria-label={t.previous}><Icon name="previous" /></button>
+			<button class="move" type="button" aria-label={t.go} data-go={t.go} data-stop={t.stop}>
+				<span class="i-go"><Icon name="play" /></span><span class="i-stop"><Icon name="pause" /></span>
+			</button>
+			<button class="next" type="button" aria-label={t.next}><Icon name="next" /></button>
+		</div>
+	</div>
+	<div class="strip" tabindex="0" role="region" aria-label={t.title}>
+		<ul role="list">
+			{Object.entries(themes).map(([id, name]) => <li><Shot name={`theme-${id}`} alt={t.alt.replace("{name}", name[lang])} sizes="(width < 40rem) 72vw, 22rem" /></li>)}
+		</ul>
+	</div>
+</section>
+
+<style>
+	.head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.25rem 2rem; margin-block-end: 1.75rem; }
+	.text { max-inline-size: 34rem; }
+	.text p { margin-block-start: 0.85rem; }
+	h3 { font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.2rem); font-weight: 800; }
+	.controls { display: flex; gap: 0.6rem; }
+	button {
+		display: grid;
+		place-items: center;
+		inline-size: 3rem;
+		block-size: 3rem;
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		background: var(--surface);
+		box-shadow: inset 0 0 0 2px var(--line);
+		cursor: pointer;
+
+		&:hover { box-shadow: inset 0 0 0 2px var(--accent); }
+		&:focus-visible { border-radius: 50%; }
+		& svg { inline-size: 1.4rem; block-size: 1.4rem; }
+	}
+	.i-go, .i-stop { display: contents; }
+	.themes:global(.moving) .i-go, .themes:not(:global(.moving)) .i-stop { display: none; }
+
+	.strip {
+		overflow: auto hidden;
+		overscroll-behavior-x: contain;
+		scrollbar-width: none;
+		cursor: grab;
+
+		&:active { cursor: grabbing; }
+		&:focus-visible { border-radius: 1rem; outline-offset: 6px; }
+	}
+	ul { display: flex; inline-size: max-content; }
+	/* Padding instead of a gap: every copy of the list has exactly the same width */
+	li { flex: none; inline-size: min(72vw, 22rem); padding-inline-end: 1.1rem; }
+	li :global(img) { user-select: none; -webkit-user-drag: none; }
+</style>
+
+<script>
+	const SPEED = 40; // pixels per second
+	const root = document.querySelector<HTMLElement>(".themes")!;
+	const strip = root.querySelector<HTMLElement>(".strip")!;
+	const list = strip.querySelector("ul")!;
+	const move = root.querySelector<HTMLButtonElement>(".move")!;
+	const items = [...list.children] as HTMLElement[];
+
+	// A silent copy lets the strip run on without an end. It waits until the strip is close: 27 pictures are work.
+	new IntersectionObserver(([entry], observer) => {
+		if (!entry!.isIntersecting) return;
+		observer.disconnect();
+		for (const item of items) {
+			const copy = item.cloneNode(true) as HTMLElement;
+			copy.setAttribute("aria-hidden", "true");
+			list.append(copy);
+		}
+	}, { rootMargin: "600px" }).observe(strip);
+
+	let moving = false;
+	let visible = false;
+	let held = false; // pointer or focus on the strip
+	let x = 0;
+	let resumeAt = 0;
+	let last = 0;
+	let frame = 0;
+	const round = () => items[0]!.offsetWidth * items.length;
+
+	function tick(time: number) {
+		const delta = Math.min((time - last) / 1000, 0.1);
+		last = time;
+		if (!held && time > resumeAt) {
+			x += delta * SPEED;
+			if (x >= round()) x -= round();
+			// Whole pixels scroll, the rest is shifted
+			strip.scrollLeft = Math.floor(x);
+			list.style.translate = `${strip.scrollLeft - x}px 0`;
+		}
+		frame = requestAnimationFrame(tick);
+	}
+	function run() {
+		cancelAnimationFrame(frame);
+		if (moving && visible) {
+			last = performance.now();
+			frame = requestAnimationFrame(tick);
+		}
+	}
+	function setMoving(value: boolean) {
+		moving = value;
+		root.classList.toggle("moving", value);
+		move.setAttribute("aria-label", value ? move.dataset.stop! : move.dataset.go!);
+		run();
+	}
+
+	// Whoever scrolls by hand has the strip for a moment
+	const handOver = (pause = 1200) => { resumeAt = performance.now() + pause; };
+	strip.addEventListener("scroll", () => {
+		if (Math.abs(strip.scrollLeft - x) > 2) {
+			x = strip.scrollLeft;
+			list.style.translate = "";
+			handOver();
+		}
+	}, { passive: true });
+
+	let grabbed: { at: number; from: number } | undefined;
+	strip.addEventListener("pointerenter", (event) => { if (event.pointerType === "mouse") held = true; });
+	strip.addEventListener("pointerleave", (event) => { if (event.pointerType === "mouse" && !grabbed) held = false; });
+	strip.addEventListener("focus", () => { if (strip.matches(":focus-visible")) held = true; });
+	strip.addEventListener("blur", () => { held = false; });
+	strip.addEventListener("touchstart", () => { held = true; }, { passive: true });
+	for (const type of ["touchend", "touchcancel"] as const) {
+		strip.addEventListener(type, () => { held = false; handOver(); }, { passive: true });
+	}
+	// Touch scrolls natively, a mouse can drag
+	strip.addEventListener("pointerdown", (event) => {
+		if (event.pointerType !== "mouse" || event.button !== 0) return;
+		if (strip.scrollLeft === 0) strip.scrollLeft = round();
+		grabbed = { at: event.clientX, from: strip.scrollLeft };
+		strip.setPointerCapture(event.pointerId);
+	});
+	strip.addEventListener("dragstart", event => event.preventDefault());
+	strip.addEventListener("pointermove", (event) => {
+		if (grabbed) strip.scrollLeft = grabbed.from + grabbed.at - event.clientX;
+	});
+	strip.addEventListener("lostpointercapture", () => {
+		grabbed = undefined;
+		held = strip.matches(":hover");
+		handOver();
+	});
+
+	const calm = matchMedia("(prefers-reduced-motion: reduce)");
+	function step(direction: 1 | -1) {
+		const width = items[0]!.offsetWidth;
+		// Both ends are the same place: jump there unseen if there is no room left
+		if (direction < 0 && strip.scrollLeft < width) strip.scrollLeft += round();
+		if (direction > 0 && strip.scrollLeft >= round()) strip.scrollLeft -= round();
+		const target = (Math.round(strip.scrollLeft / width) + direction) * width;
+		handOver(2500);
+		strip.scrollTo({ left: target, behavior: calm.matches ? "auto" : "smooth" });
+	}
+	root.querySelector(".previous")!.addEventListener("click", () => step(-1));
+	root.querySelector(".next")!.addEventListener("click", () => step(1));
+	move.addEventListener("click", () => {
+		resumeAt = 0;
+		setMoving(!moving);
+	});
+
+	new IntersectionObserver(([entry]) => {
+		visible = entry!.isIntersecting;
+		run();
+	}).observe(strip);
+
+	root.querySelector<HTMLElement>(".controls")!.hidden = false;
+	setMoving(!calm.matches);
+</script>

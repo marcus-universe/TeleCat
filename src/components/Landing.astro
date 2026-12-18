@@ -5,8 +5,6 @@ import Base from "../layouts/Base.astro";
 import { shotOf } from "../lib/shots";
 import { APP_URL, href, REPO, type Lang } from "../lib/site";
 import CatHead from "./CatHead.astro";
-import CatLean from "./CatLean.astro";
-import CatTail from "./CatTail.astro";
 import DeviceIcons from "./DeviceIcons.astro";
 import ProjectorDiagram from "./diagrams/ProjectorDiagram.astro";
 import SyncDiagram from "./diagrams/SyncDiagram.astro";
@@ -14,12 +12,12 @@ import Icon from "./Icon.astro";
 import PawTrail from "./PawTrail.astro";
 import Prompter from "./Prompter.astro";
 import Shot from "./Shot.astro";
+import ThemeStrip from "./ThemeStrip.astro";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = landing[lang];
 const f = t.features;
-const themes = [["catppuccin-mocha", "Catppuccin Mocha"], ["synthwave", "Synthwave"], ["nord", "Nord"], ["hello-kitty", "Hello Kitty"]] as const;
 ---
 
 <Base lang={lang} title={t.title} description={t.description}>
@@ -49,14 +47,8 @@ const themes = [["catppuccin-mocha", "Catppuccin Mocha"], ["synthwave", "Synthwa
 		</div>
 	</section>
 
-	{/* One long cat: the tail is still on the left when the head comes in on the right */}
-	<div class="band" id="features">
-		<CatTail />
+	<div class="features wrap" id="features">
 		<h2 class="title">{f.title}</h2>
-		<CatLean />
-	</div>
-
-	<div class="features wrap">
 		<section class="row write">
 			<div class="text"><h3>{f.write.title}</h3><p>{f.write.text}</p></div>
 			<div class="duo">
@@ -109,12 +101,7 @@ const themes = [["catppuccin-mocha", "Catppuccin Mocha"], ["synthwave", "Synthwa
 			<Shot name="controls" alt={f.controls.alt} />
 		</section>
 
-		<section class="themes">
-			<div class="text"><h3>{f.themes.title}</h3><p>{f.themes.text}</p></div>
-			<ul role="list" tabindex="0" aria-label={f.themes.title}>
-				{themes.map(([id, name]) => <li><Shot name={`theme-${id}`} alt={f.themes.alt.replace("{name}", name)} caption={name} sizes="(width < 60rem) 75vw, 18rem" /></li>)}
-			</ul>
-		</section>
+		<ThemeStrip lang={lang} />
 
 		<section class="row">
 			<div class="text">
@@ -178,43 +165,8 @@ const themes = [["catppuccin-mocha", "Catppuccin Mocha"], ["synthwave", "Synthwa
 		.stage.live { aspect-ratio: auto; block-size: min(80svh, 44rem); }
 	}
 
-	.band {
-		display: grid;
-		grid-template-columns: auto minmax(min-content, 1fr) auto;
-		align-items: center;
-		gap: 1rem;
-		margin-block-start: clamp(2rem, 6vw, 5rem);
-		overflow-x: clip;
-		text-align: center;
-
-		& > :global(svg) { block-size: clamp(9rem, 27vw, 27rem); inline-size: auto; max-inline-size: none; }
-		& > :global(.tail) { justify-self: start; }
-		& > :global(.lean) { justify-self: end; }
-	}
-	@media (width < 60rem) {
-		.band {
-			grid-template: "title title" auto "tail lean" auto / 1fr auto;
-			row-gap: 1.5rem;
-
-			& > .title { grid-area: title; padding-inline: var(--gutter); }
-			& > :global(svg) { block-size: clamp(8.5rem, 40vw, 18rem); }
-		}
-	}
-	@supports ((animation-timeline: view()) and (animation-range: entry)) {
-		@media (prefers-reduced-motion: no-preference) {
-			.band { view-timeline: --band; }
-			.band > :global(.tail), .band > :global(.lean) {
-				animation: from-edge linear both;
-				animation-timeline: --band;
-				animation-range: entry 20% cover 45%;
-			}
-			.band > :global(.tail) { --from: -70%; }
-			.band > :global(.lean) { --from: 70%; }
-		}
-	}
-	@keyframes from-edge { from { translate: var(--from) 0; } }
-
-	.features { display: grid; gap: clamp(4rem, 10vw, 8rem); padding-block: clamp(2rem, 4vw, 3.5rem) clamp(3rem, 8vw, 6rem); }
+	.features { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(4rem, 10vw, 8rem); padding-block: clamp(2rem, 4vw, 3.5rem) clamp(3rem, 8vw, 6rem); }
+	.features > .title { margin-block-end: calc(-1 * clamp(1.5rem, 4.500vw, 3.500rem)); }
 	.features > *, .row > * { min-inline-size: 0; }
 	.features h3 { font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.2rem); font-weight: 800; }
 	.text { max-inline-size: 34rem; }
@@ -261,19 +213,6 @@ const themes = [["catppuccin-mocha", "Catppuccin Mocha"], ["synthwave", "Synthwa
 		@media (prefers-reduced-motion: no-preference) { transition: translate 0.35s cubic-bezier(0.2, 1.5, 0.4, 1); }
 	}
 	.phone-stage:hover .tap { translate: -8% 12%; }
-
-	.themes .text { margin-block-end: 1.75rem; }
-	.themes ul {
-		display: grid;
-		grid-auto-flow: column;
-		grid-auto-columns: min(75%, 18rem);
-		gap: 1.1rem;
-		padding-block-end: 0.75rem;
-		overflow-x: auto;
-		scroll-snap-type: x proximity;
-	}
-	.themes li { scroll-snap-align: start; }
-	@media (width >= 60rem) { .themes ul { grid-auto-columns: 1fr; } }
 
 	.closing { margin-block-start: 2rem; background: var(--navy); color: var(--paper); color-scheme: dark; overflow: clip; }
 	.closing .wrap { display: grid; justify-items: center; gap: 1.75rem; padding-block: clamp(3rem, 8vw, 5.5rem) 0; text-align: center; }
