@@ -50,7 +50,7 @@
 					<div class="page-menu__tools" role="group" :aria-label="page.name">
 						<UiIconButton icon="scrollup" size="sm" :label="`${t('pages.moveUp')}: ${page.name}`" :disabled="index === 0" @click="movePage(page.id, -1)" />
 						<UiIconButton icon="scrolldown" size="sm" :label="`${t('pages.moveDown')}: ${page.name}`" :disabled="index === session.pages.length - 1" @click="movePage(page.id, 1)" />
-						<UiIconButton icon="rename" size="sm" :label="`${t('pages.rename')}: ${page.name}`" @click="startRename(page.id, page.name)" />
+						<UiIconButton icon="edit" size="sm" :label="`${t('pages.rename')}: ${page.name}`" @click="startRename(page.id, page.name)" />
 						<UiIconButton icon="copy" size="sm" :label="`${t('pages.duplicate')}: ${page.name}`" @click="duplicate(page.id)" />
 						<UiIconButton
 							icon="trash"

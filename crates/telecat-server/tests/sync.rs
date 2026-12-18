@@ -308,3 +308,54 @@ async fn create_project_accepts_states_with_large_images() {
     let body = serde_json::json!({ "id": "big", "name": "Big", "state": state }).to_string();
     assert_eq!(http(addr, "POST", "/api/projects", Some(&body), None).await.0, 201);
 }
+
+/// OSC datagram → control message for the prompter, and its status → OSC feedback
+#[tokio::test]
+async fn osc_controls_instances_and_reports_back() {
+    use rosc::{OscMessage, OscPacket, OscType};
+    use telecat_server::OscConfig;
+    use tokio::net::UdpSocket;
+
+    async fn receive(socket: &UdpSocket, addr: &str) -> Option<OscType> {
+        let mut buf = [0u8; 2048];
+        let deadline = tokio::time::Instant::now() + Duration::from_secs(1);
+        while let Ok(Ok((len, _))) = tokio::time::timeout_at(deadline, socket.recv_from(&mut buf)).await {
+            if let Ok((_, OscPacket::Message(mut message))) = rosc::decoder::decode_udp(&buf[..len]) {
+                if message.addr == addr {
+                    return message.args.pop();
+                }
+            }
+        }
+        None
+    }
+    let encode = |addr: &str, args: Vec<OscType>| rosc::encoder::encode(&OscPacket::Message(OscMessage { addr: addr.into(), args })).unwrap();
+
+    let (server, addr) = start(None, "sqlite::memory:").await;
+    let desk = UdpSocket::bind("127.0.0.1:0").await.unwrap();
+    // A port that was free a moment ago
+    let port = UdpSocket::bind("0.0.0.0:0").await.unwrap().local_addr().unwrap().port();
+    let config = OscConfig { enabled: true, port, feedback: Some(desk.local_addr().unwrap().to_string()) };
+    server.set_osc(config.clone()).await.unwrap();
+    // Applying again must not trip over its own port
+    server.set_osc(config.clone()).await.unwrap();
+
+    let mut a = session(addr, serde_json::json!({ "type": "session:join", "instanceId": "a", "instanceName": "Studio A", "role": "host", "projectId": "p1" })).await;
+    drain(&mut a).await;
+    desk.send_to(b"garbage", ("127.0.0.1", port)).await.unwrap();
+    desk.send_to(&encode("/telecat/instance/studio_a/speed", vec![OscType::Int(60)]), ("127.0.0.1", port)).await.unwrap();
+    let got = next_of(&mut a, "control:command").await.expect("command arrives");
+    assert_eq!((got["command"].as_str(), got["value"].as_f64()), (Some("setSpeed"), Some(60.0)));
+
+    a.send(WsMessage::Text(serde_json::json!({ "type": "session:status", "status": { "playing": true, "speed": 60 } }).to_string().into())).await.unwrap();
+    assert_eq!(receive(&desk, "/telecat/instance/studio_a/playing").await, Some(OscType::Int(1)));
+
+    let (_, body) = http(addr, "GET", "/api/osc", None, None).await;
+    let status: serde_json::Value = serde_json::from_str(&body).unwrap();
+    assert_eq!(status["running"], true);
+    assert_eq!(status["instances"][0]["slug"], "studio_a");
+    assert_eq!(status["lastMessage"]["known"], true);
+
+    // Switched off: the port is free again
+    server.set_osc(OscConfig { enabled: false, ..config }).await.unwrap();
+    UdpSocket::bind(("0.0.0.0", port)).await.expect("port released");
+}

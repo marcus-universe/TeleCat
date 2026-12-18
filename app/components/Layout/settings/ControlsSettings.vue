@@ -4,6 +4,10 @@
 			<template #companion>
 				<CompanionSettings />
 			</template>
+			<template #osc>
+				<!-- Polls the server: only while its tab is open -->
+				<OscSettings v-if="source === 'osc'" />
+			</template>
 			<template v-for="tab in sourceTabs" :key="tab.id" #[tab.id]>
 				<div class="settings-section">
 					<!-- Device header: enable + status + activity LED -->
@@ -123,6 +127,7 @@
 	import type { ControlActionDef, ControlActionId } from "~/composables/controls/actions";
 	import type { Binding, InputSource } from "~/composables/controls/bindings";
 	import CompanionSettings from "~/components/Layout/settings/CompanionSettings.vue";
+	import OscSettings from "~/components/Layout/settings/OscSettings.vue";
 	import { CONTROL_ACTIONS } from "~/composables/controls/actions";
 	import {
 		cancelCapture,
@@ -149,8 +154,12 @@
 		{ id: "gamepad", label: t("controls.sources.gamepad"), icon: "gamepad" }
 	]);
 
-	// Companion is not an input device with bindings: it has its own panel
-	const allTabs = computed(() => [...sourceTabs.value, { id: "companion", label: t("controls.sources.companion"), icon: "companion" }]);
+	// Companion and OSC are not input devices with bindings: they have their own panels
+	const allTabs = computed(() => [
+		...sourceTabs.value,
+		{ id: "companion", label: t("controls.sources.companion"), icon: "companion" },
+		{ id: "osc", label: t("controls.sources.osc"), icon: "osc" }
+	]);
 
 	const enabled = computed<Record<Source, boolean>>(() => ({
 		keyboard: controlConfig.keyboardEnabled,

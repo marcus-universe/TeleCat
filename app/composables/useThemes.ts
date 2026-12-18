@@ -58,7 +58,12 @@ function loadState(): StoredThemes {
 const state = reactive<StoredThemes>(loadState());
 const systemLight = ref(false);
 
-const allThemes = computed(() => [...BUILT_IN_THEMES, ...state.custom]);
+/** Order in the settings: TeleCat's own and classic palettes, the user's themes, brands last */
+const allThemes = computed(() => [
+	...BUILT_IN_THEMES.filter((theme) => !theme.brand),
+	...state.custom,
+	...BUILT_IN_THEMES.filter((theme) => theme.brand)
+]);
 const activeTheme = computed(() => allThemes.value.find((theme) => theme.id === state.activeId) ?? BUILT_IN_THEMES[0]!);
 const baseUi = computed<UiColors>(() => (activeTheme.value.uiLight && systemLight.value ? activeTheme.value.uiLight : activeTheme.value.ui));
 const effectiveUi = computed<UiColors>(() => ({ ...baseUi.value, ...state.uiOverrides }));

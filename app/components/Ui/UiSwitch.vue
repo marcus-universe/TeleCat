@@ -1,24 +1,25 @@
 <template>
-	<label class="ui-switch">
-		<input
-			type="checkbox"
-			role="switch"
-			class="ui-switch__input"
-			:checked="modelValue"
-			:disabled="disabled"
-			@change="onChange"
-		>
-		<span class="ui-switch__text">
+	<div class="ui-switch-row">
+		<label class="ui-switch">
+			<input
+				type="checkbox"
+				role="switch"
+				class="ui-switch__input"
+				:checked="modelValue"
+				:disabled="disabled"
+				@change="onChange"
+			>
 			<span class="ui-switch__label"><slot>{{ label }}</slot></span>
-			<span v-if="hint" class="ui-switch__hint">{{ hint }}</span>
-		</span>
-	</label>
+		</label>
+		<UiInfo v-if="hint" :label="label ?? ''" :text="hint" />
+	</div>
 </template>
 
 <script lang="ts" setup>
 	/**
 	 * On/off switch. Chromium has no native `<input switch>` yet (forms/switch),
 	 * so this is a checkbox with role="switch" and custom appearance.
+	 * `hint` is shown as a tooltip behind an info button.
 	 */
 	defineProps<{
 		modelValue: boolean
@@ -35,6 +36,12 @@
 </script>
 
 <style>
+.ui-switch-row {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+}
+
 .ui-switch {
 	display: flex;
 	align-items: center;
@@ -95,16 +102,5 @@
 	.ui-switch__input:checked {
 		background: Highlight;
 	}
-}
-
-.ui-switch__text {
-	display: flex;
-	flex-direction: column;
-	gap: 0.2rem;
-}
-
-.ui-switch__hint {
-	font-size: var(--fs-sm);
-	color: var(--ui-text-muted);
 }
 </style>

@@ -22,6 +22,7 @@ Open Source Teleprompter App for you and your cat😺!
     <li>📝 Rich Text Editor with Markdown Input</li>
     <li>📄 Import & Export (Word, PDF, Markdown, ODT)</li>
     <li>🔄 Real-Time Sync & Remote Control</li>
+    <li>🎛️ Keyboard, MIDI, Gamepad, Bitfocus Companion & OSC</li>
     <li>⏩ Speed Control</li>
     <li>🌈 Customizable</li>
 </ul>
@@ -54,6 +55,8 @@ The included [docker-compose.yml](docker-compose.yml) stores the projects in Pos
 | `TELECAT_NAME` | `TeleCat Server` | Name shown in the app |
 | `TELECAT_PASSWORD` | none | Clients have to enter this password once |
 | `POSTGRES_PASSWORD` | `telecat` | Password of the database |
+| `TELECAT_OSC_PORT` | off | UDP port for OSC, usually `8000`. Also enable the `8000:8000/udp` line under `ports` |
+| `TELECAT_OSC_FEEDBACK` | none | `host:port` that receives the state over OSC |
 
 Without Postgres the server uses a SQLite file in `/data`:
 

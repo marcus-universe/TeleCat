@@ -2,7 +2,6 @@
 	<div>
 		<LayoutNavTop v-if="!isControlPage" />
 		<LayoutSettings v-if="!isClientMode && !isControlPage" />
-		<LayoutNavBottom v-if="!isDashboard && !isControlPage" />
 		<main>
 			<slot />
 		</main>
@@ -17,7 +16,6 @@
 	const store = useStore();
 
 	const isClientMode = computed(() => store.isClientMode);
-	const isDashboard = computed(() => route.path === "/");
 	const isControlPage = computed(() => route.path === "/control");
 
 	// Keep the teleprompter CSS variables in sync with the settings

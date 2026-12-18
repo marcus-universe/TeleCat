@@ -16,7 +16,6 @@
 	},
 	"dashboard": {
 		"localProjectDefaultName": "ローカルプロジェクト",
-		"serverUrl": "サーバー",
 		"scanServers": "サーバーを検索",
 		"customServerUrl": "カスタム URL…",
 		"customServerUrlPlaceholder": "http://192.168.1.10:{port}",
@@ -32,9 +31,6 @@
 		"updated": "更新日時",
 		"activeSessions": "アクティブなネットワークセッション",
 		"noSessions": "ネットワーク上にアクティブなセッションはありません。",
-		"project": "プロジェクト",
-		"instance": "インスタンス",
-		"role": "役割",
 		"opened": "開始日時",
 		"host": "ホスト",
 		"client": "クライアント",
@@ -49,16 +45,10 @@
 		"enterProjectName": "プロジェクト名",
 		"enterProjectNameHint": "新しいプロジェクトの名前を入力してください。",
 		"confirm": "確認",
-		"ipAddress": "IP アドレス",
-		"actions": "操作",
 		"kickSession": "セッションを切断",
 		"kickSessionMessage": "「{name}」をこのセッションから切断しますか？",
 		"server": "同期サーバー",
-		"connection": "接続",
 		"scanning": "検索中 …",
-		"connectedTo": "{name} に接続済み",
-		"clientName": "このクライアントの名前（他のユーザーに表示）",
-		"projectsOn": "{server} のプロジェクト",
 		"openAsClient": "クライアントとして開く（追従のみ）",
 		"openWindows": "{n} 個を表示中",
 		"copyTo": "コピー先 …",
@@ -68,7 +58,18 @@
 		"thisComputer": "このコンピューター",
 		"thisBrowser": "このブラウザー（オフライン）",
 		"offlineMode": "オフライン – このブラウザーのみ",
-		"connecting": "接続中 …"
+		"connecting": "接続中 …",
+		"tabProjects": "プロジェクト",
+		"tabServer": "サーバー",
+		"tabSessions": "セッション",
+		"changeServer": "サーバーを変更",
+		"projectsInfo": "これらのプロジェクトは選択中のサーバーにあります。接続している全員がリアルタイムで表示・編集できます。「サーバー」タブで別のサーバーに切り替えられます。",
+		"serverInfo": "プロジェクトの保存先を決めます。このコンピューター、またはネットワーク上の別の TeleCat サーバーです。",
+		"sessionsInfo": "現在このサーバーに接続しているすべての TeleCat ウィンドウ、ブラウザー、Companion 接続です。",
+		"deviceName": "デバイス名",
+		"deviceNameHint": "サーバー上のほかのユーザーには、このデバイスがこの名前で表示されます。",
+		"copyAddress": "アドレスをコピー",
+		"addressCopied": "アドレスをコピーしました"
 	},
 	"roleDialog": {
 		"clientBanner": "クライアントモード – プレビューはホストが制御しています"
@@ -134,7 +135,8 @@
 		"close": "閉じる",
 		"error": "エラー",
 		"save": "保存",
-		"delete": "削除"
+		"delete": "削除",
+		"moreInfo": "詳細: {topic}"
 	},
 	"about": {
 		"version": "バージョン",
@@ -257,7 +259,8 @@
 			"keyboard": "キーボード",
 			"midi": "MIDI",
 			"gamepad": "コントローラー",
-			"companion": "Companion"
+			"companion": "Companion",
+			"osc": "OSC"
 		},
 		"enable": {
 			"keyboard": "キーボードショートカットを有効化",
@@ -343,7 +346,6 @@
 		"notFound": "このプロジェクトはサーバー上に存在しません（削除された可能性があります）。"
 	},
 	"share": {
-		"title": "このコンピューターを同期サーバーにする",
 		"enable": "ネットワークで共有",
 		"enableHint": "LAN 内の他の TeleCat クライアントやブラウザーから、このコンピューターのプロジェクトを開いてリアルタイムで編集できます。",
 		"addresses": "アクセス先",
@@ -515,5 +517,32 @@
 		"hintAndroid": "APK をダウンロードし、タップしてインストールします。この提供元のアプリを許可するか、Android が一度確認します。",
 		"hintLinux": "リリースページからお使いのディストリビューション用のパッケージ (deb、rpm) をダウンロードしてください。AppImage 版は自動で更新されます。",
 		"hintWeb": "ブラウザ版は TeleCat サーバーから配信されます。サーバー (Docker イメージなど) を更新すると、このページも最新になります。"
+	},
+	"osc": {
+		"enable": "OSC を有効にする",
+		"enableHint": "照明卓、TouchOSC、QLab、Ableton などからネットワーク経由でプロンプターを操作できます。OSC にはパスワードがありません。ポートに接続できる人は誰でもプロンプターを操作できますが、テキストの閲覧や変更はできません。",
+		"statusOff": "OSC はオフです",
+		"statusRunning": "UDP ポート {port} で受信中",
+		"lastMessage": "最後のメッセージ",
+		"unknown": "不明なアドレス",
+		"port": "ポート (UDP)",
+		"feedback": "状態の送信先（任意）",
+		"feedbackHint": "卓やアプリの IP アドレスとポート。再生状態、方向、速度、ページが変わるたびに TeleCat が通知します。",
+		"serverHint": "ここでは TeleCat がサーバー上で動作しています。OSC はサーバー側の環境変数 TELECAT_OSC_PORT で有効にします。",
+		"offlineHint": "OSC にはデスクトップアプリまたは TeleCat サーバーが必要です。このブラウザーでは TeleCat はサーバーなしで動作しています。",
+		"commands": "すべてのコマンド",
+		"commandsHint": "ボタンは値 1、または値なしで送信します。0 はボタンを離した合図とみなされ、何も起こりません。",
+		"instancesHint": "各コマンドはすべてのインスタンスに届きます。1 つだけ操作するには、その名前を前に付けます：",
+		"command": {
+			"play": "再生",
+			"stop": "停止",
+			"playing": "再生または停止",
+			"direction": "順方向または逆方向",
+			"speed": "速度",
+			"page": "番号または名前でページ指定",
+			"bookmark": "番号または名前でブックマーク指定",
+			"rotation": "回転（度）",
+			"status": "現在の状態を取得"
+		}
 	}
 }

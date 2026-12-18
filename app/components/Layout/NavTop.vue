@@ -7,24 +7,23 @@
 		:inert="navCollapsed"
 	>
 		<div class="nav-top__group">
-			<a
-				v-if="logoUsesDashboardNav"
-				href="/"
+			<NuxtLink
+				to="/about"
 				class="nav-top__brand"
+				:aria-label="t('nav.about')"
+				:title="t('nav.about')"
+				@click="leaveProject()"
+			>
+				<DesignIcons icon="logo" customclass="nav-top__logo" />
+			</NuxtLink>
+			<NuxtLink
+				to="/"
+				class="ui-icon-btn ui-icon-btn--lg"
 				:aria-label="t('nav.dashboard')"
 				:title="t('nav.dashboard')"
-				@click.prevent="goToDashboard()"
+				@click="leaveProject()"
 			>
-				<DesignIcons icon="logo" customclass="nav-top__logo" />
-			</a>
-			<NuxtLink
-				v-else
-				:to="logoTarget"
-				class="nav-top__brand"
-				:aria-label="isAbout ? t('nav.dashboard') : t('nav.about')"
-				:title="isAbout ? t('nav.dashboard') : t('nav.about')"
-			>
-				<DesignIcons icon="logo" customclass="nav-top__logo" />
+				<DesignIcons icon="dashboard" />
 			</NuxtLink>
 			<FileMenu v-if="showFileMenu" />
 			<PageMenu v-if="showEditorControls" />
@@ -90,29 +89,17 @@
 				/>
 			</template>
 			<LayoutLanguageDropdown v-if="isDashboard || isAbout" />
-			<!-- Collapse lives inside the bar; the floating handle below only shows while collapsed -->
-			<UiIconButton
-				size="lg"
-				icon="chevron"
-				class="nav-top__collapse"
-				icon-class="is-flipped"
-				:label="t('nav.collapse')"
-				:aria-controls="navId"
-				aria-expanded="true"
-				@click="toggleNav()"
-			/>
 		</div>
 	</nav>
-	<!-- Expand handle: only while the nav is hidden, so nothing hangs over the content otherwise -->
+	<!-- Drop below the bar (below the edit toolbar while editing): stays reachable when the nav is hidden -->
 	<button
-		v-if="navCollapsed"
 		type="button"
 		class="nav-handle"
-		aria-expanded="false"
+		:aria-expanded="!navCollapsed"
 		:aria-controls="navId"
-		:aria-label="t('nav.expand')"
-		:title="t('nav.expand')"
-		@click="expandNav()"
+		:aria-label="navCollapsed ? t('nav.expand') : t('nav.collapse')"
+		:title="navCollapsed ? t('nav.expand') : t('nav.collapse')"
+		@click="toggleNav()"
 	>
 		<DesignIcons icon="chevron" />
 	</button>
@@ -142,7 +129,6 @@
 		/>
 		<UiIconButton
 			size="lg"
-			variant="solid"
 			class="nav-dock__play"
 			:icon="playState ? 'stop' : 'play'"
 			:label="t('nav.play')"
@@ -180,7 +166,6 @@
 
 	const { t } = useI18n();
 	const route = useRoute();
-	const { goToDashboard } = useTelecatServer();
 	const { navCollapsed, toggleNav } = useNavCollapse();
 	const navId = useId();
 	// Same breakpoint as the narrow nav styles in navbar.sass
@@ -200,16 +185,11 @@
 	const showFileMenu = computed(() => isDashboard.value || isProjectHost.value);
 	const showControlLink = computed(() => isDashboard.value || isProjectHost.value);
 	const showEditorControls = computed(() => isProjectHost.value);
-	const logoUsesDashboardNav = computed(() =>
-		route.path.startsWith("/project") || route.path === "/control"
-	);
-	const logoTarget = computed(() => (isAbout.value ? "/" : "/about"));
 
-	/** Expanding moves focus to the collapse button, so keyboard users stay on the same control */
-	async function expandNav() {
-		toggleNav();
-		await nextTick();
-		document.querySelector<HTMLElement>(".nav-top__collapse")?.focus();
+	/** Logo and dashboard links: the follow-only role and an open settings panel belong to the project */
+	function leaveProject() {
+		store.setClientMode(false);
+		store.setSettingsClosed();
 	}
 
 	async function setWindowFullscreen(fullscreen: boolean) {

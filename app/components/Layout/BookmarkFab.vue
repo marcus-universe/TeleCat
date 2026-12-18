@@ -47,7 +47,7 @@
 							<span class="visually-hidden">({{ bookmark.kind === "text" ? t("bookmarks.kindText") : t("bookmarks.kindScroll") }})</span>
 						</button>
 						<div v-if="canManage" class="bookmark-menu__tools" role="group" :aria-label="bookmark.name">
-							<UiIconButton icon="rename" size="sm" :label="`${t('bookmarks.rename')}: ${bookmark.name}`" @click="startRename(bookmark)" />
+							<UiIconButton icon="edit" size="sm" :label="`${t('bookmarks.rename')}: ${bookmark.name}`" @click="startRename(bookmark)" />
 							<UiIconButton icon="trash" size="sm" variant="danger" :label="`${t('bookmarks.delete')}: ${bookmark.name}`" @click="bookmarks.remove(bookmark.id)" />
 						</div>
 					</li>

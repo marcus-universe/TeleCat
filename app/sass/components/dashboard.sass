@@ -3,13 +3,17 @@
 
 .dashboard:not(svg),
 .control-page
-    max-inline-size: 110rem
+    max-inline-size: 120rem
     margin-inline: auto
     padding: calc(var(--navHeight) + var(--space-4)) var(--space-4) var(--space-6)
     color: var(--ui-text)
     font-family: var(--ui-font)
     font-size: var(--fs-md)
     overflow: visible
+
+// Starts below the nav handle
+.dashboard:not(svg)
+    padding-block-start: calc(var(--navHeight) + var(--nav-handle-height) + var(--space-2))
 
 .control-page
     max-inline-size: 72rem
@@ -20,7 +24,6 @@
     border: none
     background: transparent
 
-.dashboard-section,
 .control-section
     margin-block-end: var(--space-5)
     overflow: visible
@@ -38,47 +41,223 @@
     to
         transform: rotate(360deg)
 
+.control-empty,
+.dash-empty
+    padding: var(--space-5)
+    text-align: center
+    color: var(--ui-text-muted)
+    border: 0.1rem dashed var(--ui-border-subtle)
+    border-radius: var(--radius-m)
+
+.dash-empty
+    display: grid
+    justify-items: center
+    align-content: center
+    gap: var(--space-3)
+    min-block-size: 24rem
+    border-radius: var(--radius-l)
+    font-size: var(--fs-lg)
+
+    .tc-icon
+        --icon-size: 5.6rem
+        color: var(--ui-accent)
+        opacity: 0.7
+
+    p
+        margin: 0
+
+// ---------- Tabs: Projects, Server, Sessions ----------
+
+.dashboard-tabs > .ui-tabs__bar
+    .ui-tabs__tab
+        --icon-size: 2.4rem
+        flex-direction: row
+        gap: var(--space-2)
+        min-block-size: 5.2rem
+        padding-inline: var(--space-4)
+        font-size: var(--fs-lg)
+
+    @media (max-width: 739.98px)
+        .ui-tabs__tab
+            --icon-size: 2rem
+            gap: 0.6rem
+            padding-inline: var(--space-1)
+            font-size: var(--fs-md)
+
+        .ui-tabs__badge
+            min-inline-size: 1.8rem
+            padding-inline: 0.4rem
+
+    // Three long tab names next to each other need the room of the icon's row
+    @media (max-width: 419.98px)
+        .ui-tabs__tab
+            --icon-size: 2.2rem
+            flex-direction: column
+            gap: 0.2rem
+            font-size: var(--fs-sm)
+
+        .ui-tabs__badge
+            position: absolute
+            inset-block-start: 0.4rem
+            inset-inline-start: calc(50% + 1.2rem)
+
+// One row above the content: where am I, info, actions
+.dash-bar
+    display: flex
+    align-items: center
+    gap: var(--space-2)
+    min-block-size: 4.4rem
+    margin-block-end: var(--space-4)
+
+    h2
+        margin: 0
+        font-size: var(--fs-xl)
+        font-weight: 600
+
+.dash-bar__end
+    margin-inline-start: auto
+
 .dashboard-actions
     display: flex
-    flex-wrap: wrap
+    flex: none
+    align-items: center
     gap: var(--space-2)
 
-.project-grid
-    display: grid
-    grid-template-columns: repeat(auto-fill, minmax(min(28rem, 100%), 1fr))
-    gap: var(--space-3)
+.status-dot
+    flex: none
+    inline-size: 1rem
+    block-size: 1rem
+    border-radius: 50%
+    background: var(--ui-text-muted)
 
-// The whole card is clickable via the title button's ::after overlay, so the
-// card has a real, focusable, named control (instead of <article @click>).
-.project-card
-    position: relative
-    display: grid
-    grid-template-columns: 1fr auto
-    grid-template-areas: "title actions" "meta meta" "badges badges"
-    align-items: start
-    gap: var(--space-1) var(--space-2)
-    padding: var(--space-4)
+.status-dot--ok
+    background: var(--ui-success)
+
+.status-dot--wait
+    background: var(--ui-warning)
+
+.status-dot--error
+    background: var(--ui-danger)
+
+.server-chip
+    display: inline-flex
+    align-items: center
+    gap: var(--space-2)
+    min-inline-size: 0
+    min-block-size: var(--control-min)
+    padding: var(--space-1) var(--space-3)
     border: 0.1rem solid var(--ui-border-subtle)
-    border-radius: var(--radius-l)
+    border-radius: var(--radius-pill)
     background: var(--ui-surface)
+    color: var(--ui-text)
+    font: inherit
+    cursor: pointer
+
+    strong
+        overflow: hidden
+        font-weight: 600
+        text-overflow: ellipsis
+        white-space: nowrap
+
+    .server-chip__status
+        color: var(--ui-text-muted)
+        font-size: var(--fs-sm)
+        white-space: nowrap
 
     @media (hover: hover)
         &:hover
             border-color: var(--ui-accent)
 
+    // Phones: dot and name; the status stays readable for screen readers
+    @media (max-width: 559.98px)
+        .server-chip__status
+            position: absolute
+            inline-size: 1px
+            block-size: 1px
+            overflow: hidden
+            clip-path: inset(50%)
+
+// Very small phones: the list updates by itself, the server name needs the room
+.dash-bar .dashboard-actions > .ui-icon-btn
+    @media (max-width: 359.98px)
+        display: none
+
+// ---------- Project gallery ----------
+
+.project-grid
+    display: grid
+    grid-template-columns: repeat(auto-fill, minmax(min(30rem, 100%), 1fr))
+    gap: var(--space-4)
+
+    @media (prefers-reduced-motion: no-preference)
+        > .project-card
+            --stagger-time: 0.045s
+            animation: dash-rise 0.35s cubic-bezier(0.2, 0.8, 0.3, 1) both
+            animation-delay: calc(min(var(--sibling-index, 1), 12) * var(--stagger-time))
+
+        @supports (animation-delay: calc(sibling-index() * 0.1s))
+            > .project-card
+                animation-delay: calc(min(sibling-index(), 12) * var(--stagger-time))
+
+@keyframes dash-rise
+    from
+        opacity: 0
+        translate: 0 1.2rem
+
+// The whole card is clickable via the title button's ::after overlay, so the
+// card has a real, focusable, named control (instead of <article @click>).
+.project-card
+    position: relative
+    display: flex
+    flex-direction: column
+    border: 0.1rem solid var(--ui-border-subtle)
+    border-radius: var(--radius-l)
+    background: var(--ui-surface)
+    overflow: clip
+
+    @media (prefers-reduced-motion: no-preference)
+        transition: border-color 0.2s ease, box-shadow 0.2s ease
+
+    @media (hover: hover)
+        &:hover
+            border-color: var(--ui-accent)
+            box-shadow: var(--ui-shadow)
+
+    &.is-playing
+        border-color: var(--ui-success)
+
     &:has(.project-open:focus-visible)
-        outline: 0.2rem solid var(--ui-focus)
+        outline: 0.3rem solid var(--ui-focus)
         outline-offset: 0.2rem
 
+.project-card__screen
+    display: grid
+    grid-template-columns: auto minmax(0, 1fr)
+    grid-template-rows: auto minmax(0, 1fr)
+    gap: var(--space-3) var(--space-2)
+    block-size: 15rem
+    box-sizing: border-box
+    padding: var(--space-4) var(--space-4) 0 var(--space-2)
+    border-block-end: 0.1rem solid var(--ui-border-subtle)
+    // Light falls from the corner with the arrow
+    background: radial-gradient(130% 120% at 0 0, color-mix(in oklab, var(--ui-accent) 16%, var(--ui-bg)), var(--ui-bg) 65%)
+    overflow: hidden
+
     h3
-        grid-area: title
         margin: 0
-        font-size: var(--fs-lg)
-        line-height: 1.3
+        font-size: var(--fs-xl)
+        font-weight: 700
+        line-height: 1.2
         overflow-wrap: anywhere
 
+    // Two lines at most, so every card keeps the same height
     .project-open
         all: unset
+        display: -webkit-box
+        -webkit-box-orient: vertical
+        -webkit-line-clamp: 2
+        line-clamp: 2
+        overflow: hidden
         cursor: pointer
 
         &::after
@@ -90,191 +269,246 @@
         &:focus-visible
             outline: none
 
-    .project-card-actions
-        grid-area: actions
-        position: relative
-        z-index: 1
-        display: flex
-        gap: var(--space-1)
+// The reading arrow of the prompter
+.project-card__arrow
+    --icon-size: 2.8rem
+    rotate: 90deg
+    color: var(--ui-accent)
 
-.project-meta
-    grid-area: meta
-    margin: 0
-    font-size: var(--fs-sm)
-    color: var(--ui-text-muted)
+.project-card__lines
+    grid-column: 2
+    overflow: hidden
+    mask-image: linear-gradient(#000 20%, transparent 95%)
 
-.project-badges
-    grid-area: badges
+.project-card__roll
+    span
+        display: block
+        block-size: 0.9rem
+        margin-block-end: 1.1rem
+        border-radius: var(--radius-pill)
+        background: color-mix(in oklab, var(--ui-text) 22%, var(--ui-bg))
+
+    // Pausing keeps the place, like a prompter
+    @media (prefers-reduced-motion: no-preference)
+        animation: dash-roll 9s linear infinite paused
+
+@keyframes dash-roll
+    to
+        translate: 0 -50%
+
+.project-card.is-playing .project-card__roll
+    animation-play-state: running
+
+@media (hover: hover)
+    .project-card:hover .project-card__roll
+        animation-play-state: running
+
+.project-card__foot
     display: flex
-    flex-wrap: wrap
-    gap: var(--space-1)
-
-    &:empty
-        display: none
-
-.dashboard-empty,
-.control-empty
-    padding: var(--space-5)
-    text-align: center
-    color: var(--ui-text-muted)
-    border: 0.1rem dashed var(--ui-border-subtle)
-    border-radius: var(--radius-m)
-
-.table-scroll
-    overflow-x: auto
-    overscroll-behavior-x: contain
-    border-radius: var(--radius-s)
-
-.sessions-table
-    inline-size: 100%
-    min-inline-size: 60rem
-    white-space: nowrap
-    border-collapse: collapse
-    font-size: var(--fs-sm)
-
-    th,
-    td
-        padding: var(--space-2) var(--space-3)
-        text-align: start
-        border-block-end: 0.1rem solid var(--ui-border-subtle)
-
-    th
-        color: var(--ui-text-muted)
-        font-weight: 600
-
-// ---------- Server panel (connection + sharing) ----------
-
-.section-head
-    display: flex
-    flex-wrap: wrap
     align-items: center
     justify-content: space-between
-    gap: var(--space-2) var(--space-3)
-    margin-block-end: var(--space-3)
+    gap: var(--space-2)
+    min-block-size: 4.8rem
+    padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4)
 
-    h2
-        margin: 0
+.project-card__meta
+    display: flex
+    flex-wrap: wrap
+    gap: 0 var(--space-2)
+    min-inline-size: 0
+    margin: 0
+    color: var(--ui-text-muted)
+    font-size: var(--fs-sm)
 
-.server-panel
-    container-type: inline-size
-    margin-block-end: var(--space-5)
+    // Above the card's click overlay, so the tooltip with the date works
+    time
+        position: relative
+        z-index: 1
+
+.project-card__live,
+.project-card__open
+    display: inline-flex
+    align-items: center
+    gap: 0.6rem
+    color: var(--ui-text)
+    font-weight: 600
+
+    &::before
+        content: ""
+        inline-size: 0.8rem
+        block-size: 0.8rem
+        border-radius: 50%
+        background: var(--ui-success)
+
+.project-card__live::before
+    @media (prefers-reduced-motion: no-preference)
+        animation: dash-pulse 1.4s ease-in-out infinite
+
+@keyframes dash-pulse
+    50%
+        opacity: 0.3
+
+.project-card__actions
+    position: relative
+    z-index: 1
+    display: flex
+    flex: none
+
+// ---------- Server tab ----------
+
+.server-grid
+    display: grid
+    grid-template-columns: repeat(auto-fit, minmax(min(36rem, 100%), 1fr))
+    align-items: start
+    gap: var(--space-4)
+    max-inline-size: 100rem
+
+    // Only one card (browser, Docker server): a readable width
+    > .dash-card:only-child
+        max-inline-size: 60rem
+
+.dash-card
+    display: flex
+    flex-direction: column
+    gap: var(--space-4)
+    min-inline-size: 0
     padding: var(--space-4)
     border: 0.1rem solid var(--ui-border-subtle)
     border-radius: var(--radius-l)
     background: var(--ui-surface)
 
-.server-panel__head
+.dash-card__head
     display: flex
     align-items: center
     gap: var(--space-2)
-    margin-block-end: var(--space-3)
+    min-block-size: 4.4rem
 
-    h1
+    h2
         margin: 0
-        font-size: var(--fs-xl)
+        font-size: var(--fs-lg)
         font-weight: 600
         line-height: 1.2
 
-// Stacked in narrow panels; connection | sharing side by side when there is room
-.server-panel__groups
+.dash-card__end
+    margin-inline-start: auto
+
+.server-list
     display: grid
-    gap: var(--space-4)
-
-@container (min-width: 760px)
-    .server-panel__groups:has(> .server-group + .server-group)
-        grid-template-columns: 1fr 1fr
-        gap: 0
-
-        > .server-group + .server-group
-            padding-inline-start: var(--space-4)
-            margin-inline-start: var(--space-4)
-            border-inline-start: 0.1rem solid var(--ui-border-subtle)
-
-@container (max-width: 759.98px)
-    .server-group + .server-group
-        padding-block-start: var(--space-4)
-        border-block-start: 0.1rem solid var(--ui-border-subtle)
-
-.server-group
-    display: flex
-    flex-direction: column
-    gap: var(--space-3)
-    min-inline-size: 0
+    gap: var(--space-2)
     margin: 0
     padding: 0
-    border: 0
+    list-style: none
 
-    legend
-        float: left
-        inline-size: 100%
-        margin: 0
-        padding: 0
-        color: var(--ui-text-muted)
-        font-size: var(--fs-xs)
+.server-option
+    --icon-size: 2.4rem
+    display: flex
+    align-items: center
+    gap: var(--space-3)
+    box-sizing: border-box
+    inline-size: 100%
+    min-block-size: 5.6rem
+    padding: var(--space-2) var(--space-3)
+    border: 0.1rem solid var(--ui-border-subtle)
+    border-radius: var(--radius-m)
+    background: transparent
+    color: var(--ui-text)
+    font: inherit
+    text-align: start
+    cursor: pointer
+
+    &[aria-current="true"]
+        border-color: var(--ui-accent)
+        background: var(--ui-accent-soft)
+        cursor: default
+
+    @media (hover: hover)
+        &:not([aria-current="true"]):hover
+            background: var(--ui-hover)
+
+.server-option__text
+    display: grid
+    flex: 1
+    min-inline-size: 0
+
+    strong
         font-weight: 600
-        letter-spacing: 0.06em
-        text-transform: uppercase
+        overflow-wrap: anywhere
 
-        + *
-            clear: both
+    > span
+        color: var(--ui-text-muted)
+        font-size: var(--fs-sm)
+        overflow-wrap: anywhere
+
+.server-option__status
+    display: inline-flex
+    align-items: center
+    gap: 0.6rem
+
+.server-option__lock
+    --icon-size: 1.8rem
+    color: var(--ui-text-muted)
+
+.server-option__check
+    color: var(--ui-accent)
+
+.server-option--add
+    border-style: dashed
+    color: var(--ui-text-muted)
+
+.server-custom
+    display: flex
+    flex-wrap: wrap
+    gap: var(--space-2)
+    margin-block-start: var(--space-2)
+
+    .ui-input
+        flex: 1 1 18rem
+        min-inline-size: 0
 
 // Label sits closer to its control than to the next field (proximity)
-.server-field
+.dash-field
     display: flex
     flex-direction: column
     gap: var(--space-1)
     min-inline-size: 0
 
     > label,
-    .server-label
+    .dash-field__label
         color: var(--ui-text-muted)
         font-size: var(--fs-sm)
 
-.server-row
+.dash-field__label
     display: flex
-    flex-wrap: wrap
-    gap: var(--space-2)
+    align-items: center
+    gap: var(--space-1)
 
-    .ui-select,
-    .ui-input
-        flex: 1 1 16rem
-        min-inline-size: 0
-
-    .ui-btn
-        flex: none
-
-.server-row--tight
-    flex-wrap: nowrap
+.dash-field__row
+    display: flex
     gap: var(--space-1)
 
     .ui-input
-        flex: 1 1 auto
-
-.share-credentials
-    display: grid
-    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr))
-    gap: var(--space-3)
-
-.share-hint
-    margin: calc(var(--space-2) * -1) 0 0
-
-.server-origin
-    margin: 0
-    font-weight: 600
+        flex: 1
+        min-inline-size: 0
 
 .share-addresses
-    display: flex
-    flex-wrap: wrap
-    gap: var(--space-2)
+    display: grid
+    gap: var(--space-1)
     margin: 0
     padding: 0
     list-style: none
 
-    code
-        padding: 0.2rem 0.6rem
-        border-radius: var(--radius-s, 0.4rem)
+    li
+        display: flex
+        align-items: center
+        justify-content: space-between
+        gap: var(--space-2)
+        padding-inline-start: var(--space-3)
+        border-radius: var(--radius-s)
         background: var(--ui-hover)
-        font-size: var(--fs-sm)
+
+    code
+        font-size: var(--fs-md)
+        overflow-wrap: anywhere
         user-select: all
 
 .share-error
@@ -282,8 +516,53 @@
     color: var(--ui-danger)
     font-size: var(--fs-sm)
 
-.project-copy
-    position: relative
-    z-index: 1
-    max-inline-size: 18rem
+// ---------- Sessions tab ----------
+
+.session-list
+    display: grid
+    gap: var(--space-2)
+    margin: 0
+    padding: 0
+    list-style: none
+
+.session-row
+    display: flex
+    align-items: center
+    gap: var(--space-3)
+    min-block-size: 6.4rem
+    box-sizing: border-box
+    padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4)
+    border: 0.1rem solid var(--ui-border-subtle)
+    border-radius: var(--radius-m)
+    background: var(--ui-surface)
+
+    p
+        margin: 0
+
+.session-row__icon
+    --icon-size: 2.4rem
+    color: var(--ui-accent)
+
+.session-row__main
+    flex: 1
+    min-inline-size: 0
+
+.session-row__name
+    display: flex
+    flex-wrap: wrap
+    align-items: center
+    gap: var(--space-1) var(--space-2)
+
+    strong
+        font-weight: 600
+        overflow-wrap: anywhere
+
+.session-row__meta
+    display: flex
+    flex-wrap: wrap
+    gap: 0 var(--space-3)
+    color: var(--ui-text-muted)
     font-size: var(--fs-sm)
+
+.session-row__role
+    flex: none

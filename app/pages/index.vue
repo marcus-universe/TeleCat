@@ -2,257 +2,79 @@
 	<div class="dashboard">
 		<!-- Only visible when the daily check found a newer version -->
 		<LayoutUpdatePanel banner />
-		<!-- Where the projects live + this computer as sync server: one panel -->
-		<section class="server-panel" aria-labelledby="server-heading">
-			<header class="server-panel__head">
-				<h1 id="server-heading">
-					{{ t("dashboard.server") }}
-				</h1>
-				<span class="ui-badge" :class="statusBadge.class" role="status">
-					{{ statusBadge.text }}
-				</span>
-			</header>
-
-			<div class="server-panel__groups">
-				<fieldset class="server-group">
-					<legend>{{ t("dashboard.connection") }}</legend>
-					<div v-if="target.kind !== 'origin'" class="server-field">
-						<label for="server-select">{{ t("dashboard.serverUrl") }}</label>
-						<div class="server-row">
-							<select
-								id="server-select"
-								:value="selectValue"
-								class="ui-select"
-								@change="onServerSelect(($event.target as HTMLSelectElement).value)"
-							>
-								<option value="">
-									{{ localLabel }}
-								</option>
-								<option v-for="server in knownServers" :key="server.url" :value="server.url">
-									{{ server.auth ? "🔒 " : "" }}{{ server.label }}
-								</option>
-								<option :value="CUSTOM_SERVER_OPTION">
-									{{ t("dashboard.customServerUrl") }}
-								</option>
-							</select>
-							<button type="button" class="ui-btn" :class="{ spinning: scanning }" :disabled="scanning" @click="onScanServers">
-								<DesignIcons icon="refresh" />
-								{{ scanning ? t("dashboard.scanning") : t("dashboard.scanServers") }}
-							</button>
-						</div>
-					</div>
-					<p v-else class="server-origin">
-						{{ t("dashboard.connectedTo", { name: target.info?.serverName ?? "TeleCat" }) }}
-					</p>
-					<form v-if="selectValue === CUSTOM_SERVER_OPTION" class="server-field" @submit.prevent="applyCustomServerUrl">
-						<label for="server-custom-url">{{ t("dashboard.customServerUrl") }}</label>
-						<div class="server-row">
-							<input
-								id="server-custom-url"
-								v-model="customServerUrl"
-								name="serverUrl"
-								type="url"
-								class="ui-input"
-								autocomplete="url"
-								autocorrect="off"
-								autocapitalize="none"
-								spellcheck="false"
-								:placeholder="t('dashboard.customServerUrlPlaceholder', { port: scanPort })"
-							>
-							<button type="submit" class="ui-btn" :disabled="validatingCustomUrl">
-								{{ validatingCustomUrl ? t("dashboard.customServerUrlChecking") : t("dashboard.customServerUrlApply") }}
-							</button>
-						</div>
-					</form>
-					<div class="server-field">
-						<label :for="clientNameId">{{ t("dashboard.clientName") }}</label>
-						<input
-							:id="clientNameId"
-							v-model="clientName"
-							name="clientName"
-							class="ui-input"
-							type="text"
-							maxlength="60"
-							@change="saveClientName"
-						>
-					</div>
-				</fieldset>
-
-				<fieldset v-if="target.kind === 'embedded' && embedded" class="server-group">
-					<legend>{{ t("share.title") }}</legend>
-					<UiSwitch
-						:model-value="embedded.shared"
-						:label="t('share.enable')"
-						:hint="t('share.enableHint')"
-						:disabled="shareBusy"
-						@update:model-value="onShareToggle"
-					/>
-					<div v-if="embedded.shared" class="server-field">
-						<span class="server-label">{{ t("share.addresses") }}</span>
-						<ul class="share-addresses">
-							<li v-for="address in shareAddresses" :key="address">
-								<code>{{ address }}</code>
-							</li>
-						</ul>
-						<p class="ui-hint">
-							{{ t("share.browserHint") }}
-						</p>
-					</div>
-					<div class="share-credentials">
-						<div class="server-field">
-							<label :for="shareNameId">{{ t("share.name") }}</label>
-							<input :id="shareNameId" v-model="shareName" name="serverName" class="ui-input" type="text" maxlength="60" @change="saveShareName">
-						</div>
-						<form class="server-field" @submit.prevent="saveSharePassword">
-							<label :for="passwordFieldId">{{ embedded.auth ? t("share.passwordSet") : t("share.password") }}</label>
-							<div class="server-row server-row--tight">
-								<input
-									:id="passwordFieldId"
-									v-model="sharePassword"
-									name="password"
-									class="ui-input"
-									type="password"
-									autocomplete="new-password"
-									:aria-describedby="passwordHintId"
-								>
-								<UiIconButton type="submit" icon="save" variant="solid" :label="t('share.savePassword')" :disabled="shareBusy" />
-								<UiIconButton v-if="embedded.auth" icon="trash" variant="danger" :label="t('share.removePassword')" :disabled="shareBusy" @click="removeSharePassword" />
-							</div>
-						</form>
-					</div>
-					<p :id="passwordHintId" class="ui-hint share-hint">
-						{{ embedded.auth ? t("share.firewallHint") : `${t("share.passwordPlaceholder")}. ${t("share.firewallHint")}` }}
-					</p>
-					<p v-if="shareError" class="share-error" role="alert">
-						{{ shareError }}
-					</p>
-				</fieldset>
-			</div>
-		</section>
-
-		<section class="dashboard-section" aria-labelledby="projects-heading">
-			<div class="section-head">
-				<h2 id="projects-heading">
-					{{ t("dashboard.projectsOn", { server: currentServerLabel }) }}
-				</h2>
-				<div class="dashboard-actions">
-					<button type="button" class="ui-btn" @click="refreshAll">
-						{{ t("dashboard.refresh") }}
+		<h1 class="visually-hidden">
+			{{ t("nav.dashboard") }}
+		</h1>
+		<UiTabs v-model="tab" class="dashboard-tabs" :tabs="tabs" :label="t('nav.dashboard')">
+			<template #projects>
+				<div class="dash-bar">
+					<button type="button" class="server-chip" :title="t('dashboard.changeServer')" @click="tab = 'server'">
+						<span class="status-dot" :class="`status-dot--${status.state}`" aria-hidden="true" />
+						<strong>{{ currentServerLabel }}</strong>
+						<span class="server-chip__status" role="status">{{ status.text }}</span>
+						<span class="visually-hidden">{{ t("dashboard.changeServer") }}</span>
 					</button>
-					<button type="button" class="ui-btn ui-btn--primary" @click="onNewProject">
-						<DesignIcons icon="plus" />
-						{{ t("dashboard.newProject") }}
-					</button>
-				</div>
-			</div>
-			<div v-if="loading && projects.length === 0" class="dashboard-empty">
-				{{ t("dashboard.loading") }}
-			</div>
-			<div v-else-if="projects.length === 0" class="dashboard-empty">
-				{{ t("dashboard.noProjects") }}
-			</div>
-			<div v-else class="project-grid">
-				<article v-for="project in projects" :key="project.id" class="project-card">
-					<h3>
-						<button type="button" class="project-open" @click="openProject(project.id)">
-							{{ project.name }}
+					<UiInfo :label="t('dashboard.tabProjects')" :text="t('dashboard.projectsInfo')" />
+					<div class="dash-bar__end dashboard-actions">
+						<UiIconButton icon="refresh" :class="{ spinning: loading }" :label="t('dashboard.refresh')" @click="refreshAll" />
+						<button type="button" class="ui-btn ui-btn--primary" @click="onNewProject">
+							<DesignIcons icon="plus" />
+							{{ t("dashboard.newProject") }}
 						</button>
-					</h3>
-					<div class="project-card-actions">
-						<UiIconButton
-							icon="preview"
-							size="sm"
-							:label="`${t('dashboard.openAsClient')}: ${project.name}`"
-							@click="openProject(project.id, 'client')"
-						/>
-						<UiIconButton
-							icon="rename"
-							size="sm"
-							:label="`${t('dashboard.renameProject')}: ${project.name}`"
-							@click="onRenameProject(project.id, project.name)"
-						/>
-						<UiIconButton
-							icon="trash"
-							size="sm"
-							variant="danger"
-							:label="`${t('dashboard.deleteProject')}: ${project.name}`"
-							@click="onDeleteProject(project.id, project.name)"
-						/>
 					</div>
-					<p class="project-meta">
-						{{ t("dashboard.updated") }}: {{ formatDate(project.updatedAt) }}
-					</p>
-					<div class="project-badges">
-						<span v-if="project.connections > 0" class="ui-badge ui-badge--success">
-							{{ t("dashboard.openWindows", { n: project.connections }) }}
-						</span>
-						<select
-							v-if="copyTargets.length"
-							class="ui-select project-copy"
-							:aria-label="`${t('dashboard.copyTo')}: ${project.name}`"
-							@change="onCopy(project.id, project.name, $event)"
-						>
-							<option value="" selected disabled>
-								{{ t("dashboard.copyTo") }}
-							</option>
-							<option v-for="option in copyTargets" :key="option.value" :value="option.value">
-								{{ option.label }}
-							</option>
-						</select>
-					</div>
-				</article>
-			</div>
-		</section>
+				</div>
+				<div v-if="loading && projects.length === 0" class="dash-empty" role="status">
+					{{ t("dashboard.loading") }}
+				</div>
+				<div v-else-if="projects.length === 0" class="dash-empty">
+					<DesignIcons icon="projects" />
+					<p>{{ serverError || authFailed ? status.text : t("dashboard.noProjects") }}</p>
+				</div>
+				<div v-else class="project-grid">
+					<DashboardProjectCard
+						v-for="(project, index) in projects"
+						:key="project.id"
+						:style="{ '--sibling-index': index + 1 }"
+						:project="project"
+						:playing="playingProjects.has(project.id)"
+						:copy-targets="copyTargets"
+						@open="openProject(project.id, $event)"
+						@rename="onRenameProject(project.id, project.name)"
+						@remove="onDeleteProject(project.id, project.name)"
+						@copy="onCopy(project.id, project.name, $event)"
+					/>
+				</div>
+			</template>
 
-		<section v-if="target.kind !== 'offline' || network.serverUrl" class="dashboard-section" aria-labelledby="sessions-heading">
-			<h2 id="sessions-heading">
-				{{ t("dashboard.activeSessions") }}
-			</h2>
-			<div v-if="network.networkSessions.length === 0" class="dashboard-empty">
-				{{ t("dashboard.noSessions") }}
-			</div>
-			<!-- Wide table scrolls inside its own region on phones instead of widening the page -->
-			<div v-else class="table-scroll" role="region" tabindex="0" aria-labelledby="sessions-heading">
-				<table class="sessions-table">
-					<thead>
-						<tr>
-							<th>{{ t("dashboard.instance") }}</th>
-							<th>{{ t("dashboard.project") }}</th>
-							<th>{{ t("dashboard.ipAddress") }}</th>
-							<th>{{ t("dashboard.role") }}</th>
-							<th>{{ t("dashboard.opened") }}</th>
-							<th>{{ t("dashboard.actions") }}</th>
-						</tr>
-					</thead>
-					<tbody>
-						<tr v-for="session in network.networkSessions" :key="session.connectionId">
-							<td>
-								{{ session.instanceName }}
-								<span v-if="session.instanceId === network.instanceId" class="ui-badge">{{ t("dashboard.you") }}</span>
-							</td>
-							<td>{{ session.projectName || "—" }}</td>
-							<td>{{ session.ip || "—" }}</td>
-							<td>
-								<span class="ui-badge" :class="{ 'ui-badge--accent': session.role === 'host' }">
-									{{ roleLabel(session.role) }}
-								</span>
-							</td>
-							<td>{{ formatDate(session.openedAt) }}</td>
-							<td>
-								<UiIconButton
-									v-if="session.instanceId !== network.instanceId"
-									icon="kick"
-									size="sm"
-									variant="danger"
-									:label="`${t('dashboard.kickSession')}: ${session.instanceName}`"
-									@click="onKickSession(session.instanceId, session.instanceName)"
-								/>
-							</td>
-						</tr>
-					</tbody>
-				</table>
-			</div>
-		</section>
+			<template #server>
+				<DashboardServerPanel
+					:servers="knownServers"
+					:selected="network.serverUrl"
+					:local-name="localLabel"
+					:status="status"
+					:scanning="scanning"
+					:scan-port="scanPort"
+					:connecting="validatingCustomUrl"
+					@select="useServer"
+					@custom="connectCustomServer"
+					@scan="scanServers"
+					@renamed="announceName"
+				/>
+			</template>
+
+			<template #sessions>
+				<div class="dash-bar">
+					<h2>{{ t("dashboard.activeSessions") }}</h2>
+					<UiInfo :label="t('dashboard.activeSessions')" :text="t('dashboard.sessionsInfo')" />
+					<UiIconButton class="dash-bar__end" icon="refresh" :class="{ spinning: loading }" :label="t('dashboard.refresh')" @click="refreshAll" />
+				</div>
+				<DashboardSessionList v-if="network.networkSessions.length" :sessions="network.networkSessions" @kick="onKickSession($event.instanceId, $event.instanceName)" />
+				<div v-else class="dash-empty">
+					<DesignIcons icon="sessions" />
+					<p>{{ t("dashboard.noSessions") }}</p>
+				</div>
+			</template>
+		</UiTabs>
 
 		<UiDialog :open="!!passwordServer" :title="t('auth.title')" @close="passwordServer = null">
 			<form :id="passwordFormId" class="name-prompt" @submit.prevent="submitPassword">
@@ -329,13 +151,13 @@
 	import { copyProject, createProjectFromData, migrateLegacyLocalProjects } from "~/composables/project/projectFiles";
 	import { AuthRequiredError, initServerTarget, loginToServer, refreshLocalInfo, resolveServerUrl, useServerTarget } from "~/composables/project/serverTarget";
 	import { useLocalProjects } from "~/composables/useLocalProjects";
-	import { canScanUnasked, CUSTOM_SERVER_OPTION, useServerDiscovery } from "~/composables/useServerDiscovery";
+	import { canScanUnasked, useServerDiscovery } from "~/composables/useServerDiscovery";
 	import { useNetworkStore } from "~/stores/network";
 	import { useStore } from "~/stores/store";
 
 	definePageMeta({ layout: "home" });
 
-	const { t, locale } = useI18n();
+	const { t } = useI18n();
 	const network = useNetworkStore();
 	const store = useStore();
 	const router = useRouter();
@@ -355,23 +177,18 @@
 	const { servers: discoveredServers, scanning, scanPort, scanServers, validateServerUrl, selectServer } = useServerDiscovery();
 	const localProjectsStore = useLocalProjects();
 
+	/** Stays selected when coming back from a project */
+	const tab = useState<string>("dashboard-tab", () => "projects");
 	const loading = ref(true);
 	const authFailed = ref(false);
 	const serverError = ref(false);
-	const customServerUrl = ref("");
-	const customMode = ref(false);
 	const validatingCustomUrl = ref(false);
 	const manualServers = ref<DiscoveredServer[]>([]);
-	const clientName = ref(network.instanceName);
 
 	const passwordServer = ref<string | null>(null);
 	const passwordInput = ref("");
 	const passwordError = ref("");
 	const passwordFormId = useId();
-	const passwordFieldId = useId();
-	const passwordHintId = useId();
-	const clientNameId = useId();
-	const shareNameId = useId();
 
 	const showDeleteDialog = ref(false);
 	const deleteMessage = ref("");
@@ -388,10 +205,6 @@
 	const nameDialogInitial = ref("");
 	const nameDialogMode = ref<"create" | "rename">("create");
 	const pendingRenameId = ref<string | null>(null);
-
-	const { embedded, addresses: shareAddresses, busy: shareBusy, error: shareError, setShared, setName, setPassword } = useServerShare();
-	const shareName = ref("");
-	const sharePassword = ref("");
 
 	let pollTimer: ReturnType<typeof setInterval> | undefined;
 	let unmounted = false;
@@ -414,20 +227,18 @@
 		return [...byUrl.values()];
 	});
 
-	const selectValue = computed(() => (customMode.value ? CUSTOM_SERVER_OPTION : network.serverUrl));
-
 	const currentServerLabel = computed(() => {
 		if (!network.serverUrl) return localLabel.value;
 		return knownServers.value.find((s) => s.url === network.serverUrl)?.serverName ?? network.serverUrl;
 	});
 
-	const statusBadge = computed(() => {
-		if (authFailed.value) return { class: "ui-badge--danger", text: t("auth.required") };
-		if (!network.serverUrl && target.kind === "offline") return { class: "", text: t("dashboard.offlineMode") };
-		if (serverError.value) return { class: "ui-badge--danger", text: t("dashboard.disconnected") };
+	const status = computed<{ state: "ok" | "wait" | "error" | "off", text: string }>(() => {
+		if (authFailed.value) return { state: "error", text: t("auth.required") };
+		if (!network.serverUrl && target.kind === "offline") return { state: "off", text: t("dashboard.offlineMode") };
+		if (serverError.value) return { state: "error", text: t("dashboard.disconnected") };
 		return network.connected
-			? { class: "ui-badge--success", text: t("dashboard.connected") }
-			: { class: "", text: t("dashboard.connecting") };
+			? { state: "ok", text: t("dashboard.connected") }
+			: { state: "wait", text: t("dashboard.connecting") };
 	});
 
 	const offlineProjects = computed<ProjectSummary[]>(() => localProjectsStore.localProjects.value.map((p) => ({
@@ -442,6 +253,17 @@
 	const isOffline = computed(() => !resolveServerUrl(network.serverUrl));
 	const projects = computed(() => (isOffline.value ? offlineProjects.value : network.projects));
 
+	const tabs = computed(() => [
+		{ id: "projects", label: t("dashboard.tabProjects"), icon: "projects", badge: projects.value.length },
+		{ id: "server", label: t("dashboard.tabServer"), icon: "server" },
+		{ id: "sessions", label: t("dashboard.tabSessions"), icon: "sessions", badge: network.networkSessions.length }
+	]);
+
+	/** Projects that are scrolling in some window right now */
+	const playingProjects = computed(() => new Set(
+		network.networkSessions.filter((session) => session.status?.playing).map((session) => session.projectId)
+	));
+
 	const copyTargets = computed(() => {
 		const options: { value: string, label: string }[] = [];
 		if (network.serverUrl && target.kind !== "offline") options.push({ value: "", label: localLabel.value });
@@ -450,16 +272,6 @@
 		}
 		return options;
 	});
-
-	function formatDate(value: number) {
-		return new Date(value).toLocaleString(locale.value);
-	}
-
-	function roleLabel(role: string) {
-		if (role === "host") return t("dashboard.host");
-		if (role === "client") return t("dashboard.client");
-		return t("dashboard.controlRole");
-	}
 
 	function showInfo(title: string, message: string) {
 		infoTitle.value = title;
@@ -499,7 +311,6 @@
 	}
 
 	async function useServer(url: string) {
-		customMode.value = false;
 		network.setServerUrl(url);
 		if (url) selectServer(url);
 		authFailed.value = false;
@@ -512,18 +323,7 @@
 		else joinSession("control");
 	}
 
-	function onServerSelect(value: string) {
-		if (value === CUSTOM_SERVER_OPTION) {
-			customMode.value = true;
-			customServerUrl.value = network.serverUrl;
-			return;
-		}
-		useServer(value);
-	}
-
-	async function applyCustomServerUrl() {
-		const candidate = customServerUrl.value.trim();
-		if (!candidate) return;
+	async function connectCustomServer(candidate: string) {
 		validatingCustomUrl.value = true;
 		try {
 			const server = await validateServerUrl(candidate);
@@ -537,10 +337,6 @@
 		} finally {
 			validatingCustomUrl.value = false;
 		}
-	}
-
-	async function onScanServers() {
-		await scanServers();
 	}
 
 	async function submitPassword() {
@@ -561,9 +357,8 @@
 		}
 	}
 
-	function saveClientName() {
-		network.setInstanceName(clientName.value);
-		clientName.value = network.instanceName;
+	/** Others see the new name right away */
+	function announceName() {
 		if (!isOffline.value) joinSession("control");
 	}
 
@@ -635,10 +430,7 @@
 		}
 	}
 
-	async function onCopy(id: string, name: string, event: Event) {
-		const select = event.target as HTMLSelectElement;
-		const to = select.value;
-		select.value = "";
+	async function onCopy(id: string, name: string, to: string) {
 		const label = copyTargets.value.find((o) => o.value === to)?.label ?? to;
 		try {
 			await copyProject(id, name, network.serverUrl, to);
@@ -672,36 +464,11 @@
 		}
 	}
 
-	// ---------- desktop sharing ----------
-
-	async function onShareToggle(enabled: boolean) {
-		await setShared(enabled);
-	}
-
-	async function saveShareName() {
-		if (await setName(shareName.value)) shareName.value = target.info?.serverName ?? shareName.value;
-	}
-
-	function saveSharePassword() {
-		if (!sharePassword.value) {
-			document.getElementById(passwordFieldId)?.focus();
-			return;
-		}
-		const password = sharePassword.value;
-		sharePassword.value = "";
-		setPassword(password);
-	}
-
-	function removeSharePassword() {
-		setPassword("");
-	}
-
 	onMounted(async () => {
 		initServerUrl();
 		await initServerTarget();
 		if (unmounted) return;
 		if (target.kind === "origin") network.setServerUrl("");
-		shareName.value = target.info?.serverName ?? "";
 		if (network.serverUrl && !knownServers.value.some((s) => s.url === network.serverUrl)) {
 			const server = await validateServerUrl(network.serverUrl);
 			if (unmounted) return;

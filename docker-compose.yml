@@ -10,12 +10,17 @@ services:
     ports:
       # Host port (Portainer: set TELECAT_PORT under "Environment variables")
       - "${TELECAT_PORT:-4000}:4000"
+      # OSC control: uncomment and set TELECAT_OSC_PORT=8000
+      # - "8000:8000/udp"
     environment:
       DATABASE_URL: postgres://telecat:${POSTGRES_PASSWORD:-telecat}@db:5432/telecat
       TELECAT_NAME: ${TELECAT_NAME:-TeleCat Server}
       # Optional: protect the server (clients are asked once)
       TELECAT_PASSWORD: ${TELECAT_PASSWORD:-}
       TELECAT_MDNS: ${TELECAT_MDNS:-0}
+      # OSC (lighting desks, TouchOSC, QLab …): UDP port, 0 = off; feedback goes to host:port
+      TELECAT_OSC_PORT: ${TELECAT_OSC_PORT:-0}
+      TELECAT_OSC_FEEDBACK: ${TELECAT_OSC_FEEDBACK:-}
     depends_on:
       db:
         condition: service_healthy

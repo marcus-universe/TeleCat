@@ -57,6 +57,7 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route("/api/presets/{id}", axum::routing::put(update_preset).delete(delete_preset))
         .route("/api/network/sessions", get(list_sessions))
         .route("/api/network/sessions/{instance_id}", axum::routing::delete(kick_session))
+        .route("/api/osc", get(osc_status))
         .route("/sync/{id}", get(sync_ws))
         .route("/ws", get(session_ws))
         .route_layer(middleware::from_fn_with_state(state.clone(), require_auth));
@@ -274,6 +275,11 @@ async fn kick_session(State(state): State<Arc<AppState>>, Path(instance_id): Pat
     } else {
         StatusCode::NOT_FOUND
     }
+}
+
+/// Read only: OSC on a server is set up by whoever runs it
+async fn osc_status(State(state): State<Arc<AppState>>) -> Json<serde_json::Value> {
+    Json(json!(state.osc.status(&state.sessions).await))
 }
 
 // ---------- websockets ----------

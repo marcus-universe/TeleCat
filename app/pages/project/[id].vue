@@ -148,7 +148,8 @@
 .client-mode-banner,
 .project-status {
 	position: fixed;
-	top: calc(var(--navHeight) + var(--space-2));
+	/* Below the nav handle */
+	top: calc(var(--navHeight) + var(--editbar-height, 0px) + var(--nav-handle-height) + var(--space-2));
 	left: 50%;
 	transform: translateX(-50%);
 	padding: var(--space-1) var(--space-3);
@@ -162,6 +163,6 @@
 }
 
 .project-status {
-	top: calc(var(--navHeight) + 3rem);
+	top: calc(var(--navHeight) + var(--editbar-height, 0px) + var(--nav-handle-height) + 4.4rem);
 }
 </style>

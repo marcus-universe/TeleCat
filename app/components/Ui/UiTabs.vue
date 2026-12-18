@@ -1,5 +1,5 @@
 <template>
-	<div class="ui-tabs">
+	<div class="ui-tabs" :style="{ '--tabs-anchor': `--tabs-${uid.replace(/\W/g, '_')}` }">
 		<div class="ui-tabs__bar">
 			<div
 				ref="listEl"
@@ -24,6 +24,7 @@
 				>
 					<DesignIcons v-if="tab.icon" :icon="tab.icon" />
 					<span>{{ tab.label }}</span>
+					<span v-if="tab.badge !== undefined" class="ui-tabs__badge">{{ tab.badge }}</span>
 				</button>
 			</div>
 			<!-- Extra controls next to the tabs (not part of the tablist) -->
@@ -51,7 +52,7 @@
 	 * Selection follows focus.
 	 */
 	const props = defineProps<{
-		tabs: Array<{ id: string, label: string, icon?: string }>
+		tabs: Array<{ id: string, label: string, icon?: string, badge?: number }>
 		modelValue: string
 		label: string
 	}>();
@@ -69,6 +70,13 @@
 	function select(id: string) {
 		if (id !== props.modelValue) emit("update:modelValue", id);
 	}
+
+	// A tab that is cut off at the edge scrolls into view; the page itself stays where it is
+	watch(() => props.modelValue, async () => {
+		await nextTick();
+		listEl.value?.querySelector("[aria-selected=true]")
+			?.scrollIntoView({ block: "nearest", inline: "nearest", container: "nearest" } as ScrollIntoViewOptions);
+	});
 
 	function onFallbackKeydown(event: KeyboardEvent) {
 		if (!useFallback || !listEl.value) return;
@@ -95,6 +103,7 @@
 }
 
 .ui-tabs__list {
+	position: relative;
 	display: flex;
 	flex: 1;
 	min-inline-size: 0;
@@ -139,13 +148,60 @@
 	color: var(--ui-text);
 }
 
-.ui-tabs__tab[aria-selected="true"]::after {
-	content: "";
-	position: absolute;
-	inset-inline: var(--space-2);
-	inset-block-end: -0.1rem;
-	border-block-end: 0.3rem solid var(--ui-accent);
+/* One underline per tab list that slides to the selected tab */
+@supports (position-anchor: --x) {
+	.ui-tabs__tab[aria-selected="true"] {
+		anchor-name: var(--tabs-anchor);
+	}
+
+	.ui-tabs__list::before {
+		content: "";
+		position: absolute;
+		position-anchor: var(--tabs-anchor);
+		z-index: 1;
+		inset-block-end: 0;
+		inset-inline: calc(anchor(self-start) + var(--space-2)) calc(anchor(self-end) + var(--space-2));
+		block-size: 0.3rem;
+		border-radius: var(--radius-pill);
+		background: var(--ui-accent);
+		pointer-events: none;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.ui-tabs__list::before {
+			transition: inset 0.2s ease;
+		}
+	}
+
+	@media (forced-colors: active) {
+		.ui-tabs__list::before {
+			background: CanvasText;
+		}
+	}
+}
+
+@supports not (position-anchor: --x) {
+	.ui-tabs__tab[aria-selected="true"]::after {
+		content: "";
+		position: absolute;
+		inset-inline: var(--space-2);
+		inset-block-end: 0;
+		border-block-end: 0.3rem solid var(--ui-accent);
+		border-radius: var(--radius-pill);
+	}
+}
+
+.ui-tabs__badge {
+	box-sizing: border-box;
+	min-inline-size: 2.2rem;
+	padding: 0.1rem 0.6rem;
 	border-radius: var(--radius-pill);
+	background: var(--ui-accent-soft);
+	color: var(--ui-text);
+	font-size: var(--fs-xs);
+	font-variant-numeric: tabular-nums;
+	line-height: 1.6;
+	text-align: center;
 }
 
 .ui-tabs__tab:focus-visible {

@@ -12,7 +12,6 @@ export interface DiscoveredServer {
 }
 
 export const DEFAULT_SCAN_PORT = 4000;
-export const CUSTOM_SERVER_OPTION = "__custom__";
 
 const KNOWN_SERVERS_KEY = "telecat-known-servers";
 const SCAN_PORT_KEY = "telecat-scan-port";

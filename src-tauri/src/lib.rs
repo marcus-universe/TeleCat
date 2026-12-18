@@ -55,6 +55,8 @@ pub fn run() {
             sync_server::server_set_shared,
             sync_server::server_configure,
             sync_server::discover_servers,
+            sync_server::osc_status,
+            sync_server::osc_configure,
             updater::update_mode,
             updater::update_check,
             updater::update_install

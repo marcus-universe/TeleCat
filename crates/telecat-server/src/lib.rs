@@ -6,6 +6,7 @@
 pub mod auth;
 pub mod discovery;
 mod http;
+pub mod osc;
 pub mod outbox;
 pub mod rooms;
 pub mod sessions;
@@ -21,6 +22,8 @@ use tokio::net::TcpListener;
 use tokio::sync::{oneshot, watch, Mutex, RwLock};
 
 pub use discovery::DiscoveredServer;
+use osc::Osc;
+pub use osc::{OscConfig, OscStatus};
 use rooms::Rooms;
 use sessions::Sessions;
 use store::Store;
@@ -53,6 +56,7 @@ pub struct AppState {
     /// Incremented when LAN sharing stops: LAN websocket peers disconnect
     pub lan_epoch: watch::Sender<u64>,
     lan_port: RwLock<Option<u16>>,
+    pub osc: Osc,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -139,6 +143,7 @@ impl TelecatServer {
             trust_loopback: config.trust_loopback,
             lan_epoch: watch::channel(0).0,
             lan_port: RwLock::new(None),
+            osc: Osc::default(),
         });
         Ok(Arc::new(TelecatServer { state, lan: Mutex::new(None) }))
     }
@@ -205,6 +210,15 @@ impl TelecatServer {
         }
         drop(lan);
         Ok(self.state.info().await)
+    }
+
+    /// Switches OSC on or off, or changes its ports
+    pub async fn set_osc(&self, config: OscConfig) -> Result<()> {
+        self.state.osc.apply(&self.state, config).await
+    }
+
+    pub async fn osc_status(&self) -> OscStatus {
+        self.state.osc.status(&self.state.sessions).await
     }
 
     /// Sets/clears the password (desktop UI); invalidates all issued tokens

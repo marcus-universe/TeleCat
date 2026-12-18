@@ -62,6 +62,9 @@ importers:
       fflate:
         specifier: ^0.8.2
         version: 0.8.2
+      interestfor:
+        specifier: ^1.0.14
+        version: 1.0.14
       mammoth:
         specifier: ^1.13.1
         version: 1.13.1
@@ -4039,6 +4042,9 @@ packages:
   ini@4.1.1:
     resolution: {integrity: sha512-QQnnxNyfvmHFIsj7gkPcYymR8Jdw/o7mp5ZFihxn6h8Ci6fh3Dx4E1gPjpQEpIuPo9XVNY/ZUwh4BPMjGyL01g==}
     engines: {node: ^14.17.0 || ^16.13.0 || >=18.0.0}
+
+  interestfor@1.0.14:
+    resolution: {integrity: sha512-EVSz6IH9dmbicI+wt51ve5Sylq3aKAFF2ex8c1uM+2J6jf4L4PqWNNcCDu2IogZy1makQWZx/f6kY455JpmxTQ==}
 
   ioredis@5.8.1:
     resolution: {integrity: sha512-Qho8TgIamqEPdgiMadJwzRMW3TudIg6vpg4YONokGDudy4eqRIJtDbVX72pfLBcWxvbn3qm/40TyGUObdW4tLQ==}
@@ -10624,6 +10630,8 @@ snapshots:
     optional: true
 
   ini@4.1.1: {}
+
+  interestfor@1.0.14: {}
 
   ioredis@5.8.1:
     dependencies:

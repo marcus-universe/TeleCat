@@ -1,5 +1,5 @@
 // #####################################
-// Top navigation bar + bottom dashboard button
+// Top navigation bar + phone dock
 // Colours come from the --ui-* theme tokens only.
 // #####################################
 
@@ -38,17 +38,19 @@ nav.nav-top
         &.is-collapsed
             transition: translate 0.2s ease, visibility 0s 0.2s
 
-// Small tab at the top edge, only rendered while the nav is collapsed
+// Drop in the middle below the bar: hides and shows the nav.
+// --editbar-height is set by EditBar.vue while the formatting toolbar is visible.
+// Below the settings panel (98), so it never covers the panel's header on phones.
 .nav-handle
     position: fixed
-    inset-block-start: var(--navHeight)
+    inset-block-start: calc(var(--navHeight) + var(--editbar-height, 0px))
     inset-inline-start: 50%
     translate: -50% 0
-    z-index: 99
+    z-index: 97
     display: grid
     place-items: center
     inline-size: 5.6rem
-    block-size: 2.4rem
+    block-size: var(--nav-handle-height)
     padding: 0
     border: 0.1rem solid var(--ui-border-subtle)
     border-block-start: 0
@@ -62,6 +64,21 @@ nav.nav-top
     .tc-icon
         --icon-size: 2rem
 
+    // Arrow up: hides the bar
+    &[aria-expanded="true"] .tc-icon
+        rotate: 180deg
+
+    @media (prefers-reduced-motion: no-preference)
+        .tc-icon
+            transition: rotate 0.2s ease
+
+    // The drop is small; touch gets a 44px tall target
+    @media (pointer: coarse)
+        &::after
+            content: ""
+            position: absolute
+            inset: 0 -0.8rem -2rem
+
     &:focus-visible
         outline: 0.3rem solid var(--ui-focus)
         outline-offset: 0.2rem
@@ -71,17 +88,6 @@ nav.nav-top
         &:hover
             color: var(--ui-text)
             background: var(--ui-hover)
-
-.nav-top__collapse
-    --icon-size: 2rem
-    color: var(--ui-text-muted)
-
-// The editor toolbar starts below the expand handle instead of under it
-:root.nav-collapsed
-    .tc-editbar
-        padding-block-start: 2.6rem
-    .tc-editbar-spacer
-        block-size: 8.4rem
 
 .nav-top__group
     display: flex
@@ -110,7 +116,6 @@ nav.nav-top
     place-items: center
     min-inline-size: var(--nav-btn-size)
     min-block-size: var(--nav-btn-size)
-    margin-inline-end: var(--space-2)
     border-radius: var(--radius-s)
     color: var(--ui-accent)
 
@@ -120,6 +125,11 @@ nav.nav-top
     @media (hover: hover)
         &:hover
             background: var(--ui-hover)
+
+// Link of the page that is open
+.nav-top .ui-icon-btn[aria-current="page"]
+    background: var(--ui-accent-soft)
+    border-color: var(--ui-accent)
 
 // Toggle icon states
 .ui-icon-btn
@@ -174,16 +184,6 @@ nav.nav-top
         border-inline: 0
         padding-inline: 0
 
-.nav-bottom
-    position: fixed
-    inset-block-end: var(--space-4)
-    inset-inline-start: 50%
-    translate: -50% 0
-    z-index: 99
-
-    .ui-icon-btn
-        box-shadow: var(--ui-shadow)
-
 // #####################################
 // Phones: bottom dock with the playback + view controls (thumb zone)
 // #####################################
@@ -197,10 +197,6 @@ nav.nav-top
     --dockHeight: calc(var(--nav-btn-size) + var(--space-2) * 2 + env(safe-area-inset-bottom, 0px))
     // Focused elements are scrolled clear of the dock (WCAG 2.4.11)
     scroll-padding-block-end: var(--dockHeight)
-
-    // The logo already leads to the dashboard; the floating button would sit on the dock
-    .nav-bottom
-        display: none
 
 .nav-dock
     position: fixed
@@ -232,25 +228,6 @@ nav.nav-top
 .nav-dock__settings
     grid-column: 5
 
-// Play is the primary action: larger and filled with the accent colour
-.nav-dock .nav-dock__play
-    --icon-size: 3rem
-    min-inline-size: 6.4rem
-    min-block-size: var(--nav-btn-size)
-    border-radius: var(--radius-pill)
-    background: var(--ui-accent)
-    border-color: var(--ui-accent)
-    color: var(--ui-accent-text)
-
-    &[aria-pressed="true"]
-        background: var(--ui-accent)
-        color: var(--ui-accent-text)
-
-    @media (hover: hover)
-        &:not(:disabled):hover,
-        &[aria-pressed="true"]:hover
-            background: color-mix(in oklab, var(--ui-accent) 85%, var(--ui-bg))
-
 // Compact top bar on phones: the brand and menu labels give up spacing, not tap size
 @media (max-width: 739.98px)
     nav.nav-top
@@ -260,16 +237,12 @@ nav.nav-top
     .nav-top__group
         min-inline-size: 0
 
-    .nav-top__brand
-        margin-inline-end: 0
-
     .nav-text-btn
         padding-inline: var(--space-2)
         font-size: var(--fs-md)
 
-    .nav-bottom
-        inset-block-end: max(var(--space-4), env(safe-area-inset-bottom, 0px))
-
-// Content can scroll clear of the floating dashboard button
-:root:has(.nav-bottom):not(:has(.nav-dock)) main
-    padding-block-end: calc(var(--nav-btn-size) + var(--space-4) * 2 + env(safe-area-inset-bottom, 0px))
+// Very small phones: six buttons still fit into one row
+@media (max-width: 359.98px)
+    nav.nav-top,
+    .nav-top__group
+        gap: 0

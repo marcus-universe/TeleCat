@@ -16,7 +16,6 @@
 	},
 	"dashboard": {
 		"localProjectDefaultName": "本地项目",
-		"serverUrl": "服务器",
 		"scanServers": "搜索服务器",
 		"customServerUrl": "自定义 URL…",
 		"customServerUrlPlaceholder": "http://192.168.1.10:{port}",
@@ -32,9 +31,6 @@
 		"updated": "更新时间",
 		"activeSessions": "活动的网络会话",
 		"noSessions": "网络中没有活动的会话。",
-		"project": "项目",
-		"instance": "实例",
-		"role": "角色",
 		"opened": "打开时间",
 		"host": "主机",
 		"client": "客户端",
@@ -49,16 +45,10 @@
 		"enterProjectName": "项目名称",
 		"enterProjectNameHint": "为新项目选择一个名称。",
 		"confirm": "确认",
-		"ipAddress": "IP 地址",
-		"actions": "操作",
 		"kickSession": "断开会话",
 		"kickSessionMessage": "将“{name}”从此会话断开？",
 		"server": "同步服务器",
-		"connection": "连接",
 		"scanning": "正在搜索 …",
-		"connectedTo": "已连接到 {name}",
-		"clientName": "此客户端的名称（对他人可见）",
-		"projectsOn": "{server} 上的项目",
 		"openAsClient": "以客户端身份打开（仅跟随）",
 		"openWindows": "{n} 个已打开",
 		"copyTo": "复制到 …",
@@ -68,7 +58,18 @@
 		"thisComputer": "此电脑",
 		"thisBrowser": "此浏览器（离线）",
 		"offlineMode": "离线 – 仅限此浏览器",
-		"connecting": "正在连接 …"
+		"connecting": "正在连接 …",
+		"tabProjects": "项目",
+		"tabServer": "服务器",
+		"tabSessions": "会话",
+		"changeServer": "更换服务器",
+		"projectsInfo": "这些项目位于所选服务器上。所有已连接的人都能实时查看和编辑。可在“服务器”标签页切换到其他服务器。",
+		"serverInfo": "决定项目保存在哪里：这台电脑，还是网络中的另一台 TeleCat 服务器。",
+		"sessionsInfo": "当前位于此服务器上的所有 TeleCat 窗口、浏览器和 Companion 连接。",
+		"deviceName": "设备名称",
+		"deviceNameHint": "服务器上的其他人会以此名称看到这台设备。",
+		"copyAddress": "复制地址",
+		"addressCopied": "地址已复制"
 	},
 	"roleDialog": {
 		"clientBanner": "客户端模式 – 预览由主机控制"
@@ -134,7 +135,8 @@
 		"close": "关闭",
 		"error": "错误",
 		"save": "保存",
-		"delete": "删除"
+		"delete": "删除",
+		"moreInfo": "更多信息：{topic}"
 	},
 	"about": {
 		"version": "版本",
@@ -257,7 +259,8 @@
 			"keyboard": "键盘",
 			"midi": "MIDI",
 			"gamepad": "控制器",
-			"companion": "Companion"
+			"companion": "Companion",
+			"osc": "OSC"
 		},
 		"enable": {
 			"keyboard": "启用键盘快捷键",
@@ -343,7 +346,6 @@
 		"notFound": "服务器上不存在（或已不再存在）此项目。"
 	},
 	"share": {
-		"title": "将此电脑用作同步服务器",
 		"enable": "在网络中共享",
 		"enableHint": "局域网中的其他 TeleCat 客户端和浏览器可以打开此电脑上的项目并实时编辑。",
 		"addresses": "访问地址",
@@ -515,5 +517,32 @@
 		"hintAndroid": "下载 APK 并点按安装。Android 会询问一次是否允许来自此来源的应用。",
 		"hintLinux": "从发布页面下载适合你的发行版的软件包（deb、rpm）。AppImage 版本会自行更新。",
 		"hintWeb": "浏览器版本由 TeleCat 服务器提供。更新服务器（例如 Docker 镜像）后，此页面也会是最新的。"
+	},
+	"osc": {
+		"enable": "启用 OSC",
+		"enableHint": "灯光控台、TouchOSC、QLab 或 Ableton 可以通过网络控制提词器。OSC 没有密码：任何能访问该端口的人都可以控制提词器，但无法读取或更改文本。",
+		"statusOff": "OSC 已关闭",
+		"statusRunning": "正在监听 UDP 端口 {port}",
+		"lastMessage": "最近一条消息",
+		"unknown": "未知地址",
+		"port": "端口 (UDP)",
+		"feedback": "发送状态到（可选）",
+		"feedbackHint": "控台或应用的 IP 地址和端口。播放状态、方向、速度和页面发生变化时，TeleCat 会通知该地址。",
+		"serverHint": "TeleCat 在这里运行于服务器上。OSC 需在服务器上通过环境变量 TELECAT_OSC_PORT 启用。",
+		"offlineHint": "OSC 需要桌面应用或 TeleCat 服务器。在此浏览器中，TeleCat 在没有服务器的情况下运行。",
+		"commands": "所有命令",
+		"commandsHint": "按钮发送值 1 或不带值。0 表示松开按钮，不执行任何操作。",
+		"instancesHint": "每条命令会发送到所有实例。若只控制其中一个，请在前面加上它的名称：",
+		"command": {
+			"play": "播放",
+			"stop": "停止",
+			"playing": "播放或停止",
+			"direction": "向前或向后",
+			"speed": "速度",
+			"page": "按编号或名称选择页面",
+			"bookmark": "按编号或名称选择书签",
+			"rotation": "旋转（度）",
+			"status": "查询当前状态"
+		}
 	}
 }

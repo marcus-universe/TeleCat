@@ -45,6 +45,7 @@
 		"@tiptap/y-tiptap": "3.0.0",
 		"docx": "^9.5.1",
 		"fflate": "^0.8.2",
+		"interestfor": "^1.0.14",
 		"mammoth": "^1.13.1",
 		"marked": "^16.4.0",
 		"nuxt": "^4.1.3",

@@ -7,9 +7,11 @@
 //! - `TELECAT_NAME`      name shown in other clients (default "TeleCat Server")
 //! - `TELECAT_PASSWORD`  optional password
 //! - `TELECAT_MDNS`      "1" to announce via mDNS (needs host networking in Docker)
+//! - `TELECAT_OSC_PORT`  UDP port for OSC control (off when not set)
+//! - `TELECAT_OSC_FEEDBACK` host:port that receives the prompter state via OSC (optional)
 
 use std::net::SocketAddr;
-use telecat_server::{discovery, ServerConfig, TelecatServer};
+use telecat_server::{discovery, OscConfig, ServerConfig, TelecatServer};
 
 fn env(key: &str) -> Option<String> {
     std::env::var(key).ok().filter(|v| !v.trim().is_empty())
@@ -69,6 +71,20 @@ async fn main() -> anyhow::Result<()> {
     } else {
         None
     };
+
+    if let Some(value) = env("TELECAT_OSC_PORT") {
+        match value.trim().parse::<u16>() {
+            // "0" keeps it off, e.g. as the default of a compose file
+            Ok(0) => {}
+            Ok(port) => {
+                let config = OscConfig { enabled: true, port, feedback: env("TELECAT_OSC_FEEDBACK") };
+                if let Err(e) = server.set_osc(config).await {
+                    tracing::error!("OSC could not be started: {e:#}");
+                }
+            }
+            Err(_) => tracing::error!("TELECAT_OSC_PORT is not a port: {value}"),
+        }
+    }
 
     #[cfg(unix)]
     let mut term = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())?;

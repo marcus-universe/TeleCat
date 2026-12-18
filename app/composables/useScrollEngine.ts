@@ -158,6 +158,8 @@ function anchorFromY(y: number): ScrollAnchor | null {
 		}
 	}
 	const { top, height } = blockExtent(blocks, found);
+	// Above the first line the offset counts in gaps, not in block heights: -1 is the very top in every window
+	if (y < top && top > 0) return { block: found, offset: Math.round(((y - top) / top) * 10000) / 10000 };
 	return { block: found, offset: Math.round(((y - top) / height) * 10000) / 10000 };
 }
 
@@ -166,7 +168,7 @@ function yFromAnchor(anchor: ScrollAnchor): number {
 	if (!el || el.children.length === 0) return 0;
 	const index = Math.min(Math.max(0, anchor.block), el.children.length - 1);
 	const { top, height } = blockExtent(el.children, index);
-	return Math.min(maxScroll(), Math.max(0, top + anchor.offset * height));
+	return Math.min(maxScroll(), Math.max(0, top + anchor.offset * (anchor.offset < 0 ? top : height)));
 }
 
 function scrollToY(y: number) {

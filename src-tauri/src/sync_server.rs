@@ -5,7 +5,7 @@ use std::net::SocketAddr;
 use std::sync::Arc;
 use std::time::Duration;
 use tauri::{AppHandle, Manager, State};
-use telecat_server::{discovery, DiscoveredServer, ServerConfig, ServerInfo, TelecatServer};
+use telecat_server::{discovery, osc, DiscoveredServer, OscConfig, OscStatus, ServerConfig, ServerInfo, TelecatServer};
 use tokio::sync::OnceCell;
 
 /// Preferred local port; a free one is used when it is taken (e.g. a second app instance)
@@ -97,7 +97,24 @@ async fn start_inner(app: &AppHandle) -> anyhow::Result<()> {
         }
     }
 
+    let osc = stored_osc(&server).await?;
+    if osc.enabled {
+        // The reason (e.g. port taken) is shown in the settings
+        if let Err(e) = server.set_osc(osc).await {
+            eprintln!("[telecat] could not start OSC: {e:#}");
+        }
+    }
+
     server.serve(listener, std::future::pending()).await
+}
+
+async fn stored_osc(server: &TelecatServer) -> anyhow::Result<OscConfig> {
+    let store = &server.state.store;
+    Ok(OscConfig {
+        enabled: store.get_setting("osc_enabled").await?.as_deref() == Some("1"),
+        port: store.get_setting("osc_port").await?.and_then(|p| p.parse().ok()).unwrap_or(osc::DEFAULT_PORT),
+        feedback: store.get_setting("osc_feedback").await?.filter(|f| !f.is_empty()),
+    })
 }
 
 /// Persist open documents before the app exits
@@ -149,6 +166,48 @@ pub async fn server_configure(state: State<'_, EmbeddedServer>, settings: Server
         server.set_shared(true, LAN_PORT).await.map_err(|e| format!("{e:#}"))?;
     }
     state.info().await
+}
+
+#[tauri::command]
+pub async fn osc_status(state: State<'_, EmbeddedServer>) -> Result<OscStatus, String> {
+    let server = state.get().await?;
+    let mut status = server.osc_status().await;
+    if !status.enabled {
+        // Switched off: show the ports it would use
+        let stored = stored_osc(server).await.map_err(|e| e.to_string())?;
+        status.port = stored.port;
+        status.feedback = stored.feedback;
+    }
+    Ok(status)
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OscSettings {
+    enabled: bool,
+    port: u16,
+    feedback: Option<String>,
+}
+
+/// Stores and applies the OSC settings. Problems are part of the returned status.
+#[tauri::command]
+pub async fn osc_configure(state: State<'_, EmbeddedServer>, settings: OscSettings) -> Result<OscStatus, String> {
+    let server = state.get().await?;
+    let config = OscConfig {
+        enabled: settings.enabled,
+        port: if settings.port == 0 { osc::DEFAULT_PORT } else { settings.port },
+        feedback: settings.feedback.map(|f| f.trim().to_string()).filter(|f| !f.is_empty()),
+    };
+    let port = config.port.to_string();
+    for (key, value) in [
+        ("osc_enabled", if config.enabled { "1" } else { "0" }),
+        ("osc_port", port.as_str()),
+        ("osc_feedback", config.feedback.as_deref().unwrap_or_default()),
+    ] {
+        server.state.store.set_setting(key, Some(value)).await.map_err(|e| e.to_string())?;
+    }
+    let _ = server.set_osc(config).await;
+    Ok(server.osc_status().await)
 }
 
 #[tauri::command]

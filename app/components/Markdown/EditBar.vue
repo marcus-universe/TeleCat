@@ -2,7 +2,7 @@
 	<!-- Render only when shown and editor available -->
 	<div v-if="show && editor">
 		<!-- Fixed toolbar -->
-		<div class="tc-editbar" role="toolbar" :aria-label="t('editor.toolbar')">
+		<div ref="barEl" class="tc-editbar" role="toolbar" :aria-label="t('editor.toolbar')">
 			<div class="button-group">
 				<button
 					type="button"
@@ -153,4 +153,14 @@
 	// Accept the TipTap editor instance and visibility flag
 	const _props = defineProps<{ editor: any, show: boolean }>();
 	const { t } = useI18n();
+
+	// The bar wraps on narrow screens: its height places the nav handle and the first text line below it
+	const barEl = ref<HTMLElement | null>(null);
+	const { height } = useElementSize(barEl, undefined, { box: "border-box" });
+	watch(height, (value) => {
+		document.documentElement.style.setProperty("--editbar-height", `${value}px`);
+	});
+	onUnmounted(() => {
+		document.documentElement.style.removeProperty("--editbar-height");
+	});
 </script>

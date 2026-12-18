@@ -43,6 +43,7 @@
 	--nav-icon-size: 2.6rem;
 	--nav-btn-size: 4.4rem;
 	--navHeight: calc(var(--nav-btn-size) + var(--space-3) * 2);
+	--nav-handle-height: 2.4rem;
 
 	--ui-font: "Assistant", system-ui, sans-serif;
 	--ui-shadow: 0 0.8rem 2.4rem rgb(0 0 0 / 0.35);
@@ -71,6 +72,13 @@
 	:root {
 		--control-min: 4.4rem;
 		--nav-btn-size: 4.8rem;
+	}
+}
+
+/* Very small phones: the nav's six buttons fit into one row and stay 44px */
+@media (max-width: 359.98px) {
+	:root {
+		--nav-btn-size: 4.4rem;
 	}
 }
 

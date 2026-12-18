@@ -14,7 +14,7 @@ use serde_json::{json, Map, Value};
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
-use tokio::sync::Mutex;
+use tokio::sync::{watch, Mutex};
 
 pub type SessionTx = crate::outbox::Outbox;
 
@@ -57,6 +57,8 @@ pub struct Sessions {
     /// client:state:request → which connection asked, keyed by the target instance
     pending_state: Arc<Mutex<HashMap<String, u64>>>,
     next: Arc<AtomicU64>,
+    /// Changes whenever the list or a reported status does (OSC feedback)
+    changes: watch::Sender<u64>,
 }
 
 fn send(tx: &SessionTx, value: &Value) {
@@ -70,7 +72,12 @@ impl Sessions {
             conns: Arc::default(),
             pending_state: Arc::default(),
             next: Arc::new(AtomicU64::new(1)),
+            changes: watch::channel(0).0,
         }
+    }
+
+    pub fn subscribe(&self) -> watch::Receiver<u64> {
+        self.changes.subscribe()
     }
 
     pub async fn connect(&self, tx: SessionTx, ip: String) -> u64 {
@@ -122,6 +129,7 @@ impl Sessions {
 
     /// Status changes are frequent: only remotes get them, as a fresh `clients:list`
     async fn broadcast_clients(&self) {
+        self.changes.send_modify(|n| *n += 1);
         let sessions = self.list().await;
         let clients: Vec<&SessionInfo> = sessions.iter().filter(|s| s.role != "control").collect();
         let clients_msg = json!({ "type": "clients:list", "clients": clients });
@@ -134,6 +142,7 @@ impl Sessions {
     }
 
     async fn broadcast_network(&self) {
+        self.changes.send_modify(|n| *n += 1);
         let sessions = self.list().await;
         let clients: Vec<&SessionInfo> = sessions.iter().filter(|s| s.role != "control").collect();
         let network = json!({ "type": "network:update", "sessions": sessions });
@@ -148,7 +157,7 @@ impl Sessions {
     }
 
     /// Sends to every live connection of an instance
-    async fn send_to_instance(&self, instance_id: &str, value: &Value) -> bool {
+    pub(crate) async fn send_to_instance(&self, instance_id: &str, value: &Value) -> bool {
         let conns = self.conns.lock().await;
         let mut sent = false;
         for conn in conns.values() {

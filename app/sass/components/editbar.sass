@@ -59,8 +59,9 @@
         margin-inline: var(--space-1)
         background: var(--ui-border-subtle)
 
+// Toolbar (its real height, it wraps on phones) + the drop below it
 .tc-editbar-spacer
-    block-size: 6.4rem
+    block-size: calc(var(--editbar-height, 5.2rem) + var(--nav-handle-height) + var(--space-1))
     inline-size: 100%
 
 .image-dropdown

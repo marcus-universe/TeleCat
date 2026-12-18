@@ -16,7 +16,6 @@
 	},
 	"dashboard": {
 		"localProjectDefaultName": "Projekt lokalny",
-		"serverUrl": "Serwer",
 		"scanServers": "Wyszukaj serwery",
 		"customServerUrl": "Własny URL…",
 		"customServerUrlPlaceholder": "http://192.168.1.10:{port}",
@@ -32,9 +31,6 @@
 		"updated": "Zaktualizowano",
 		"activeSessions": "Aktywne sesje sieciowe",
 		"noSessions": "Brak aktywnych sesji w sieci.",
-		"project": "Projekt",
-		"instance": "Instancja",
-		"role": "Rola",
 		"opened": "Otwarto",
 		"host": "Host",
 		"client": "Klient",
@@ -49,16 +45,10 @@
 		"enterProjectName": "Nazwa projektu",
 		"enterProjectNameHint": "Wybierz nazwę nowego projektu.",
 		"confirm": "Potwierdź",
-		"ipAddress": "Adres IP",
-		"actions": "Akcje",
 		"kickSession": "Rozłącz sesję",
 		"kickSessionMessage": "Odłączyć „{name}” od tej sesji?",
 		"server": "Serwer synchronizacji",
-		"connection": "Połączenie",
 		"scanning": "Wyszukiwanie …",
-		"connectedTo": "Połączono z {name}",
-		"clientName": "Nazwa tego klienta (widoczna dla innych)",
-		"projectsOn": "Projekty na {server}",
 		"openAsClient": "Otwórz jako klient (tylko podążanie)",
 		"openWindows": "Otwarte: {n}",
 		"copyTo": "Kopiuj do …",
@@ -68,7 +58,18 @@
 		"thisComputer": "Ten komputer",
 		"thisBrowser": "Ta przeglądarka (offline)",
 		"offlineMode": "Offline – tylko ta przeglądarka",
-		"connecting": "Łączenie …"
+		"connecting": "Łączenie …",
+		"tabProjects": "Projekty",
+		"tabServer": "Serwer",
+		"tabSessions": "Sesje",
+		"changeServer": "Zmień serwer",
+		"projectsInfo": "Te projekty znajdują się na wybranym serwerze. Wszyscy połączeni widzą je i edytują na żywo. Na karcie Serwer możesz przełączyć się na inny.",
+		"serverInfo": "Określa, gdzie zapisywane są projekty: na tym komputerze czy na innym serwerze TeleCat w sieci.",
+		"sessionsInfo": "Wszystkie okna TeleCat, przeglądarki i połączenia Companion, które są teraz na tym serwerze.",
+		"deviceName": "Nazwa urządzenia",
+		"deviceNameHint": "Pod tą nazwą inni widzą to urządzenie na serwerze.",
+		"copyAddress": "Kopiuj adres",
+		"addressCopied": "Adres skopiowany"
 	},
 	"roleDialog": {
 		"clientBanner": "Tryb klienta – podglądem steruje host"
@@ -134,7 +135,8 @@
 		"close": "Zamknij",
 		"error": "Błąd",
 		"save": "Zapisz",
-		"delete": "Usuń"
+		"delete": "Usuń",
+		"moreInfo": "Więcej o: {topic}"
 	},
 	"about": {
 		"version": "Wersja",
@@ -257,7 +259,8 @@
 			"keyboard": "Klawiatura",
 			"midi": "MIDI",
 			"gamepad": "Kontroler",
-			"companion": "Companion"
+			"companion": "Companion",
+			"osc": "OSC"
 		},
 		"enable": {
 			"keyboard": "Włącz skróty klawiszowe",
@@ -343,7 +346,6 @@
 		"notFound": "Ten projekt nie istnieje (już) na serwerze."
 	},
 	"share": {
-		"title": "Ten komputer jako serwer synchronizacji",
 		"enable": "Udostępnij w sieci",
 		"enableHint": "Inni klienci TeleCat i przeglądarki w sieci LAN mogą otwierać projekty tego komputera i edytować je na żywo.",
 		"addresses": "Dostępny pod adresem",
@@ -515,5 +517,32 @@
 		"hintAndroid": "Pobierz plik APK i dotknij go, aby zainstalować. Android zapyta raz, czy aplikacje z tego źródła są dozwolone.",
 		"hintLinux": "Pobierz pakiet dla swojej dystrybucji (deb, rpm) ze strony wydania. Wersja AppImage aktualizuje się sama.",
 		"hintWeb": "Wersja przeglądarkowa pochodzi z serwera TeleCat. Zaktualizuj serwer (na przykład obraz Dockera), a ta strona też będzie aktualna."
+	},
+	"osc": {
+		"enable": "Włącz OSC",
+		"enableHint": "Konsolety świetlne, TouchOSC, QLab lub Ableton mogą sterować prompterem przez sieć. OSC nie ma hasła: każdy, kto ma dostęp do portu, może sterować prompterem, ale nie może czytać ani zmieniać tekstów.",
+		"statusOff": "OSC jest wyłączone",
+		"statusRunning": "Nasłuch na porcie UDP {port}",
+		"lastMessage": "Ostatnia wiadomość",
+		"unknown": "nieznany adres",
+		"port": "Port (UDP)",
+		"feedback": "Wysyłaj stan do (opcjonalnie)",
+		"feedbackHint": "Adres IP i port konsolety lub aplikacji. TeleCat zgłasza tam odtwarzanie, kierunek, prędkość i stronę przy każdej zmianie.",
+		"serverHint": "TeleCat działa tutaj na serwerze. OSC włącza się tam zmienną środowiskową TELECAT_OSC_PORT.",
+		"offlineHint": "OSC wymaga aplikacji na komputer lub serwera TeleCat. W tej przeglądarce TeleCat działa bez serwera.",
+		"commands": "Wszystkie polecenia",
+		"commandsHint": "Przyciski wysyłają wartość 1 lub nie wysyłają wartości. Wartość 0 oznacza puszczenie przycisku i nic nie robi.",
+		"instancesHint": "Każde polecenie trafia do wszystkich instancji. Aby sterować jedną, podaj przed nim jej nazwę:",
+		"command": {
+			"play": "Start",
+			"stop": "Stop",
+			"playing": "Start lub stop",
+			"direction": "Do przodu lub do tyłu",
+			"speed": "Prędkość",
+			"page": "Strona według numeru lub nazwy",
+			"bookmark": "Zakładka według numeru lub nazwy",
+			"rotation": "Obrót w stopniach",
+			"status": "Zapytaj o bieżący stan"
+		}
 	}
 }
