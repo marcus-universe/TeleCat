@@ -1,7 +1,7 @@
 import type { Lang } from "../lib/site";
 
 const en = {
-	title: "Download TeleCat for Windows, macOS, Linux, Android and iOS",
+	title: "Download TeleCat for Windows, macOS, Linux and Android",
 	description: "Free downloads for every platform, install scripts for Linux, and Docker commands for your own TeleCat server.",
 	h1: "Get TeleCat",
 	intro: "Free, no account, no trial. Pick your device and go.",
@@ -17,10 +17,9 @@ const en = {
 		windows: { name: "Windows", text: "Windows 10 and 11, 64-bit. The installer is right for most people, the MSI is for managed computers." },
 		macos: { name: "macOS", text: "Open the DMG and drag TeleCat into Applications." },
 		linux: { name: "Linux", text: "Packages and install scripts for your distribution are further down." },
-		android: { name: "Android", text: "Download the APK on your phone and tap it. Android asks once whether apps from this source are allowed." },
-		ios: { name: "iPhone and iPad", text: "TeleCat is not in the App Store. You install the IPA file from a computer." }
+		android: { name: "Android", text: "Download the APK on your phone and tap it. Android asks once whether apps from this source are allowed." }
 	},
-	buttons: { exe: "Installer", msi: "MSI", dmg: "DMG", apk: "APK", ipa: "IPA", deb: "deb package", rpm: "rpm package", appimage: "AppImage", companion: "Companion module" },
+	buttons: { exe: "Installer", msi: "MSI", dmg: "DMG", apk: "APK", deb: "deb package", rpm: "rpm package", appimage: "AppImage", companion: "Companion module" },
 	linux: {
 		title: "Linux",
 		text: "Pick your distribution, copy the line into a terminal, done. The script downloads the package from the GitHub release and installs it.",
@@ -63,7 +62,7 @@ const en = {
 };
 
 const de: typeof en = {
-	title: "TeleCat herunterladen für Windows, macOS, Linux, Android und iOS",
+	title: "TeleCat herunterladen für Windows, macOS, Linux und Android",
 	description: "Kostenlose Downloads für jede Plattform, Install-Scripts für Linux und Docker-Befehle für deinen eigenen TeleCat-Server.",
 	h1: "Hol dir TeleCat",
 	intro: "Kostenlos, ohne Konto, ohne Testphase. Gerät aussuchen und los.",
@@ -79,10 +78,9 @@ const de: typeof en = {
 		windows: { name: "Windows", text: "Windows 10 und 11, 64 Bit. Für die meisten passt der Installer, die MSI ist für verwaltete Rechner gedacht." },
 		macos: { name: "macOS", text: "Öffne die DMG und zieh TeleCat in den Ordner Programme." },
 		linux: { name: "Linux", text: "Pakete und Install-Scripts für deine Distribution findest du weiter unten." },
-		android: { name: "Android", text: "Lade die APK auf dem Handy herunter und tippe sie an. Android fragt einmal, ob Apps aus dieser Quelle erlaubt sind." },
-		ios: { name: "iPhone und iPad", text: "TeleCat gibt es nicht im App Store. Du installierst die IPA-Datei von einem Rechner aus." }
+		android: { name: "Android", text: "Lade die APK auf dem Handy herunter und tippe sie an. Android fragt einmal, ob Apps aus dieser Quelle erlaubt sind." }
 	},
-	buttons: { exe: "Installer", msi: "MSI", dmg: "DMG", apk: "APK", ipa: "IPA", deb: "deb-Paket", rpm: "rpm-Paket", appimage: "AppImage", companion: "Companion-Modul" },
+	buttons: { exe: "Installer", msi: "MSI", dmg: "DMG", apk: "APK", deb: "deb-Paket", rpm: "rpm-Paket", appimage: "AppImage", companion: "Companion-Modul" },
 	linux: {
 		title: "Linux",
 		text: "Distribution auswählen, Zeile ins Terminal kopieren, fertig. Das Script lädt das Paket aus dem GitHub-Release und installiert es.",

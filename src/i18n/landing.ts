@@ -2,7 +2,7 @@ import type { Lang } from "../lib/site";
 
 const en = {
 	title: "TeleCat – the open source teleprompter for you and your cat",
-	description: "Free, open source teleprompter for Windows, macOS, Linux, Android, iOS and the browser. Write, prompt, sync and remote control your script.",
+	description: "Free, open source teleprompter for Windows, macOS, Linux, Android and the browser. Write, prompt, sync and remote control your script.",
 	hero: {
 		h1: "The open source teleprompter for you and your cat.",
 		script: [
@@ -19,7 +19,7 @@ const en = {
 		speed: "Speed",
 		mirror: "Mirror",
 		controls: "Prompter demo controls",
-		lede: "TeleCat is free and runs on Windows, macOS, Linux, Android, iOS and in your browser.",
+		lede: "TeleCat is free and runs on Windows, macOS, Linux, Android and in your browser.",
 		download: "Download TeleCat",
 		demo: "Try it in your browser"
 	},
@@ -91,7 +91,7 @@ const en = {
 
 const de: typeof en = {
 	title: "TeleCat – der Open-Source-Teleprompter für dich und deine Katze",
-	description: "Kostenloser Open-Source-Teleprompter für Windows, macOS, Linux, Android, iOS und den Browser. Skripte schreiben, prompten, synchronisieren und fernsteuern.",
+	description: "Kostenloser Open-Source-Teleprompter für Windows, macOS, Linux, Android und den Browser. Skripte schreiben, prompten, synchronisieren und fernsteuern.",
 	hero: {
 		h1: "Der Open-Source-Teleprompter für dich und deine Katze.",
 		script: [
@@ -108,7 +108,7 @@ const de: typeof en = {
 		speed: "Tempo",
 		mirror: "Spiegeln",
 		controls: "Steuerung der Prompter-Demo",
-		lede: "TeleCat ist kostenlos und läuft auf Windows, macOS, Linux, Android, iOS und in deinem Browser.",
+		lede: "TeleCat ist kostenlos und läuft auf Windows, macOS, Linux, Android und in deinem Browser.",
 		download: "TeleCat herunterladen",
 		demo: "Im Browser ausprobieren"
 	},
