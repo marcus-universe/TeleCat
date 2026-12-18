@@ -4,7 +4,7 @@ import { href, type Lang } from "./site";
 /** Order of the docs. Every slug needs a file in src/content/docs/en and /de. */
 export const groups = [
 	{ title: { en: "The basics", de: "Grundlagen" }, slugs: ["getting-started", "writing", "prompting", "controls"] },
-	{ title: { en: "More devices", de: "Mehrere Geräte" }, slugs: ["network", "docker", "remote-control", "projector", "companion"] },
+	{ title: { en: "More devices", de: "Mehrere Geräte" }, slugs: ["network", "docker", "remote-control", "projector", "companion", "osc"] },
 	{ title: { en: "Look it up", de: "Nachschlagen" }, slugs: ["reference"] }
 ];
 

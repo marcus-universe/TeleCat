@@ -57,10 +57,10 @@ const en = {
 		},
 		controls: {
 			title: "Press whatever you have",
-			text: "Keyboard, MIDI faders, game controllers and Stream Deck through Bitfocus Companion. Every key and button can be reassigned.",
+			text: "Keyboard, MIDI faders, game controllers, Stream Deck through Bitfocus Companion, and lighting desks through OSC. Every key and button can be reassigned.",
 			alt: "The controls settings with keyboard shortcuts for play, direction and speed",
 			list: "Supported input devices",
-			items: ["Keyboard", "MIDI", "Game controller", "Stream Deck"]
+			items: ["Keyboard", "MIDI", "Game controller", "Stream Deck", "OSC"]
 		},
 		themes: {
 			title: "27 themes, or your own",
@@ -73,7 +73,7 @@ const en = {
 		},
 		files: {
 			title: "Bring your script, take it with you",
-			text: "Import Word, PDF, Markdown and text files. Export to Word, PDF, ODT or Markdown, one file per page or everything in one.",
+			text: "Drop Word, PDF, Markdown or TeleCat files on the dashboard, done. Export to Word, PDF, ODT or Markdown, one file per page or everything in one.",
 			alt: "The export dialog with a format for each page"
 		}
 	},
@@ -148,10 +148,10 @@ const de: typeof en = {
 		},
 		controls: {
 			title: "Drück, was du gerade hast",
-			text: "Tastatur, MIDI-Fader, Gamecontroller und Stream Deck über Bitfocus Companion. Jede Taste und jeder Regler lässt sich neu belegen.",
+			text: "Tastatur, MIDI-Fader, Gamecontroller, Stream Deck über Bitfocus Companion und Lichtpulte über OSC. Jede Taste und jeder Regler lässt sich neu belegen.",
 			alt: "Die Steuerungs-Einstellungen mit Tastenkürzeln für Wiedergabe, Richtung und Tempo",
 			list: "Unterstützte Eingabegeräte",
-			items: ["Tastatur", "MIDI", "Gamecontroller", "Stream Deck"]
+			items: ["Tastatur", "MIDI", "Gamecontroller", "Stream Deck", "OSC"]
 		},
 		themes: {
 			title: "27 Themes oder dein eigenes",
@@ -164,7 +164,7 @@ const de: typeof en = {
 		},
 		files: {
 			title: "Skript mitbringen, Skript mitnehmen",
-			text: "Importiere Word, PDF, Markdown und Textdateien. Exportiere als Word, PDF, ODT oder Markdown, eine Datei pro Page oder alles zusammen.",
+			text: "Zieh Word-, PDF-, Markdown- oder TeleCat-Dateien aufs Dashboard, fertig. Exportiere als Word, PDF, ODT oder Markdown, eine Datei pro Page oder alles zusammen.",
 			alt: "Der Export-Dialog mit einem Format für jede Page"
 		}
 	},

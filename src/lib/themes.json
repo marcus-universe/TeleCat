@@ -3,73 +3,41 @@
 		"en": "Black/White",
 		"de": "Schwarz/Weiß"
 	},
-	"discord": {
-		"en": "Discord",
-		"de": "Discord"
-	},
-	"github-dark": {
-		"en": "GitHub Dark",
-		"de": "GitHub Dark"
-	},
-	"github-light": {
-		"en": "GitHub Light",
-		"de": "GitHub Light"
-	},
 	"monochromator": {
-		"de": "Monochromator",
-		"en": "Monochromator"
+		"en": "Monochromator",
+		"de": "Monochromator"
 	},
 	"rose-pine": {
 		"en": "Rosé Pine",
 		"de": "Rosé Pine"
 	},
 	"matrix": {
-		"de": "Matrix",
-		"en": "Matrix"
+		"en": "Matrix",
+		"de": "Matrix"
 	},
 	"nightcall": {
-		"de": "Nightcall",
-		"en": "Nightcall"
+		"en": "Nightcall",
+		"de": "Nightcall"
 	},
 	"synthwave": {
-		"en": "Synthwave",
-		"de": "Synthwave"
-	},
-	"hello-kitty": {
-		"de": "Hello Kitty",
-		"en": "Hello Kitty"
-	},
-	"hello-kitty-dark": {
-		"en": "Hello Kitty Dark",
-		"de": "Hello Kitty Dark"
-	},
-	"spotify": {
-		"en": "Spotify",
-		"de": "Spotify"
-	},
-	"soundcloud": {
-		"de": "SoundCloud",
-		"en": "SoundCloud"
-	},
-	"apple-glass": {
-		"de": "Apple Glass",
-		"en": "Apple Glass"
+		"de": "Synthwave",
+		"en": "Synthwave"
 	},
 	"catppuccin-mocha": {
-		"en": "Catppuccin Mocha",
-		"de": "Catppuccin Mocha"
+		"de": "Catppuccin Mocha",
+		"en": "Catppuccin Mocha"
 	},
 	"catppuccin-macchiato": {
-		"en": "Catppuccin Macchiato",
-		"de": "Catppuccin Macchiato"
+		"de": "Catppuccin Macchiato",
+		"en": "Catppuccin Macchiato"
 	},
 	"catppuccin-frappe": {
 		"de": "Catppuccin Frappé",
 		"en": "Catppuccin Frappé"
 	},
 	"catppuccin-latte": {
-		"en": "Catppuccin Latte",
-		"de": "Catppuccin Latte"
+		"de": "Catppuccin Latte",
+		"en": "Catppuccin Latte"
 	},
 	"abyss": {
 		"de": "Abyss",
@@ -78,10 +46,6 @@
 	"monokai": {
 		"de": "Monokai",
 		"en": "Monokai"
-	},
-	"vscode-dark": {
-		"de": "VS Code Dark",
-		"en": "VS Code Dark"
 	},
 	"one-dark-pro": {
 		"de": "One Dark Pro",
@@ -96,15 +60,51 @@
 		"en": "Tokyo Night"
 	},
 	"nord": {
-		"en": "Nord",
-		"de": "Nord"
+		"de": "Nord",
+		"en": "Nord"
 	},
 	"gruvbox-dark": {
-		"en": "Gruvbox Dark",
-		"de": "Gruvbox Dark"
+		"de": "Gruvbox Dark",
+		"en": "Gruvbox Dark"
 	},
 	"solarized-dark": {
-		"en": "Solarized Dark",
-		"de": "Solarized Dark"
+		"de": "Solarized Dark",
+		"en": "Solarized Dark"
+	},
+	"discord": {
+		"de": "Discord",
+		"en": "Discord"
+	},
+	"github-dark": {
+		"de": "GitHub Dark",
+		"en": "GitHub Dark"
+	},
+	"github-light": {
+		"de": "GitHub Light",
+		"en": "GitHub Light"
+	},
+	"hello-kitty": {
+		"de": "Hello Kitty",
+		"en": "Hello Kitty"
+	},
+	"hello-kitty-dark": {
+		"de": "Hello Kitty Dark",
+		"en": "Hello Kitty Dark"
+	},
+	"spotify": {
+		"de": "Spotify",
+		"en": "Spotify"
+	},
+	"soundcloud": {
+		"de": "SoundCloud",
+		"en": "SoundCloud"
+	},
+	"apple-glass": {
+		"de": "Apple Glass",
+		"en": "Apple Glass"
+	},
+	"vscode-dark": {
+		"de": "VS Code Dark",
+		"en": "VS Code Dark"
 	}
 }

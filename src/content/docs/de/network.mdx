@@ -5,7 +5,7 @@ description: Wo deine Projekte liegen, wie du sie teilst und wie andere Geräte 
 
 ## Wo Projekte liegen [#storage]
 
-<StorageDiagram caption="Auf dem Dashboard wählst du, welchen der drei Orte du gerade siehst." />
+<StorageDiagram caption="Im Tab Server auf dem Dashboard wählst du, welchen der drei Orte du gerade siehst." />
 
 TeleCat hat keine Cloud und kein Konto. Ein Projekt liegt immer an einem dieser Orte:
 
@@ -15,7 +15,15 @@ TeleCat hat keine Cloud und kein Konto. Ein Projekt liegt immer an einem dieser 
 | Dieser Rechner | Du, und andere, solange du ihn freigibst | Arbeiten mit der Desktop-App |
 | Ein Server | Jedes Gerät in deinem Netzwerk | Studios, Teams, feste Aufbauten |
 
-**Kopieren nach …** an einem Projekt kopiert es auf einen anderen Server.
+## Projekt kopieren oder verschieben [#move]
+
+Das Ordner-Symbol mit dem Pfeil an einem Projekt öffnet eine Liste der anderen Server. Unter **Verschieben nach …** wandert das Projekt dorthin und verschwindet hier, unter **Kopieren nach …** liegt es danach auf beiden.
+
+Haben andere Fenster das Projekt geöffnet, fragt TeleCat vor dem Verschieben nach, denn sie verlieren es dabei. Kein Server in der Liste? Suche zuerst einen im Tab **Server**.
+
+<Note title="Nicht auf der Browser-Seite eines Servers">
+Eine Seite, die du von einem Server geöffnet hast, arbeitet nur mit diesem Server. Das Symbol fehlt dort deshalb. Nimm die Desktop-App, oder [lade das Projekt herunter](/TeleCat/de/docs/writing/#telecat-files) und importiere es auf dem anderen Server.
+</Note>
 
 ## Vom eigenen Rechner freigeben [#share]
 
@@ -23,8 +31,10 @@ Die Desktop-App kann der Server für alle anderen sein. Docker brauchst du dafü
 
 <SyncDiagram caption="Ein Rechner gibt frei, alle anderen verbinden sich mit ihm." />
 
-1. Öffne in der Desktop-App das Dashboard.
-2. Such den Bereich **Dieser Rechner als Sync-Server** und schalte **Im Netzwerk freigeben** ein.
+<Shot name="server" alt="Der Tab Server: links die Liste der Server, rechts die Freigabe im Netzwerk" caption="Dashboard, Tab Server: links wählst du einen Server, rechts gibst du diesen Rechner frei." />
+
+1. Öffne in der Desktop-App das Dashboard und wechsle in den Tab **Server**.
+2. Schalte **Im Netzwerk freigeben** ein.
 3. Windows fragt eventuell nach der Firewall. Erlaube den Zugriff für **private Netzwerke**.
 4. TeleCat zeigt unter **Erreichbar unter** eine oder mehrere Adressen, zum Beispiel `http://192.168.1.20:4000`.
 
@@ -38,15 +48,15 @@ Dann nimmt TeleCat den nächsten freien Port, zum Beispiel 4001. Verwende immer 
 
 <DiscoveryDiagram caption="„Server suchen“ macht beides gleichzeitig und zeigt alles, was antwortet." />
 
-**In der Desktop-App:** Klicke auf dem Dashboard auf **Server suchen** und wähle einen aus der Liste.
+**In der Desktop-App:** Öffne auf dem Dashboard den Tab **Server** und wähle einen aus der Liste. Der runde Pfeil (**Server suchen**) sucht noch einmal.
 
-**Im Browser:** Webseiten dürfen das Netzwerk nicht durchsuchen. Öffne die Adresse des Servers direkt oder wähle **Eigene URL…** und tippe sie ein.
+**Im Browser:** Webseiten dürfen das Netzwerk nicht durchsuchen. Öffne die Adresse des Servers direkt oder wähle im Tab **Server** die Zeile **Eigene URL…** und tippe sie ein.
 
 Die Suche findet deinen Server nicht? Gib die Adresse unter **Eigene URL…** ein. Das klappt auch über getrennte Netzwerke hinweg, solange sich die Geräte erreichen.
 
 ## Ein Passwort setzen [#password]
 
-Ohne Passwort kann jeder in deinem Netzwerk die Projekte öffnen und bearbeiten. Um das zu ändern, gibst du unter **Passwort (optional)** eines ein und klickst auf **Passwort speichern**. Jedes Gerät wird einmal gefragt und merkt es sich dann.
+Ohne Passwort kann jeder in deinem Netzwerk die Projekte öffnen und bearbeiten. Um das zu ändern, gibst du im Tab **Server** unter **Passwort (optional)** eines ein und klickst auf das Disketten-Symbol (**Passwort speichern**). Jedes Gerät wird einmal gefragt und merkt es sich dann.
 
 Ein neues Passwort meldet alle Geräte ab. Auf einem Docker-Server setzt du es [in der Compose-Datei](/TeleCat/de/docs/docker/#settings).
 
@@ -62,9 +72,11 @@ TeleCat verschlüsselt Verbindungen nicht selbst. Öffne Port 4000 nicht ins Int
 | **Client** | Folgt nur. Gut für ein Tablet neben der Kamera |
 | **Dashboard** | Hat das Dashboard oder die Fernbedienung offen |
 
-Als Client trittst du mit dem Button **Als Client öffnen (nur folgen)** am Projekt bei.
+Als Client trittst du mit dem Augen-Symbol am Projekt bei (**Als Client öffnen**).
 
-**Aktive Netzwerk-Sessions** auf dem Dashboard zeigt alle verbundenen Geräte. Dort kannst du auch eines trennen.
+<Shot name="sessions" alt="Der Tab Sessions mit einem Rechner, der gerade läuft, einem Tablet und einem Handy" caption="Dashboard, Tab Sessions: wer verbunden ist und was gerade läuft." />
+
+Der Tab **Sessions** auf dem Dashboard zeigt alle verbundenen Geräte. Dort kannst du auch eines trennen.
 
 ## Wenn die Verbindung abbricht [#offline]
 

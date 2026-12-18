@@ -18,6 +18,7 @@ const texts = {
 		name: "Studio laptop",
 		phone: "Phone",
 		project: example.en.name,
+		preset: "Studio A upright",
 		others: ["Wedding speech", "Product launch"],
 		pages: ["Intro", "Interview", "Outro"],
 		bookmarks: ["The sofa", "Sponsor"],
@@ -29,6 +30,7 @@ const texts = {
 		name: "Studio-Laptop",
 		phone: "Handy",
 		project: example.de.name,
+		preset: "Studio A hochkant",
 		others: ["Hochzeitsrede", "Produktvorstellung"],
 		pages: ["Intro", "Interview", "Outro"],
 		bookmarks: ["Das Sofa", "Sponsor"],
@@ -36,6 +38,23 @@ const texts = {
 		l: { file: "Datei", exp: "Exportieren …", settings: "Einstellungen", appearance: "Darstellung", controls: "Steuerung", preview: "Vorschau", addPage: "Page hinzufügen", play: "Abspielen" }
 	}
 };
+
+/**
+ * The Server tab and the OSC settings of the desktop app: the same web UI with the app's commands
+ * answered by example values, so the pictures show no real addresses.
+ */
+function desktopApp(serverName) {
+	const info = { name: "TeleCat", serverId: "shots", serverName, version: "2.0.0", auth: false, localUrl: location.origin, shared: true, lanPort: 4000, addresses: ["192.168.1.20"] };
+	const other = { url: "http://192.168.1.10:4000", serverId: "nas", serverName: "TeleCat Server", auth: true, source: "mdns" };
+	const osc = { enabled: true, running: true, port: 8000, feedback: "192.168.1.50:9000", error: null, lastMessage: { address: "/telecat/play", from: "192.168.1.50:9000", at: 1, known: true }, instances: [] };
+	const answers = { server_info: info, discover_servers: [other], osc_status: osc, update_mode: "none" };
+	window.isTauri = true;
+	window.__TAURI_INTERNALS__ = {
+		metadata: { currentWindow: { label: "main" }, currentWebview: { label: "main" } },
+		transformCallback: () => 1,
+		invoke: async command => structuredClone(answers[command] ?? null)
+	};
+}
 
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -67,10 +86,13 @@ async function run(browser, lang) {
 		await ctx.addInitScript(l => localStorage.setItem("telecat-locale", l), lang);
 		return ctx;
 	};
+	const dashboardTab = (page, index) => page.locator(".dashboard-tabs > .ui-tabs__bar [role=tab]").nth(index).click();
 	const rename = async (page, name) => {
+		await dashboardTab(page, 1);
 		const field = page.locator('input[name="clientName"]');
 		await field.fill(name);
 		await field.blur();
+		await dashboardTab(page, 0);
 	};
 
 	const desktop = await context({ width: 1280, height: 800 });
@@ -183,11 +205,24 @@ async function run(browser, lang) {
 	await page.keyboard.press("Escape");
 	await pause(300);
 
-	// Settings
+	// Settings. Presets are kept on the server, so the second language finds that of the first
+	const savePreset = async () => {
+		for (const preset of await (await fetch(`${url}/api/presets`)).json()) await fetch(`${url}/api/presets/${preset.id}`, { method: "DELETE" });
+		await page.locator(".settings-presets__row button").first().click();
+		const dialog = page.locator("dialog[open]");
+		await dialog.locator("input").fill(t.preset);
+		await page.keyboard.press("Enter");
+		await dialog.waitFor({ state: "hidden" });
+	};
 	await page.locator(".settingsButton").click();
 	await page.getByRole("tab", { name: t.l.controls }).first().click();
 	await pause(400);
 	await shot(page, "controls");
+	await page.locator(".settings-content [role=tab]").first().click();
+	await savePreset();
+	await page.mouse.move(400, 420);
+	await pause(400);
+	await shot(page, "settings");
 	await page.getByRole("tab", { name: t.l.appearance }).first().click();
 	await pause(400);
 	await shot(page, "appearance");
@@ -217,15 +252,54 @@ async function run(browser, lang) {
 	await remote.locator(".remote-output").first().waitFor();
 	await pause(800);
 	await shot(remote, "remote");
-	await tablet.close();
-	await phone.close();
 
-	// Dashboard while the project is open elsewhere
+	// Dashboard while the project is playing elsewhere
+	await page.getByRole("button", { name: t.l.play, exact: true }).click();
 	const second = await desktop.newPage();
 	await second.goto(url);
-	await pause(1000);
+	await second.locator(".project-card.is-playing").waitFor();
+	await pause(500);
 	await shot(second, "dashboard");
+	await dashboardTab(second, 2);
+	await second.mouse.move(640, 700);
+	await pause(300);
+	await shot(second, "sessions");
+	await dashboardTab(second, 3);
+	await second.mouse.move(640, 190);
+	await pause(400);
+	await shot(second, "defaults");
 	await second.close();
+	await tablet.close();
+	await phone.close();
+	await page.getByRole("button", { name: t.l.play, exact: true }).click();
+
+	// Desktop app: server list, sharing, OSC
+	const appContext = await context({ width: 1280, height: 800 });
+	await appContext.addInitScript(desktopApp, t.name);
+	const app = await appContext.newPage();
+	app.setDefaultTimeout(15000);
+	await app.goto(url);
+	await rename(app, t.name);
+	await dashboardTab(app, 1);
+	await app.locator(".server-option").nth(2).waitFor();
+	await app.mouse.move(640, 700);
+	await pause(500);
+	await shot(app, "server");
+	await dashboardTab(app, 0);
+	await app.locator(".project-open", { hasText: t.project }).click();
+	await app.locator(".ProseMirror").first().waitFor();
+	await pause(800);
+	await app.keyboard.press("Home");
+	await pause(800);
+	await app.locator(".settingsButton").click();
+	await app.getByRole("tab", { name: t.l.controls }).first().click();
+	await app.getByRole("tab", { name: "OSC" }).click();
+	await app.locator(".osc-commands summary").click();
+	await app.mouse.move(400, 420);
+	await pause(500);
+	await app.evaluate(() => document.activeElement?.blur());
+	await shot(app, "osc");
+	await appContext.close();
 
 	await desktop.close();
 }

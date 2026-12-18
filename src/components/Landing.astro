@@ -60,7 +60,7 @@ const f = t.features;
 		<section class="row flip">
 			<div class="text">
 				<h3>{f.remote.title}</h3><p>{f.remote.text}</p>
-				<p><a href={href("docs/remote-control/", lang)}>{t.docsLink.remote}</a></p>
+				<p class="more"><a class="btn" href={href("docs/remote-control/", lang)}><Icon name="book" />{t.docsLink.remote}</a></p>
 			</div>
 			<div class="phone-stage"><Shot name="remote" alt={f.remote.alt} device="phone" />
 				<svg class="tap" viewBox="0 0 300 120" aria-hidden="true">
@@ -74,7 +74,7 @@ const f = t.features;
 		<section class="row">
 			<div class="text">
 				<h3>{f.sync.title}</h3><p>{f.sync.text}</p>
-				<p><a href={href("docs/network/", lang)}>{t.docsLink.sync}</a></p>
+				<p class="more"><a class="btn" href={href("docs/network/", lang)}><Icon name="book" />{t.docsLink.sync}</a></p>
 			</div>
 			<SyncDiagram />
 		</section>
@@ -82,7 +82,7 @@ const f = t.features;
 		<section class="row flip">
 			<div class="text">
 				<h3>{f.projector.title}</h3><p>{f.projector.text}</p>
-				<p><a href={href("docs/projector/", lang)}>{t.docsLink.projector}</a></p>
+				<p class="more"><a class="btn" href={href("docs/projector/", lang)}><Icon name="book" />{t.docsLink.projector}</a></p>
 			</div>
 			<ProjectorDiagram />
 		</section>
@@ -96,7 +96,7 @@ const f = t.features;
 			<div class="text">
 				<h3>{f.controls.title}</h3><p>{f.controls.text}</p>
 				<DeviceIcons label={f.controls.list} items={f.controls.items} />
-				<p><a href={href("docs/controls/", lang)}>{t.docsLink.controls}</a></p>
+				<p class="more"><a class="btn" href={href("docs/controls/", lang)}><Icon name="book" />{t.docsLink.controls}</a></p>
 			</div>
 			<Shot name="controls" alt={f.controls.alt} />
 		</section>
@@ -106,7 +106,7 @@ const f = t.features;
 		<section class="row">
 			<div class="text">
 				<h3>{f.files.title}</h3><p>{f.files.text}</p>
-				<p><a href={href("docs/writing/#import", lang)}>{t.docsLink.files}</a></p>
+				<p class="more"><a class="btn" href={href("docs/writing/#import", lang)}><Icon name="book" />{t.docsLink.files}</a></p>
 			</div>
 			<Shot name="export" alt={f.files.alt} />
 		</section>
@@ -171,6 +171,7 @@ const f = t.features;
 	.features h3 { font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.2rem); font-weight: 800; }
 	.text { max-inline-size: 34rem; }
 	.text p { margin-block-start: 0.85rem; }
+	.text .more { margin-block-start: 1.4rem; }
 
 	@media (width >= 60rem) {
 		.row {

@@ -1,0 +1,94 @@
+---
+title: OSC
+description: Control the prompter from lighting desks, QLab, TouchOSC or Ableton over the network.
+---
+
+OSC (Open Sound Control) is a simple way for stage and studio equipment to talk to each other. A cue in QLab can start the prompter, and a fader on a tablet can set the speed.
+
+## Switch it on [#setup]
+
+<Shot name="osc" alt="The OSC settings with the switch, the port and the list of commands" caption="Settings, tab Controls, then OSC." />
+
+1. In the desktop app, open a project and the settings, tab **Controls**, then **OSC**.
+2. Switch on **Enable OSC**.
+3. In your other program, enter the **IP address** and the **port** that TeleCat shows. The port is usually 8000.
+4. Send `/telecat/play`. The text starts to scroll, and TeleCat shows the command as **Last message**.
+
+<Note title="OSC has no password">
+Everyone who can reach the port can start, stop and scroll the prompter. Nobody can read or change your texts that way. Use OSC only in a network you trust.
+</Note>
+
+## Commands [#commands]
+
+| Address | What it does |
+| --- | --- |
+| `/telecat/toggle` | Play and stop |
+| `/telecat/play`, `/telecat/stop` | Play, stop |
+| `/telecat/playing 1` | 1 plays, 0 stops. Good for a switch |
+| `/telecat/reverse` | Reverse the direction |
+| `/telecat/direction 1` | 1 is forwards, 0 is backwards |
+| `/telecat/speed 60` | Speed from 1 to 150 |
+| `/telecat/fader 0.5` | The same as a fader from 0 to 1 |
+| `/telecat/speed/up`, `/telecat/speed/down` | Faster, slower |
+| `/telecat/scroll/up`, `/telecat/scroll/down` | Scroll a little |
+| `/telecat/start`, `/telecat/end` | Jump to the start, to the end |
+| `/telecat/page/next`, `/telecat/page/prev` | Next page, previous page |
+| `/telecat/page 2` | Show a page, by its position or its name |
+| `/telecat/bookmark 1` | Jump to a bookmark, by its position or its name |
+| `/telecat/preview` | Switch between preview and editor |
+| `/telecat/mirror/x`, `/telecat/mirror/y` | Mirror horizontally, vertically |
+| `/telecat/rotation 90` | Rotate to 0, 90, 180 or 270 degrees |
+
+Buttons send a 1 or no value at all. A 0 means that the button was released, and TeleCat ignores it.
+
+Can your program only send an address without a value? Then write the number into the address: `/telecat/page/2` or `/telecat/bookmark/1`.
+
+## Control only one screen [#targets]
+
+Without a name, every open TeleCat on this server reacts. To reach a single one, put its name in front:
+
+- One computer: `/telecat/instance/studio_laptop/play`
+- One projector: `/telecat/projector/1/play`
+- The second projector of one computer: `/telecat/instance/studio_laptop/projector/2/play`
+
+The name is written in small letters, with `_` instead of spaces and special characters. The settings list the right address for every instance under **All commands**.
+
+A projector understands play, stop, direction, speed, jumps, bookmarks and the page.
+
+## Send the state back [#feedback]
+
+Enter the address of your desk or tablet under **Send state to**, for example `192.168.1.50:9000`. TeleCat then reports every change:
+
+| Address | Value |
+| --- | --- |
+| `/telecat/playing` | 1 while it plays, otherwise 0 |
+| `/telecat/direction` | 1 forwards, 0 backwards |
+| `/telecat/speed` | 1 to 150 |
+| `/telecat/fader` | The speed from 0 to 1 |
+| `/telecat/page` | Name of the page |
+| `/telecat/instances` | Number of connected instances |
+
+These values belong to the first instance. For each instance they also arrive with its name, for example `/telecat/instance/studio_laptop/playing`.
+
+To ask for everything at once, send `/telecat/status`. The answer goes to whoever asked.
+
+## With a Docker server [#docker]
+
+Set the port in the compose file and open it for UDP:
+
+```
+    ports:
+      - "4000:4000"
+      - "8000:8000/udp"
+    environment:
+      TELECAT_OSC_PORT: 8000
+      TELECAT_OSC_FEEDBACK: 192.168.1.50:9000
+```
+
+The second variable is optional. The settings in TeleCat then show whether messages arrive.
+
+## Nothing happens? [#troubleshooting]
+
+1. Does **Last message** change when you send something? If not, check the IP address, the port and the firewall. OSC uses UDP, not TCP.
+2. Does it say “unknown address”? Compare the spelling with the table above.
+3. Is a project open? Without one there is nothing to scroll.

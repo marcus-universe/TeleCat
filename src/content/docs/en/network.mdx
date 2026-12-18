@@ -5,7 +5,7 @@ description: Where your projects live, how to share them, and how other devices 
 
 ## Where projects live [#storage]
 
-<StorageDiagram caption="On the dashboard you choose which of the three you are looking at." />
+<StorageDiagram caption="In the Server tab of the dashboard you choose which of the three you are looking at." />
 
 TeleCat has no cloud and no account. A project is always stored in one of these places:
 
@@ -15,7 +15,15 @@ TeleCat has no cloud and no account. A project is always stored in one of these 
 | This computer | You, and others while you share it | Working with the desktop app |
 | A server | Every device on your network | Studios, teams, a fixed setup |
 
-**Copy to …** on a project copies it to another server.
+## Copy or move a project [#move]
+
+The folder icon with the arrow on a project opens a list of the other servers. Under **Move to …** the project goes there and disappears here, under **Copy to …** it exists on both afterwards.
+
+If other windows have the project open, TeleCat asks before it moves, because they lose the project. No server in the list? Find one first, in the tab **Server**.
+
+<Note title="Not in the browser page of a server">
+A page you opened from a server only works with that server, so the icon is missing there. Use the desktop app, or [download the project](/TeleCat/docs/writing/#telecat-files) and import it on the other server.
+</Note>
 
 ## Share from your computer [#share]
 
@@ -23,8 +31,10 @@ The desktop app can be the server for everyone else. You do not need Docker for 
 
 <SyncDiagram caption="One computer shares, all others connect to it." />
 
-1. Open the dashboard in the desktop app.
-2. Find **This computer as sync server** and switch on **Share on the network**.
+<Shot name="server" alt="The Server tab with a list of servers on the left and the network sharing on the right" caption="Dashboard, tab Server: choose a server on the left, share this computer on the right." />
+
+1. Open the dashboard in the desktop app and go to the tab **Server**.
+2. Switch on **Share on the network**.
 3. Windows may ask about the firewall. Allow access for **private networks**.
 4. TeleCat shows one or more addresses under **Reachable at**, for example `http://192.168.1.20:4000`.
 
@@ -38,15 +48,15 @@ Then TeleCat uses the next free port, 4001 for example. Always use the address s
 
 <DiscoveryDiagram caption="“Scan for servers” does both at once and shows everything that answers." />
 
-**In the desktop app:** click **Scan for servers** on the dashboard and pick one from the list.
+**In the desktop app:** open the tab **Server** on the dashboard and pick one from the list. The round arrow (**Scan for servers**) searches again.
 
-**In the browser:** web pages are not allowed to search the network. Open the server address directly, or choose **Custom URL…** and type it in.
+**In the browser:** web pages are not allowed to search the network. Open the server address directly, or choose **Custom URL…** in the tab **Server** and type it in.
 
 The search did not find your server? Type the address under **Custom URL…**. That also works across separate networks, as long as the devices can reach each other.
 
 ## Set a password [#password]
 
-Without a password, everyone on your network can open and edit the projects. To change that, enter one under **Password (optional)** and click **Save password**. Every device is asked once and then remembers it.
+Without a password, everyone on your network can open and edit the projects. To change that, enter one in the tab **Server** under **Password (optional)** and click the disk icon (**Save password**). Every device is asked once and then remembers it.
 
 A new password signs out all devices. On a Docker server you set the password [in the compose file](/TeleCat/docs/docker/#settings).
 
@@ -62,9 +72,11 @@ TeleCat does not encrypt connections itself. Do not open port 4000 to the intern
 | **Client** | Only follows along. Good for a tablet next to the camera |
 | **Dashboard** | Has the dashboard or the remote control open |
 
-To join as a client, use the button **Open as client (follow only)** on the project.
+To join as a client, click the eye icon on the project (**Open as client**).
 
-**Active Network Sessions** on the dashboard lists all connected devices. From there you can also disconnect one.
+<Shot name="sessions" alt="The Sessions tab with a computer that is playing, a tablet and a phone" caption="Dashboard, tab Sessions: who is connected, and what is playing right now." />
+
+The tab **Sessions** on the dashboard lists all connected devices. From there you can also disconnect one.
 
 ## When the connection drops [#offline]
 

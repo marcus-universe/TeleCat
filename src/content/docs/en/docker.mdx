@@ -36,6 +36,8 @@ Put settings under `environment:` in the compose file and run `docker compose up
 | `TELECAT_MDNS` | 0 | 1 announces the server on the network, see [below](#mdns) |
 | `DATABASE_URL` | `sqlite:///data/telecat.sqlite` | Where projects are stored |
 | `TELECAT_PORT` | 4000 | Port inside the container |
+| `TELECAT_OSC_PORT` | off | UDP port for [OSC](/TeleCat/docs/osc/#docker), usually 8000 |
+| `TELECAT_OSC_FEEDBACK` | empty | Where OSC reports the state, for example `192.168.1.20:9000` |
 | `RUST_LOG` | info | How much the log says, for example `debug` |
 
 To use another port on your server, change only the first number: `"8080:4000"`.
