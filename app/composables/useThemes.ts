@@ -3,11 +3,14 @@
  * AND the teleprompter (text, background, accent/arrow, highlight of the open project).
  *
  * Per machine (localStorage "telecat-themes"):
- *   - activeId: selected theme (built-in or custom)
+ *   - activeId: default theme (dashboard, new projects, projects without a theme)
  *   - custom: themes saved by the user (optionally incl. text sizes/spacing)
- *   - uiOverrides: unsaved edits of the UI colours (Appearance → Colours → Interface)
- * Prompter colours live in the project (store.settings) as before; selecting a theme
- * writes them there, so they sync to clients/projector like any other edit.
+ *   - uiOverrides: unsaved edits of the default theme's UI colours (Appearance → Colours → Interface)
+ * Per project (Yjs doc, see projectDoc.ts): the theme chosen while the project is open. It replaces
+ * the default until the project is closed. Custom themes are stored there completely, so they
+ * also show on machines that do not have them.
+ * Prompter colours live in the project (store.settings); selecting a theme writes them there,
+ * so they sync to clients/projector like any other edit.
  */
 import type { PrompterColors, TelecatTheme, ThemeTypography, UiColorKey, UiColors } from "./themes/builtinThemes";
 import { useStore } from "@/stores/store";
@@ -56,17 +59,103 @@ function loadState(): StoredThemes {
 }
 
 const state = reactive<StoredThemes>(loadState());
+
+/** Theme choice as stored in a project */
+export interface ProjectTheme {
+	id: string
+	/** Edits of the UI colours */
+	ui?: Partial<UiColors>
+	/** Full definition of a theme saved by the user */
+	custom?: TelecatTheme
+}
+
+const projectOpen = ref(false);
+const projectTheme = shallowRef<ProjectTheme | null>(null);
+
+function isStringRecord(value: unknown): value is Record<string, string> {
+	return !!value && typeof value === "object" && Object.values(value).every((entry) => typeof entry === "string");
+}
+
+/** Project files come from other people: drop anything that is not a usable theme */
+export function parseProjectTheme(value: unknown): ProjectTheme | null {
+	if (!value || typeof value !== "object") return null;
+	const { id, ui, custom } = value as Partial<ProjectTheme>;
+	if (typeof id !== "string") return null;
+	const theme: ProjectTheme = { id };
+	if (isStringRecord(ui)) theme.ui = ui;
+	if (
+		custom?.id === id && typeof custom.name === "string" && typeof custom.base === "string"
+		&& isStringRecord(custom.ui) && UI_COLOR_KEYS.every((key) => key in custom.ui)
+		&& isStringRecord(custom.prompter) && ["text", "background", "accent", "highlight"].every((key) => key in custom.prompter)
+	) {
+		theme.custom = custom;
+	}
+	return theme.custom || isBuiltInId(id) || state.custom.some((item) => item.id === id) ? theme : null;
+}
+
+/** The open project's theme replaces the default one; null = the project has none */
+export function setProjectTheme(theme: ProjectTheme | null) {
+	projectOpen.value = true;
+	if (JSON.stringify(theme) !== JSON.stringify(projectTheme.value)) projectTheme.value = theme;
+}
+
+/** Back to the default theme */
+export function leaveProjectTheme() {
+	projectOpen.value = false;
+	projectTheme.value = null;
+}
+
+/** The default theme in the form a new project stores it */
+export function defaultProjectTheme(): ProjectTheme {
+	const custom = state.custom.find((theme) => theme.id === state.activeId);
+	// Plain copies: Yjs cannot store reactive proxies
+	return JSON.parse(JSON.stringify({
+		id: state.activeId,
+		ui: Object.keys(state.uiOverrides).length ? state.uiOverrides : undefined,
+		custom
+	})) as ProjectTheme;
+}
+
+/** Prompter values that belong to a theme */
+function prompterSettings(theme: TelecatTheme) {
+	return {
+		colorText: theme.prompter.text,
+		colorTheme: theme.prompter.accent,
+		colorBackground: hexToRgbString(toHexColor(theme.prompter.background)),
+		colorHighlight: theme.prompter.highlight,
+		...(theme.typography ?? {})
+	};
+}
+
+/** Prompter values of the default theme */
+export function defaultThemeSettings(): Record<string, unknown> {
+	return prompterSettings([...BUILT_IN_THEMES, ...state.custom].find((theme) => theme.id === state.activeId) ?? BUILT_IN_THEMES[0]!);
+}
+
+export function resetDefaultTheme() {
+	state.activeId = DEFAULT_THEME_ID;
+	state.uiOverrides = {};
+}
 const systemLight = ref(false);
 
 /** Order in the settings: TeleCat's own and classic palettes, the user's themes, brands last */
-const allThemes = computed(() => [
-	...BUILT_IN_THEMES.filter((theme) => !theme.brand),
-	...state.custom,
-	...BUILT_IN_THEMES.filter((theme) => theme.brand)
-]);
-const activeTheme = computed(() => allThemes.value.find((theme) => theme.id === state.activeId) ?? BUILT_IN_THEMES[0]!);
+const allThemes = computed(() => {
+	const foreign = projectTheme.value?.custom;
+	return [
+		...BUILT_IN_THEMES.filter((theme) => !theme.brand),
+		...state.custom,
+		// A custom theme of the open project that this machine does not have
+		...(foreign && !state.custom.some((theme) => theme.id === foreign.id) ? [foreign] : []),
+		...BUILT_IN_THEMES.filter((theme) => theme.brand)
+	];
+});
+const activeId = computed(() => projectTheme.value?.id ?? state.activeId);
+const activeOverrides = computed<Partial<UiColors>>(() => (projectTheme.value ? projectTheme.value.ui ?? {} : state.uiOverrides));
+const activeTheme = computed(() => projectTheme.value?.custom
+	?? allThemes.value.find((theme) => theme.id === activeId.value)
+	?? BUILT_IN_THEMES[0]!);
 const baseUi = computed<UiColors>(() => (activeTheme.value.uiLight && systemLight.value ? activeTheme.value.uiLight : activeTheme.value.ui));
-const effectiveUi = computed<UiColors>(() => ({ ...baseUi.value, ...state.uiOverrides }));
+const effectiveUi = computed<UiColors>(() => ({ ...baseUi.value, ...activeOverrides.value }));
 
 function cssName(key: UiColorKey) {
 	return `--ui-${key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`;
@@ -108,6 +197,17 @@ if (import.meta.client) {
 	});
 }
 
+/** Stores the choice where it belongs: in the open project, else as the default */
+function choose(id: string, ui: Partial<UiColors>) {
+	if (!projectOpen.value) {
+		state.activeId = id;
+		state.uiOverrides = ui;
+		return;
+	}
+	const custom = allThemes.value.find((theme) => theme.id === id && theme.custom);
+	projectTheme.value = JSON.parse(JSON.stringify({ id, ui: Object.keys(ui).length ? ui : undefined, custom })) as ProjectTheme;
+}
+
 export function useThemes() {
 	const store = useStore();
 	const { t } = useI18n();
@@ -133,7 +233,7 @@ export function useThemes() {
 
 	/** The project's prompter style or the UI colours differ from the selected theme */
 	const isModified = computed(() => {
-		if (Object.keys(state.uiOverrides).length > 0) return true;
+		if (Object.keys(activeOverrides.value).length > 0) return true;
 		const theme = activeTheme.value;
 		const prompter = currentPrompter();
 		if ((Object.keys(prompter) as Array<keyof PrompterColors>).some((key) => prompter[key] !== toHexColor(theme.prompter[key]))) return true;
@@ -144,30 +244,19 @@ export function useThemes() {
 		return false;
 	});
 
-	function applyToProject(theme: TelecatTheme) {
-		store.importSettings({
-			colorText: theme.prompter.text,
-			colorTheme: theme.prompter.accent,
-			colorBackground: hexToRgbString(toHexColor(theme.prompter.background)),
-			colorHighlight: theme.prompter.highlight,
-			...(theme.typography ?? {})
-		});
-	}
-
 	function selectTheme(id: string) {
 		const theme = allThemes.value.find((item) => item.id === id);
 		if (!theme) return;
-		state.activeId = id;
-		state.uiOverrides = {};
-		applyToProject(theme);
+		choose(id, {});
+		store.importSettings(prompterSettings(theme));
 	}
 
 	function setUiColor(key: UiColorKey, color: string) {
-		state.uiOverrides = { ...state.uiOverrides, [key]: color };
+		choose(activeId.value, { ...activeOverrides.value, [key]: color });
 	}
 
 	function resetUiColors() {
-		state.uiOverrides = {};
+		choose(activeId.value, {});
 	}
 
 	function snapshot(name: string, includeTypography: boolean, id: string): TelecatTheme {
@@ -188,8 +277,7 @@ export function useThemes() {
 	function saveAsNew(name: string, includeTypography: boolean) {
 		const theme = snapshot(name, includeTypography, `custom-${randomUUID()}`);
 		state.custom = [...state.custom, theme];
-		state.activeId = theme.id;
-		state.uiOverrides = {};
+		choose(theme.id, {});
 		return theme;
 	}
 
@@ -198,24 +286,23 @@ export function useThemes() {
 		const current = activeTheme.value;
 		if (!current.custom) return;
 		const theme = snapshot(current.name, includeTypography, current.id);
-		state.custom = state.custom.map((item) => (item.id === current.id ? theme : item));
-		state.uiOverrides = {};
+		state.custom = [...state.custom.filter((item) => item.id !== current.id), theme];
+		choose(theme.id, {});
 	}
 
 	function deleteTheme(id: string) {
 		state.custom = state.custom.filter((theme) => theme.id !== id);
-		if (state.activeId === id) {
-			state.activeId = DEFAULT_THEME_ID;
-			state.uiOverrides = {};
-		}
+		if (projectTheme.value?.id === id) projectTheme.value = { id: DEFAULT_THEME_ID };
+		if (state.activeId === id) resetDefaultTheme();
 	}
 
 	return {
 		themes: allThemes,
 		activeTheme,
-		activeId: computed(() => state.activeId),
+		activeId,
+		projectOpen: readonly(projectOpen),
 		effectiveUi,
-		uiOverrides: computed(() => state.uiOverrides),
+		uiOverrides: activeOverrides,
 		isModified,
 		themeName,
 		selectTheme,
@@ -230,4 +317,8 @@ export function useThemes() {
 /** Call once (app.vue) so the stored theme is applied before the first render */
 export function initThemes() {
 	applyUi();
+}
+
+export function useProjectTheme() {
+	return projectTheme;
 }

@@ -1,10 +1,12 @@
 import type { TelecatFileV2 } from "./projectDoc";
+import type { ProjectSummary } from "@/stores/network";
 import { IndexeddbPersistence } from "y-indexeddb";
 import * as Y from "yjs";
 import { useLocalProjects } from "@/composables/useLocalProjects";
-import { useTelecatServer } from "@/composables/useTelecatServer";
+import { apiFetch, METADATA_TIMEOUT, useTelecatServer } from "@/composables/useTelecatServer";
 import { useNetworkStore } from "@/stores/network";
-import { base64ToBytes, buildProjectState, encodeDoc, isTelecatFileV2 } from "./projectDoc";
+import { newProjectData } from "./projectDefaults";
+import { base64ToBytes, buildProjectState, encodeDoc, isDocEmpty, isTelecatFileV2 } from "./projectDoc";
 import { resolveServerUrl } from "./serverTarget";
 import { useProjectSession } from "./useProjectSession";
 
@@ -49,26 +51,51 @@ export async function createProjectFromState(name: string, state: string, server
 
 /** Creates a project from flat (v1) data, e.g. defaults or an imported document */
 export function createProjectFromData(name: string, data: Record<string, unknown> | null, serverUrl?: string | null) {
-	return createProjectFromState(name, buildProjectState(data, defaultPageName()), serverUrl);
+	return createProjectFromState(name, buildProjectState(newProjectData(data), defaultPageName()), serverUrl);
 }
 
-/** Reads a .telecat / .json file (v2 multi-page or v1 flat) into a new project */
-export async function createProjectFromFile(file: File, serverUrl?: string | null) {
+function isUsableState(state: string) {
+	const doc = new Y.Doc();
+	try {
+		Y.applyUpdate(doc, base64ToBytes(state));
+		return !isDocEmpty(doc);
+	} catch {
+		return false;
+	} finally {
+		doc.destroy();
+	}
+}
+
+/** Reads a .telecat / .json file (v2 multi-page or v1 flat); throws if it is something else */
+export async function readProjectFile(file: File): Promise<{ name: string, state: string }> {
 	const data = JSON.parse(await file.text()) as unknown;
 	const fallbackName = file.name.replace(/\.(?:telecat|json)$/i, "");
 	if (isTelecatFileV2(data)) {
-		return createProjectFromState(data.name || fallbackName, data.state, serverUrl);
+		if (!isUsableState(data.state)) throw new Error("Damaged TeleCat file");
+		return { name: String(data.name || fallbackName), state: data.state };
 	}
 	// v1 files always contain the text; anything else is some other JSON file
 	if (!data || typeof data !== "object" || typeof (data as Record<string, unknown>).textContent !== "string") throw new Error("Not a TeleCat file");
-	return createProjectFromData(fallbackName, data as Record<string, unknown>, serverUrl);
+	return { name: fallbackName, state: buildProjectState(newProjectData(data as Record<string, unknown>), defaultPageName()) };
+}
+
+export function toProjectFile(name: string, state: string): TelecatFileV2 {
+	return { format: "telecat", version: 2, name, state };
 }
 
 /** The open project as .telecat v2 file content */
 export function currentProjectFile(name: string): TelecatFileV2 | null {
 	const doc = useProjectSession().doc.value;
-	if (!doc) return null;
-	return { format: "telecat", version: 2, name, state: encodeDoc(doc) };
+	return doc ? toProjectFile(name, encodeDoc(doc)) : null;
+}
+
+/** Names of the projects on a server (or in this browser) */
+export async function listProjectNames(serverUrl: string | null | undefined): Promise<string[]> {
+	const base = resolveServerUrl(serverUrl);
+	const projects = base
+		? await apiFetch<ProjectSummary[]>("/api/projects", { timeoutMs: METADATA_TIMEOUT }, base)
+		: await useLocalProjects().fetchLocalProjects();
+	return projects.map((project) => project.name);
 }
 
 /** Current Yjs state of a project (base64), from a server or the offline IndexedDB copy */
@@ -88,6 +115,16 @@ export async function loadProjectState(id: string, serverUrl: string | null | un
 export async function copyProject(id: string, name: string, from: string, to: string) {
 	const state = await loadProjectState(id, from);
 	return createProjectFromState(name, state, to);
+}
+
+export async function deleteProjectOn(id: string, serverUrl: string | null | undefined) {
+	const base = resolveServerUrl(serverUrl);
+	if (base) {
+		await apiFetch(`/api/projects/${encodeURIComponent(id)}`, { method: "DELETE" }, base);
+		return;
+	}
+	await useLocalProjects().deleteLocalProject(id);
+	indexedDB.deleteDatabase(`telecat-${id}`);
 }
 
 const MIGRATED_KEY = "telecat-migrated-local-projects";

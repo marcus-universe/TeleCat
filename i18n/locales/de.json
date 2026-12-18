@@ -69,7 +69,24 @@
 		"deviceName": "Gerätename",
 		"deviceNameHint": "Unter diesem Namen sehen andere auf dem Server dieses Gerät.",
 		"copyAddress": "Adresse kopieren",
-		"addressCopied": "Adresse kopiert"
+		"addressCopied": "Adresse kopiert",
+		"tabSettings": "Einstellungen",
+		"defaultsTitle": "Vorgaben für neue Projekte",
+		"defaultsInfo": "Neue Projekte starten mit diesen Werten. Das hier gewählte Theme gilt auch im Dashboard und immer dann, wenn kein Projekt offen ist. Vorhandene Projekte behalten ihre eigenen Einstellungen. Gespeichert auf diesem Gerät.",
+		"defaultsReset": "Vorgaben zurücksetzen",
+		"defaultsResetMessage": "Theme, Geschwindigkeit, Größen und alle anderen Werte für neue Projekte gehen auf die Standardwerte von TeleCat zurück. Vorhandene Projekte ändern sich nicht.",
+		"copyOrMove": "Auf anderen Server kopieren oder verschieben",
+		"moveTo": "Verschieben nach …",
+		"moveTitle": "Projekt verschieben",
+		"moveConfirm": "Verschieben",
+		"moved": "„{name}“ wurde auf {server} verschoben.",
+		"moveOpenMessage": "„{name}“ ist in anderen Fenstern geöffnet. Sie verlieren das Projekt beim Verschieben.",
+		"moveKept": "„{name}“ wurde auf {server} kopiert, das Original ließ sich aber nicht löschen. Es liegt jetzt auf beiden.",
+		"noTargets": "Noch kein anderer Server gefunden. Im Tab „Server“ kannst du suchen oder eine Adresse eintragen.",
+		"import": "Importieren",
+		"importHint": "TeleCat-Projekte oder Dokumente (Word, PDF, Markdown, Text) importieren. Du kannst Dateien auch in dieses Fenster ziehen.",
+		"dropHint": "Dateien hier ablegen, um sie als Projekte zu importieren",
+		"download": "Als .telecat-Datei herunterladen"
 	},
 	"roleDialog": {
 		"clientBanner": "Client-Modus – Preview wird vom Host gesteuert"
@@ -251,7 +268,8 @@
 		"deleted": "Theme „{name}“ gelöscht",
 		"names": {
 			"telecat": "Schwarz/Weiß"
-		}
+		},
+		"projectInfo": "Das Theme wird in diesem Projekt gespeichert. Das Theme für das Dashboard und neue Projekte stellst du im Dashboard unter „Einstellungen“ ein."
 	},
 	"controls": {
 		"sourceLabel": "Eingabegerät",
@@ -420,13 +438,9 @@
 		"title": "Presets",
 		"hint": "Ein Preset merkt sich die Darstellung: Farben, Schriftgrößen, Geschwindigkeit, Richtung, Spiegelung und Rotation.",
 		"empty": "Noch keine Presets gespeichert.",
-		"saveAs": "Als Preset speichern …",
 		"saveTitle": "Preset speichern",
 		"nameLabel": "Name des Presets",
 		"namePlaceholder": "z. B. Studio A hochkant",
-		"apply": "Preset laden: {name}",
-		"active": "aktiv",
-		"overwrite": "Mit den aktuellen Einstellungen überschreiben: {name}",
 		"delete": "Preset löschen: {name}",
 		"deleteTitle": "Preset löschen",
 		"deleteMessage": "Preset „{name}“ wirklich löschen?",
@@ -436,7 +450,9 @@
 		"applied": "Preset „{name}“ geladen.",
 		"saved": "Preset „{name}“ gespeichert.",
 		"deleted": "Preset „{name}“ gelöscht.",
-		"failed": "Das hat nicht geklappt. Details stehen in der Konsole."
+		"failed": "Das hat nicht geklappt. Details stehen in der Konsole.",
+		"none": "Kein Preset gewählt",
+		"overwriteHint": "ein vorhandener Name wird überschrieben"
 	},
 	"remote": {
 		"back": "Zurück",
@@ -544,5 +560,15 @@
 			"rotation": "Drehung in Grad",
 			"status": "Aktuellen Status abfragen"
 		}
+	},
+	"projectImport": {
+		"title": "Projekte importieren",
+		"taken": "Diese Namen gibt es auf diesem Server schon. Bitte prüfe die neuen Namen.",
+		"newName": "Neuer Name für {file}",
+		"nameTaken": "Diesen Namen gibt es schon.",
+		"confirm": "Importieren",
+		"done": "Importiert: {names}",
+		"notTelecat": "„{name}“ ist keine TeleCat-Projektdatei oder sie ist beschädigt.",
+		"unsupported": "Dieses Format wird nicht unterstützt. Möglich sind .telecat, PDF, Word (.docx), Markdown und Text."
 	}
 }

@@ -17,12 +17,19 @@
 					<UiInfo :label="t('dashboard.tabProjects')" :text="t('dashboard.projectsInfo')" />
 					<div class="dash-bar__end dashboard-actions">
 						<UiIconButton icon="refresh" :class="{ spinning: loading }" :label="t('dashboard.refresh')" @click="refreshAll" />
+						<button type="button" class="ui-btn" :title="t('dashboard.importHint')" :disabled="importing" @click="onImport">
+							<DesignIcons icon="import" />
+							{{ t("dashboard.import") }}
+						</button>
 						<button type="button" class="ui-btn ui-btn--primary" @click="onNewProject">
 							<DesignIcons icon="plus" />
 							{{ t("dashboard.newProject") }}
 						</button>
 					</div>
 				</div>
+				<p class="dash-status" role="status">
+					{{ importStatus }}
+				</p>
 				<div v-if="loading && projects.length === 0" class="dash-empty" role="status">
 					{{ t("dashboard.loading") }}
 				</div>
@@ -37,11 +44,13 @@
 						:style="{ '--sibling-index': index + 1 }"
 						:project="project"
 						:playing="playingProjects.has(project.id)"
-						:copy-targets="copyTargets"
+						:targets="transferTargets"
 						@open="openProject(project.id, $event)"
 						@rename="onRenameProject(project.id, project.name)"
 						@remove="onDeleteProject(project.id, project.name)"
-						@copy="onCopy(project.id, project.name, $event)"
+						@download="onDownload(project.id, project.name)"
+						@transfer="(action, to) => onTransfer(project, action, to)"
+						@servers="tab = 'server'"
 					/>
 				</div>
 			</template>
@@ -74,7 +83,16 @@
 					<p>{{ t("dashboard.noSessions") }}</p>
 				</div>
 			</template>
+
+			<template #settings>
+				<DashboardProjectDefaults />
+			</template>
 		</UiTabs>
+
+		<div v-if="dragging" class="drop-overlay" aria-hidden="true">
+			<DesignIcons icon="import" />
+			{{ t("dashboard.dropHint") }}
+		</div>
 
 		<UiDialog :open="!!passwordServer" :title="t('auth.title')" @close="passwordServer = null">
 			<form :id="passwordFormId" class="name-prompt" @submit.prevent="submitPassword">
@@ -106,6 +124,15 @@
 			destructive
 			@confirm="confirmDelete"
 			@cancel="showDeleteDialog = false"
+		/>
+
+		<ConfirmDialog
+			:show="!!pendingMove"
+			:title="t('dashboard.moveTitle')"
+			:message="t('dashboard.moveOpenMessage', { name: pendingMove?.project.name ?? '' })"
+			:confirm-text="t('dashboard.moveConfirm')"
+			@confirm="confirmMove"
+			@cancel="pendingMove = null"
 		/>
 
 		<ConfirmDialog
@@ -148,10 +175,13 @@
 	import type { ProjectSummary } from "~/stores/network";
 	import ConfirmDialog from "~/components/Layout/ConfirmDialog.vue";
 	import NamePromptDialog from "~/components/Layout/NamePromptDialog.vue";
-	import { copyProject, createProjectFromData, migrateLegacyLocalProjects } from "~/composables/project/projectFiles";
+	import { copyProject, createProjectFromData, deleteProjectOn, migrateLegacyLocalProjects } from "~/composables/project/projectFiles";
 	import { AuthRequiredError, initServerTarget, loginToServer, refreshLocalInfo, resolveServerUrl, useServerTarget } from "~/composables/project/serverTarget";
+	import { pickProjectFiles, PROJECT_ACCEPT, useProjectImport } from "~/composables/project/useProjectImport";
+	import { IMPORT_ACCEPT } from "~/composables/useDocumentImport";
 	import { useLocalProjects } from "~/composables/useLocalProjects";
 	import { canScanUnasked, useServerDiscovery } from "~/composables/useServerDiscovery";
+	import { useTelecatFileHandler } from "~/composables/useTelecatFileHandler";
 	import { useNetworkStore } from "~/stores/network";
 	import { useStore } from "~/stores/store";
 
@@ -176,6 +206,8 @@
 	} = useTelecatServer();
 	const { servers: discoveredServers, scanning, scanPort, scanServers, validateServerUrl, selectServer } = useServerDiscovery();
 	const localProjectsStore = useLocalProjects();
+	const { busy: importing, importFiles } = useProjectImport();
+	const { downloadProject } = useTelecatFileHandler();
 
 	/** Stays selected when coming back from a project */
 	const tab = useState<string>("dashboard-tab", () => "projects");
@@ -193,6 +225,9 @@
 	const showDeleteDialog = ref(false);
 	const deleteMessage = ref("");
 	const pendingDeleteId = ref<string | null>(null);
+	const pendingMove = ref<{ project: ProjectSummary, to: string } | null>(null);
+	const importStatus = ref("");
+	const dragging = ref(false);
 	const showKickDialog = ref(false);
 	const kickMessage = ref("");
 	const pendingKickId = ref<string | null>(null);
@@ -256,7 +291,8 @@
 	const tabs = computed(() => [
 		{ id: "projects", label: t("dashboard.tabProjects"), icon: "projects", badge: projects.value.length },
 		{ id: "server", label: t("dashboard.tabServer"), icon: "server" },
-		{ id: "sessions", label: t("dashboard.tabSessions"), icon: "sessions", badge: network.networkSessions.length }
+		{ id: "sessions", label: t("dashboard.tabSessions"), icon: "sessions", badge: network.networkSessions.length },
+		{ id: "settings", label: t("dashboard.tabSettings"), icon: "settings" }
 	]);
 
 	/** Projects that are scrolling in some window right now */
@@ -264,7 +300,10 @@
 		network.networkSessions.filter((session) => session.status?.playing).map((session) => session.projectId)
 	));
 
-	const copyTargets = computed(() => {
+	/** Other servers a project can be copied or moved to */
+	const transferTargets = computed(() => {
+		// The web UI of a server only works with that server
+		if (target.kind === "origin") return null;
 		const options: { value: string, label: string }[] = [];
 		if (network.serverUrl && target.kind !== "offline") options.push({ value: "", label: localLabel.value });
 		for (const server of knownServers.value) {
@@ -419,30 +458,104 @@
 		pendingDeleteId.value = null;
 		if (!id) return;
 		try {
-			if (isOffline.value) {
-				await localProjectsStore.deleteLocalProject(id);
-				indexedDB.deleteDatabase(`telecat-${id}`);
-			} else {
-				await deleteProject(id);
-			}
+			if (isOffline.value) await deleteProjectOn(id, network.serverUrl);
+			else await deleteProject(id);
 		} catch (e) {
 			showInfo(t("common.error"), String((e as Error).message ?? e));
 		}
 	}
 
-	async function onCopy(id: string, name: string, to: string) {
-		const label = copyTargets.value.find((o) => o.value === to)?.label ?? to;
+	async function onDownload(id: string, name: string) {
 		try {
-			await copyProject(id, name, network.serverUrl, to);
-			showInfo(t("dashboard.copyTo"), t("dashboard.copied", { name, server: label }));
+			await downloadProject(id, name, network.serverUrl);
 		} catch (e) {
-			if (e instanceof AuthRequiredError) {
-				passwordServer.value = e.serverUrl;
-				return;
-			}
 			showInfo(t("common.error"), String((e as Error).message ?? e));
 		}
 	}
+
+	function onTransfer(project: ProjectSummary, action: "copy" | "move", to: string) {
+		// Windows that have the project open lose it when it moves
+		if (action === "move" && project.connections > 0) pendingMove.value = { project, to };
+		else transfer(project, action, to);
+	}
+
+	function confirmMove() {
+		const move = pendingMove.value;
+		pendingMove.value = null;
+		if (move) transfer(move.project, "move", move.to);
+	}
+
+	async function transfer({ id, name }: ProjectSummary, action: "copy" | "move", to: string) {
+		const server = transferTargets.value?.find((o) => o.value === to)?.label ?? to;
+		// The selected server can change while this runs
+		const from = network.serverUrl;
+		try {
+			await copyProject(id, name, from, to);
+		} catch (e) {
+			if (e instanceof AuthRequiredError) passwordServer.value = e.serverUrl;
+			else showInfo(t("common.error"), String((e as Error).message ?? e));
+			return;
+		}
+		if (action === "copy") {
+			showInfo(t("dashboard.copyTo"), t("dashboard.copied", { name, server }));
+			return;
+		}
+		try {
+			await deleteProjectOn(id, from);
+			showInfo(t("dashboard.moveTitle"), t("dashboard.moved", { name, server }));
+		} catch (e) {
+			console.error("Deleting the moved project failed:", e);
+			showInfo(t("common.error"), t("dashboard.moveKept", { name, server }));
+		}
+		await refreshAll();
+	}
+
+	// ---------- import (button or drag and drop) ----------
+
+	let statusTimer: ReturnType<typeof setTimeout> | undefined;
+
+	function importProjects(files: File[]) {
+		return importFiles(files, {
+			server: network.serverUrl,
+			onDone: async (created) => {
+				tab.value = "projects";
+				importStatus.value = t("projectImport.done", { names: created.map((project) => project.name).join(", ") });
+				clearTimeout(statusTimer);
+				statusTimer = setTimeout(() => {
+					importStatus.value = "";
+				}, 8000);
+				await refreshAll();
+			}
+		});
+	}
+
+	async function onImport() {
+		await importProjects(await pickProjectFiles(`${PROJECT_ACCEPT},${IMPORT_ACCEPT}`, true));
+	}
+
+	function hasFiles(event: DragEvent) {
+		return !!event.dataTransfer?.types.includes("Files");
+	}
+
+	// The whole window is the drop area, so a file dropped beside the list does not replace the app
+	useEventListener(window, "dragover", (event) => {
+		if (!hasFiles(event)) return;
+		event.preventDefault();
+		event.dataTransfer!.dropEffect = "copy";
+		dragging.value = true;
+	});
+
+	useEventListener(window, "dragleave", (event) => {
+		// Without a related target the pointer left the window
+		if (!event.relatedTarget) dragging.value = false;
+	});
+
+	useEventListener(window, "drop", (event) => {
+		if (!hasFiles(event)) return;
+		event.preventDefault();
+		dragging.value = false;
+		importProjects([...event.dataTransfer!.files]);
+	});
 
 	// ---------- sessions ----------
 
@@ -498,5 +611,6 @@
 	onUnmounted(() => {
 		unmounted = true;
 		clearInterval(pollTimer);
+		clearTimeout(statusTimer);
 	});
 </script>

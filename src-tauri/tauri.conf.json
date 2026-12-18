@@ -46,7 +46,7 @@
 		"windows": [
 			{
 				"title": "TeleCat",
-				"dragDropEnabled": true,
+				"dragDropEnabled": false,
 				"decorations": true,
 				"transparent": false,
 				"width": 1366,

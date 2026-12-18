@@ -81,6 +81,8 @@
 	background: var(--ui-surface);
 	color: var(--ui-text);
 	box-shadow: var(--ui-shadow);
+	/* Only the body scrolls */
+	overflow: hidden;
 	font-family: var(--ui-font);
 	font-size: var(--fs-md);
 }
@@ -119,6 +121,9 @@
 	display: flex;
 	flex-direction: column;
 	gap: var(--space-3);
+	/* Hidden texts (position: absolute) belong to the scrolled content, not to the dialog around it */
+	position: relative;
+	min-block-size: 0;
 	padding: var(--space-5);
 	overflow-y: auto;
 	line-height: 1.5;

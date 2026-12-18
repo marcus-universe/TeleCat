@@ -2,6 +2,7 @@
 	<div>
 		<LayoutNavTop v-if="!isControlPage" />
 		<LayoutSettings v-if="!isClientMode && !isControlPage" />
+		<LayoutProjectImportDialog />
 		<main>
 			<slot />
 		</main>

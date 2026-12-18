@@ -69,7 +69,24 @@
 		"deviceName": "设备名称",
 		"deviceNameHint": "服务器上的其他人会以此名称看到这台设备。",
 		"copyAddress": "复制地址",
-		"addressCopied": "地址已复制"
+		"addressCopied": "地址已复制",
+		"tabSettings": "设置",
+		"defaultsTitle": "新项目的默认值",
+		"defaultsInfo": "新项目以这些值开始。此处选择的主题也用于仪表板以及未打开项目时。现有项目保留各自的设置。保存在此设备上。",
+		"defaultsReset": "重置默认值",
+		"defaultsResetMessage": "新项目的主题、速度、大小和所有其他值将恢复为 TeleCat 的默认值。现有项目不会改变。",
+		"copyOrMove": "复制或移动到其他服务器",
+		"moveTo": "移动到 …",
+		"moveTitle": "移动项目",
+		"moveConfirm": "移动",
+		"moved": "“{name}”已移动到 {server}。",
+		"moveOpenMessage": "“{name}”正在其他窗口中打开。移动后这些窗口将失去该项目。",
+		"moveKept": "“{name}”已复制到 {server}，但无法删除原项目。现在两处都有。",
+		"noTargets": "尚未找到其他服务器。您可以在“服务器”标签页中搜索或添加地址。",
+		"import": "导入",
+		"importHint": "导入 TeleCat 项目或文档（Word、PDF、Markdown、文本）。也可以将文件拖放到此窗口。",
+		"dropHint": "将文件拖放到此处，作为项目导入",
+		"download": "下载为 .telecat 文件"
 	},
 	"roleDialog": {
 		"clientBanner": "客户端模式 – 预览由主机控制"
@@ -251,7 +268,8 @@
 		"deleted": "主题“{name}”已删除",
 		"names": {
 			"telecat": "黑/白"
-		}
+		},
+		"projectInfo": "主题保存在此项目中。仪表板和新项目的主题在仪表板的“设置”中选择。"
 	},
 	"controls": {
 		"sourceLabel": "输入设备",
@@ -420,13 +438,9 @@
 		"title": "预设",
 		"hint": "预设会记住外观：颜色、字号、速度、方向、镜像和旋转。",
 		"empty": "还没有保存的预设。",
-		"saveAs": "保存为预设…",
 		"saveTitle": "保存预设",
 		"nameLabel": "预设名称",
 		"namePlaceholder": "例如：演播室 A 竖屏",
-		"apply": "加载预设：{name}",
-		"active": "使用中",
-		"overwrite": "用当前设置覆盖：{name}",
 		"delete": "删除预设：{name}",
 		"deleteTitle": "删除预设",
 		"deleteMessage": "确定要删除预设“{name}”吗？",
@@ -436,7 +450,9 @@
 		"applied": "已加载预设“{name}”。",
 		"saved": "已保存预设“{name}”。",
 		"deleted": "已删除预设“{name}”。",
-		"failed": "操作失败。详情请查看控制台。"
+		"failed": "操作失败。详情请查看控制台。",
+		"none": "未选择预设",
+		"overwriteHint": "同名预设将被覆盖"
 	},
 	"remote": {
 		"back": "返回",
@@ -544,5 +560,15 @@
 			"rotation": "旋转（度）",
 			"status": "查询当前状态"
 		}
+	},
+	"projectImport": {
+		"title": "导入项目",
+		"taken": "这些名称在此服务器上已存在。请检查新名称。",
+		"newName": "{file} 的新名称",
+		"nameTaken": "此名称已存在。",
+		"confirm": "导入",
+		"done": "已导入：{names}",
+		"notTelecat": "“{name}”不是 TeleCat 项目文件，或已损坏。",
+		"unsupported": "不支持此格式。支持 .telecat、PDF、Word (.docx)、Markdown 和文本。"
 	}
 }

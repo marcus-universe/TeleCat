@@ -1,6 +1,6 @@
 <template>
 	<div class="settings-section">
-		<LayoutLanguageDropdown show-label class="settings-span" />
+		<LayoutLanguageDropdown v-if="!projectOnly" show-label class="settings-span" />
 		<SettingsPresets />
 		<UiSlider
 			:model-value="store.speed"
@@ -49,13 +49,16 @@
 			</p>
 		</fieldset>
 
-		<LayoutUpdatePanel class="settings-span" />
+		<LayoutUpdatePanel v-if="!projectOnly" class="settings-span" />
 	</div>
 </template>
 
 <script lang="ts" setup>
 	import { useStore } from "@/stores/store";
 	import SettingsPresets from "~/components/Layout/settings/SettingsPresets.vue";
+
+	/** Only what belongs to a project, without language and updates */
+	defineProps<{ projectOnly?: boolean }>();
 
 	const { t } = useI18n();
 	const rotations = rotationOptions();

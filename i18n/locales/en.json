@@ -69,7 +69,24 @@
 		"deviceName": "Device name",
 		"deviceNameHint": "Other people on this server see this device under this name.",
 		"copyAddress": "Copy address",
-		"addressCopied": "Address copied"
+		"addressCopied": "Address copied",
+		"tabSettings": "Settings",
+		"defaultsTitle": "Defaults for new projects",
+		"defaultsInfo": "New projects start with these values. The theme chosen here is also used in the dashboard and whenever no project is open. Existing projects keep their own settings. Saved on this device.",
+		"defaultsReset": "Reset defaults",
+		"defaultsResetMessage": "Theme, speed, sizes and all other values for new projects go back to TeleCat's own defaults. Existing projects do not change.",
+		"copyOrMove": "Copy or move to another server",
+		"moveTo": "Move to …",
+		"moveTitle": "Move project",
+		"moveConfirm": "Move",
+		"moved": "“{name}” was moved to {server}.",
+		"moveOpenMessage": "“{name}” is open in other windows. They lose the project when it moves.",
+		"moveKept": "“{name}” was copied to {server}, but the original could not be deleted. It now exists on both.",
+		"noTargets": "No other server found yet. You can search for one or add its address in the Server tab.",
+		"import": "Import",
+		"importHint": "Import TeleCat projects or documents (Word, PDF, Markdown, text). You can also drop files on this window.",
+		"dropHint": "Drop files here to import them as projects",
+		"download": "Download as .telecat file"
 	},
 	"roleDialog": {
 		"clientBanner": "Client mode – preview is controlled by the host"
@@ -251,7 +268,8 @@
 		"deleted": "Theme “{name}” deleted",
 		"names": {
 			"telecat": "Black/White"
-		}
+		},
+		"projectInfo": "The theme is saved in this project. The theme for the dashboard and for new projects is set in the dashboard under Settings."
 	},
 	"controls": {
 		"sourceLabel": "Input device",
@@ -420,13 +438,9 @@
 		"title": "Presets",
 		"hint": "A preset remembers the appearance: colours, font sizes, speed, direction, mirroring and rotation.",
 		"empty": "No presets saved yet.",
-		"saveAs": "Save as preset …",
 		"saveTitle": "Save preset",
 		"nameLabel": "Preset name",
 		"namePlaceholder": "e.g. Studio A upright",
-		"apply": "Load preset: {name}",
-		"active": "active",
-		"overwrite": "Overwrite with the current settings: {name}",
 		"delete": "Delete preset: {name}",
 		"deleteTitle": "Delete preset",
 		"deleteMessage": "Really delete the preset “{name}”?",
@@ -436,7 +450,9 @@
 		"applied": "Preset “{name}” loaded.",
 		"saved": "Preset “{name}” saved.",
 		"deleted": "Preset “{name}” deleted.",
-		"failed": "That did not work. See the console for details."
+		"failed": "That did not work. See the console for details.",
+		"none": "No preset selected",
+		"overwriteHint": "an existing name is overwritten"
 	},
 	"remote": {
 		"back": "Back",
@@ -544,5 +560,15 @@
 			"rotation": "Rotate in degrees",
 			"status": "Ask for the current state"
 		}
+	},
+	"projectImport": {
+		"title": "Import projects",
+		"taken": "These names already exist on this server. Please check the new names.",
+		"newName": "New name for {file}",
+		"nameTaken": "This name already exists.",
+		"confirm": "Import",
+		"done": "Imported: {names}",
+		"notTelecat": "“{name}” is not a TeleCat project file, or it is damaged.",
+		"unsupported": "This format is not supported. Supported are .telecat, PDF, Word (.docx), Markdown and text."
 	}
 }

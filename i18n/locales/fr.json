@@ -69,7 +69,24 @@
 		"deviceName": "Nom de l’appareil",
 		"deviceNameHint": "Les autres voient cet appareil sous ce nom sur le serveur.",
 		"copyAddress": "Copier l’adresse",
-		"addressCopied": "Adresse copiée"
+		"addressCopied": "Adresse copiée",
+		"tabSettings": "Réglages",
+		"defaultsTitle": "Valeurs des nouveaux projets",
+		"defaultsInfo": "Les nouveaux projets démarrent avec ces valeurs. Le thème choisi ici s'applique aussi au tableau de bord et dès qu'aucun projet n'est ouvert. Les projets existants gardent leurs propres réglages. Enregistré sur cet appareil.",
+		"defaultsReset": "Réinitialiser",
+		"defaultsResetMessage": "Le thème, la vitesse, les tailles et toutes les autres valeurs des nouveaux projets reviennent aux valeurs de TeleCat. Les projets existants ne changent pas.",
+		"copyOrMove": "Copier ou déplacer vers un autre serveur",
+		"moveTo": "Déplacer vers …",
+		"moveTitle": "Déplacer le projet",
+		"moveConfirm": "Déplacer",
+		"moved": "« {name} » a été déplacé vers {server}.",
+		"moveOpenMessage": "« {name} » est ouvert dans d'autres fenêtres. Elles perdent le projet s'il est déplacé.",
+		"moveKept": "« {name} » a été copié vers {server}, mais l'original n'a pas pu être supprimé. Il existe maintenant aux deux endroits.",
+		"noTargets": "Aucun autre serveur trouvé. Cherchez-en un ou ajoutez son adresse dans l'onglet Serveur.",
+		"import": "Importer",
+		"importHint": "Importer des projets TeleCat ou des documents (Word, PDF, Markdown, texte). Vous pouvez aussi déposer des fichiers dans cette fenêtre.",
+		"dropHint": "Déposez les fichiers ici pour les importer comme projets",
+		"download": "Télécharger en fichier .telecat"
 	},
 	"roleDialog": {
 		"clientBanner": "Mode client – l’aperçu est contrôlé par l’hôte"
@@ -251,7 +268,8 @@
 		"deleted": "Thème « {name} » supprimé",
 		"names": {
 			"telecat": "Noir/Blanc"
-		}
+		},
+		"projectInfo": "Le thème est enregistré dans ce projet. Le thème du tableau de bord et des nouveaux projets se règle dans le tableau de bord, sous Réglages."
 	},
 	"controls": {
 		"sourceLabel": "Périphérique d’entrée",
@@ -420,13 +438,9 @@
 		"title": "Préréglages",
 		"hint": "Un préréglage mémorise l’apparence : couleurs, tailles de police, vitesse, sens, miroir et rotation.",
 		"empty": "Aucun préréglage enregistré.",
-		"saveAs": "Enregistrer comme préréglage …",
 		"saveTitle": "Enregistrer le préréglage",
 		"nameLabel": "Nom du préréglage",
 		"namePlaceholder": "p. ex. Studio A vertical",
-		"apply": "Charger le préréglage : {name}",
-		"active": "actif",
-		"overwrite": "Remplacer par les réglages actuels : {name}",
 		"delete": "Supprimer le préréglage : {name}",
 		"deleteTitle": "Supprimer le préréglage",
 		"deleteMessage": "Vraiment supprimer le préréglage « {name} » ?",
@@ -436,7 +450,9 @@
 		"applied": "Préréglage « {name} » chargé.",
 		"saved": "Préréglage « {name} » enregistré.",
 		"deleted": "Préréglage « {name} » supprimé.",
-		"failed": "Cela n’a pas fonctionné. Détails dans la console."
+		"failed": "Cela n’a pas fonctionné. Détails dans la console.",
+		"none": "Aucun préréglage choisi",
+		"overwriteHint": "un nom existant est remplacé"
 	},
 	"remote": {
 		"back": "Retour",
@@ -544,5 +560,15 @@
 			"rotation": "Rotation en degrés",
 			"status": "Demander l’état actuel"
 		}
+	},
+	"projectImport": {
+		"title": "Importer des projets",
+		"taken": "Ces noms existent déjà sur ce serveur. Vérifiez les nouveaux noms.",
+		"newName": "Nouveau nom pour {file}",
+		"nameTaken": "Ce nom existe déjà.",
+		"confirm": "Importer",
+		"done": "Importé : {names}",
+		"notTelecat": "« {name} » n'est pas un fichier de projet TeleCat ou il est endommagé.",
+		"unsupported": "Ce format n'est pas pris en charge. Formats possibles : .telecat, PDF, Word (.docx), Markdown et texte."
 	}
 }

@@ -24,24 +24,37 @@
 			<div class="project-card__actions">
 				<UiIconButton icon="preview" size="sm" :label="`${t('dashboard.openAsClient')}: ${project.name}`" @click="emit('open', 'client')" />
 				<UiIconButton icon="edit" size="sm" :label="`${t('dashboard.renameProject')}: ${project.name}`" @click="emit('rename')" />
-				<template v-if="copyTargets.length">
-					<UiIconButton
-						icon="copy"
-						size="sm"
-						:label="`${t('dashboard.copyTo')}: ${project.name}`"
-						v-bind="triggerAttrs"
-						@click="onTriggerClick"
-					/>
-					<div :id="popoverId" ref="popoverEl" popover class="ui-popover" role="group" :aria-labelledby="triggerId" @toggle="onToggle">
-						<p class="ui-menu-label">
-							{{ t("dashboard.copyTo") }}
+				<UiIconButton icon="download" size="sm" :label="`${t('dashboard.download')}: ${project.name}`" @click="emit('download')" />
+				<UiIconButton
+					v-if="targets"
+					icon="move"
+					size="sm"
+					:label="`${t('dashboard.copyOrMove')}: ${project.name}`"
+					v-bind="triggerAttrs"
+					@click="onTriggerClick"
+				/>
+				<div v-if="targets" :id="popoverId" ref="popoverEl" popover class="ui-popover" role="group" :aria-labelledby="triggerId" @toggle="onToggle">
+					<template v-if="targets.length">
+						<template v-for="action in (['move', 'copy'] as const)" :key="action">
+							<p class="ui-menu-label">
+								{{ action === "move" ? t("dashboard.moveTo") : t("dashboard.copyTo") }}
+							</p>
+							<button v-for="option in targets" :key="option.value" type="button" class="ui-menu-item" @click="transfer(action, option.value)">
+								<DesignIcons :icon="action" />
+								{{ option.label }}
+							</button>
+						</template>
+					</template>
+					<template v-else>
+						<p class="ui-menu-label project-card__no-targets">
+							{{ t("dashboard.noTargets") }}
 						</p>
-						<button v-for="option in copyTargets" :key="option.value" type="button" class="ui-menu-item" @click="copyTo(option.value)">
+						<button type="button" class="ui-menu-item" @click="findServers">
 							<DesignIcons icon="server" />
-							{{ option.label }}
+							{{ t("dashboard.changeServer") }}
 						</button>
-					</div>
-				</template>
+					</template>
+				</div>
 				<UiIconButton icon="trash" size="sm" variant="danger" :label="`${t('dashboard.deleteProject')}: ${project.name}`" @click="emit('remove')" />
 			</div>
 		</div>
@@ -55,14 +68,17 @@
 		project: ProjectSummary
 		/** A window of this project is scrolling right now */
 		playing: boolean
-		copyTargets: { value: string, label: string }[]
+		/** Other servers it can be copied or moved to; null = there can be none */
+		targets: { value: string, label: string }[] | null
 	}>();
 
 	const emit = defineEmits<{
 		open: [role: "host" | "client"]
 		rename: []
 		remove: []
-		copy: [server: string]
+		download: []
+		transfer: [action: "copy" | "move", server: string]
+		servers: []
 	}>();
 
 	const { t } = useI18n();
@@ -76,8 +92,13 @@
 		return Array.from({ length: 5 }, (_, index) => 48 + (seed * (index + 3) * 17) % 47);
 	});
 
-	function copyTo(server: string) {
+	function transfer(action: "copy" | "move", server: string) {
 		close();
-		emit("copy", server);
+		emit("transfer", action, server);
+	}
+
+	function findServers() {
+		close(false);
+		emit("servers");
 	}
 </script>

@@ -69,7 +69,24 @@
 		"deviceName": "Nombre del dispositivo",
 		"deviceNameHint": "Los demás ven este dispositivo en el servidor con este nombre.",
 		"copyAddress": "Copiar dirección",
-		"addressCopied": "Dirección copiada"
+		"addressCopied": "Dirección copiada",
+		"tabSettings": "Ajustes",
+		"defaultsTitle": "Valores para proyectos nuevos",
+		"defaultsInfo": "Los proyectos nuevos empiezan con estos valores. El tema elegido aquí también se usa en el panel y siempre que no haya un proyecto abierto. Los proyectos existentes conservan sus propios ajustes. Se guarda en este dispositivo.",
+		"defaultsReset": "Restablecer valores",
+		"defaultsResetMessage": "El tema, la velocidad, los tamaños y los demás valores para proyectos nuevos vuelven a los de TeleCat. Los proyectos existentes no cambian.",
+		"copyOrMove": "Copiar o mover a otro servidor",
+		"moveTo": "Mover a …",
+		"moveTitle": "Mover proyecto",
+		"moveConfirm": "Mover",
+		"moved": "«{name}» se ha movido a {server}.",
+		"moveOpenMessage": "«{name}» está abierto en otras ventanas. Perderán el proyecto al moverlo.",
+		"moveKept": "«{name}» se ha copiado a {server}, pero no se pudo eliminar el original. Ahora está en ambos.",
+		"noTargets": "Aún no se ha encontrado otro servidor. Puedes buscar uno o añadir su dirección en la pestaña Servidor.",
+		"import": "Importar",
+		"importHint": "Importar proyectos de TeleCat o documentos (Word, PDF, Markdown, texto). También puedes soltar archivos en esta ventana.",
+		"dropHint": "Suelta aquí los archivos para importarlos como proyectos",
+		"download": "Descargar como archivo .telecat"
 	},
 	"roleDialog": {
 		"clientBanner": "Modo cliente – la vista previa la controla el host"
@@ -251,7 +268,8 @@
 		"deleted": "Tema «{name}» eliminado",
 		"names": {
 			"telecat": "Negro/Blanco"
-		}
+		},
+		"projectInfo": "El tema se guarda en este proyecto. El tema del panel y de los proyectos nuevos se elige en el panel, en Ajustes."
 	},
 	"controls": {
 		"sourceLabel": "Dispositivo de entrada",
@@ -420,13 +438,9 @@
 		"title": "Ajustes guardados",
 		"hint": "Un ajuste guardado recuerda la apariencia: colores, tamaños de letra, velocidad, dirección, espejo y rotación.",
 		"empty": "Aún no hay ajustes guardados.",
-		"saveAs": "Guardar como ajuste …",
 		"saveTitle": "Guardar ajuste",
 		"nameLabel": "Nombre del ajuste",
 		"namePlaceholder": "p. ej. Estudio A vertical",
-		"apply": "Cargar ajuste: {name}",
-		"active": "activo",
-		"overwrite": "Sobrescribir con los ajustes actuales: {name}",
 		"delete": "Eliminar ajuste: {name}",
 		"deleteTitle": "Eliminar ajuste",
 		"deleteMessage": "¿Eliminar de verdad el ajuste «{name}»?",
@@ -436,7 +450,9 @@
 		"applied": "Ajuste «{name}» cargado.",
 		"saved": "Ajuste «{name}» guardado.",
 		"deleted": "Ajuste «{name}» eliminado.",
-		"failed": "No ha funcionado. Detalles en la consola."
+		"failed": "No ha funcionado. Detalles en la consola.",
+		"none": "Ningún preajuste elegido",
+		"overwriteHint": "un nombre existente se sobrescribe"
 	},
 	"remote": {
 		"back": "Atrás",
@@ -544,5 +560,15 @@
 			"rotation": "Girar en grados",
 			"status": "Consultar el estado actual"
 		}
+	},
+	"projectImport": {
+		"title": "Importar proyectos",
+		"taken": "Estos nombres ya existen en este servidor. Revisa los nombres nuevos.",
+		"newName": "Nombre nuevo para {file}",
+		"nameTaken": "Este nombre ya existe.",
+		"confirm": "Importar",
+		"done": "Importado: {names}",
+		"notTelecat": "«{name}» no es un archivo de proyecto de TeleCat o está dañado.",
+		"unsupported": "Este formato no es compatible. Se admiten .telecat, PDF, Word (.docx), Markdown y texto."
 	}
 }

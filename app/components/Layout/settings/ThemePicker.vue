@@ -60,6 +60,7 @@
 			>
 				<DesignIcons icon="chevron" />{{ expanded ? t("theme.showLess") : t("theme.showMore") }}
 			</button>
+			<UiInfo v-if="projectOpen" :label="t('theme.title')" :text="t('theme.projectInfo')" />
 			<span v-if="isModified" class="ui-badge ui-badge--accent">{{ t("theme.modified") }}</span>
 			<button type="button" class="ui-btn ui-btn--small" @click="openSave('new')">
 				<DesignIcons icon="plus" />{{ t("theme.saveNew") }}
@@ -108,6 +109,7 @@
 		activeTheme,
 		activeId,
 		isModified,
+		projectOpen,
 		themeName,
 		selectTheme,
 		saveAsNew,

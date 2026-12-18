@@ -306,11 +306,11 @@
 }
 
 .settings-panel__body {
+	position: relative;
 	flex: 1;
 	overflow-y: auto;
 	overscroll-behavior: contain;
 	padding: 0 var(--space-5) var(--space-6);
-	scrollbar-width: thin;
 }
 
 /* Main tab bar (incl. full-width + close buttons) stays visible while the content scrolls */

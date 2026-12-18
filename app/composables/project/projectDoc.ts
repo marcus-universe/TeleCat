@@ -7,7 +7,7 @@ import { contentExtensions } from "./editorExtensions";
 
 /**
  * One project = one Y.Doc:
- *   Y.Map    "project"            global look: colors + mirroring (+ name)
+ *   Y.Map    "project"            global look: colors + mirroring + "theme" (ProjectTheme)
  *   Y.Array  "pageOrder"          page ids in display order
  *   Y.Map    "pages"              pageId → Y.Map { name, speed, direction, typography… }
  *   XmlFrag  "content:<pageId>"   TipTap content of the page
@@ -175,6 +175,15 @@ export function readGlobals(doc: Y.Doc): Partial<Record<GlobalKey, unknown>> {
 	return out;
 }
 
+/** Theme of the project as stored (see parseProjectTheme) */
+export function readTheme(doc: Y.Doc): unknown {
+	return projectMap(doc).get("theme");
+}
+
+export function writeTheme(doc: Y.Doc, theme: object) {
+	projectMap(doc).set("theme", theme);
+}
+
 let cachedSchema: ReturnType<typeof getSchema> | null = null;
 function schema() {
 	cachedSchema ??= getSchema(contentExtensions());
@@ -276,6 +285,7 @@ export function initDocFromLegacy(doc: Y.Doc, data: Record<string, unknown> | nu
 		for (const key of GLOBAL_KEYS) {
 			if (source[key] !== undefined) map.set(key, source[key]);
 		}
+		if (source.theme) writeTheme(doc, source.theme as object);
 		const settings: Partial<Record<PageKey, unknown>> = {};
 		for (const key of PAGE_KEYS) {
 			if (source[key] !== undefined) settings[key] = source[key];

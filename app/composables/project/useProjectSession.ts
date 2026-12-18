@@ -7,8 +7,10 @@ import * as Y from "yjs";
 import { applyThemeFromStore } from "@/composables/applyThemeFromStore";
 import { useLocalProjects } from "@/composables/useLocalProjects";
 import { apiFetch, METADATA_TIMEOUT } from "@/composables/useTelecatServer";
+import { leaveProjectTheme, parseProjectTheme, setProjectTheme, useProjectTheme } from "@/composables/useThemes";
 import { useNetworkStore } from "@/stores/network";
 import { useStore } from "@/stores/store";
+import { newProjectData } from "./projectDefaults";
 import {
 	addPage as addPageToDoc,
 	deletePage as deletePageFromDoc,
@@ -24,8 +26,10 @@ import {
 	projectMap,
 	readGlobals,
 	readPageSettings,
+	readTheme,
 	renamePage as renamePageInDoc,
-	setPlayback
+	setPlayback,
+	writeTheme
 } from "./projectDoc";
 import { AuthRequiredError, getServerToken, initServerTarget, resolveServerUrl, toWsUrl } from "./serverTarget";
 
@@ -95,6 +99,7 @@ function applyDocToStore() {
 	try {
 		store.importSettings({ ...readGlobals(doc), ...readPageSettings(doc, state.pageId) });
 		store.playState = !!playbackMap(doc).get(state.pageId)?.playing;
+		setProjectTheme(parseProjectTheme(readTheme(doc)));
 	} finally {
 		applying = false;
 	}
@@ -120,6 +125,12 @@ function installBinding() {
 					if (values[key] !== undefined && globals.get(key) !== values[key]) globals.set(key, values[key]);
 				}
 			});
+		});
+
+		watch(useProjectTheme(), (theme) => {
+			const doc = docRef.value;
+			if (!theme || !doc || !canWriteSettings(store)) return;
+			if (JSON.stringify(theme) !== JSON.stringify(readTheme(doc))) writeTheme(doc, theme);
 		});
 
 		watch(() => store.playState, (playing) => {
@@ -206,6 +217,7 @@ function teardown() {
 	state.pages = [];
 	state.synced = false;
 	state.status = "idle";
+	leaveProjectTheme();
 }
 
 /**
@@ -312,7 +324,7 @@ export async function openProject(projectId: string, options: { serverUrl?: stri
 			legacy = (await useLocalProjects().getLocalProject(projectId))?.data ?? null;
 			if (outdated()) return false;
 		}
-		initDocFromLegacy(doc, legacy, defaultPageName(1));
+		initDocFromLegacy(doc, legacy ?? newProjectData(), defaultPageName(1));
 	}
 
 	const onPages = () => refreshPages();

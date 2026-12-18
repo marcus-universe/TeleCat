@@ -69,7 +69,24 @@
 		"deviceName": "デバイス名",
 		"deviceNameHint": "サーバー上のほかのユーザーには、このデバイスがこの名前で表示されます。",
 		"copyAddress": "アドレスをコピー",
-		"addressCopied": "アドレスをコピーしました"
+		"addressCopied": "アドレスをコピーしました",
+		"tabSettings": "設定",
+		"defaultsTitle": "新規プロジェクトの初期値",
+		"defaultsInfo": "新しいプロジェクトはこの値で始まります。ここで選んだテーマは、ダッシュボードとプロジェクトを開いていないときにも使われます。既存のプロジェクトの設定は変わりません。この端末に保存されます。",
+		"defaultsReset": "初期値に戻す",
+		"defaultsResetMessage": "新規プロジェクトのテーマ、速度、サイズなどすべての値を TeleCat の初期値に戻します。既存のプロジェクトは変わりません。",
+		"copyOrMove": "別のサーバーへコピーまたは移動",
+		"moveTo": "移動先 …",
+		"moveTitle": "プロジェクトを移動",
+		"moveConfirm": "移動",
+		"moved": "「{name}」を {server} に移動しました。",
+		"moveOpenMessage": "「{name}」は他のウィンドウで開かれています。移動すると、それらのウィンドウでは使えなくなります。",
+		"moveKept": "「{name}」を {server} にコピーしましたが、元のプロジェクトを削除できませんでした。現在は両方にあります。",
+		"noTargets": "他のサーバーはまだ見つかっていません。「サーバー」タブで検索するか、アドレスを追加できます。",
+		"import": "インポート",
+		"importHint": "TeleCat プロジェクトや文書（Word、PDF、Markdown、テキスト）をインポートします。このウィンドウにファイルをドロップすることもできます。",
+		"dropHint": "ここにファイルをドロップしてプロジェクトとしてインポート",
+		"download": ".telecat ファイルとしてダウンロード"
 	},
 	"roleDialog": {
 		"clientBanner": "クライアントモード – プレビューはホストが制御しています"
@@ -251,7 +268,8 @@
 		"deleted": "テーマ「{name}」を削除しました",
 		"names": {
 			"telecat": "黒/白"
-		}
+		},
+		"projectInfo": "テーマはこのプロジェクトに保存されます。ダッシュボードと新規プロジェクトのテーマは、ダッシュボードの「設定」で選べます。"
 	},
 	"controls": {
 		"sourceLabel": "入力デバイス",
@@ -420,13 +438,9 @@
 		"title": "プリセット",
 		"hint": "プリセットは表示の設定を記憶します：色、文字サイズ、速度、方向、反転、回転。",
 		"empty": "保存されたプリセットはまだありません。",
-		"saveAs": "プリセットとして保存…",
 		"saveTitle": "プリセットを保存",
 		"nameLabel": "プリセット名",
 		"namePlaceholder": "例：スタジオA 縦置き",
-		"apply": "プリセットを読み込む：{name}",
-		"active": "適用中",
-		"overwrite": "現在の設定で上書き：{name}",
 		"delete": "プリセットを削除：{name}",
 		"deleteTitle": "プリセットを削除",
 		"deleteMessage": "プリセット「{name}」を本当に削除しますか？",
@@ -436,7 +450,9 @@
 		"applied": "プリセット「{name}」を読み込みました。",
 		"saved": "プリセット「{name}」を保存しました。",
 		"deleted": "プリセット「{name}」を削除しました。",
-		"failed": "うまくいきませんでした。詳細はコンソールを確認してください。"
+		"failed": "うまくいきませんでした。詳細はコンソールを確認してください。",
+		"none": "プリセット未選択",
+		"overwriteHint": "同じ名前は上書きされます"
 	},
 	"remote": {
 		"back": "戻る",
@@ -544,5 +560,15 @@
 			"rotation": "回転（度）",
 			"status": "現在の状態を取得"
 		}
+	},
+	"projectImport": {
+		"title": "プロジェクトをインポート",
+		"taken": "これらの名前はこのサーバーに既にあります。新しい名前を確認してください。",
+		"newName": "{file} の新しい名前",
+		"nameTaken": "この名前は既にあります。",
+		"confirm": "インポート",
+		"done": "インポートしました：{names}",
+		"notTelecat": "「{name}」は TeleCat プロジェクトファイルではないか、破損しています。",
+		"unsupported": "この形式には対応していません。.telecat、PDF、Word (.docx)、Markdown、テキストに対応しています。"
 	}
 }

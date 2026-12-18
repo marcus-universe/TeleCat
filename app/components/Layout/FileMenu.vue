@@ -56,7 +56,8 @@
 <script lang="ts" setup>
 	import ExportDialog from "~/components/Layout/ExportDialog.vue";
 	import ImportDialog from "~/components/Layout/ImportDialog.vue";
-	import { createProjectFromData, createProjectFromFile } from "~/composables/project/projectFiles";
+	import { createProjectFromData } from "~/composables/project/projectFiles";
+	import { pickProjectFiles, PROJECT_ACCEPT, useProjectImport } from "~/composables/project/useProjectImport";
 	import { useProjectSession } from "~/composables/project/useProjectSession";
 	import { emitAppEvent } from "~/composables/useAppEvents";
 	import { importDocument, pickImportFile, UnsupportedImportError } from "~/composables/useDocumentImport";
@@ -67,6 +68,7 @@
 
 	const { t } = useI18n();
 	const { saveTelecatFile } = useTelecatFileHandler();
+	const { importFiles } = useProjectImport();
 	const network = useNetworkStore();
 	const router = useRouter();
 	const { initServerUrl } = useTelecatServer();
@@ -130,21 +132,11 @@
 		}
 	}
 
-	function onOpen() {
-		const input = document.createElement("input");
-		input.type = "file";
-		input.accept = ".telecat,.json,application/json";
-		input.onchange = async (event) => {
-			const file = (event.target as HTMLInputElement)?.files?.[0];
-			if (!file) return;
-			try {
-				await openCreated(await createProjectFromFile(file, targetServer()));
-			} catch (err) {
-				console.error("Failed to open .telecat/.json file:", err);
-				showError(file.name, t("import.failed", { name: file.name }));
-			}
-		};
-		input.click();
+	async function onOpen() {
+		await importFiles(await pickProjectFiles(PROJECT_ACCEPT, false), {
+			server: targetServer(),
+			onDone: ([project]) => project && openCreated(project.id)
+		});
 	}
 
 	function resetImport() {

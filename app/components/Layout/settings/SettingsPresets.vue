@@ -1,50 +1,44 @@
 <template>
-	<fieldset class="ui-fieldset settings-presets settings-span">
-		<legend>{{ t("presets.title") }}</legend>
-		<p class="ui-hint">
-			{{ t("presets.hint") }}
-		</p>
-
-		<ul v-if="presets.length" class="settings-presets__list">
-			<li v-for="preset in presets" :key="preset.id" class="settings-presets__row" :class="{ 'is-active': matchesCurrent(preset) }">
-				<button type="button" class="ui-menu-item settings-presets__apply" :title="t('presets.apply', { name: preset.name })" @click="onApply(preset)">
-					<DesignIcons :icon="matchesCurrent(preset) ? 'check' : 'tune'" />
-					<span class="settings-presets__name">{{ preset.name }}</span>
-					<span v-if="matchesCurrent(preset)" class="settings-presets__state">{{ t("presets.active") }}</span>
-				</button>
-				<div class="settings-presets__tools" role="group" :aria-label="preset.name">
-					<UiIconButton icon="save" size="sm" :label="t('presets.overwrite', { name: preset.name })" :disabled="busy" @click="onOverwrite(preset)" />
-					<UiIconButton icon="trash" size="sm" variant="danger" :label="t('presets.delete', { name: preset.name })" :disabled="busy" @click="deleteTarget = preset" />
-				</div>
-			</li>
-		</ul>
-		<p v-else-if="!loading" class="ui-hint">
-			{{ t("presets.empty") }}
-		</p>
-
-		<div class="settings-presets__footer">
-			<button type="button" class="ui-btn" :disabled="busy" @click="naming = true">
-				<DesignIcons icon="plus" />{{ t("presets.saveAs") }}
-			</button>
-			<span class="settings-presets__place">
-				<DesignIcons :icon="place === 'server' ? 'serverRun' : 'monitor'" />
-				{{ place === "server" ? t("presets.storedOnServer", { name: serverName || t("presets.server") }) : t("presets.storedLocal") }}
-			</span>
+	<div class="settings-presets settings-span">
+		<div class="settings-presets__label">
+			<label :for="selectId">{{ t("presets.title") }}</label>
+			<UiInfo :label="t('presets.title')">
+				{{ t("presets.hint") }}<br>{{ place === "server" ? t("presets.storedOnServer", { name: serverName || t("presets.server") }) : t("presets.storedLocal") }}
+			</UiInfo>
 		</div>
-		<!-- Always in the DOM so results are announced reliably -->
-		<p class="settings-presets__status" role="status">
+		<div class="settings-presets__row">
+			<select :id="selectId" class="ui-select" :value="selected?.id ?? ''" :disabled="!presets.length" @change="onSelect">
+				<option value="" disabled>
+					{{ presets.length || loading ? t("presets.none") : t("presets.empty") }}
+				</option>
+				<option v-for="preset in presets" :key="preset.id" :value="preset.id">
+					{{ preset.name }}{{ preset.id === selected?.id && !matchesCurrent(preset) ? ` (${t("theme.modified")})` : "" }}
+				</option>
+			</select>
+			<UiIconButton icon="save" variant="solid" :label="t('presets.saveTitle')" :disabled="busy" aria-haspopup="dialog" @click="naming = true" />
+			<UiIconButton
+				icon="trash"
+				variant="danger"
+				:label="selected ? t('presets.delete', { name: selected.name }) : t('presets.deleteTitle')"
+				:disabled="busy || !selected"
+				aria-haspopup="dialog"
+				@click="deleteTarget = selected"
+			/>
+		</div>
+		<!-- Always in the DOM so results are announced reliably; visible only when something went wrong -->
+		<p class="settings-presets__status" :class="{ 'visually-hidden': !failed }" role="status">
 			{{ status }}
 		</p>
 
 		<NamePromptDialog
 			:show="naming"
 			:title="t('presets.saveTitle')"
-			:message="t('presets.nameLabel')"
+			:message="`${t('presets.nameLabel')} (${t('presets.overwriteHint')})`"
 			:placeholder="t('presets.namePlaceholder')"
-			initial-value=""
+			:initial-value="selected?.name ?? ''"
 			:confirm-text="t('common.save')"
 			:cancel-text="t('common.cancel')"
-			@confirm="onSaveAs"
+			@confirm="onSave"
 			@cancel="naming = false"
 		/>
 		<ConfirmDialog
@@ -57,52 +51,74 @@
 			@confirm="onDelete"
 			@cancel="deleteTarget = null"
 		/>
-	</fieldset>
+	</div>
 </template>
 
 <script lang="ts" setup>
 	import type { SettingsPreset } from "~/composables/usePresets";
 	import ConfirmDialog from "~/components/Layout/ConfirmDialog.vue";
 	import NamePromptDialog from "~/components/Layout/NamePromptDialog.vue";
+	import { useProjectSession } from "~/composables/project/useProjectSession";
 	import { usePresets } from "~/composables/usePresets";
 
 	/**
-	 * Presets of the appearance settings: load, save the current settings under
-	 * a name, overwrite, delete. Shows where they are stored.
+	 * Presets of the appearance settings: choose one to load it, save the current
+	 * settings under a new or an existing name, delete the chosen one.
 	 */
 	const { t } = useI18n();
 	const { presets, loading, base, place, serverName, ensureLoaded, saveAs, overwrite, remove, apply, matchesCurrent } = usePresets();
+	const { state: session } = useProjectSession();
 
+	const selectId = useId();
+	const selectedId = ref<string | null>(null);
 	const naming = ref(false);
 	const deleteTarget = ref<SettingsPreset | null>(null);
 	const busy = ref(false);
+	const failed = ref(false);
 	const status = ref("");
+
+	/** The preset chosen here, else one that equals the current settings */
+	const selected = computed(() => presets.value.find((preset) => preset.id === selectedId.value)
+		?? presets.value.find(matchesCurrent)
+		?? null);
+
+	watch(() => session.projectId, () => {
+		selectedId.value = null;
+	});
+
+	function report(message: string, isError = false) {
+		status.value = message;
+		failed.value = isError;
+	}
 
 	async function run(task: () => Promise<string>) {
 		busy.value = true;
 		try {
-			status.value = await task();
+			report(await task());
 		} catch (error) {
 			console.error("Preset action failed:", error);
-			status.value = t("presets.failed");
+			report(t("presets.failed"), true);
 		} finally {
 			busy.value = false;
 		}
 	}
 
-	function onApply(preset: SettingsPreset) {
+	function onSelect(event: Event) {
+		const preset = presets.value.find((item) => item.id === (event.target as HTMLSelectElement).value);
+		if (!preset) return;
+		selectedId.value = preset.id;
 		apply(preset);
-		status.value = t("presets.applied", { name: preset.name });
+		report(t("presets.applied", { name: preset.name }));
 	}
 
-	function onSaveAs(name: string) {
+	function onSave(name: string) {
 		naming.value = false;
-		if (!name.trim()) return;
-		run(async () => t("presets.saved", { name: (await saveAs(name)).name }));
-	}
-
-	function onOverwrite(preset: SettingsPreset) {
-		run(async () => t("presets.saved", { name: (await overwrite(preset)).name }));
+		const existing = presets.value.find((preset) => preset.name.toLocaleLowerCase() === name.toLocaleLowerCase());
+		run(async () => {
+			const saved = existing ? await overwrite(existing) : await saveAs(name);
+			selectedId.value = saved.id;
+			return t("presets.saved", { name: saved.name });
+		});
 	}
 
 	function onDelete() {
@@ -111,6 +127,7 @@
 		if (!preset) return;
 		run(async () => {
 			await remove(preset);
+			selectedId.value = null;
 			return t("presets.deleted", { name: preset.name });
 		});
 	}
@@ -119,91 +136,41 @@
 	watch(base, () => {
 		ensureLoaded().catch((error) => {
 			console.error("Loading presets failed:", error);
-			status.value = t("presets.failed");
+			report(t("presets.failed"), true);
 		});
 	}, { immediate: true });
 </script>
 
 <style>
-.settings-presets__list {
+.settings-presets {
 	display: flex;
 	flex-direction: column;
-	gap: 0.2rem;
-	margin: 0;
-	padding: 0;
-	list-style: none;
+	gap: var(--space-1);
+}
+
+.settings-presets__label {
+	display: flex;
+	align-items: center;
+	gap: var(--space-1);
+	color: var(--ui-text-muted);
+	font-size: var(--fs-sm);
 }
 
 .settings-presets__row {
 	display: flex;
 	align-items: center;
 	gap: var(--space-1);
-	border-radius: var(--radius-s);
 }
 
-.settings-presets__row.is-active {
-	background: var(--ui-accent-soft);
-}
-
-.settings-presets__apply {
+/* base-select sizes to the chosen option: fill the row, whatever the name */
+.settings-presets__row .ui-select {
 	flex: 1;
 	min-inline-size: 0;
-}
-
-.settings-presets__apply .tc-icon {
-	flex: none;
-	color: var(--ui-text-muted);
-}
-
-.settings-presets__name {
-	flex: 1;
-	min-inline-size: 0;
-	overflow-wrap: anywhere;
-	text-align: start;
-}
-
-.settings-presets__state {
-	color: var(--ui-text-muted);
-	font-size: var(--fs-sm);
-}
-
-.settings-presets__tools {
-	display: flex;
-	flex: none;
-}
-
-.settings-presets__footer {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: space-between;
-	gap: var(--space-2) var(--space-3);
-}
-
-.settings-presets__footer .ui-btn {
-	max-inline-size: 100%;
-	white-space: normal;
-	text-align: start;
-}
-
-.settings-presets__place {
-	display: inline-flex;
-	align-items: center;
-	gap: var(--space-1);
-	min-inline-size: 0;
-	color: var(--ui-text-muted);
-	font-size: var(--fs-sm);
-}
-
-.settings-presets__place .tc-icon {
-	--icon-size: 1.6rem;
-	flex: none;
 }
 
 .settings-presets__status {
-	min-block-size: 1.4em;
 	margin: 0;
-	color: var(--ui-text-muted);
+	color: var(--ui-danger);
 	font-size: var(--fs-sm);
 }
 </style>

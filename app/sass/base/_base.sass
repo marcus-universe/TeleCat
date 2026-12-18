@@ -6,8 +6,11 @@ html, body
   box-sizing: border-box
   font-size: 62.5%
 
-html
+// scrollbar-width is not inherited: the same thin scrollbar everywhere
+:where(*)
   scrollbar-width: thin
+
+html
   scrollbar-color: var(--ui-border) transparent
 
 html:has(.teleprommt_wrapper)

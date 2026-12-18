@@ -1,6 +1,6 @@
 <template>
 	<div class="settings-section">
-		<ThemePicker />
+		<ThemePicker v-if="!hideThemes" />
 
 		<fieldset class="ui-fieldset settings-span">
 			<legend>{{ t("settings.colors") }}</legend>
@@ -81,6 +81,8 @@
 	import { UI_COLOR_KEYS, useThemes } from "~/composables/useThemes";
 	import { contrastRatio, hexToRgbString, toHexColor } from "~/utils/color";
 	import ThemePicker from "./ThemePicker.vue";
+
+	defineProps<{ hideThemes?: boolean }>();
 
 	const { t } = useI18n();
 	const store = useStore();

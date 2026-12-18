@@ -131,16 +131,14 @@ nav.nav-top
     background: var(--ui-accent-soft)
     border-color: var(--ui-accent)
 
-// Toggle icon states
-.ui-icon-btn
-    .is-flipped
-        rotate: 180deg
-    .is-rotated
-        rotate: -90deg
+// Settings and scroll direction: half a turn when switched. Also with reduced motion: the small
+// turn in place is the feedback that the button was switched.
+.ui-icon-btn .turning-icon
+    rotate: 0deg
+    transition: rotate 0.5s ease
 
-@media (prefers-reduced-motion: no-preference)
-    .ui-icon-btn .tc-icon
-        transition: rotate 0.3s ease
+    &.is-turned
+        rotate: 180deg
 
 // Text button in the nav (e.g. "Datei")
 .nav-text-btn
