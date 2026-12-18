@@ -10,46 +10,46 @@
 	background: #000000;
 }
 
+:root[data-ui-theme="spotify"] {
+	--ui-tabs-bg: #000000;
+}
+
 :root[data-ui-theme="spotify"] .ui-btn {
 	border-radius: var(--radius-pill);
 }
 
-/* SoundCloud: primary buttons with the cloud's orange gradient */
-:root[data-ui-theme="soundcloud"] .ui-btn--primary {
-	background: linear-gradient(#ff8c1a, #ff5500);
-	border-color: #ff5500;
-}
-
-/* Apple Glass: translucent, blurred bars and panels over a colour gradient */
+/* Apple Glass: translucent, blurred bars and panels over a colour gradient
+   (Apple's system blue, pink, teal and indigo, mixed into system gray 6 so text stays readable) */
 :root[data-ui-theme="apple-glass"] {
-	--ui-glass: rgb(34 36 48 / 0.74);
+	--ui-glass: rgb(28 28 30 / 0.74);
 	--ui-glass-edge: rgb(255 255 255 / 0.22);
 	--ui-glass-wall:
-		radial-gradient(55vmax 45vmax at 8% 4%, #3f6bff, transparent 70%),
-		radial-gradient(50vmax 45vmax at 94% 8%, #c0419e, transparent 70%),
-		radial-gradient(60vmax 50vmax at 78% 100%, #0d9aa8, transparent 70%),
-		radial-gradient(50vmax 45vmax at 14% 98%, #7a3cf0, transparent 70%),
-		#1c2350;
-	--ui-solid: #1b1d27;
+		radial-gradient(55vmax 45vmax at 8% 4%, #0d5c9a, transparent 70%),
+		radial-gradient(50vmax 45vmax at 94% 8%, #a42c45, transparent 70%),
+		radial-gradient(60vmax 50vmax at 78% 100%, #11636a, transparent 70%),
+		radial-gradient(50vmax 45vmax at 14% 98%, #4a539e, transparent 70%),
+		#1c1c1e;
+	--ui-solid: #1c1c1e;
 	--ui-tabs-bg: var(--ui-solid);
 }
 
 @media (prefers-color-scheme: light) {
 	:root[data-ui-theme="apple-glass"] {
-		--ui-glass: rgb(250 250 253 / 0.8);
+		--ui-glass: rgb(242 242 247 / 0.92);
 		--ui-glass-edge: rgb(255 255 255 / 0.9);
 		--ui-glass-wall:
-			radial-gradient(55vmax 45vmax at 8% 4%, #a9c4ff, transparent 70%),
-			radial-gradient(50vmax 45vmax at 94% 8%, #ffc1e4, transparent 70%),
-			radial-gradient(60vmax 50vmax at 78% 100%, #a8ece8, transparent 70%),
-			radial-gradient(50vmax 45vmax at 14% 98%, #d3c0ff, transparent 70%),
-			#e6ebff;
-		--ui-solid: #f2f3f7;
+			radial-gradient(55vmax 45vmax at 8% 4%, #77bcfb, transparent 70%),
+			radial-gradient(50vmax 45vmax at 94% 8%, #f89db1, transparent 70%),
+			radial-gradient(60vmax 50vmax at 78% 100%, #1dc9d5, transparent 70%),
+			radial-gradient(50vmax 45vmax at 14% 98%, #b5b0f6, transparent 70%),
+			#f2f2f7;
+		--ui-solid: #f2f2f7;
 	}
 }
 
 :root[data-ui-theme="apple-glass"] body:not(:has(.teleprommt_wrapper)) {
-	background: var(--ui-glass-wall) fixed;
+	background: var(--ui-glass-wall);
+	background-attachment: fixed;
 }
 
 :root[data-ui-theme="apple-glass"] :is(.nav-top, .settings-panel, dialog[open], [popover]:popover-open) {
