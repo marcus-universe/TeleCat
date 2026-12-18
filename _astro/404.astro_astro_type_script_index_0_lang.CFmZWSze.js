@@ -1,1 +1,0 @@
-import{n as e}from"./site.DYc-Rque.js";location.pathname.startsWith(`${e}de/`)&&(document.documentElement.lang=`de`,document.querySelectorAll(`.lost [data-lang]`).forEach(e=>{e.hidden=e.dataset.lang!==`de`}));

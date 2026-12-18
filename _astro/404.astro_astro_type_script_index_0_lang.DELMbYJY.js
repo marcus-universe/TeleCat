@@ -1,0 +1,1 @@
+import{r as e}from"./site.d_tvWd2a.js";location.pathname.startsWith(`${e}de/`)&&(document.documentElement.lang=`de`,document.querySelectorAll(`.lost [data-lang]`).forEach(e=>{e.hidden=e.dataset.lang!==`de`}));

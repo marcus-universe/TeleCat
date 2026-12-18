@@ -1,0 +1,1 @@
+var e=`${`/TeleCat/`.replace(/\/+$/,``)}/`,t=`${e}app/`;`${e}`;var n=e=>e===`de`?`de`:`en`;export{n,e as r,t};
