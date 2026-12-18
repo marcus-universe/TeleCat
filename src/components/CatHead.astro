@@ -1,5 +1,6 @@
 ---
-// The cat from the logo, split into parts so eyes and ears can move (animated in Prompter.astro)
+// The cat from the logo, split into parts so eyes and ears can move (animated in Prompter.astro).
+// The navy rim belongs to the light theme only; --cat-rim overrides it.
 import { cat } from "../lib/logo-paths";
 const id = `cat-${Math.random().toString(36).slice(2, 8)}`;
 ---
@@ -11,7 +12,7 @@ const id = `cat-${Math.random().toString(36).slice(2, 8)}`;
 			<stop offset="1" stop-color="#8d8dff"></stop>
 		</linearGradient>
 	</defs>
-	<path d={cat.head} fill={`url(#${id})`} stroke="#1b1f3a" stroke-width="84" stroke-linejoin="round" paint-order="stroke"></path>
+	<path class="head" d={cat.head} fill={`url(#${id})`} stroke-width="84" stroke-linejoin="round" paint-order="stroke"></path>
 	<g fill="#1b1f3a">
 		<path class="ear ear-l" d={cat.earL}></path>
 		<path class="ear ear-r" d={cat.earR}></path>
@@ -22,3 +23,7 @@ const id = `cat-${Math.random().toString(36).slice(2, 8)}`;
 		<path d={cat.mouth}></path>
 	</g>
 </svg>
+
+<style>
+	.head { stroke: var(--cat-rim, light-dark(#1b1f3a, transparent)); }
+</style>

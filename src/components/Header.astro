@@ -1,6 +1,6 @@
 ---
 import { ui } from "../i18n/ui";
-import { base, href, switchLang, type Lang } from "../lib/site";
+import { base, href, langs, switchLang, type Lang } from "../lib/site";
 import Icon from "./Icon.astro";
 import Logo from "./Logo.astro";
 import Wordmark from "./Wordmark.astro";
@@ -14,8 +14,8 @@ const links = [
 	{ label: t.download, to: href("download/", lang), current: here === href("download/", lang) },
 	{ label: t.docs, to: href("docs/", lang), current: here.startsWith(href("docs/", lang)) }
 ];
-const other: Lang = lang === "de" ? "en" : "de";
-const otherHref = notFound ? href("", other) : switchLang(here, other);
+const names: Record<Lang, string> = { en: "English", de: "Deutsch" };
+const languages = langs.map(l => ({ l, to: notFound ? href("", l) : switchLang(here, l) }));
 ---
 
 <header class="site-header">
@@ -31,7 +31,16 @@ const otherHref = notFound ? href("", other) : switchLang(here, other);
 			</button>
 			<ul id="site-menu" class="site-menu" popover="auto" role="list">
 				{links.map(l => <li><a href={l.to} aria-current={l.current ? "page" : undefined}>{l.label}</a></li>)}
-				<li><a href={otherHref} lang={other} hreflang={other} data-lang-link>{t.otherLang}</a></li>
+			</ul>
+		</nav>
+		<nav aria-label={t.language}>
+			<button class="lang-button icon-btn" type="button" popovertarget="lang-menu" aria-controls="lang-menu">
+				<Icon name="translate" /><Icon name="chevron" class="chevron" /><span class="visually-hidden">{t.language}: {names[lang]}</span>
+			</button>
+			<ul id="lang-menu" class="lang-menu" popover="auto" role="list">
+				{languages.map(({ l, to }) => l === lang
+					? <li><a href={to} lang={l} aria-current="true">{names[l]}<Icon name="check" /></a></li>
+					: <li><a href={to} lang={l} hreflang={l} data-lang-link>{names[l]}</a></li>)}
 			</ul>
 		</nav>
 		<button class="theme icon-btn" type="button">
@@ -46,6 +55,8 @@ const otherHref = notFound ? href("", other) : switchLang(here, other);
 		position: sticky;
 		inset-block-start: 0;
 		z-index: 10;
+		/* Measuring the wide row must not widen the page */
+		overflow-x: clip;
 		background: color-mix(in oklab, var(--bg) 92%, transparent);
 		backdrop-filter: blur(10px);
 		view-transition-name: header;
@@ -82,8 +93,14 @@ const otherHref = notFound ? href("", other) : switchLang(here, other);
 	}
 	.brand-mark { inline-size: 3rem; }
 	.brand-word { block-size: 1.75rem; inline-size: auto; }
+	@media (width < 26rem) {
+		.header-inner { gap: 0; }
+		.brand { gap: 0.5rem; }
+		.brand-mark { inline-size: 2.6rem; }
+		.brand-word { block-size: 1.35rem; }
+	}
 
-	.site-menu a {
+	.site-menu a, .lang-menu a {
 		display: flex;
 		align-items: center;
 		min-block-size: 2.75rem;
@@ -101,6 +118,42 @@ const otherHref = notFound ? href("", other) : switchLang(here, other);
 			text-underline-offset: 0.45em;
 		}
 	}
+	.lang-button {
+		grid-auto-flow: column;
+		padding-inline: 0.6rem 0.4rem;
+
+		& :global(.chevron) { inline-size: 1rem; block-size: 1rem; }
+	}
+	.lang-menu {
+		/* Browsers without anchor positioning: below the header, at its end */
+		position: fixed;
+		inset: var(--header) var(--gutter) auto auto;
+		inline-size: max-content;
+		min-inline-size: 11rem;
+		margin: 0.4rem 0 0;
+		padding: 0.5rem;
+		border: 2px solid var(--line);
+		border-radius: 1.1rem;
+		background: var(--surface);
+		color: var(--text);
+		font-size: 1.15rem;
+		transform-origin: 100% 0;
+
+		& a { justify-content: space-between; gap: 1.5rem; }
+		& a[aria-current] { color: var(--accent); }
+		& svg { inline-size: 1.25rem; block-size: 1.25rem; }
+
+		@supports (position-area: block-end) {
+			inset: auto;
+			block-size: auto;
+			position-area: block-end span-inline-start;
+			position-try-fallbacks: flip-inline;
+		}
+		@media (prefers-reduced-motion: no-preference) {
+			&:popover-open { animation: lang-open 0.16s ease-out; }
+		}
+	}
+	@keyframes lang-open { from { opacity: 0; scale: 0.92; } }
 	.menu-button { anchor-name: --menu-button; }
 	.site-menu {
 		position: fixed;

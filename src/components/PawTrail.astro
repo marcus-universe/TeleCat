@@ -1,0 +1,29 @@
+---
+// Paw prints on their way to the demo below
+const steps = [[30, 96, 62], [112, 34, 74], [196, 92, 84], [280, 32, 92], [364, 88, 98], [448, 40, 108], [524, 108, 124]] as const;
+---
+
+<svg class="trail" viewBox="0 0 580 160" aria-hidden="true">
+	{steps.map(([x, y, turn], i) => (
+		<g class="print" style={`--step:${i}`} transform={`translate(${x} ${y}) rotate(${turn})`}>
+			<path d="M0-3C11-3 19 7 18 15C17 22 8 21 0 21C-8 21-17 22-18 15C-19 7-11-3 0-3Z" />
+			<ellipse cx="-19" cy="-5" rx="5.500" ry="8" transform="rotate(-28 -19 -5)" /><ellipse cx="-7.500" cy="-15" rx="5.800" ry="8.500" transform="rotate(-8 -7.500 -15)" />
+			<ellipse cx="7.500" cy="-15" rx="5.800" ry="8.500" transform="rotate(8 7.500 -15)" /><ellipse cx="19" cy="-5" rx="5.500" ry="8" transform="rotate(28 19 -5)" />
+		</g>
+	))}
+</svg>
+
+<style>
+	.trail { inline-size: 100%; overflow: visible; fill: light-dark(#8d7bff, var(--violet)); }
+	@supports ((animation-timeline: view()) and (animation-range: entry)) {
+		@media (prefers-reduced-motion: no-preference) {
+			.trail { view-timeline: --walk; }
+			.print {
+				animation: step linear both;
+				animation-timeline: --walk;
+				animation-range: entry calc(40% + var(--step) * 12%) entry calc(52% + var(--step) * 12%);
+			}
+		}
+	}
+	@keyframes step { from { opacity: 0; } }
+</style>

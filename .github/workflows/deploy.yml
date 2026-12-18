@@ -65,6 +65,7 @@ jobs:
           grep -q '/TeleCat/app/' .output/public/index.html || { echo "::error::The app was built for the wrong path"; exit 1; }
           mkdir -p ../site/dist/app
           cp -R .output/public/. ../site/dist/app/
+          node ../site/scripts/app-links.mjs ../site/dist/app
 
       - name: Publish to the gh-pages branch
         run: |

@@ -5,10 +5,13 @@ import Base from "../layouts/Base.astro";
 import { shotOf } from "../lib/shots";
 import { APP_URL, href, REPO, type Lang } from "../lib/site";
 import CatHead from "./CatHead.astro";
+import CatLean from "./CatLean.astro";
+import CatTail from "./CatTail.astro";
 import DeviceIcons from "./DeviceIcons.astro";
 import ProjectorDiagram from "./diagrams/ProjectorDiagram.astro";
 import SyncDiagram from "./diagrams/SyncDiagram.astro";
 import Icon from "./Icon.astro";
+import PawTrail from "./PawTrail.astro";
 import Prompter from "./Prompter.astro";
 import Shot from "./Shot.astro";
 
@@ -27,27 +30,33 @@ const themes = [["catppuccin-mocha", "Catppuccin Mocha"], ["synthwave", "Synthwa
 		<p class="lede">{t.hero.lede}</p>
 		<div class="actions">
 			<a class="btn btn--primary" href={href("download/", lang)}><Icon name="download" />{t.hero.download}</a>
-			<a class="btn" href={APP_URL}>{t.hero.demo}</a>
+			<a class="btn" href={APP_URL} data-example>{t.hero.demo}</a>
 		</div>
 	</section>
 
 	<section class="demo wrap" id="demo">
 		<div class="demo-text">
-			<h2>{t.demo.title}</h2>
+			<h2 class="title">{t.demo.title}</h2>
 			<p>{t.demo.text}</p>
 		</div>
-		<div class="stage" data-src={APP_URL} data-title={t.demo.frame}>
+		<PawTrail />
+		<div class="stage" data-title={t.demo.frame}>
 			<Image src={shotOf("editor", lang)} alt={t.demo.alt} widths={[480, 800, 1280, 1920]} sizes="(width < 80rem) 92vw, 76rem" format="webp" loading="lazy" />
 			<div class="stage-actions">
 				<button class="btn btn--primary start" type="button"><Icon name="play" />{t.demo.start}</button>
-				<a class="btn" href={APP_URL} target="_blank" rel="noopener"><Icon name="external" />{t.demo.open}</a>
+				<a class="btn" href={APP_URL} target="_blank" rel="noopener" data-example><Icon name="external" />{t.demo.open}</a>
 			</div>
 		</div>
 	</section>
 
-	<div class="features wrap" id="features">
-		<h2 class="features-title">{f.title}</h2>
+	{/* One long cat: the tail is still on the left when the head comes in on the right */}
+	<div class="band" id="features">
+		<CatTail />
+		<h2 class="title">{f.title}</h2>
+		<CatLean />
+	</div>
 
+	<div class="features wrap">
 		<section class="row write">
 			<div class="text"><h3>{f.write.title}</h3><p>{f.write.text}</p></div>
 			<div class="duo">
@@ -61,7 +70,13 @@ const themes = [["catppuccin-mocha", "Catppuccin Mocha"], ["synthwave", "Synthwa
 				<h3>{f.remote.title}</h3><p>{f.remote.text}</p>
 				<p><a href={href("docs/remote-control/", lang)}>{t.docsLink.remote}</a></p>
 			</div>
-			<div class="phone-stage"><Shot name="remote" alt={f.remote.alt} device="phone" /></div>
+			<div class="phone-stage"><Shot name="remote" alt={f.remote.alt} device="phone" />
+				<svg class="tap" viewBox="0 0 300 120" aria-hidden="true">
+					<path d="M60 60C140 56 220 66 320 92" fill="none" stroke="#b9b5ff" stroke-width="58" stroke-linecap="round" />
+					<rect x="6" y="18" width="92" height="76" rx="38" fill="#cfccff" />
+					<path d="M10 46h22M8 66h24" stroke="#1b1f3a" stroke-width="7" stroke-linecap="round" />
+				</svg>
+			</div>
 		</section>
 
 		<section class="row">
@@ -123,7 +138,7 @@ const themes = [["catppuccin-mocha", "Catppuccin Mocha"], ["synthwave", "Synthwa
 </Base>
 
 <style>
-	.hero { padding-block: clamp(0.5rem, 2vw, 1.5rem) clamp(3rem, 7vw, 5rem); overflow-x: clip; }
+	.hero { padding-block: clamp(0.75rem, 2.5vw, 2.1rem) clamp(3rem, 7vw, 5rem); overflow-x: clip; }
 	.lede {
 		max-inline-size: 38rem;
 		margin: 1.75rem auto 1.4rem;
@@ -133,8 +148,16 @@ const themes = [["catppuccin-mocha", "Catppuccin Mocha"], ["synthwave", "Synthwa
 	}
 	.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem 1.25rem; }
 
-	.demo { display: grid; gap: 1.75rem; padding-block: clamp(2rem, 5vw, 4rem); }
+	/* Section titles: a size of their own, far above the feature headings */
+	.title { font-size: clamp(2.5rem, 1.6rem + 4vw, 5.5rem); font-weight: 900; line-height: 0.98; letter-spacing: -0.025em; }
+
+	.demo { display: grid; gap: 1.75rem 3rem; padding-block: clamp(2rem, 5vw, 4rem); }
+	.demo > :global(.trail) { max-inline-size: 30rem; justify-self: end; }
 	.demo-text { max-inline-size: 42rem; }
+	@media (width >= 60rem) {
+		.demo { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); align-items: end; }
+		.stage { grid-column: 1 / -1; }
+	}
 	.demo-text p { margin-block-start: 0.7rem; font-size: var(--fs-l); }
 	.stage {
 		position: relative;
@@ -155,9 +178,44 @@ const themes = [["catppuccin-mocha", "Catppuccin Mocha"], ["synthwave", "Synthwa
 		.stage.live { aspect-ratio: auto; block-size: min(80svh, 44rem); }
 	}
 
-	.features { display: grid; gap: clamp(4rem, 10vw, 8rem); padding-block: clamp(3rem, 8vw, 6rem); }
+	.band {
+		display: grid;
+		grid-template-columns: auto minmax(min-content, 1fr) auto;
+		align-items: center;
+		gap: 1rem;
+		margin-block-start: clamp(2rem, 6vw, 5rem);
+		overflow-x: clip;
+		text-align: center;
+
+		& > :global(svg) { block-size: clamp(9rem, 27vw, 27rem); inline-size: auto; max-inline-size: none; }
+		& > :global(.tail) { justify-self: start; }
+		& > :global(.lean) { justify-self: end; }
+	}
+	@media (width < 60rem) {
+		.band {
+			grid-template: "title title" auto "tail lean" auto / 1fr auto;
+			row-gap: 1.5rem;
+
+			& > .title { grid-area: title; padding-inline: var(--gutter); }
+			& > :global(svg) { block-size: clamp(8.5rem, 40vw, 18rem); }
+		}
+	}
+	@supports ((animation-timeline: view()) and (animation-range: entry)) {
+		@media (prefers-reduced-motion: no-preference) {
+			.band { view-timeline: --band; }
+			.band > :global(.tail), .band > :global(.lean) {
+				animation: from-edge linear both;
+				animation-timeline: --band;
+				animation-range: entry 20% cover 45%;
+			}
+			.band > :global(.tail) { --from: -70%; }
+			.band > :global(.lean) { --from: 70%; }
+		}
+	}
+	@keyframes from-edge { from { translate: var(--from) 0; } }
+
+	.features { display: grid; gap: clamp(4rem, 10vw, 8rem); padding-block: clamp(2rem, 4vw, 3.5rem) clamp(3rem, 8vw, 6rem); }
 	.features > *, .row > * { min-inline-size: 0; }
-	.features-title { margin-block-end: calc(-1 * clamp(1.5rem, 5vw, 4rem)); }
 	.features h3 { font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.2rem); font-weight: 800; }
 	.text { max-inline-size: 34rem; }
 	.text p { margin-block-start: 0.85rem; }
@@ -184,6 +242,7 @@ const themes = [["catppuccin-mocha", "Catppuccin Mocha"], ["synthwave", "Synthwa
 	}
 
 	.phone-stage {
+		position: relative;
 		display: grid;
 		justify-items: center;
 		padding: 2.5rem 1rem 0;
@@ -192,6 +251,16 @@ const themes = [["catppuccin-mocha", "Catppuccin Mocha"], ["synthwave", "Synthwa
 		border-radius: 2rem;
 		background: linear-gradient(45deg, var(--violet) 24%, var(--lilac));
 	}
+
+	.tap {
+		position: absolute;
+		inset-block-end: 0;
+		inset-inline-end: 0;
+		inline-size: 48%;
+		translate: 0 22%;
+		@media (prefers-reduced-motion: no-preference) { transition: translate 0.35s cubic-bezier(0.2, 1.5, 0.4, 1); }
+	}
+	.phone-stage:hover .tap { translate: -8% 12%; }
 
 	.themes .text { margin-block-end: 1.75rem; }
 	.themes ul {
@@ -231,11 +300,22 @@ const themes = [["catppuccin-mocha", "Catppuccin Mocha"], ["synthwave", "Synthwa
 </style>
 
 <script>
+	import { exampleUrl } from "../lib/example-project";
+	import { asLang } from "../lib/site";
+	const lang = asLang(document.documentElement.lang);
+
+	// The example script is written on the way there, not on every visit
+	for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-example]")) {
+		const prepare = () => { link.href = exampleUrl(lang); };
+		link.addEventListener("pointerdown", prepare);
+		link.addEventListener("click", prepare);
+	}
+
 	// Load the app only on request
 	const stage = document.querySelector<HTMLElement>(".stage")!;
 	stage.querySelector(".start")!.addEventListener("click", () => {
 		const frame = document.createElement("iframe");
-		frame.src = stage.dataset.src!;
+		frame.src = exampleUrl(lang);
 		frame.title = stage.dataset.title!;
 		frame.allow = "fullscreen; clipboard-read; clipboard-write; midi; gamepad";
 		stage.replaceChildren(frame);

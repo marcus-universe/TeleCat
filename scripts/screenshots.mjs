@@ -6,6 +6,7 @@
 // Then: TELECAT_URL=http://127.0.0.1:4599 pnpm screenshots [en|de]
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
+import example from "../src/lib/example.json" with { type: "json" };
 
 const url = process.env.TELECAT_URL ?? "http://127.0.0.1:4599";
 const only = process.argv[2];
@@ -16,22 +17,22 @@ const texts = {
 		locale: "en-US",
 		name: "Studio laptop",
 		phone: "Phone",
-		project: "Cat video, episode 12",
+		project: example.en.name,
 		others: ["Wedding speech", "Product launch"],
 		pages: ["Intro", "Interview", "Outro"],
 		bookmarks: ["The sofa", "Sponsor"],
-		html: "<h1>Why cats sit on <mark>keyboards</mark></h1><p>Hello and welcome back! Today I finally answer the <strong>most important question</strong> of our time.</p><h2>The keyboard is warm</h2><p>Cats love warm places. And nothing in this room is warmer than a laptop that has been rendering video all night.</p><ul><li><p>Warm keys</p></li><li><p>Your full attention</p></li><li><p>A perfect view of the mouse</p></li></ul><h2>You are looking at it</h2><p>If you stare at something for hours, it must be <mark>valuable</mark>. So your cat sits on it. That is just good business.</p><p>Now, over to the expert. She is asleep on the sofa, so please keep your voice down.</p><h2>Thanks for watching</h2><p>Leave a comment, feed your cat, and see you next week!</p>",
+		html: example.en.html,
 		l: { file: "File", exp: "Export …", settings: "Settings", appearance: "Appearance", controls: "Controls", preview: "Preview", addPage: "Add page", play: "Play" }
 	},
 	de: {
 		locale: "de-DE",
 		name: "Studio-Laptop",
 		phone: "Handy",
-		project: "Katzenvideo, Folge 12",
+		project: example.de.name,
 		others: ["Hochzeitsrede", "Produktvorstellung"],
 		pages: ["Intro", "Interview", "Outro"],
 		bookmarks: ["Das Sofa", "Sponsor"],
-		html: "<h1>Warum Katzen auf <mark>Tastaturen</mark> sitzen</h1><p>Hallo und willkommen zurück! Heute beantworte ich endlich die <strong>wichtigste Frage</strong> unserer Zeit.</p><h2>Die Tastatur ist warm</h2><p>Katzen lieben warme Plätze. Und nichts in diesem Raum ist wärmer als ein Laptop, der die ganze Nacht Videos gerendert hat.</p><ul><li><p>Warme Tasten</p></li><li><p>Deine volle Aufmerksamkeit</p></li><li><p>Beste Sicht auf die Maus</p></li></ul><h2>Du schaust darauf</h2><p>Was du stundenlang anstarrst, muss <mark>wertvoll</mark> sein. Also setzt sich deine Katze drauf. Das ist einfach gutes Geschäft.</p><p>Und jetzt zur Expertin. Sie schläft auf dem Sofa, also bitte leise sprechen.</p><h2>Danke fürs Zuschauen</h2><p>Schreib einen Kommentar, füttere deine Katze und bis nächste Woche!</p>",
+		html: example.de.html,
 		l: { file: "Datei", exp: "Exportieren …", settings: "Einstellungen", appearance: "Darstellung", controls: "Steuerung", preview: "Vorschau", addPage: "Page hinzufügen", play: "Abspielen" }
 	}
 };

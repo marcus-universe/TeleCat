@@ -7,18 +7,16 @@ const en = {
 		h1: "The open source teleprompter for you and your cat.",
 		script: [
 			"Write your script.",
-			"Press space.",
+			"Click or press space to pause.",
 			"Look into the camera and talk.",
-			"Too fast? Slow it down.",
+			"Lost your place? Scroll back.",
 			"Reading through glass? Mirror it.",
 			"Your phone is the remote.",
 			"Purr."
 		],
 		play: "Play",
 		pause: "Pause",
-		speed: "Speed",
-		mirror: "Mirror",
-		controls: "Prompter demo controls",
+		screen: "Prompter demo",
 		lede: "TeleCat is free and runs on Windows, macOS, Linux, Android and in your browser.",
 		download: "Download TeleCat",
 		demo: "Try it in your browser"
@@ -96,18 +94,16 @@ const de: typeof en = {
 		h1: "Der Open-Source-Teleprompter für dich und deine Katze.",
 		script: [
 			"Schreib dein Skript.",
-			"Drück die Leertaste.",
+			"Klick oder Leertaste: Pause.",
 			"Schau in die Kamera und sprich.",
-			"Zu schnell? Mach langsamer.",
+			"Zeile verpasst? Scroll zurück.",
 			"Du liest durch Glas? Spiegel es.",
 			"Dein Handy ist die Fernbedienung.",
 			"Schnurr."
 		],
 		play: "Abspielen",
 		pause: "Pause",
-		speed: "Tempo",
-		mirror: "Spiegeln",
-		controls: "Steuerung der Prompter-Demo",
+		screen: "Prompter-Demo",
 		lede: "TeleCat ist kostenlos und läuft auf Windows, macOS, Linux, Android und in deinem Browser.",
 		download: "TeleCat herunterladen",
 		demo: "Im Browser ausprobieren"

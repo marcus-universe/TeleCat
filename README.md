@@ -21,6 +21,8 @@ pnpm preview        # http://localhost:4173/TeleCat/, behaves like GitHub Pages
 
 The search and the 404 page only work in `pnpm preview`, not in `pnpm dev`.
 
+To preview the demo too, run `node scripts/app-links.mjs <folder>` once on a generated web app and start the preview with `APP_DIR=<folder>`.
+
 ## Where things are
 
 | What | Where |
