@@ -6,7 +6,7 @@
 
 export const IMPORT_ACCEPT = ".txt,.text,.md,.markdown,.docx,.pdf,text/plain,text/markdown,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
-export type ImportKind = "txt" | "md" | "docx" | "pdf";
+type ImportKind = "txt" | "md" | "docx" | "pdf";
 
 export interface ImportedDocument {
 	html: string
@@ -356,7 +356,7 @@ async function pdfToHtml(buffer: ArrayBuffer) {
 	return html;
 }
 
-export function importKindOf(fileName: string): ImportKind | null {
+function importKindOf(fileName: string): ImportKind | null {
 	const ext = fileName.toLowerCase().split(".").pop() ?? "";
 	if (ext === "txt" || ext === "text") return "txt";
 	if (ext === "md" || ext === "markdown") return "md";

@@ -142,7 +142,7 @@ function onMidiMessage(event: MIDIMessageEvent) {
 }
 
 /** Exported for tests: feeds raw MIDI bytes into the router */
-export function handleMidiData(data: Uint8Array | number[]) {
+function handleMidiData(data: Uint8Array | number[]) {
 	const status = data[0]! & 0xF0;
 	const channel = (data[0]! & 0x0F) + 1;
 	const number = data[1]!;

@@ -49,6 +49,7 @@
 
 	function iconOf(session: NetworkSession) {
 		if (session.client === "companion") return "companion";
+		if (session.role === "projector") return "monitor";
 		if (session.role === "host") return "edit";
 		return session.role === "client" ? "preview" : "dashboard";
 	}
@@ -56,6 +57,7 @@
 	function roleLabel(session: NetworkSession) {
 		if (session.client === "companion") return t("controls.sources.companion");
 		if (session.role === "host") return t("dashboard.host");
+		if (session.role === "projector") return t("projector.title");
 		if (session.role === "client") return t("dashboard.client");
 		return t("dashboard.controlRole");
 	}

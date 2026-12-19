@@ -16,7 +16,7 @@ const LAST_CHECK_KEY = "telecat-update-last-check";
 const CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
 
 export type UpdatePlatform = "windows" | "macos" | "linux" | "android" | "web";
-export type UpdateStatus = "idle" | "checking" | "current" | "available" | "downloading" | "installing" | "error";
+type UpdateStatus = "idle" | "checking" | "current" | "available" | "downloading" | "installing" | "error";
 
 interface GithubRelease {
 	tag_name: string
@@ -46,7 +46,7 @@ const state = reactive({
 	error: ""
 });
 
-export function updatePlatform(): UpdatePlatform {
+function updatePlatform(): UpdatePlatform {
 	if (!import.meta.client || !isTauri()) return "web";
 	const ua = navigator.userAgent;
 	if (isMobileApp()) return "android";
@@ -56,7 +56,7 @@ export function updatePlatform(): UpdatePlatform {
 }
 
 /** Compares "1.2.3" style versions; a leading "v" and suffixes like "-build.4" are ignored */
-export function isNewerVersion(candidate: string, current: string) {
+function isNewerVersion(candidate: string, current: string) {
 	const parse = (v: string) => v.replace(/^v/i, "").split(/[-+]/)[0]!.split(".").map((n) => Number.parseInt(n, 10) || 0);
 	const a = parse(candidate);
 	const b = parse(current);

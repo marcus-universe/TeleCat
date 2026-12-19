@@ -40,6 +40,9 @@ pub struct Preset {
     pub updated_at: i64,
 }
 
+/// Every request is checked: noting each use would mean one write per request
+const TOKEN_USE_PRECISION_MS: i64 = 60 * 60 * 1000;
+
 /// Raw persisted document: compacted state + pending incremental updates (in order)
 pub struct StoredDoc {
     pub state: Option<Vec<u8>>,
@@ -53,7 +56,7 @@ pub fn now_ms() -> i64 {
         .unwrap_or_default()
 }
 
-const SQLITE_SCHEMA: &str = r#"
+const SQLITE_SCHEMA: &str = r"
 CREATE TABLE IF NOT EXISTS projects (
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL,
@@ -85,9 +88,9 @@ CREATE TABLE IF NOT EXISTS presets (
     data TEXT NOT NULL,
     updated_at BIGINT NOT NULL
 );
-"#;
+";
 
-const POSTGRES_SCHEMA: &str = r#"
+const POSTGRES_SCHEMA: &str = r"
 CREATE TABLE IF NOT EXISTS projects (
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL,
@@ -119,7 +122,7 @@ CREATE TABLE IF NOT EXISTS presets (
     data TEXT NOT NULL,
     updated_at BIGINT NOT NULL
 );
-"#;
+";
 
 impl Store {
     /// `sqlite://path/to/file.sqlite`, `sqlite::memory:` or `postgres://…`
@@ -139,7 +142,7 @@ impl Store {
             // Create the database file on first start
             format!("{url}{}mode=rwc", if url.contains('?') { "&" } else { "?" })
         } else {
-            url.to_string()
+            url
         };
         let max = if backend == Backend::Sqlite { 1 } else { 8 };
         let pool = AnyPoolOptions::new()
@@ -151,7 +154,6 @@ impl Store {
         store.migrate().await?;
         Ok(store)
     }
-
 
     async fn migrate(&self) -> Result<()> {
         if self.backend == Backend::Sqlite {
@@ -198,7 +200,7 @@ impl Store {
         if let Some(state) = state {
             sqlx::query("INSERT INTO project_state (project_id, state) VALUES ($1, $2)")
                 .bind(id)
-                .bind(state.to_vec())
+                .bind(state)
                 .execute(&mut *tx)
                 .await?;
         }
@@ -215,7 +217,6 @@ impl Store {
             .await?;
         Ok(res.rows_affected() > 0)
     }
-
 
     pub async fn delete_project(&self, id: &str) -> Result<bool> {
         // Explicit child deletes: the Any driver does not guarantee FK cascades on every backend
@@ -248,7 +249,7 @@ impl Store {
     pub async fn append_update(&self, id: &str, update: &[u8]) -> Result<()> {
         sqlx::query("INSERT INTO project_updates (project_id, data) VALUES ($1, $2)")
             .bind(id)
-            .bind(update.to_vec())
+            .bind(update)
             .execute(&self.pool)
             .await?;
         Ok(())
@@ -261,7 +262,7 @@ impl Store {
         sqlx::query("DELETE FROM project_state WHERE project_id = $1").bind(id).execute(&mut *tx).await?;
         sqlx::query("INSERT INTO project_state (project_id, state) VALUES ($1, $2)")
             .bind(id)
-            .bind(state.to_vec())
+            .bind(state)
             .execute(&mut *tx)
             .await?;
         sqlx::query("UPDATE projects SET updated_at = $1 WHERE id = $2")
@@ -287,12 +288,22 @@ impl Store {
     }
 
     pub async fn token_exists(&self, token_hash: &str) -> Result<bool> {
-        let res = sqlx::query("UPDATE auth_tokens SET last_used = $1 WHERE token_hash = $2")
-            .bind(now_ms())
+        let Some(row) = sqlx::query("SELECT last_used FROM auth_tokens WHERE token_hash = $1")
             .bind(token_hash)
-            .execute(&self.pool)
-            .await?;
-        Ok(res.rows_affected() > 0)
+            .fetch_optional(&self.pool)
+            .await?
+        else {
+            return Ok(false);
+        };
+        let now = now_ms();
+        if now - row.get::<i64, _>(0) > TOKEN_USE_PRECISION_MS {
+            sqlx::query("UPDATE auth_tokens SET last_used = $1 WHERE token_hash = $2")
+                .bind(now)
+                .bind(token_hash)
+                .execute(&self.pool)
+                .await?;
+        }
+        Ok(true)
     }
 
     pub async fn clear_tokens(&self) -> Result<()> {

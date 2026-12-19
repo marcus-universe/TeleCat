@@ -2,6 +2,7 @@
 //! One in-memory room per open project; updates are persisted as they arrive and compacted
 //! periodically and when the last peer leaves.
 
+pub use crate::outbox::Outgoing;
 use crate::store::Store;
 use anyhow::Result;
 use std::collections::{HashMap, HashSet};
@@ -9,7 +10,6 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::sync::Mutex;
-pub use crate::outbox::Outgoing;
 use yrs::encoding::read::Cursor;
 use yrs::sync::{Awareness, Message, MessageReader, SyncMessage};
 use yrs::updates::decoder::{Decode, DecoderV1};
@@ -49,8 +49,8 @@ pub struct Rooms {
     next_peer: Arc<AtomicU64>,
 }
 
-fn encode(msg: &Message) -> Vec<u8> {
-    msg.encode_v1()
+fn encode(msg: &Message) -> Outgoing {
+    Outgoing::Binary(msg.encode_v1().into())
 }
 
 fn doc_from_stored(state: Option<&[u8]>, updates: &[Vec<u8>]) -> Doc {
@@ -112,10 +112,10 @@ impl Rooms {
         let peer_id = self.next_peer.fetch_add(1, Ordering::Relaxed);
         let mut inner = room.inner.lock().await;
         let sv = inner.awareness.doc().transact().state_vector();
-        let _ = tx.send(Outgoing::Binary(encode(&Message::Sync(SyncMessage::SyncStep1(sv)))));
+        let _ = tx.send(encode(&Message::Sync(SyncMessage::SyncStep1(sv))));
         if let Ok(update) = inner.awareness.update() {
             if !update.clients.is_empty() {
-                let _ = tx.send(Outgoing::Binary(encode(&Message::Awareness(update))));
+                let _ = tx.send(encode(&Message::Awareness(update)));
             }
         }
         inner.peers.insert(peer_id, Peer { tx, clients: HashSet::new() });
@@ -136,7 +136,7 @@ impl Rooms {
                     let update = inner.awareness.doc().transact().encode_state_as_update_v1(&sv);
                     inner.send_to(peer_id, encode(&Message::Sync(SyncMessage::SyncStep2(update))));
                 }
-                Message::Sync(SyncMessage::SyncStep2(update)) | Message::Sync(SyncMessage::Update(update)) => {
+                Message::Sync(SyncMessage::SyncStep2(update) | SyncMessage::Update(update)) => {
                     let decoded = match Update::decode_v1(&update) {
                         Ok(decoded) => decoded,
                         Err(e) => {
@@ -152,9 +152,13 @@ impl Rooms {
                             continue;
                         }
                     }
-                    self.store.append_update(&room.project_id, &update).await?;
+                    // The others first, they do not have to wait for the disk
+                    inner.broadcast_except(peer_id, &encode(&Message::Sync(SyncMessage::Update(update.clone()))));
+                    // Counted even if it could not be written: compacting stores the whole document
                     inner.pending_updates += 1;
-                    inner.broadcast_except(peer_id, encode(&Message::Sync(SyncMessage::Update(update))));
+                    if let Err(e) = self.store.append_update(&room.project_id, &update).await {
+                        tracing::error!("storing an update of {} failed: {e:#}", room.project_id);
+                    }
                     if inner.pending_updates >= COMPACT_EVERY {
                         let state = full_state(inner.awareness.doc());
                         self.store.compact(&room.project_id, &state).await?;
@@ -176,7 +180,7 @@ impl Rooms {
                         tracing::debug!("awareness update rejected: {e}");
                         continue;
                     }
-                    inner.broadcast_except(peer_id, raw);
+                    inner.broadcast_except(peer_id, &raw);
                 }
                 Message::AwarenessQuery => {
                     if let Ok(update) = inner.awareness.update() {
@@ -200,7 +204,7 @@ impl Rooms {
                 }
                 if let Ok(update) = inner.awareness.update_with_clients(ids.iter().copied()) {
                     if !update.clients.is_empty() {
-                        inner.broadcast_except(peer_id, encode(&Message::Awareness(update)));
+                        inner.broadcast_except(peer_id, &encode(&Message::Awareness(update)));
                     }
                 }
             }
@@ -294,16 +298,16 @@ impl Rooms {
 }
 
 impl RoomInner {
-    fn send_to(&self, peer_id: u64, data: Vec<u8>) {
+    fn send_to(&self, peer_id: u64, msg: Outgoing) {
         if let Some(peer) = self.peers.get(&peer_id) {
-            let _ = peer.tx.send(Outgoing::Binary(data));
+            let _ = peer.tx.send(msg);
         }
     }
 
-    fn broadcast_except(&self, sender: u64, data: Vec<u8>) {
+    fn broadcast_except(&self, sender: u64, msg: &Outgoing) {
         for (id, peer) in &self.peers {
             if *id != sender {
-                let _ = peer.tx.send(Outgoing::Binary(data.clone()));
+                let _ = peer.tx.send(msg.clone());
             }
         }
     }

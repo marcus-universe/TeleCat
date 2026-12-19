@@ -37,6 +37,15 @@
 			>
 				<DesignIcons icon="joystick" />
 			</NuxtLink>
+			<NuxtLink
+				v-if="showScreenLink"
+				to="/screen"
+				class="ui-icon-btn ui-icon-btn--lg"
+				:aria-label="t('start.projector')"
+				:title="t('start.projector')"
+			>
+				<DesignIcons icon="monitor" />
+			</NuxtLink>
 		</div>
 
 		<div
@@ -162,7 +171,10 @@
 	import FileMenu from "~/components/Layout/FileMenu.vue";
 	import PageMenu from "~/components/Layout/PageMenu.vue";
 	import ProjectorMenu from "~/components/Layout/ProjectorMenu.vue";
+	import { resolveServerUrl } from "~/composables/project/serverTarget";
 	import { useNavCollapse } from "~/composables/useNavCollapse";
+	import { projectorSupported } from "~/composables/useProjector";
+	import { useNetworkStore } from "~/stores/network";
 
 	const { t } = useI18n();
 	const route = useRoute();
@@ -174,6 +186,7 @@
 	const canFullscreen = import.meta.client && (document.fullscreenEnabled || "__TAURI_INTERNALS__" in window);
 
 	const store = useStore();
+	const network = useNetworkStore();
 	const playState = computed(() => store.playState);
 	const previewState = computed(() => store.previewState);
 	const direction = computed(() => store.settings.direction);
@@ -184,6 +197,8 @@
 	const isProjectHost = computed(() => route.path.startsWith("/project") && !store.isClientMode);
 	const showFileMenu = computed(() => isDashboard.value || isProjectHost.value);
 	const showControlLink = computed(() => isDashboard.value || isProjectHost.value);
+	/** The desktop app has its own monitors for that, but it can be the screen of another computer */
+	const showScreenLink = computed(() => isDashboard.value && (!projectorSupported() || !!network.serverUrl) && !!resolveServerUrl(network.serverUrl));
 	const showEditorControls = computed(() => isProjectHost.value);
 
 	/** Logo and dashboard links: the follow-only role and an open settings panel belong to the project */

@@ -1,9 +1,9 @@
 import type { Awareness } from "y-protocols/awareness";
-import type * as Y from "yjs";
-import type { PlaybackState, ScrollAnchor } from "@/composables/project/projectDoc";
+import type { ScrollAnchor } from "@/composables/project/projectDoc";
 import { effectScope } from "vue";
-import { pagesMap, playbackMap, setPlayback, START_ANCHOR } from "@/composables/project/projectDoc";
+import { dropScrollGroups, playbackChannel, readPlayback, setPlayback, START_ANCHOR } from "@/composables/project/projectDoc";
 import { onBeforeProjectClose, useProjectSession } from "@/composables/project/useProjectSession";
+import { useNetworkStore } from "@/stores/network";
 import { useStore } from "@/stores/store";
 
 /**
@@ -12,9 +12,12 @@ import { useStore } from "@/stores/store";
  * The scroll position of every page is a layout-independent anchor
  * (top visible block + fraction inside it), so windows with different sizes,
  * fonts, mirroring or rotation show the same spot.
- *  - While a page plays, exactly one window scrolls it (the "driver": the window
- *    that pressed play, else the one with the lowest awareness id). It publishes
- *    its anchor ~20×/s via Yjs awareness; all other windows on that page follow.
+ *  - Windows on the same page in the same scroll group (see scrollGroups.ts) move
+ *    together. While they play, exactly one of them scrolls (the "driver": the one
+ *    whose end is the farthest away, or the one somebody scrolled by hand). It
+ *    publishes its anchor ~20×/s via Yjs awareness; the others follow.
+ *  - Windows with larger text reach the end later. Playback stops and turns around
+ *    when the last one is there, the others wait at their end.
  *  - Manual scrolling is published the same way and moves the other windows.
  *  - The anchor is stored in the doc (playback map) when stopping, after manual
  *    scrolling and every 2 s while playing, so it survives restarts and is the
@@ -25,10 +28,18 @@ const PUBLISH_INTERVAL = 50;
 const PERSIST_INTERVAL = 2000;
 const MANUAL_PERSIST_DELAY = 400;
 const USER_INPUT_WINDOW = 350;
+/** Ends closer together than this (share of a block) count as the same */
+const SAME_END = 0.01;
+/** A follower that is ahead by less than this waits instead of scrolling back (px) */
+const WAIT_AHEAD = 40;
 
 interface ViewState {
 	pageId: string | null
+	/** Scroll group */
+	group?: string | null
 	anchor: ScrollAnchor | null
+	/** Where this window stands when it is scrolled to the end */
+	end?: ScrollAnchor | null
 	seq: number
 	preview: boolean
 	manual: boolean
@@ -51,8 +62,10 @@ let followTarget: ScrollAnchor | null = null;
 /** Anchor of what this window currently shows (restored after layout changes) */
 let currentAnchor: ScrollAnchor | null = null;
 let contentReady = false;
-/** Last remote jump request applied on the current page (see PlaybackState.jumpSeq) */
-let seenJumpSeq = 0;
+/** Own value of ViewState.end */
+let endAnchor: ScrollAnchor | null = null;
+/** Play was pressed and this window has not scrolled yet */
+let justStarted = false;
 const appliedSeq = new Map<number, number>();
 let resizeObserver: ResizeObserver | null = null;
 /** Editor element currently watched for size changes (released on page switch, else the old DOM leaks) */
@@ -197,15 +210,33 @@ function myView(): ViewState | null {
 	return (awareness()?.getLocalState()?.view as ViewState | undefined) ?? null;
 }
 
+/** Where the playback state of this window is (needs an open page) */
+function channel() {
+	const { state } = session();
+	return playbackChannel(state.pageId!, state.group);
+}
+
+/** Windows that scroll together with this one, itself included */
 function windowsOnPage(pageId: string) {
 	const a = awareness();
+	const { group } = session().state;
 	if (!a) return [];
 	const result: { id: number, view: ViewState }[] = [];
 	for (const [id, s] of a.getStates()) {
 		const view = s?.view as ViewState | undefined;
-		if (view?.pageId === pageId) result.push({ id, view });
+		if (view?.pageId === pageId && (view.group ?? null) === group) result.push({ id, view });
 	}
 	return result;
+}
+
+function isAfter(a: ScrollAnchor, b: ScrollAnchor) {
+	return a.block > b.block || (a.block === b.block && a.offset > b.offset + SAME_END);
+}
+
+/** The window that has the longest way to the end; of several the one with the lowest id */
+function farthest(windows: { id: number, view: ViewState }[]) {
+	return windows.toSorted((a, b) => a.id - b.id)
+		.reduce((best, w) => (w.view.end && (!best.view.end || isAfter(w.view.end, best.view.end)) ? w : best));
 }
 
 function electedDriver(pageId: string): number | null {
@@ -215,9 +246,9 @@ function electedDriver(pageId: string): number | null {
 	const best = Math.max(-1, ...all.map(rank));
 	const candidates = all.filter((w) => rank(w) === best);
 	if (candidates.length === 0) return null;
-	const wanted = doc ? playbackMap(doc).get(pageId)?.driver : null;
+	const wanted = doc ? readPlayback(doc, channel())?.driver : null;
 	if (wanted != null && candidates.some((w) => w.id === wanted)) return wanted;
-	return Math.min(...candidates.map((w) => w.id));
+	return farthest(candidates).id;
 }
 
 function isDriver() {
@@ -235,7 +266,9 @@ function publish(anchor: ScrollAnchor | null, manual: boolean) {
 	lastPublish = performance.now();
 	a.setLocalStateField("view", {
 		pageId: state.pageId,
+		group: state.group,
 		anchor,
+		end: endAnchor,
 		seq,
 		preview: store.previewState,
 		manual,
@@ -248,7 +281,7 @@ function persist(anchor: ScrollAnchor | null) {
 	const { state } = session();
 	if (!doc || !state.pageId || !anchor) return;
 	lastPersist = performance.now();
-	setPlayback(doc, state.pageId, { anchor });
+	setPlayback(doc, channel(), { anchor });
 }
 
 function schedulePersistAfterManual() {
@@ -259,16 +292,38 @@ function schedulePersistAfterManual() {
 	}, MANUAL_PERSIST_DELAY);
 }
 
+/** Another window of the group still has a way to go: it scrolls on alone */
+function handOver(pageId: string) {
+	const doc = session().doc.value;
+	const me = awareness()?.clientID;
+	const waiting = windowsOnPage(pageId).filter((w) => w.id === me || (w.view.preview && w.view.visible !== false));
+	if (!doc || waiting.length < 2) return false;
+	const last = farthest(waiting);
+	const mine = waiting.find((w) => w.id === me)?.view.end;
+	if (last.id === me || !last.view.end || (mine && !isAfter(last.view.end, mine))) return false;
+	setPlayback(doc, channel(), { driver: last.id });
+	return true;
+}
+
 function onEndReached() {
 	const doc = session().doc.value;
 	const { state } = session();
 	if (!doc || !state.pageId) return;
-	const page = pagesMap(doc).get(state.pageId);
+	const forwards = useStore().settings.direction;
+	if (forwards && handOver(state.pageId)) return;
 	doc.transact(() => {
-		page?.set("direction", !page.get("direction"));
-		setPlayback(doc, state.pageId!, { playing: false, anchor: currentAnchor ?? START_ANCHOR });
+		setPlayback(doc, channel(), { playing: false, anchor: currentAnchor ?? START_ANCHOR });
+		session().setScrolling({ direction: !forwards });
 	});
 	publish(currentAnchor, true);
+}
+
+/** Play at the very end (or backwards at the start): there is only one way to go, so turn around */
+function turnAtEdge() {
+	const forwards = useStore().settings.direction;
+	const max = maxScroll();
+	if (max <= 1) return;
+	if (forwards ? pos >= max - 0.5 : pos <= 0.5) session().setScrolling({ direction: !forwards });
 }
 
 function tick(ts: number) {
@@ -284,6 +339,8 @@ function tick(ts: number) {
 
 	if (ready && store.playState && store.previewState && isDriver()) {
 		keepRunning = true;
+		if (justStarted) turnAtEdge();
+		justStarted = false;
 		if (userActive) {
 			pos = scrollPos();
 		} else {
@@ -303,7 +360,10 @@ function tick(ts: number) {
 		const actual = scrollPos();
 		const from = Math.abs(pos - actual) < 1 ? pos : actual;
 		const diff = target - from;
-		if (Math.abs(diff) < 0.75) {
+		const ahead = store.playState && diff * (store.settings.direction ? 1 : -1) < 0 && Math.abs(diff) < WAIT_AHEAD;
+		if (ahead) {
+			// The window that scrolls gets here in a moment
+		} else if (Math.abs(diff) < 0.75) {
 			currentAnchor = followTarget;
 			if (!store.playState) followTarget = null;
 		} else if (Math.abs(diff) > viewExtent()) {
@@ -347,7 +407,7 @@ function onAwarenessChange({ added, updated, removed }: { added: number[], updat
 	for (const id of [...added, ...updated]) {
 		if (id === a.clientID) continue;
 		const view = a.getStates().get(id)?.view as ViewState | undefined;
-		if (!view || view.pageId !== state.pageId || !view.anchor) continue;
+		if (!view || view.pageId !== state.pageId || (view.group ?? null) !== state.group || !view.anchor) continue;
 		if (appliedSeq.get(id) === view.seq) continue;
 		appliedSeq.set(id, view.seq);
 		if (playing ? id === driver : view.manual) {
@@ -368,8 +428,8 @@ function userScrolled() {
 	currentAnchor = anchorFromY(scrollPos());
 	// Scrolling by hand during playback takes over driving this page
 	const me = awareness()?.clientID ?? null;
-	if (doc && state.pageId && store.playState && !isDriver() && playbackMap(doc).get(state.pageId)?.driver !== me) {
-		setPlayback(doc, state.pageId, { driver: me });
+	if (doc && state.pageId && store.playState && !isDriver() && readPlayback(doc, channel())?.driver !== me) {
+		setPlayback(doc, channel(), { driver: me });
 	}
 	if (performance.now() - lastPublish >= PUBLISH_INTERVAL / 2) publish(currentAnchor, true);
 	schedulePersistAfterManual();
@@ -408,6 +468,15 @@ function onPointerMove(event: PointerEvent) {
 	if (event.buttons && event.clientX >= document.documentElement.clientWidth - 24) markUserInput();
 }
 
+/** The layout changed: the others have to know where the end of this window is now */
+function measureEnd() {
+	const end = anchorFromY(maxScroll());
+	if (JSON.stringify(end) === JSON.stringify(endAnchor)) return;
+	endAnchor = end;
+	const view = myView();
+	if (view?.anchor) awareness()?.setLocalStateField("view", { ...view, end });
+}
+
 /** Restores the position after the content of a page was (re)rendered */
 function restorePosition() {
 	const { state } = session();
@@ -422,31 +491,13 @@ function restorePosition() {
 		const driver = store.playState ? electedDriver(state.pageId) : null;
 		anchor = (others.find((w) => w.id === driver) ?? others[0]!).view.anchor;
 	}
-	const stored = playbackMap(doc).get(state.pageId);
-	seenJumpSeq = stored?.jumpSeq ?? 0;
-	anchor ??= stored?.anchor ?? START_ANCHOR;
+	anchor ??= readPlayback(doc, channel())?.anchor ?? START_ANCHOR;
 	scrollToY(yFromAnchor(anchor));
 	currentAnchor = anchor;
 	followTarget = null;
+	measureEnd();
 	publish(anchor, false);
 	ensureLoop();
-}
-
-/**
- * A remote moved a page this window shows but does not control from its own UI
- * (e.g. a projector): every window on the page jumps to the stored anchor.
- */
-function onPlaybackChange(event: Y.YMapEvent<PlaybackState>) {
-	const { state } = session();
-	const doc = session().doc.value;
-	if (event.transaction.local || !doc || !state.pageId || !event.keysChanged.has(state.pageId)) return;
-	const playback = playbackMap(doc).get(state.pageId);
-	if (!playback?.jumpSeq || playback.jumpSeq === seenJumpSeq) return;
-	seenJumpSeq = playback.jumpSeq;
-	if (!contentReady) return;
-	followTarget = null;
-	scrollToY(yFromAnchor(playback.anchor));
-	currentAnchor = playback.anchor;
 }
 
 /** Leaving a page: persist where it stands; stop it when nobody else shows it */
@@ -454,18 +505,61 @@ function leavePage(pageId: string) {
 	const doc = session().doc.value;
 	const a = awareness();
 	if (!doc || !a) return;
-	const playback = playbackMap(doc).get(pageId);
+	const from = playbackChannel(pageId, session().state.group);
+	const playback = readPlayback(doc, from);
 	const others = windowsOnPage(pageId).filter((w) => w.id !== a.clientID);
 	if (playback?.playing && others.length > 0) return;
 	if (!currentAnchor) return;
-	setPlayback(doc, pageId, { anchor: currentAnchor, ...(playback?.playing ? { playing: false } : {}) });
+	setPlayback(doc, from, { anchor: currentAnchor, ...(playback?.playing ? { playing: false } : {}) });
+}
+
+/**
+ * Scrolls together with the windows of a group from now on (`lead`: instance id
+ * of the one that keeps its position; this window goes there if it is another).
+ */
+function joinScrollGroup(group: string | null, lead: string) {
+	const { state, setScrollGroup, setScrolling } = session();
+	const doc = session().doc.value;
+	const a = awareness();
+	if (state.group === group) return;
+	if (!doc || !a || !state.pageId) {
+		setScrollGroup(group);
+		return;
+	}
+	const { pageId } = state;
+	const store = useStore();
+	const scrolling = { direction: store.settings.direction, speed: store.speed };
+	const playing = store.playState;
+	const anchor = anchorFromY(scrollPos()) ?? currentAnchor ?? START_ANCHOR;
+	const isLead = lead === useNetworkStore().instanceId;
+	doc.transact(() => {
+		// The last one that leaves a group stops it
+		if (playing && !windowsOnPage(pageId).some((w) => w.id !== a.clientID)) setPlayback(doc, channel(), { playing: false });
+		if (isLead) {
+			const used = new Set([...a.getStates().values()].map((s) => (s?.view as ViewState | undefined)?.group).filter((g) => !!g) as string[]);
+			dropScrollGroups(doc, pageId, used);
+			setPlayback(doc, playbackChannel(pageId, group), { anchor, playing, driver: null, ...(group ? scrolling : {}) });
+		}
+		setScrollGroup(group);
+		if (isLead && !group) setScrolling(scrolling);
+	});
+	appliedSeq.clear();
+	followTarget = null;
+	if (isLead) {
+		currentAnchor = anchor;
+		publish(anchor, true);
+	} else {
+		const view = [...a.getStates().values()].find((s) => s?.instanceId === lead)?.view as ViewState | undefined;
+		if (view?.pageId === pageId && view.anchor) followTarget = view.anchor;
+	}
+	ensureLoop();
 }
 
 function install() {
 	if (installed || !import.meta.client) return;
 	installed = true;
 	const store = useStore();
-	const { state, awareness: awarenessRef, doc: docRef } = session();
+	const { state, awareness: awarenessRef } = session();
 
 	window.addEventListener("scroll", onScroll, { passive: true, capture: true });
 	window.addEventListener("wheel", markUserInput, { passive: true });
@@ -475,10 +569,15 @@ function install() {
 	window.addEventListener("pointermove", onPointerMove, { passive: true });
 	resizeObserver = new ResizeObserver(() => {
 		// Layout changed (window size, fonts, images): keep showing the same spot
-		if (!contentReady || !currentAnchor || (store.playState && isDriver())) return;
-		scrollToY(yFromAnchor(currentAnchor));
+		if (!contentReady || !currentAnchor) return;
+		if (!store.playState || !isDriver()) scrollToY(yFromAnchor(currentAnchor));
+		measureEnd();
 	});
 	resizeObserver.observe(document.documentElement);
+	// Only the height of the window changed: the content keeps its size, but ends somewhere else
+	window.addEventListener("resize", () => {
+		if (contentReady) measureEnd();
+	});
 	document.addEventListener("visibilitychange", () => {
 		const view = myView();
 		if (view) awareness()?.setLocalStateField("view", { ...view, visible: !document.hidden });
@@ -500,11 +599,6 @@ function install() {
 	});
 
 	effectScope(true).run(() => {
-		watch(docRef, (doc, old) => {
-			if (old) playbackMap(old).unobserve(onPlaybackChange);
-			if (doc) playbackMap(doc).observe(onPlaybackChange);
-		}, { immediate: true });
-
 		watch(awarenessRef, (a, old) => {
 			old?.off("change", onAwarenessChange);
 			a?.on("change", onAwarenessChange);
@@ -515,6 +609,7 @@ function install() {
 			if (oldPageId) leavePage(oldPageId);
 			observeContent(null);
 			contentReady = false;
+			endAnchor = null;
 			currentAnchor = null;
 			followTarget = null;
 			if (pageId) {
@@ -528,6 +623,7 @@ function install() {
 		});
 
 		watch(() => [store.playState, store.previewState] as const, ([playing], [wasPlaying]) => {
+			justStarted = playing && !wasPlaying;
 			if (playing) {
 				pos = scrollPos();
 				lastPersist = performance.now();
@@ -548,6 +644,7 @@ export function notifyViewportChanged() {
 	afterRender(() => {
 		if (!contentReady || !currentAnchor) return;
 		scrollToY(yFromAnchor(currentAnchor));
+		measureEnd();
 	});
 }
 
@@ -631,9 +728,6 @@ export function useScrollEngine() {
 			case "jumpEnd":
 				jumpToEnd();
 				break;
-			case "toggleDirection":
-				store.toggleDirection();
-				break;
 		}
 	}
 
@@ -664,6 +758,7 @@ export function useScrollEngine() {
 		scrollStep,
 		jumpToStart,
 		jumpToEnd,
+		joinScrollGroup,
 
 		handleControlCommand
 	};

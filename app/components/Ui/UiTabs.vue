@@ -1,5 +1,5 @@
 <template>
-	<div class="ui-tabs" :style="{ '--tabs-anchor': `--tabs-${uid.replace(/\W/g, '_')}` }">
+	<div class="ui-tabs" :class="{ 'ui-tabs--bottom': bottom }" :style="{ '--tabs-anchor': `--tabs-${uid.replace(/\W/g, '_')}` }">
 		<div class="ui-tabs__bar">
 			<div
 				ref="listEl"
@@ -55,6 +55,8 @@
 		tabs: Array<{ id: string, label: string, icon?: string, badge?: number }>
 		modelValue: string
 		label: string
+		/** Tab bar below the panel (needs a fixed height): in reach of the thumb on a phone */
+		bottom?: boolean
 	}>();
 
 	const emit = defineEmits<{ "update:modelValue": [id: string] }>();
@@ -217,5 +219,35 @@
 
 .ui-tabs__panel {
 	padding-block-start: var(--space-4);
+}
+
+.ui-tabs--bottom {
+	display: flex;
+	flex-direction: column;
+}
+
+.ui-tabs--bottom > .ui-tabs__bar {
+	order: 1;
+	flex: none;
+	border-block: 0.1rem solid var(--ui-border-subtle);
+	border-block-end: 0;
+}
+
+.ui-tabs--bottom > .ui-tabs__panel {
+	flex: 1;
+	min-block-size: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+
+/* The content may fill the panel */
+.ui-tabs--bottom > .ui-tabs__panel:not([hidden]) {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.ui-tabs--bottom > .ui-tabs__bar .ui-tabs__tab {
+	min-block-size: 5.2rem;
+	border-radius: 0;
 }
 </style>

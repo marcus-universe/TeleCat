@@ -11,7 +11,7 @@ import { contentExtensions } from "./editorExtensions";
  *   Y.Array  "pageOrder"          page ids in display order
  *   Y.Map    "pages"              pageId → Y.Map { name, speed, direction, typography… }
  *   XmlFrag  "content:<pageId>"   TipTap content of the page
- *   Y.Map    "playback"           pageId → { anchor, playing, driver, updatedAt }
+ *   Y.Map    "playback"           "<channel>:<field>" → field of PlaybackState (older docs: pageId → all fields)
  *   Y.Map    "bookmarks"          bookmarkId → Bookmark (named jump targets per page)
  */
 
@@ -55,11 +55,16 @@ export interface ScrollAnchor {
 export interface PlaybackState {
 	anchor: ScrollAnchor
 	playing: boolean
-	/** Awareness client id of the window that drives the scrolling */
+	/** Awareness client id of the window that took over the scrolling (null: elected, see useScrollEngine) */
 	driver: number | null
-	updatedAt: number
-	/** Changes when a remote asks every window on the page to jump to `anchor` */
-	jumpSeq?: number
+	/** Only scroll groups with their own values; the common one of a page uses the page's settings */
+	direction?: boolean
+	speed?: number
+}
+
+/** Key of the playback state: the page, or a group of windows that scrolls it on its own */
+export function playbackChannel(pageId: string, group: string | null) {
+	return group ? `${pageId}~${group}` : pageId;
 }
 
 export const START_ANCHOR: ScrollAnchor = { block: 0, offset: -1 };
@@ -72,12 +77,44 @@ export function pagesMap(doc: Y.Doc) {
 	return doc.getMap<Y.Map<unknown>>("pages");
 }
 
-export function pageOrder(doc: Y.Doc) {
+function pageOrder(doc: Y.Doc) {
 	return doc.getArray<string>("pageOrder");
 }
 
 export function playbackMap(doc: Y.Doc) {
-	return doc.getMap<PlaybackState>("playback");
+	return doc.getMap<unknown>("playback");
+}
+
+const PLAYBACK_FIELDS = ["anchor", "playing", "driver", "direction", "speed"] as const;
+
+/** State of a channel, null if it has none yet */
+export function readPlayback(doc: Y.Doc, channel: string): PlaybackState | null {
+	const map = playbackMap(doc);
+	const old = map.get(channel) as Partial<PlaybackState> | undefined;
+	const fields = PLAYBACK_FIELDS
+		.map((field) => [field, map.get(`${channel}:${field}`)] as const)
+		.filter(([, value]) => value !== undefined);
+	if (!old && !fields.length) return null;
+	return { anchor: START_ANCHOR, playing: false, driver: null, ...old, ...Object.fromEntries(fields) };
+}
+
+/** Whether a change of the playback map is about one of these fields of the channel */
+export function playbackChanged(keys: Set<string>, channel: string, fields: (keyof PlaybackState)[]) {
+	return keys.has(channel) || fields.some((field) => keys.has(`${channel}:${field}`));
+}
+
+/** Whether any window scrolls the page right now */
+export function isPagePlaying(doc: Y.Doc, pageId: string) {
+	return !!readPlayback(doc, pageId)?.playing
+		|| [...playbackMap(doc).entries()].some(([key, value]) => value === true && key.startsWith(`${pageId}~`) && key.endsWith(":playing"));
+}
+
+/** Removes the state of a page's scroll groups, except the ones still in use */
+export function dropScrollGroups(doc: Y.Doc, pageId: string, used: Set<string>) {
+	for (const key of [...playbackMap(doc).keys()]) {
+		const [channel = ""] = key.split(":");
+		if (channel.startsWith(`${pageId}~`) && !used.has(channel.slice(pageId.length + 1))) playbackMap(doc).delete(key);
+	}
 }
 
 export interface Bookmark {
@@ -229,8 +266,8 @@ export function duplicatePage(doc: Y.Doc, pageId: string, name: string): string 
 	const json = yXmlFragmentToProsemirrorJSON(contentFragment(doc, pageId));
 	doc.transact(() => {
 		prosemirrorJSONToYXmlFragment(schema(), json, contentFragment(doc, id));
-		const playback = playbackMap(doc).get(pageId);
-		if (playback) playbackMap(doc).set(id, { ...playback, playing: false, driver: null });
+		const playback = readPlayback(doc, pageId);
+		if (playback) setPlayback(doc, id, { anchor: playback.anchor });
 		for (const bookmark of listBookmarks(doc, pageId)) {
 			const copyId = newId();
 			bookmarksMap(doc).set(copyId, { ...bookmark, id: copyId, pageId: id, rel: null });
@@ -246,7 +283,8 @@ export function renamePage(doc: Y.Doc, pageId: string, name: string) {
 export function deletePage(doc: Y.Doc, pageId: string) {
 	doc.transact(() => {
 		pagesMap(doc).delete(pageId);
-		playbackMap(doc).delete(pageId);
+		for (const key of [pageId, ...PLAYBACK_FIELDS.map((field) => `${pageId}:${field}`)]) playbackMap(doc).delete(key);
+		dropScrollGroups(doc, pageId, new Set());
 		for (const bookmark of listBookmarks(doc, pageId)) bookmarksMap(doc).delete(bookmark.id);
 		const order = pageOrder(doc);
 		for (let i = order.length - 1; i >= 0; i--) {
@@ -271,10 +309,19 @@ export function movePage(doc: Y.Doc, pageId: string, delta: number) {
 	});
 }
 
-export function setPlayback(doc: Y.Doc, pageId: string, patch: Partial<PlaybackState>) {
-	const map = playbackMap(doc);
-	const prev = map.get(pageId) ?? { anchor: START_ANCHOR, playing: false, driver: null, updatedAt: 0 };
-	map.set(pageId, { ...prev, ...patch, updatedAt: Date.now() });
+/**
+ * Every field has its own key: of two windows that write at the same time, the
+ * one that saves its position must not undo the play or stop of the other.
+ */
+export function setPlayback(doc: Y.Doc, channel: string, patch: Partial<PlaybackState>) {
+	const current = readPlayback(doc, channel);
+	doc.transact(() => {
+		for (const field of PLAYBACK_FIELDS) {
+			const value = patch[field];
+			if (value === undefined || (current && JSON.stringify(current[field]) === JSON.stringify(value))) continue;
+			playbackMap(doc).set(`${channel}:${field}`, value);
+		}
+	});
 }
 
 /** Fills an empty doc: globals + one page from flat (legacy / v1) project data */

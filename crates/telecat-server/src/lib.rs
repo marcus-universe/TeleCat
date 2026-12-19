@@ -11,13 +11,14 @@ pub mod outbox;
 pub mod rooms;
 pub mod sessions;
 pub mod store;
+pub mod web_ui;
 
 use anyhow::{Context, Result};
 use axum::Router;
 use serde::Serialize;
 use std::net::{IpAddr, SocketAddr};
-use std::path::PathBuf;
 use std::sync::Arc;
+use std::time::Duration;
 use tokio::net::TcpListener;
 use tokio::sync::{oneshot, watch, Mutex, RwLock};
 
@@ -27,6 +28,7 @@ pub use osc::{OscConfig, OscStatus};
 use rooms::Rooms;
 use sessions::Sessions;
 use store::Store;
+pub use web_ui::WebUi;
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const MDNS_SERVICE: &str = "_telecat._tcp.local.";
@@ -34,8 +36,8 @@ pub const MDNS_SERVICE: &str = "_telecat._tcp.local.";
 pub struct ServerConfig {
     /// `sqlite://…` or `postgres://…`
     pub database_url: String,
-    /// Directory with the built web UI (index.html); served with SPA fallback when set
-    pub static_dir: Option<PathBuf>,
+    /// Pages for browsers; without them the server only answers the API
+    pub web_ui: Option<WebUi>,
     /// Display name shown in other clients' server lists
     pub name: String,
     /// Plain password from the environment (Docker). Overrides a stored password.
@@ -49,13 +51,14 @@ pub struct AppState {
     pub rooms: Rooms,
     pub sessions: Sessions,
     pub password_hash: RwLock<Option<String>>,
-    pub static_dir: Option<PathBuf>,
+    pub web_ui: Option<WebUi>,
     pub server_id: String,
     pub name: RwLock<String>,
     pub trust_loopback: bool,
     /// Incremented when LAN sharing stops: LAN websocket peers disconnect
     pub lan_epoch: watch::Sender<u64>,
     lan_port: RwLock<Option<u16>>,
+    local_host: RwLock<Option<String>>,
     pub osc: Osc,
 }
 
@@ -70,11 +73,13 @@ pub struct ServerInfo {
     pub auth: bool,
     pub shared: bool,
     pub lan_port: Option<u16>,
+    /// `telecat1234.local` while it is announced via mDNS
+    pub local_host: Option<String>,
     pub addresses: Vec<String>,
 }
 
 impl AppState {
-    pub async fn is_authorized(&self, addr: &SocketAddr, token: Option<String>) -> bool {
+    pub async fn is_authorized(&self, addr: &SocketAddr, token: Option<&str>) -> bool {
         if self.password_hash.read().await.is_none() {
             return true;
         }
@@ -82,7 +87,7 @@ impl AppState {
             return true;
         }
         match token.filter(|t| !t.is_empty()) {
-            Some(token) => self.store.token_exists(&auth::token_hash(&token)).await.unwrap_or(false),
+            Some(token) => self.store.token_exists(&auth::token_hash(token)).await.unwrap_or(false),
             None => false,
         }
     }
@@ -97,6 +102,7 @@ impl AppState {
             auth: self.password_hash.read().await.is_some(),
             shared: lan_port.is_some(),
             lan_port,
+            local_host: self.local_host.read().await.clone(),
             addresses: discovery::lan_addresses().iter().map(IpAddr::to_string).collect(),
         }
     }
@@ -104,13 +110,14 @@ impl AppState {
 
 struct LanListener {
     shutdown: oneshot::Sender<()>,
-    mdns: Option<mdns_sd::ServiceDaemon>,
+    task: tokio::task::JoinHandle<()>,
 }
 
 /// Handle to a running server
 pub struct TelecatServer {
     pub state: Arc<AppState>,
     lan: Mutex<Option<LanListener>>,
+    mdns: Mutex<Option<mdns_sd::ServiceDaemon>>,
 }
 
 impl TelecatServer {
@@ -137,15 +144,16 @@ impl TelecatServer {
             sessions: Sessions::new(store.clone()),
             store,
             password_hash: RwLock::new(password_hash),
-            static_dir: config.static_dir,
+            web_ui: config.web_ui,
             server_id,
             name: RwLock::new(name),
             trust_loopback: config.trust_loopback,
             lan_epoch: watch::channel(0).0,
             lan_port: RwLock::new(None),
+            local_host: RwLock::new(None),
             osc: Osc::default(),
         });
-        Ok(Arc::new(TelecatServer { state, lan: Mutex::new(None) }))
+        Ok(Arc::new(TelecatServer { state, lan: Mutex::new(None), mdns: Mutex::new(None) }))
     }
 
     pub fn router(&self) -> Router {
@@ -170,12 +178,15 @@ impl TelecatServer {
     pub async fn set_shared(self: &Arc<Self>, enabled: bool, port: u16) -> Result<ServerInfo> {
         let mut lan = self.lan.lock().await;
         if let Some(current) = lan.take() {
+            self.stop_announcing().await;
             let _ = current.shutdown.send(());
-            if let Some(mdns) = current.mdns {
-                let _ = mdns.shutdown();
-            }
             *self.state.lan_port.write().await = None;
             self.state.lan_epoch.send_modify(|epoch| *epoch += 1);
+            // Frees the port, which may be opened again right away
+            let abort = current.task.abort_handle();
+            if tokio::time::timeout(Duration::from_secs(2), current.task).await.is_err() {
+                abort.abort();
+            }
         }
         if enabled {
             // Preferred port first; if another program holds it, the next free one (mDNS announces it)
@@ -195,21 +206,61 @@ impl TelecatServer {
             let (listener, bound) = attempt.unwrap_or_else(|| Err(anyhow::anyhow!("no LAN port available")))?;
             let (tx, rx) = oneshot::channel::<()>();
             let server = self.clone();
-            tokio::spawn(async move {
+            let task = tokio::spawn(async move {
                 if let Err(e) = server.serve(listener, async { let _ = rx.await; }).await {
                     tracing::error!("LAN listener stopped: {e:#}");
                 }
             });
             *self.state.lan_port.write().await = Some(bound.port());
-            let name = self.state.name.read().await.clone();
-            let auth = self.state.password_hash.read().await.is_some();
-            let mdns = discovery::announce(&self.state.server_id, &name, bound.port(), auth)
-                .map_err(|e| tracing::warn!("mDNS announcement failed (server still reachable): {e:#}"))
-                .ok();
-            *lan = Some(LanListener { shutdown: tx, mdns });
+            *lan = Some(LanListener { shutdown: tx, task });
+            self.announce(bound.port()).await;
         }
         drop(lan);
         Ok(self.state.info().await)
+    }
+
+    /// Announces the server via mDNS with its current name and id (replaces an earlier announcement)
+    pub async fn announce(&self, port: u16) {
+        self.stop_announcing().await;
+        let state = &self.state;
+        let name = state.name.read().await.clone();
+        let auth = state.password_hash.read().await.is_some();
+        let announced = async {
+            let id = self.local_id().await?;
+            let daemon = discovery::announce(&state.server_id, &name, &id, port, auth)?;
+            anyhow::Ok((daemon, discovery::local_host(&id)))
+        };
+        match announced.await {
+            Ok((daemon, host)) => {
+                *self.mdns.lock().await = Some(daemon);
+                *state.local_host.write().await = Some(host);
+            }
+            Err(e) => tracing::warn!("mDNS announcement failed (server still reachable): {e:#}"),
+        }
+    }
+
+    async fn stop_announcing(&self) {
+        *self.state.local_host.write().await = None;
+        if let Some(daemon) = self.mdns.lock().await.take() {
+            let _ = daemon.shutdown();
+        }
+    }
+
+    /// Id in `telecat<id>.local`; the first time a random one that nobody else in the LAN uses
+    async fn local_id(&self) -> Result<String> {
+        if let Some(id) = self.state.store.get_setting("local_id").await?.filter(|id| discovery::is_local_id(id)) {
+            return Ok(id);
+        }
+        let used = discovery::used_local_ids(Duration::from_millis(1000), &self.state.server_id).await;
+        let id = discovery::random_local_id(&used);
+        self.set_local_id(&id).await?;
+        Ok(id)
+    }
+
+    /// Takes effect with the next announcement
+    pub async fn set_local_id(&self, id: &str) -> Result<()> {
+        anyhow::ensure!(discovery::is_local_id(id), "the id needs four digits");
+        self.state.store.set_setting("local_id", Some(id)).await
     }
 
     /// Switches OSC on or off, or changes its ports

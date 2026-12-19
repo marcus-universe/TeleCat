@@ -1,0 +1,35 @@
+diff --git a/dist/chunks/dev.mjs b/dist/chunks/dev.mjs
+index 55e3e4809707962b54c62d3a33a90d4218adefc6..aa10c8eb5963dae665072deb4146fec29c45d632 100644
+--- a/dist/chunks/dev.mjs
++++ b/dist/chunks/dev.mjs	
+@@ -189,7 +189,12 @@ function createFetchHandler(getAddress, onError, onLoading) {
+       const webResponse = await fetchAddress(address, webRequest);
+       await sendWebResponse(res, webResponse);
+     } catch (error) {
++      if (res.destroyed) return;
+       console.error("Fetch handler error:", error);
++      if (res.headersSent) {
++        res.destroy();
++        return;
++      }
+       await onError(req, res);
+     }
+   };
+@@ -204,7 +209,7 @@ function connectToChildSocket(socketPath, req, clientSocket, head) {
+     }
+   });
+   clientSocket.on("error", (error) => {
+-    console.error("Client socket error:", error);
++    if (error.code !== "ECONNRESET") console.error("Client socket error:", error);
+     if (!childSocket.destroyed) {
+       childSocket.destroy();
+     }
+@@ -248,7 +253,7 @@ function connectToChildNetwork(host, port, req, clientSocket, head) {
+     }
+   });
+   clientSocket.on("error", (error) => {
+-    console.error("Client socket error:", error);
++    if (error.code !== "ECONNRESET") console.error("Client socket error:", error);
+     if (!childSocket.destroyed) {
+       childSocket.destroy();
+     }

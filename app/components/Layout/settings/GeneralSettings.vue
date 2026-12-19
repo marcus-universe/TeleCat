@@ -1,6 +1,7 @@
 <template>
 	<div class="settings-section">
 		<LayoutLanguageDropdown v-if="!projectOnly" show-label class="settings-span" />
+		<ProjectLookSettings v-if="!projectOnly && session.projectId" class="settings-span" />
 		<SettingsPresets />
 		<UiSlider
 			:model-value="store.speed"
@@ -55,7 +56,9 @@
 
 <script lang="ts" setup>
 	import { useStore } from "@/stores/store";
+	import ProjectLookSettings from "~/components/Layout/settings/ProjectLookSettings.vue";
 	import SettingsPresets from "~/components/Layout/settings/SettingsPresets.vue";
+	import { useProjectSession } from "~/composables/project/useProjectSession";
 
 	/** Only what belongs to a project, without language and updates */
 	defineProps<{ projectOnly?: boolean }>();
@@ -63,4 +66,5 @@
 	const { t } = useI18n();
 	const rotations = rotationOptions();
 	const store = useStore();
+	const { state: session } = useProjectSession();
 </script>

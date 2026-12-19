@@ -7,11 +7,13 @@
 //! - `TELECAT_NAME`      name shown in other clients (default "TeleCat Server")
 //! - `TELECAT_PASSWORD`  optional password
 //! - `TELECAT_MDNS`      "1" to announce via mDNS (needs host networking in Docker)
+//! - `TELECAT_LOCAL_ID`  four digits: with mDNS the server is also reachable as telecat<id>.local
+//!   (default: a random id, kept in the database)
 //! - `TELECAT_OSC_PORT`  UDP port for OSC control (off when not set)
 //! - `TELECAT_OSC_FEEDBACK` host:port that receives the prompter state via OSC (optional)
 
 use std::net::SocketAddr;
-use telecat_server::{discovery, OscConfig, ServerConfig, TelecatServer};
+use telecat_server::{OscConfig, ServerConfig, TelecatServer, WebUi};
 
 fn env(key: &str) -> Option<String> {
     std::env::var(key).ok().filter(|v| !v.trim().is_empty())
@@ -52,7 +54,7 @@ async fn main() -> anyhow::Result<()> {
 
     let server = TelecatServer::new(ServerConfig {
         database_url,
-        static_dir: env("TELECAT_STATIC_DIR").map(Into::into),
+        web_ui: env("TELECAT_STATIC_DIR").map(|dir| WebUi::Dir(dir.into())),
         name: env("TELECAT_NAME").unwrap_or_else(|| "TeleCat Server".into()),
         password: env("TELECAT_PASSWORD"),
         trust_loopback: env("TELECAT_TRUST_LOOPBACK").is_some_and(|v| v == "1"),
@@ -64,13 +66,17 @@ async fn main() -> anyhow::Result<()> {
     let info = server.info().await;
     tracing::info!("TeleCat server {} \"{}\" listening on {bound} (password: {})", info.version, info.server_name, if info.auth { "yes" } else { "no" });
 
-    let _mdns = if env("TELECAT_MDNS").is_some_and(|v| v == "1") {
-        discovery::announce(&info.server_id, &info.server_name, bound.port(), info.auth)
-            .map_err(|e| tracing::warn!("mDNS announcement failed: {e:#}"))
-            .ok()
-    } else {
-        None
-    };
+    if env("TELECAT_MDNS").is_some_and(|v| v == "1") {
+        if let Some(id) = env("TELECAT_LOCAL_ID") {
+            if let Err(e) = server.set_local_id(id.trim()).await {
+                tracing::error!("TELECAT_LOCAL_ID: {e:#}");
+            }
+        }
+        server.announce(bound.port()).await;
+        if let Some(host) = server.info().await.local_host {
+            tracing::info!("announced as http://{host}:{}", bound.port());
+        }
+    }
 
     if let Some(value) = env("TELECAT_OSC_PORT") {
         match value.trim().parse::<u16>() {

@@ -4,6 +4,8 @@
 //! queue grow without limit while others keep scrolling/typing. Once the queue holds too much,
 //! the connection is closed instead; the client reconnects and resyncs (Yjs makes that lossless).
 
+use axum::body::Bytes;
+use axum::extract::ws::Utf8Bytes;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 use tokio::sync::{mpsc, Notify};
@@ -13,9 +15,25 @@ const MAX_QUEUED_BYTES: usize = 32 * 1024 * 1024;
 /// Queued messages per connection before it is dropped (~5 min of 20 Hz scroll updates)
 const MAX_QUEUED_MESSAGES: usize = 6000;
 
+/// Cloning is cheap: a broadcast shares one buffer between all connections
+#[derive(Clone)]
 pub enum Outgoing {
-    Binary(Vec<u8>),
+    /// y-protocol message (`/sync`)
+    Binary(Bytes),
+    /// JSON message (`/ws`)
+    Text(Utf8Bytes),
     Close,
+}
+
+impl Outgoing {
+    /// Bytes that count towards the limit; closing always goes through
+    fn queued_bytes(&self) -> Option<usize> {
+        match self {
+            Outgoing::Binary(data) => Some(data.len()),
+            Outgoing::Text(text) => Some(text.len()),
+            Outgoing::Close => None,
+        }
+    }
 }
 
 struct Shared {
@@ -44,8 +62,7 @@ pub fn channel() -> (Outbox, Inbox) {
 impl Outbox {
     /// Queues a message; returns false if the connection is gone or was dropped for overflowing
     pub fn send(&self, msg: Outgoing) -> bool {
-        if let Outgoing::Binary(data) = &msg {
-            let len = data.len();
+        if let Some(len) = msg.queued_bytes() {
             let bytes = self.shared.bytes.fetch_add(len, Ordering::AcqRel) + len;
             let messages = self.shared.messages.fetch_add(1, Ordering::AcqRel) + 1;
             if bytes > MAX_QUEUED_BYTES || messages > MAX_QUEUED_MESSAGES {
@@ -62,8 +79,8 @@ impl Outbox {
 impl Inbox {
     pub async fn recv(&mut self) -> Option<Outgoing> {
         let msg = self.rx.recv().await;
-        if let Some(Outgoing::Binary(data)) = &msg {
-            self.shared.bytes.fetch_sub(data.len(), Ordering::AcqRel);
+        if let Some(len) = msg.as_ref().and_then(Outgoing::queued_bytes) {
+            self.shared.bytes.fetch_sub(len, Ordering::AcqRel);
             self.shared.messages.fetch_sub(1, Ordering::AcqRel);
         }
         msg
@@ -91,13 +108,13 @@ mod tests {
     async fn overflow_signals_and_rejects() {
         let (tx, mut rx) = channel();
         for _ in 0..MAX_QUEUED_MESSAGES {
-            assert!(tx.send(Outgoing::Binary(vec![1])));
+            assert!(tx.send(Outgoing::Text("a".into())));
         }
-        assert!(!tx.send(Outgoing::Binary(vec![1])));
+        assert!(!tx.send(Outgoing::Binary(Bytes::from_static(b"a"))));
         tokio::time::timeout(std::time::Duration::from_millis(100), rx.overflow().wait()).await.expect("overflow signalled");
         // Draining frees room again
         rx.recv().await;
-        assert!(tx.send(Outgoing::Binary(vec![1])));
+        assert!(tx.send(Outgoing::Binary(Bytes::from_static(b"a"))));
         // Close always goes through
         assert!(tx.send(Outgoing::Close));
     }

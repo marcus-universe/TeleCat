@@ -129,7 +129,7 @@ if (import.meta.client) {
 
 /* ---------- Matching & description ---------- */
 
-export function sameInput(source: InputSource, a: Binding["input"], b: Binding["input"]) {
+function sameInput(source: InputSource, a: Binding["input"], b: Binding["input"]) {
 	if (source === "keyboard") {
 		const x = a as KeyInput;
 		const y = b as KeyInput;
@@ -189,7 +189,7 @@ export function describeInput(binding: Pick<Binding, "source" | "input">): strin
 
 /* ---------- Editing ---------- */
 
-export function addBinding<S extends InputSource>(source: S, action: ControlActionId, input: InputFor<S>) {
+function addBinding<S extends InputSource>(source: S, action: ControlActionId, input: InputFor<S>) {
 	// One input → one action: remove previous bindings of the same input
 	controlConfig.bindings = controlConfig.bindings.filter((b) => !(b.source === source && sameInput(source, b.input, input)));
 	controlConfig.bindings.push({ id: newId(), action, source, input } as Binding);

@@ -86,7 +86,12 @@
 		"import": "Importa",
 		"importHint": "Importa progetti TeleCat o documenti (Word, PDF, Markdown, testo). Puoi anche trascinare i file in questa finestra.",
 		"dropHint": "Rilascia qui i file per importarli come progetti",
-		"download": "Scarica come file .telecat"
+		"download": "Scarica come file .telecat",
+		"scanPorts": "Cerca sulle porte",
+		"scanPortsHint": "Ad esempio 4000, 4005-4007 (fino a {n} porte). Con più porte ci vuole più tempo. I server che si annunciano in rete vengono trovati su qualsiasi porta.",
+		"scanPortsInvalid": "Inserisci fino a {n} porte da 1 a 65535, ad esempio 4000, 4005-4007.",
+		"joinAs": "Usa questo computer lì come",
+		"joinAsHint": "Sei connesso a un altro computer. Come proiettore, questo mostra il suo copione; sull’altro lo scegli nel menu dei proiettori. Come telecomando controlla tutto ciò che è aperto lì."
 	},
 	"roleDialog": {
 		"clientBanner": "Modalità client – l’anteprima è controllata dall’host"
@@ -95,15 +100,7 @@
 		"title": "Controllo remoto",
 		"refresh": "Aggiorna",
 		"play": "Riproduci",
-		"stop": "Stop",
-		"clientStyling": "Stile client",
-		"mirrorOverrideHint": "Le impostazioni di specchiatura valgono solo per le anteprime dei client, non per l’editor dell’host.",
-		"mirrorOverrideX": "Specchia X",
-		"mirrorOverrideY": "Specchia Y",
-		"tabs": {
-			"general": "Generale",
-			"styling": "Stile"
-		}
+		"stop": "Stop"
 	},
 	"fileMenu": {
 		"new": "Nuovo",
@@ -125,7 +122,7 @@
 		"open": "Apri proiettore a schermo intero",
 		"move": "Sposta sul monitor",
 		"close": "Chiudi",
-		"hint": "Ogni proiettore mostra la propria pagina e scorre in sincronia con tutte le finestre che mostrano la stessa pagina. Chiudi: Esc o doppio clic nel proiettore.",
+		"hint": "Ogni proiettore mostra la propria pagina. Sulla stessa pagina scorre insieme a questa finestra finché non lo controlli da solo. Chiudere: Esc o doppio clic nel proiettore.",
 		"live": "Live",
 		"mirroring": "Specchio e rotazione",
 		"waiting": "Proiettore TeleCat – in attesa della finestra principale…",
@@ -133,7 +130,19 @@
 		"remove": "Rimuovi proiettore",
 		"followMain": "Come la finestra principale",
 		"add": "Aggiungi proiettore",
-		"closeAll": "Chiudi tutti"
+		"closeAll": "Chiudi tutti",
+		"monitors": "Monitor di questo computer",
+		"devices": "Dispositivi in rete",
+		"devicesHint": "Per aggiungere un tablet, un telefono o un altro computer, apri {address} nel suo browser e scegli “Proiettore”.",
+		"devicesShare": "Per aggiungere dispositivi in rete, attiva la condivisione in rete nella dashboard, nella scheda del server.",
+		"use": "Mostra qui",
+		"release": "Non mostrare più",
+		"usedBy": "Usato da {name}. “Mostra qui” ne prende il controllo.",
+		"ready": "Pronto. Scegli questo dispositivo nel menu dei proiettori di TeleCat o assegnagli un progetto con il telecomando.",
+		"name": "Nome di questo dispositivo",
+		"keepAwake": "Disattiva il blocco automatico dello schermo di questo dispositivo, così il copione resta visibile.",
+		"leave": "Smetti di essere proiettore",
+		"together": "Scorre insieme a questa finestra"
 	},
 	"import": {
 		"title": "Importa documento",
@@ -374,7 +383,26 @@
 		"passwordPlaceholder": "Senza password il server è aperto",
 		"savePassword": "Salva password",
 		"removePassword": "Rimuovi password",
-		"firewallHint": "Alla prima condivisione Windows potrebbe chiedere un’eccezione del firewall per le reti private (porta 4000): consentila."
+		"firewallHint": "Alla prima condivisione Windows potrebbe chiedere un’eccezione del firewall per le reti private (porta {port}): consentila.",
+		"addressKind": "Mostra come",
+		"ip": "Indirizzo IP",
+		"noAddress": "Questo computer non ha un indirizzo in una rete.",
+		"noLocalName": "Il nome .local al momento non è disponibile in questa rete. Usa l’indirizzo IP.",
+		"port": "Porta",
+		"portHint": "Gli altri dispositivi raggiungono TeleCat su questa porta. 4000 è lo standard e viene trovata automaticamente. Con la porta 80 l’indirizzo non richiede un numero. La modifica disconnette i dispositivi collegati.",
+		"portInvalid": "Inserisci una porta da 1 a 65535.",
+		"portTaken": "La porta {port} è usata da un altro programma, quindi TeleCat usa la porta {used}.",
+		"localId": "Numero nel nome .local",
+		"localIdHint": "Ogni TeleCat in una rete ha bisogno di quattro cifre proprie. Il nome resta uguale anche se l’indirizzo IP cambia.",
+		"randomId": "Numero libero casuale",
+		"idFormat": "Inserisci quattro cifre.",
+		"idUsed": "{id} è già usato da {name}.",
+		"idOwn": "{id} è il tuo numero.",
+		"idFree": "{id} è libero.",
+		"idChecking": "Verifica …",
+		"freeIds": "Liberi:",
+		"usedIds": "In uso in questa rete: {ids}",
+		"noUsedIds": "Nessun altro TeleCat in questa rete usa un nome .local."
 	},
 	"auth": {
 		"title": "Password richiesta",
@@ -460,8 +488,6 @@
 		"disconnected": "Non connesso",
 		"noTargets": "Nessuna istanza TeleCat trovata. Apri un progetto su un computer dello stesso server.",
 		"targets": "Destinazioni",
-		"selectAll": "Seleziona tutto",
-		"targetsHint": "Spunta ciò che vuoi controllare: una finestra o più insieme.",
 		"roleHost": "Modifica il progetto",
 		"roleClient": "Segue soltanto (client)",
 		"project": "Progetto",
@@ -471,10 +497,6 @@
 		"stopped": "fermo",
 		"pageOf": "Pagina per {name}",
 		"followMain": "Come la finestra principale",
-		"selectFirst": "Seleziona almeno una destinazione qui sopra.",
-		"controlsAll": "Controlla tutte le {n} destinazioni",
-		"controlsOne": "Controlla: {name}",
-		"controlsSome": "Controlla {n} destinazioni",
 		"jumpStart": "All’inizio",
 		"jumpEnd": "Alla fine",
 		"scrollUp": "Scorri su",
@@ -483,7 +505,20 @@
 		"slower": "Più lento",
 		"faster": "Più veloce",
 		"prevPage": "Pagina precedente",
-		"nextPage": "Pagina successiva"
+		"nextPage": "Pagina successiva",
+		"projectorWaiting": "Proiettore, in attesa di un progetto",
+		"more": "Altri controlli",
+		"noneSelected": "Nessuna destinazione selezionata",
+		"noBookmarks": "Le destinazioni selezionate non hanno segnalibri.",
+		"all": "Tutti",
+		"active": "Destinazioni attive",
+		"activeHint": "Il telecomando agisce solo sulle destinazioni attive. Quelle sulla stessa pagina scorrono insieme, le altre restano ferme.",
+		"mainFollows": "La finestra principale scorre con i proiettori",
+		"forwards": "In avanti",
+		"backwards": "Indietro",
+		"gestures": "Tocco: avvia/ferma · Doppio tocco: direzione · Su/giù: velocità · Di lato: pagina",
+		"lookHint": "Solo per: {names}. Il progetto non cambia.",
+		"resetLook": "Usa l’aspetto del progetto"
 	},
 	"companion": {
 		"enable": "Attiva l’accesso di Companion",
@@ -570,5 +605,35 @@
 		"done": "Importato: {names}",
 		"notTelecat": "“{name}” non è un file di progetto TeleCat oppure è danneggiato.",
 		"unsupported": "Questo formato non è supportato. Sono supportati .telecat, PDF, Word (.docx), Markdown e testo."
+	},
+	"start": {
+		"title": "Che cosa deve fare questo dispositivo?",
+		"remote": "Telecomando",
+		"remoteHint": "Avvia, ferma e controlla i prompter e i proiettori di questa rete.",
+		"projector": "Proiettore",
+		"projectorHint": "Mostra il copione a schermo intero. Sul computer scegli questo dispositivo in TeleCat.",
+		"dashboard": "Dashboard",
+		"dashboardHint": "Apri, modifica e gestisci i progetti in questo browser."
+	},
+	"openProject": {
+		"title": "Apri “{name}”",
+		"question": "Quali impostazioni usare?",
+		"project": "Impostazioni del progetto",
+		"projectHint": "Aspetto, velocità e dimensioni salvati nel progetto. Le modifiche valgono per tutti quelli che lo usano.",
+		"device": "Impostazioni client/server",
+		"deviceHint": "I valori della scheda “Impostazioni” di questo dispositivo. Le modifiche vengono salvate su questo dispositivo, il progetto resta com’è.",
+		"remember": "Ricorda per questo progetto",
+		"rememberHint": "Puoi cambiarlo nel progetto aperto in Impostazioni → Generale.",
+		"used": "Impostazioni in uso",
+		"usedProject": "Progetto",
+		"usedDevice": "Questo dispositivo",
+		"ownStyle": "Un telecomando ha dato a questa finestra un aspetto proprio. Ciò che modifichi qui vale di nuovo per il progetto."
+	},
+	"qr": {
+		"show": "Mostra codice QR",
+		"title": "Apri su un telefono",
+		"alt": "Codice QR per {url}",
+		"hint": "Scansiona il codice con la fotocamera. Il telefono deve essere nella stessa rete.",
+		"localHint": "Se un telefono non trova il nome .local, usa il codice dell’indirizzo IP."
 	}
 }

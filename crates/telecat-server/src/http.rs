@@ -1,8 +1,11 @@
 //! REST + WebSocket routes, auth middleware and static web UI.
 
 use crate::auth;
+use crate::osc::OscStatus;
 use crate::rooms::{self, Outgoing};
-use crate::AppState;
+use crate::sessions::SessionInfo;
+use crate::store::{Preset, ProjectSummary};
+use crate::{AppState, ServerInfo};
 use axum::body::Bytes;
 use axum::extract::ws::{Message as WsMessage, WebSocket, WebSocketUpgrade};
 use axum::extract::{ConnectInfo, DefaultBodyLimit, Path, Query, Request, State};
@@ -14,14 +17,13 @@ use axum::{Json, Router};
 use base64::engine::general_purpose::STANDARD as BASE64;
 use base64::Engine;
 use futures_util::{SinkExt, StreamExt};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::json;
 use std::collections::HashMap;
 use std::net::SocketAddr;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tower_http::cors::CorsLayer;
-use tower_http::services::{ServeDir, ServeFile};
 
 type AppResult<T> = Result<T, AppError>;
 
@@ -62,7 +64,7 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route("/ws", get(session_ws))
         .route_layer(middleware::from_fn_with_state(state.clone(), require_auth));
 
-    let mut app = Router::new()
+    let app = Router::new()
         .route("/api/health", get(|| async { Json(json!({ "ok": true })) }))
         .route("/api/discover", get(discover))
         .route("/api/auth", post(login))
@@ -70,22 +72,19 @@ pub fn router(state: Arc<AppState>) -> Router {
         .layer(CorsLayer::very_permissive())
         .with_state(state.clone());
 
-    if let Some(dir) = &state.static_dir {
-        // SPA: unknown paths fall back to index.html
-        let index = dir.join("index.html");
-        app = app.fallback_service(ServeDir::new(dir).fallback(ServeFile::new(index)));
+    match &state.web_ui {
+        Some(web_ui) => web_ui.serve(app),
+        None => app,
     }
-    app
 }
 
 // ---------- auth ----------
 
-fn bearer(headers: &HeaderMap) -> Option<String> {
+fn bearer(headers: &HeaderMap) -> Option<&str> {
     headers
         .get("authorization")
         .and_then(|v| v.to_str().ok())
         .and_then(|v| v.strip_prefix("Bearer "))
-        .map(str::to_string)
 }
 
 async fn require_auth(
@@ -95,7 +94,8 @@ async fn require_auth(
     request: Request,
     next: Next,
 ) -> Response {
-    if state.is_authorized(&addr, bearer(request.headers()).or_else(|| query.get("token").cloned())).await {
+    let token = bearer(request.headers()).or_else(|| query.get("token").map(String::as_str));
+    if state.is_authorized(&addr, token).await {
         next.run(request).await
     } else {
         AppError(StatusCode::UNAUTHORIZED, "Password required".into()).into_response()
@@ -124,26 +124,35 @@ async fn login(State(state): State<Arc<AppState>>, Json(body): Json<LoginBody>) 
     Ok(Json(json!({ "token": token })))
 }
 
-async fn discover(State(state): State<Arc<AppState>>) -> Json<serde_json::Value> {
-    Json(serde_json::to_value(state.info().await).unwrap_or_default())
+async fn discover(State(state): State<Arc<AppState>>) -> Json<ServerInfo> {
+    Json(state.info().await)
 }
 
 // ---------- projects ----------
 
-async fn list_projects(State(state): State<Arc<AppState>>) -> AppResult<Json<serde_json::Value>> {
+#[derive(Serialize)]
+struct ListedProject {
+    #[serde(flatten)]
+    project: ProjectSummary,
+    /// Open documents
+    connections: usize,
+    /// Windows that joined
+    sessions: usize,
+}
+
+async fn list_projects(State(state): State<Arc<AppState>>) -> AppResult<Json<Vec<ListedProject>>> {
     let projects = state.store.list_projects().await?;
     let peers = state.rooms.peer_counts().await;
     let sessions = state.sessions.counts_by_project().await;
-    let list: Vec<_> = projects
+    let list = projects
         .into_iter()
-        .map(|p| {
-            let mut value = serde_json::to_value(&p).unwrap_or_default();
-            value["connections"] = json!(peers.get(&p.id).copied().unwrap_or(0));
-            value["sessions"] = json!(sessions.get(&p.id).copied().unwrap_or(0));
-            value
+        .map(|project| ListedProject {
+            connections: peers.get(&project.id).copied().unwrap_or(0),
+            sessions: sessions.get(&project.id).copied().unwrap_or(0),
+            project,
         })
         .collect();
-    Ok(Json(json!(list)))
+    Ok(Json(list))
 }
 
 #[derive(Deserialize)]
@@ -179,9 +188,8 @@ async fn create_project(State(state): State<Arc<AppState>>, Json(body): Json<Cre
     Ok((StatusCode::CREATED, Json(project)).into_response())
 }
 
-async fn get_project(State(state): State<Arc<AppState>>, Path(id): Path<String>) -> AppResult<Json<serde_json::Value>> {
-    let project = state.store.get_project(&id).await?.ok_or_else(not_found)?;
-    Ok(Json(serde_json::to_value(project).unwrap_or_default()))
+async fn get_project(State(state): State<Arc<AppState>>, Path(id): Path<String>) -> AppResult<Json<ProjectSummary>> {
+    state.store.get_project(&id).await?.map(Json).ok_or_else(not_found)
 }
 
 #[derive(Deserialize)]
@@ -189,7 +197,7 @@ struct RenameBody {
     name: String,
 }
 
-async fn rename_project(State(state): State<Arc<AppState>>, Path(id): Path<String>, Json(body): Json<RenameBody>) -> AppResult<Json<serde_json::Value>> {
+async fn rename_project(State(state): State<Arc<AppState>>, Path(id): Path<String>, Json(body): Json<RenameBody>) -> AppResult<Json<ProjectSummary>> {
     let name = body.name.trim();
     if name.is_empty() {
         return Err(AppError(StatusCode::BAD_REQUEST, "Name must not be empty".into()));
@@ -197,8 +205,7 @@ async fn rename_project(State(state): State<Arc<AppState>>, Path(id): Path<Strin
     if !state.store.rename_project(&id, name).await? {
         return Err(not_found());
     }
-    let project = state.store.get_project(&id).await?.ok_or_else(not_found)?;
-    Ok(Json(serde_json::to_value(project).unwrap_or_default()))
+    state.store.get_project(&id).await?.map(Json).ok_or_else(not_found)
 }
 
 async fn delete_project(State(state): State<Arc<AppState>>, Path(id): Path<String>) -> AppResult<StatusCode> {
@@ -231,23 +238,23 @@ fn checked_preset(body: &PresetBody) -> AppResult<&str> {
     Ok(name)
 }
 
-async fn list_presets(State(state): State<Arc<AppState>>) -> AppResult<Json<serde_json::Value>> {
-    Ok(Json(serde_json::to_value(state.store.list_presets().await?).unwrap_or_default()))
+async fn list_presets(State(state): State<Arc<AppState>>) -> AppResult<Json<Vec<Preset>>> {
+    Ok(Json(state.store.list_presets().await?))
 }
 
-async fn create_preset(State(state): State<Arc<AppState>>, Json(body): Json<PresetBody>) -> AppResult<(StatusCode, Json<serde_json::Value>)> {
+async fn create_preset(State(state): State<Arc<AppState>>, Json(body): Json<PresetBody>) -> AppResult<(StatusCode, Json<Preset>)> {
     let name = checked_preset(&body)?;
     let preset = state.store.save_preset(&uuid::Uuid::new_v4().to_string(), name, &body.data).await?;
-    Ok((StatusCode::CREATED, Json(serde_json::to_value(preset).unwrap_or_default())))
+    Ok((StatusCode::CREATED, Json(preset)))
 }
 
-async fn update_preset(State(state): State<Arc<AppState>>, Path(id): Path<String>, Json(body): Json<PresetBody>) -> AppResult<Json<serde_json::Value>> {
+async fn update_preset(State(state): State<Arc<AppState>>, Path(id): Path<String>, Json(body): Json<PresetBody>) -> AppResult<Json<Preset>> {
     let name = checked_preset(&body)?;
     if !state.store.preset_exists(&id).await? {
         return Err(AppError(StatusCode::NOT_FOUND, "Preset not found".into()));
     }
     let preset = state.store.save_preset(&id, name, &body.data).await?;
-    Ok(Json(serde_json::to_value(preset).unwrap_or_default()))
+    Ok(Json(preset))
 }
 
 async fn delete_preset(State(state): State<Arc<AppState>>, Path(id): Path<String>) -> AppResult<StatusCode> {
@@ -265,8 +272,8 @@ async fn get_state(State(state): State<Arc<AppState>>, Path(id): Path<String>) -
 
 // ---------- sessions ----------
 
-async fn list_sessions(State(state): State<Arc<AppState>>) -> Json<serde_json::Value> {
-    Json(json!(state.sessions.list().await))
+async fn list_sessions(State(state): State<Arc<AppState>>) -> Json<Vec<SessionInfo>> {
+    Json(state.sessions.list().await)
 }
 
 async fn kick_session(State(state): State<Arc<AppState>>, Path(instance_id): Path<String>) -> StatusCode {
@@ -278,8 +285,8 @@ async fn kick_session(State(state): State<Arc<AppState>>, Path(instance_id): Pat
 }
 
 /// Read only: OSC on a server is set up by whoever runs it
-async fn osc_status(State(state): State<Arc<AppState>>) -> Json<serde_json::Value> {
-    Json(json!(state.osc.status(&state.sessions).await))
+async fn osc_status(State(state): State<Arc<AppState>>) -> Json<OscStatus> {
+    Json(state.osc.status(&state.sessions).await)
 }
 
 // ---------- websockets ----------
@@ -350,8 +357,9 @@ async fn run_sync_socket(socket: WebSocket, state: Arc<AppState>, addr: SocketAd
         tokio::select! {
             out = rx.recv() => match out {
                 Some(Outgoing::Binary(data)) => {
-                    if !send_frame(&mut sink, WsMessage::Binary(Bytes::from(data))).await { break; }
+                    if !send_frame(&mut sink, WsMessage::Binary(data)).await { break; }
                 }
+                Some(Outgoing::Text(_)) => {}
                 Some(Outgoing::Close) | None => break,
             },
             incoming = stream.next() => {
@@ -363,7 +371,7 @@ async fn run_sync_socket(socket: WebSocket, state: Arc<AppState>, addr: SocketAd
                         }
                     }
                     Some(Ok(WsMessage::Ping(p))) => { if !send_frame(&mut sink, WsMessage::Pong(p)).await { break; } }
-                    Some(Ok(WsMessage::Close(_))) | None | Some(Err(_)) => break,
+                    Some(Ok(WsMessage::Close(_)) | Err(_)) | None => break,
                     _ => {}
                 }
             },
@@ -392,8 +400,7 @@ async fn session_ws(
         .get("x-forwarded-for")
         .and_then(|v| v.to_str().ok())
         .and_then(|v| v.split(',').next())
-        .map(|v| v.trim().to_string())
-        .unwrap_or_else(|| addr.ip().to_canonical().to_string());
+        .map_or_else(|| addr.ip().to_canonical().to_string(), |v| v.trim().to_string());
     ws.on_upgrade(move |socket| run_session_socket(socket, state, addr, ip))
 }
 
@@ -408,10 +415,10 @@ async fn run_session_socket(socket: WebSocket, state: Arc<AppState>, addr: Socke
     loop {
         tokio::select! {
             out = rx.recv() => match out {
-                Some(Outgoing::Binary(data)) => {
-                    let text = String::from_utf8(data).unwrap_or_default();
-                    if !send_frame(&mut sink, WsMessage::Text(text.into())).await { break; }
+                Some(Outgoing::Text(text)) => {
+                    if !send_frame(&mut sink, WsMessage::Text(text)).await { break; }
                 }
+                Some(Outgoing::Binary(_)) => {}
                 Some(Outgoing::Close) | None => break,
             },
             incoming = stream.next() => {
@@ -419,7 +426,7 @@ async fn run_session_socket(socket: WebSocket, state: Arc<AppState>, addr: Socke
                 match incoming {
                     Some(Ok(WsMessage::Text(text))) => state.sessions.handle(conn_id, text.as_str()).await,
                     Some(Ok(WsMessage::Ping(p))) => { if !send_frame(&mut sink, WsMessage::Pong(p)).await { break; } }
-                    Some(Ok(WsMessage::Close(_))) | None | Some(Err(_)) => break,
+                    Some(Ok(WsMessage::Close(_)) | Err(_)) | None => break,
                     _ => {}
                 }
             },

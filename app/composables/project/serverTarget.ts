@@ -16,14 +16,18 @@ export interface ServerInfo {
 	auth: boolean
 	shared: boolean
 	lanPort: number | null
+	/** `telecat1234.local` while the server announces it in the network */
+	localHost: string | null
 	addresses: string[]
 }
 
 export interface EmbeddedInfo extends ServerInfo {
 	localUrl: string
+	/** Port chosen for sharing; `lanPort` differs when another program holds it */
+	sharePort: number
 }
 
-export type LocalKind = "embedded" | "origin" | "offline";
+type LocalKind = "embedded" | "origin" | "offline";
 
 const TOKENS_KEY = "telecat-server-tokens";
 
@@ -131,7 +135,7 @@ export function getServerToken(url: string | null): string | null {
 	return readTokens()[url] ?? null;
 }
 
-export function setServerToken(url: string, token: string | null) {
+function setServerToken(url: string, token: string | null) {
 	const tokens = readTokens();
 	if (token) tokens[url] = token;
 	else delete tokens[url];

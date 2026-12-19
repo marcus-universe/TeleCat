@@ -19,7 +19,7 @@ function i18n() {
 	return useNuxtApp().$i18n;
 }
 
-export function defaultPageName() {
+function defaultPageName() {
 	return i18n().t("pages.defaultName", { n: 1 });
 }
 

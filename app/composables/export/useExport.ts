@@ -26,7 +26,7 @@ export function formatInfo(id: ExportFormat) {
 }
 
 /** Renders the document in one format (writers are loaded on demand) */
-export async function renderDocument(doc: ExportDocument, format: ExportFormat): Promise<Blob> {
+async function renderDocument(doc: ExportDocument, format: ExportFormat): Promise<Blob> {
 	switch (format) {
 		case "docx":
 			return (await import("./toDocx")).documentToDocx(doc);
@@ -41,7 +41,7 @@ export async function renderDocument(doc: ExportDocument, format: ExportFormat):
 	}
 }
 
-export function pageSection(ydoc: Y.Doc, pageId: string, highlight?: string): ExportSection {
+function pageSection(ydoc: Y.Doc, pageId: string, highlight?: string): ExportSection {
 	const page = listPages(ydoc).find((p) => p.id === pageId);
 	return { title: page?.name ?? "", blocks: htmlToBlocks(pageToHtml(ydoc, pageId), highlight) };
 }

@@ -86,7 +86,12 @@
 		"import": "导入",
 		"importHint": "导入 TeleCat 项目或文档（Word、PDF、Markdown、文本）。也可以将文件拖放到此窗口。",
 		"dropHint": "将文件拖放到此处，作为项目导入",
-		"download": "下载为 .telecat 文件"
+		"download": "下载为 .telecat 文件",
+		"scanPorts": "搜索端口",
+		"scanPortsHint": "例如 4000, 4005-4007（最多 {n} 个端口）。端口越多，耗时越长。在网络中自我通告的服务器在任何端口都能找到。",
+		"scanPortsInvalid": "请输入最多 {n} 个 1 到 65535 之间的端口，例如 4000, 4005-4007。",
+		"joinAs": "将此电脑用作",
+		"joinAsHint": "您已连接到另一台电脑。作为投影，本机显示那台电脑的稿件；请在那台电脑的投影菜单中选择它。作为遥控器，本机可控制那里打开的所有内容。"
 	},
 	"roleDialog": {
 		"clientBanner": "客户端模式 – 预览由主机控制"
@@ -95,15 +100,7 @@
 		"title": "远程控制",
 		"refresh": "刷新",
 		"play": "播放",
-		"stop": "停止",
-		"clientStyling": "客户端样式",
-		"mirrorOverrideHint": "镜像覆盖仅应用于客户端预览，不影响主机编辑器。",
-		"mirrorOverrideX": "镜像 X",
-		"mirrorOverrideY": "镜像 Y",
-		"tabs": {
-			"general": "常规",
-			"styling": "样式"
-		}
+		"stop": "停止"
 	},
 	"fileMenu": {
 		"new": "新建",
@@ -125,7 +122,7 @@
 		"open": "打开全屏投影",
 		"move": "移至显示器",
 		"close": "关闭",
-		"hint": "每个投影窗口显示各自的页面，并与显示同一页面的所有窗口同步滚动。关闭：按 Esc 或在投影窗口中双击。",
+		"hint": "每个投影显示自己的页面。在同一页面上，它会与此窗口一起滚动，直到您单独控制它。关闭：按 Esc 或双击投影。",
 		"live": "直播",
 		"mirroring": "镜像与旋转",
 		"waiting": "TeleCat 投影 – 正在等待主窗口…",
@@ -133,7 +130,19 @@
 		"remove": "移除投影",
 		"followMain": "与主窗口相同",
 		"add": "添加投影",
-		"closeAll": "全部关闭"
+		"closeAll": "全部关闭",
+		"monitors": "这台电脑的显示器",
+		"devices": "网络上的设备",
+		"devicesHint": "要添加平板、手机或其他电脑，请在其浏览器中打开 {address} 并选择“投影”。",
+		"devicesShare": "要添加网络上的设备，请在仪表板的服务器标签页中开启网络共享。",
+		"use": "在此显示",
+		"release": "停止显示",
+		"usedBy": "{name} 正在使用。“在此显示”会接管它。",
+		"ready": "已就绪。在 TeleCat 的投影菜单中选择这台设备，或用遥控器为它指定项目。",
+		"name": "这台设备的名称",
+		"keepAwake": "请关闭这台设备的自动锁屏，让脚本保持可见。",
+		"leave": "退出投影模式",
+		"together": "与此窗口一起滚动"
 	},
 	"import": {
 		"title": "导入文档",
@@ -374,7 +383,26 @@
 		"passwordPlaceholder": "不设密码时服务器对所有人开放",
 		"savePassword": "保存密码",
 		"removePassword": "移除密码",
-		"firewallHint": "首次共享时，Windows 可能会请求为专用网络添加防火墙例外（端口 4000）– 请允许。"
+		"firewallHint": "首次共享时，Windows 可能会请求为专用网络添加防火墙例外（端口 {port}）– 请允许。",
+		"addressKind": "显示为",
+		"ip": "IP 地址",
+		"noAddress": "此计算机没有网络地址。",
+		"noLocalName": ".local 名称目前在此网络中不可用。请使用 IP 地址。",
+		"port": "端口",
+		"portHint": "其他设备通过此端口访问 TeleCat。4000 是标准端口，会被自动找到。使用端口 80 时地址无需端口号。更改会断开已连接的设备。",
+		"portInvalid": "请输入 1 到 65535 之间的端口。",
+		"portTaken": "端口 {port} 被其他程序占用，因此 TeleCat 使用端口 {used}。",
+		"localId": ".local 名称中的编号",
+		"localIdHint": "网络中的每个 TeleCat 都需要自己的四位数字。即使 IP 地址改变，名称也保持不变。",
+		"randomId": "随机空闲编号",
+		"idFormat": "请输入四位数字。",
+		"idUsed": "{id} 已被 {name} 使用。",
+		"idOwn": "{id} 是你的编号。",
+		"idFree": "{id} 可用。",
+		"idChecking": "正在检查…",
+		"freeIds": "可用：",
+		"usedIds": "此网络中已使用：{ids}",
+		"noUsedIds": "此网络中没有其他 TeleCat 使用 .local 名称。"
 	},
 	"auth": {
 		"title": "需要密码",
@@ -460,8 +488,6 @@
 		"disconnected": "未连接",
 		"noTargets": "未找到 TeleCat 实例。请在使用同一服务器的电脑上打开一个项目。",
 		"targets": "控制目标",
-		"selectAll": "全选",
-		"targetsHint": "勾选要控制的对象：单个窗口或同时多个。",
 		"roleHost": "正在编辑项目",
 		"roleClient": "仅跟随（客户端）",
 		"project": "项目",
@@ -471,10 +497,6 @@
 		"stopped": "已停止",
 		"pageOf": "{name} 的页面",
 		"followMain": "与主窗口相同",
-		"selectFirst": "请先在上方至少选择一个目标。",
-		"controlsAll": "控制全部 {n} 个目标",
-		"controlsOne": "控制：{name}",
-		"controlsSome": "控制 {n} 个目标",
 		"jumpStart": "回到开头",
 		"jumpEnd": "跳到结尾",
 		"scrollUp": "向上滚动",
@@ -483,7 +505,20 @@
 		"slower": "减速",
 		"faster": "加速",
 		"prevPage": "上一页",
-		"nextPage": "下一页"
+		"nextPage": "下一页",
+		"projectorWaiting": "投影，等待项目",
+		"more": "更多控制",
+		"noneSelected": "未选择目标",
+		"noBookmarks": "所选目标没有书签。",
+		"all": "全部",
+		"active": "启用的目标",
+		"activeHint": "遥控器只作用于启用的目标。同一页面上的目标一起滚动，其他目标保持不动。",
+		"mainFollows": "主窗口随投影一起滚动",
+		"forwards": "向前",
+		"backwards": "向后",
+		"gestures": "轻点：开始/停止 · 双击：方向 · 上下滑：速度 · 左右滑：页面",
+		"lookHint": "仅用于：{names}。项目保持不变。",
+		"resetLook": "使用项目外观"
 	},
 	"companion": {
 		"enable": "启用 Companion 访问",
@@ -570,5 +605,35 @@
 		"done": "已导入：{names}",
 		"notTelecat": "“{name}”不是 TeleCat 项目文件，或已损坏。",
 		"unsupported": "不支持此格式。支持 .telecat、PDF、Word (.docx)、Markdown 和文本。"
+	},
+	"start": {
+		"title": "这台设备用来做什么？",
+		"remote": "遥控器",
+		"remoteHint": "启动、停止并控制此网络上的提词器和投影。",
+		"projector": "投影",
+		"projectorHint": "全屏显示脚本。在电脑上的 TeleCat 中选择这台设备。",
+		"dashboard": "仪表板",
+		"dashboardHint": "在此浏览器中打开、编辑和管理项目。"
+	},
+	"openProject": {
+		"title": "打开“{name}”",
+		"question": "要使用哪些设置？",
+		"project": "项目设置",
+		"projectHint": "项目中保存的外观、速度和大小。更改对所有使用者生效。",
+		"device": "客户端/服务器设置",
+		"deviceHint": "本设备“设置”选项卡中的值。更改保存在本设备上，项目保持不变。",
+		"remember": "为此项目记住选择",
+		"rememberHint": "可在打开的项目中通过“设置 → 常规”更改。",
+		"used": "正在使用的设置",
+		"usedProject": "项目",
+		"usedDevice": "本设备",
+		"ownStyle": "遥控器为此窗口设置了单独的外观。您在这里的更改会重新应用于项目。"
+	},
+	"qr": {
+		"show": "显示二维码",
+		"title": "在手机上打开",
+		"alt": "{url} 的二维码",
+		"hint": "用相机扫描二维码。手机必须在同一网络中。",
+		"localHint": "如果手机找不到 .local 名称，请使用 IP 地址的二维码。"
 	}
 }

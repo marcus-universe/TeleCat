@@ -6,7 +6,7 @@ import { GLOBAL_KEYS, PAGE_KEYS } from "./projectDoc";
  * Look and behaviour of newly created projects (dashboard → Settings), per machine.
  * The theme that goes with them is the default theme in useThemes.
  */
-const STORAGE_KEY = "telecat-project-defaults";
+export const PROJECT_DEFAULTS_KEY = "telecat-project-defaults";
 const KEYS = [...PAGE_KEYS, ...GLOBAL_KEYS];
 
 type ProjectSettings = Record<string, unknown>;
@@ -17,7 +17,7 @@ function pick(source: ProjectSettings): ProjectSettings {
 
 function loadSaved(): ProjectSettings {
 	try {
-		const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") as ProjectSettings | null;
+		const saved = JSON.parse(localStorage.getItem(PROJECT_DEFAULTS_KEY) ?? "{}") as ProjectSettings | null;
 		return saved && typeof saved === "object" ? pick(saved) : {};
 	} catch {
 		return {};
@@ -30,11 +30,11 @@ export function projectDefaults(): ProjectSettings {
 }
 
 export function saveProjectDefaults(settings: ProjectSettings) {
-	localStorage.setItem(STORAGE_KEY, JSON.stringify(pick(settings)));
+	localStorage.setItem(PROJECT_DEFAULTS_KEY, JSON.stringify(pick(settings)));
 }
 
 export function resetProjectDefaults() {
-	localStorage.removeItem(STORAGE_KEY);
+	localStorage.removeItem(PROJECT_DEFAULTS_KEY);
 	resetDefaultTheme();
 }
 

@@ -86,7 +86,12 @@
 		"import": "Importieren",
 		"importHint": "TeleCat-Projekte oder Dokumente (Word, PDF, Markdown, Text) importieren. Du kannst Dateien auch in dieses Fenster ziehen.",
 		"dropHint": "Dateien hier ablegen, um sie als Projekte zu importieren",
-		"download": "Als .telecat-Datei herunterladen"
+		"download": "Als .telecat-Datei herunterladen",
+		"scanPorts": "Auf diesen Ports suchen",
+		"scanPortsHint": "Zum Beispiel 4000, 4005-4007 (bis zu {n} Ports). Mehr Ports dauern länger. Server, die sich im Netzwerk ankündigen, werden auf jedem Port gefunden.",
+		"scanPortsInvalid": "Bitte gib bis zu {n} Ports von 1 bis 65535 ein, zum Beispiel 4000, 4005-4007.",
+		"joinAs": "Diesen Computer dort verwenden als",
+		"joinAsHint": "Du bist mit einem anderen Computer verbunden. Als Projektor zeigt dieser hier dessen Skript an; am anderen Computer wählst du ihn im Projektor-Menü aus. Als Fernbedienung steuert er alles, was dort offen ist."
 	},
 	"roleDialog": {
 		"clientBanner": "Client-Modus – Preview wird vom Host gesteuert"
@@ -95,15 +100,7 @@
 		"title": "Remote Control",
 		"refresh": "Aktualisieren",
 		"play": "Play",
-		"stop": "Stop",
-		"clientStyling": "Client-Styling",
-		"mirrorOverrideHint": "Mirror-Overrides gelten nur für Client-Previews, nicht für den Host-Editor.",
-		"mirrorOverrideX": "Spiegeln X",
-		"mirrorOverrideY": "Spiegeln Y",
-		"tabs": {
-			"general": "Allgemein",
-			"styling": "Styling"
-		}
+		"stop": "Stop"
 	},
 	"fileMenu": {
 		"new": "Neu",
@@ -125,7 +122,7 @@
 		"open": "Vollbild-Projektor öffnen",
 		"move": "Auf Monitor verschieben",
 		"close": "Schließen",
-		"hint": "Jeder Projektor zeigt seine eigene Page und scrollt synchron mit allen Fenstern, die dieselbe Page zeigen. Schließen: Esc oder Doppelklick im Projektor.",
+		"hint": "Jeder Projektor zeigt seine eigene Page. Auf derselben Page scrollt er zusammen mit diesem Fenster, bis du ihn einzeln steuerst. Schließen: Esc oder Doppelklick im Projektor.",
 		"live": "Live",
 		"mirroring": "Spiegelung und Rotation",
 		"waiting": "TeleCat-Projektor – warte auf das Hauptfenster…",
@@ -133,7 +130,19 @@
 		"remove": "Projektor entfernen",
 		"followMain": "Wie Hauptfenster",
 		"add": "Projektor hinzufügen",
-		"closeAll": "Alle schließen"
+		"closeAll": "Alle schließen",
+		"monitors": "Monitore dieses Computers",
+		"devices": "Geräte im Netzwerk",
+		"devicesHint": "Für ein Tablet, Handy oder einen anderen Computer: Öffne dort {address} im Browser und wähle „Projektor“.",
+		"devicesShare": "Für Geräte im Netzwerk: Schalte im Dashboard unter „Server“ die Option „Im Netzwerk freigeben“ ein.",
+		"use": "Hier anzeigen",
+		"release": "Nicht mehr anzeigen",
+		"usedBy": "Wird von {name} genutzt. „Hier anzeigen“ übernimmt ihn.",
+		"ready": "Bereit. Wähle dieses Gerät in TeleCat im Projektor-Menü aus oder gib ihm mit der Fernbedienung ein Projekt.",
+		"name": "Name dieses Geräts",
+		"keepAwake": "Schalte die automatische Bildschirmsperre dieses Geräts aus, damit das Skript sichtbar bleibt.",
+		"leave": "Projektor beenden",
+		"together": "Scrollt mit diesem Fenster zusammen"
 	},
 	"import": {
 		"title": "Dokument importieren",
@@ -374,7 +383,26 @@
 		"passwordPlaceholder": "Ohne Passwort ist der Server offen",
 		"savePassword": "Passwort speichern",
 		"removePassword": "Passwort entfernen",
-		"firewallHint": "Beim ersten Freigeben fragt Windows ggf. nach einer Firewall-Freigabe für private Netzwerke (Port 4000) – bitte erlauben."
+		"firewallHint": "Beim ersten Freigeben fragt Windows ggf. nach einer Firewall-Freigabe für private Netzwerke (Port {port}) – bitte erlauben.",
+		"addressKind": "Anzeigen als",
+		"ip": "IP-Adresse",
+		"noAddress": "Dieser Computer hat keine Adresse in einem Netzwerk.",
+		"noLocalName": "Der .local-Name ist in diesem Netzwerk gerade nicht verfügbar. Bitte nutze die IP-Adresse.",
+		"port": "Port",
+		"portHint": "Über diesen Port erreichen andere Geräte TeleCat. 4000 ist der Standard und wird automatisch gefunden. Mit Port 80 braucht die Adresse keine Nummer. Eine Änderung trennt verbundene Geräte.",
+		"portInvalid": "Bitte gib einen Port von 1 bis 65535 ein.",
+		"portTaken": "Port {port} ist von einem anderen Programm belegt, TeleCat nutzt deshalb Port {used}.",
+		"localId": "Nummer im .local-Namen",
+		"localIdHint": "Jedes TeleCat in einem Netzwerk braucht eigene vier Ziffern. Der Name bleibt gleich, auch wenn sich die IP-Adresse ändert.",
+		"randomId": "Zufällige freie Nummer",
+		"idFormat": "Bitte gib vier Ziffern ein.",
+		"idUsed": "{id} wird schon von {name} benutzt.",
+		"idOwn": "{id} ist deine Nummer.",
+		"idFree": "{id} ist frei.",
+		"idChecking": "Wird geprüft …",
+		"freeIds": "Frei:",
+		"usedIds": "In diesem Netzwerk belegt: {ids}",
+		"noUsedIds": "Kein anderes TeleCat in diesem Netzwerk nutzt einen .local-Namen."
 	},
 	"auth": {
 		"title": "Passwort erforderlich",
@@ -460,8 +488,6 @@
 		"disconnected": "Nicht verbunden",
 		"noTargets": "Keine TeleCat-Instanz gefunden. Öffne auf einem Rechner am selben Server ein Projekt.",
 		"targets": "Ziele",
-		"selectAll": "Alle auswählen",
-		"targetsHint": "Hake an, was du steuern willst: einzelne Fenster oder mehrere gleichzeitig.",
 		"roleHost": "Bearbeitet das Projekt",
 		"roleClient": "Folgt nur (Client)",
 		"project": "Projekt",
@@ -471,10 +497,6 @@
 		"stopped": "steht",
 		"pageOf": "Page für {name}",
 		"followMain": "Wie Hauptfenster",
-		"selectFirst": "Wähle oben mindestens ein Ziel aus.",
-		"controlsAll": "Steuert alle {n} Ziele",
-		"controlsOne": "Steuert: {name}",
-		"controlsSome": "Steuert {n} Ziele",
 		"jumpStart": "Zum Anfang",
 		"jumpEnd": "Zum Ende",
 		"scrollUp": "Hoch scrollen",
@@ -483,7 +505,20 @@
 		"slower": "Langsamer",
 		"faster": "Schneller",
 		"prevPage": "Vorige Page",
-		"nextPage": "Nächste Page"
+		"nextPage": "Nächste Page",
+		"projectorWaiting": "Projektor, wartet auf ein Projekt",
+		"more": "Weitere Steuerung",
+		"noneSelected": "Kein Ziel ausgewählt",
+		"noBookmarks": "Die ausgewählten Ziele haben keine Lesezeichen.",
+		"all": "Alle",
+		"active": "Aktive Ziele",
+		"activeHint": "Die Fernbedienung wirkt nur auf aktive Ziele. Ziele auf derselben Page scrollen zusammen, die anderen bleiben stehen.",
+		"mainFollows": "Hauptfenster scrollt mit den Projektoren mit",
+		"forwards": "Vorwärts",
+		"backwards": "Rückwärts",
+		"gestures": "Tippen: Start/Stop · Doppelt tippen: Richtung · Hoch/runter: Geschwindigkeit · Zur Seite: Page",
+		"lookHint": "Gilt nur für: {names}. Das Projekt bleibt unverändert.",
+		"resetLook": "Aussehen wie im Projekt"
 	},
 	"companion": {
 		"enable": "Companion-Zugriff aktivieren",
@@ -570,5 +605,35 @@
 		"done": "Importiert: {names}",
 		"notTelecat": "„{name}“ ist keine TeleCat-Projektdatei oder sie ist beschädigt.",
 		"unsupported": "Dieses Format wird nicht unterstützt. Möglich sind .telecat, PDF, Word (.docx), Markdown und Text."
+	},
+	"start": {
+		"title": "Was soll dieses Gerät tun?",
+		"remote": "Fernbedienung",
+		"remoteHint": "Prompter und Projektoren in diesem Netzwerk starten, stoppen und steuern.",
+		"projector": "Projektor",
+		"projectorHint": "Zeigt das Skript im Vollbild. Am Computer wählst du dieses Gerät in TeleCat aus.",
+		"dashboard": "Dashboard",
+		"dashboardHint": "Projekte in diesem Browser öffnen, bearbeiten und verwalten."
+	},
+	"openProject": {
+		"title": "„{name}“ öffnen",
+		"question": "Welche Einstellungen sollen gelten?",
+		"project": "Projekt-Einstellungen",
+		"projectHint": "Aussehen, Tempo und Größen, wie sie im Projekt gespeichert sind. Änderungen gelten für alle, die es nutzen.",
+		"device": "Client-/Server-Einstellungen",
+		"deviceHint": "Die Werte aus dem Tab „Einstellungen“ dieses Geräts. Änderungen werden auf diesem Gerät gespeichert, das Projekt bleibt, wie es ist.",
+		"remember": "Für dieses Projekt merken",
+		"rememberHint": "Ändern kannst du das im offenen Projekt unter Einstellungen → Allgemein.",
+		"used": "Verwendete Einstellungen",
+		"usedProject": "Projekt",
+		"usedDevice": "Dieses Gerät",
+		"ownStyle": "Eine Fernbedienung hat dieses Fenster anders eingestellt. Was du hier änderst, gilt wieder für das Projekt."
+	},
+	"qr": {
+		"show": "QR-Code anzeigen",
+		"title": "Auf dem Handy öffnen",
+		"alt": "QR-Code für {url}",
+		"hint": "Scanne den Code mit der Kamera. Das Handy muss im selben Netzwerk sein.",
+		"localHint": "Findet ein Handy den .local-Namen nicht, nimm den Code der IP-Adresse."
 	}
 }

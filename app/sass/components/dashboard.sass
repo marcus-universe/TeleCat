@@ -18,21 +18,6 @@
 .control-page
     max-inline-size: 72rem
 
-.control-settings-section
-    margin-block-start: 0
-    padding: 0
-    border: none
-    background: transparent
-
-.control-section
-    margin-block-end: var(--space-5)
-    overflow: visible
-
-    h2
-        margin: 0 0 var(--space-3)
-        font-size: var(--fs-xl)
-        font-weight: 600
-
 .spinning .tc-icon
     @media (prefers-reduced-motion: no-preference)
         animation: tc-spin 1s linear infinite
@@ -456,6 +441,11 @@
     padding: 0
     list-style: none
 
+.server-list__item
+    display: flex
+    align-items: center
+    gap: var(--space-1)
+
 .server-option
     --icon-size: 2.4rem
     display: flex
@@ -557,16 +547,19 @@
     li
         display: flex
         align-items: center
-        justify-content: space-between
-        gap: var(--space-2)
+        gap: var(--space-1)
         padding-inline-start: var(--space-3)
         border-radius: var(--radius-s)
         background: var(--ui-hover)
 
     code
+        flex: 1
         font-size: var(--fs-md)
         overflow-wrap: anywhere
         user-select: all
+
+.share-kind
+    margin-block-end: var(--space-1)
 
 .share-error
     margin: 0

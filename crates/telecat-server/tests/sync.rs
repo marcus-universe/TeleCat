@@ -4,7 +4,8 @@ use futures_util::{SinkExt, StreamExt};
 use std::net::SocketAddr;
 use std::sync::Arc;
 use std::time::Duration;
-use telecat_server::{ServerConfig, TelecatServer};
+use telecat_server::web_ui::Asset;
+use telecat_server::{ServerConfig, TelecatServer, WebUi};
 use tokio_tungstenite::tungstenite::Message as WsMessage;
 use yrs::encoding::read::Cursor;
 use yrs::sync::{Message, MessageReader, SyncMessage};
@@ -13,9 +14,13 @@ use yrs::updates::encoder::Encode;
 use yrs::{Doc, GetString, ReadTxn, StateVector, Text, Transact, Update};
 
 async fn start(password: Option<&str>, db: &str) -> (Arc<TelecatServer>, SocketAddr) {
+    start_with_ui(password, db, None).await
+}
+
+async fn start_with_ui(password: Option<&str>, db: &str, web_ui: Option<WebUi>) -> (Arc<TelecatServer>, SocketAddr) {
     let server = TelecatServer::new(ServerConfig {
         database_url: db.into(),
-        static_dir: None,
+        web_ui,
         name: "Test".into(),
         password: password.map(Into::into),
         trust_loopback: false,
@@ -26,6 +31,17 @@ async fn start(password: Option<&str>, db: &str) -> (Arc<TelecatServer>, SocketA
     let s = server.clone();
     tokio::spawn(async move { s.serve(listener, std::future::pending()).await.unwrap() });
     (server, addr)
+}
+
+/// Status line and headers of a GET by a browser, in lower case
+async fn head(addr: SocketAddr, path: &str) -> String {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    let mut stream = tokio::net::TcpStream::connect(addr).await.unwrap();
+    let request = format!("GET {path} HTTP/1.1\r\nHost: x\r\nConnection: close\r\nAccept-Encoding: gzip\r\n\r\n");
+    stream.write_all(request.as_bytes()).await.unwrap();
+    let mut response = Vec::new();
+    stream.read_to_end(&mut response).await.unwrap();
+    String::from_utf8_lossy(&response).split("\r\n\r\n").next().unwrap().to_ascii_lowercase()
 }
 
 async fn http(addr: SocketAddr, method: &str, path: &str, body: Option<&str>, token: Option<&str>) -> (u16, String) {
@@ -40,6 +56,54 @@ async fn http(addr: SocketAddr, method: &str, path: &str, body: Option<&str>, to
     let status: u16 = buf[9..12].parse().unwrap();
     let body = buf.split_once("\r\n\r\n").map(|(_, b)| b.to_string()).unwrap_or_default();
     (status, body)
+}
+
+/// Browsers get the pages from the files built into the app, or from the dev server behind it
+#[tokio::test]
+async fn pages_for_browsers() {
+    let files = WebUi::Embedded(Arc::new(|path| {
+        let (text, mime_type) = if path == "/assets/a.js" { ("script", "text/javascript") } else { ("page", "text/html") };
+        Some(Asset { bytes: text.into(), mime_type: mime_type.into() })
+    }));
+    let (_app, app) = start_with_ui(None, "sqlite::memory:", Some(files)).await;
+    let dev_server = WebUi::DevServer(format!("http://{app}/"));
+    let (_dev, dev) = start_with_ui(None, "sqlite::memory:", Some(dev_server)).await;
+    for addr in [app, dev] {
+        assert_eq!(http(addr, "GET", "/", None, None).await, (200, "page".into()));
+        assert_eq!(http(addr, "GET", "/screen?a=1", None, None).await, (200, "page".into()));
+        assert_eq!(http(addr, "GET", "/assets/a.js", None, None).await, (200, "script".into()));
+        assert_eq!(http(addr, "POST", "/", None, None).await.0, 405);
+        assert!(http(addr, "GET", "/api/discover", None, None).await.1.contains("TeleCat"));
+    }
+
+    let closed = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap().local_addr().unwrap();
+    let (_server, addr) = start_with_ui(None, "sqlite::memory:", Some(WebUi::DevServer(format!("http://{closed}")))).await;
+    assert_eq!(http(addr, "GET", "/", None, None).await.0, 502);
+}
+
+/// Only files with a hash in their name may be kept by browsers, and only if they were really found
+#[tokio::test]
+async fn pages_are_compressed_and_only_hashed_files_are_cached() {
+    let page = "<p>page</p>".repeat(100);
+    let script = "script();".repeat(100);
+    let dir = std::env::temp_dir().join(format!("telecat-test-{}", uuid::Uuid::new_v4()));
+    std::fs::create_dir_all(dir.join("assets")).unwrap();
+    std::fs::write(dir.join("index.html"), &page).unwrap();
+    std::fs::write(dir.join("assets/a.js"), &script).unwrap();
+    let files = WebUi::Embedded(Arc::new(move |path| {
+        let (text, mime_type) = if path == "/assets/a.js" { (&script, "text/javascript") } else { (&page, "text/html") };
+        Some(Asset { bytes: text.clone().into_bytes(), mime_type: mime_type.into() })
+    }));
+    for ui in [files, WebUi::Dir(dir.clone())] {
+        let (_server, addr) = start_with_ui(None, "sqlite::memory:", Some(ui)).await;
+        let asset = head(addr, "/assets/a.js").await;
+        assert!(asset.contains("immutable") && asset.contains("content-encoding: gzip"), "{asset}");
+        for path in ["/", "/screen", "/assets/of-another-version.js"] {
+            let page = head(addr, path).await;
+            assert!(page.contains("cache-control: no-cache") && page.contains("content-encoding: gzip"), "{path}: {page}");
+        }
+    }
+    std::fs::remove_dir_all(dir).unwrap();
 }
 
 struct Client {
@@ -72,7 +136,7 @@ impl Client {
                         let u = self.doc.transact().encode_state_as_update_v1(&sv);
                         self.send(Message::Sync(SyncMessage::SyncStep2(u))).await;
                     }
-                    Message::Sync(SyncMessage::SyncStep2(u)) | Message::Sync(SyncMessage::Update(u)) => {
+                    Message::Sync(SyncMessage::SyncStep2(u) | SyncMessage::Update(u)) => {
                         self.doc.transact_mut().apply_update(Update::decode_v1(&u).unwrap()).unwrap();
                     }
                     _ => {}
@@ -295,6 +359,45 @@ async fn remote_control_targets_and_status() {
     assert!(sessions.as_array().unwrap().iter().any(|s| s["client"] == "companion"));
 }
 
+/// A browser as projector: a target of its own until a window controls it
+#[tokio::test]
+async fn projector_belongs_to_the_window_that_controls_it() {
+    let (_server, addr) = start(None, "sqlite::memory:").await;
+    let join = |id: &str, role: &str| serde_json::json!({ "type": "session:join", "instanceId": id, "instanceName": id, "role": role, "projectId": "p1" });
+    let mut host = session(addr, join("host", "host")).await;
+    let mut tablet = session(addr, join("tablet", "projector")).await;
+    let mut remote = session(addr, serde_json::json!({ "type": "session:join", "instanceId": "r", "role": "control" })).await;
+    for ws in [&mut host, &mut tablet, &mut remote] {
+        drain(ws).await;
+    }
+    let send = |value: serde_json::Value| WsMessage::Text(value.to_string().into());
+    let ids = |list: &serde_json::Value| -> Vec<String> {
+        list["clients"].as_array().unwrap().iter().map(|c| c["instanceId"].as_str().unwrap().to_string()).collect()
+    };
+
+    remote.send(send(serde_json::json!({ "type": "clients:list" }))).await.unwrap();
+    assert_eq!(ids(&next_of(&mut remote, "clients:list").await.unwrap()), ["host", "tablet"]);
+
+    // The window assigns it
+    let assignment = serde_json::json!({ "type": "control:projector", "targetInstanceId": "tablet", "assignment": { "controller": "host" } });
+    host.send(send(assignment)).await.unwrap();
+    assert_eq!(next_of(&mut tablet, "control:projector").await.unwrap()["assignment"]["controller"], "host");
+    tablet.send(send(serde_json::json!({ "type": "session:status", "status": { "projector": { "controller": "host" } } }))).await.unwrap();
+
+    // Every window hears about it, remotes see it only as an output of the window
+    let network = next_of(&mut host, "network:update").await.expect("network:update");
+    assert!(network["sessions"].as_array().unwrap().iter().any(|s| s["status"]["projector"]["controller"] == "host"));
+    assert_eq!(ids(&next_of(&mut remote, "clients:list").await.unwrap()), ["host"]);
+    remote.send(send(serde_json::json!({ "type": "control:command", "command": "togglePlay", "sendToAll": true }))).await.unwrap();
+    assert!(next_of(&mut host, "control:command").await.is_some());
+    assert!(next_of(&mut tablet, "control:command").await.is_none());
+
+    // Without the window it can be addressed again
+    drop(host);
+    let list = next_of(&mut remote, "clients:list").await.expect("clients:list");
+    assert_eq!(ids(&list), ["tablet"]);
+}
+
 /// Inline photos make a project larger than axum's 2 MB default body limit
 #[tokio::test]
 async fn create_project_accepts_states_with_large_images() {
@@ -358,4 +461,37 @@ async fn osc_controls_instances_and_reports_back() {
     // Switched off: the port is free again
     server.set_osc(OscConfig { enabled: false, ..config }).await.unwrap();
     UdpSocket::bind(("0.0.0.0", port)).await.expect("port released");
+}
+
+/// Opens a LAN port and uses multicast, so it only runs on request:
+/// `cargo test --test sync local_names -- --ignored`
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "needs a network with multicast"]
+async fn local_names_and_port_changes() {
+    let (first, _) = start(None, "sqlite::memory:").await;
+    let (second, _) = start(None, "sqlite::memory:").await;
+
+    let info = first.set_shared(true, 42310).await.unwrap();
+    assert_eq!(info.lan_port, Some(42310));
+    let host = info.local_host.expect("announced");
+
+    // The second server sees the id, picks another one itself and refuses nonsense
+    let id = &host["telecat".len().."telecat0000".len()];
+    let used = telecat_server::discovery::used_local_ids(Duration::from_secs(2), &second.state.server_id).await;
+    assert!(used.iter().any(|other| other.id == id), "{id} in {used:?}");
+    let own = telecat_server::discovery::used_local_ids(Duration::from_secs(2), &first.state.server_id).await;
+    assert!(own.iter().all(|other| other.id != id));
+    assert!(second.set_local_id("12a4").await.is_err());
+
+    // Same port again (new password), and a port another program holds
+    assert_eq!(first.set_shared(true, 42310).await.unwrap().lan_port, Some(42310));
+    assert_eq!(second.set_shared(true, 42310).await.unwrap().lan_port, Some(42311));
+
+    first.set_local_id("0042").await.unwrap();
+    first.announce(42310).await;
+    assert_eq!(first.info().await.local_host.as_deref(), Some("telecat0042.local"));
+
+    let found = telecat_server::discovery::discover(Duration::from_secs(2), &[42311], None).await;
+    assert!(found.iter().any(|s| s.server_id == first.state.server_id && s.url.ends_with(":42310")), "{found:?}");
+    assert_eq!(first.set_shared(false, 42310).await.unwrap().local_host, None);
 }

@@ -96,6 +96,7 @@ export default defineNuxtConfig({
 				"@pdf-lib/fontkit",
 				"pdfjs-dist/legacy/build/pdf.mjs",
 				"interestfor",
+				"uqr",
 				// Nuxt DevTools add these to the page in dev mode
 				"@vue/devtools-core",
 				"@vue/devtools-kit"

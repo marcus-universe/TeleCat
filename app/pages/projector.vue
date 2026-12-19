@@ -1,133 +1,95 @@
 <template>
-	<div class="projector" @dblclick="closeSelf">
-		<MarkdownEditor
-			v-if="session.state.synced && session.state.pageId"
-			:key="`${session.state.projectId}:${session.state.pageId}`"
-			:page-id="session.state.pageId"
-			readonly
-			:mirror="mirror"
-			:rotation="rotation"
-		/>
-		<div v-else class="projector-waiting">
+	<ProjectorView :view="assignment" @dblclick="closeSelf">
+		<div class="projector-waiting">
 			{{ t("projector.waiting") }}
 		</div>
-	</div>
+	</ProjectorView>
 </template>
 
 <script lang="ts" setup>
 	import type { UnlistenFn } from "@tauri-apps/api/event";
+	import type { ProjectLook } from "@/composables/project/projectLook";
+	import type { ProjectorAssignment } from "@/composables/project/remoteProtocol";
 	import type { ProjectorBroadcast, ProjectorConfig } from "@/composables/useProjector";
 	import { emit, listen } from "@tauri-apps/api/event";
 	import { getCurrentWindow } from "@tauri-apps/api/window";
-	import { useProjectSession } from "@/composables/project/useProjectSession";
-	import { useStore } from "@/stores/store";
+	import { initServerTarget } from "@/composables/project/serverTarget";
+	import { useProjectorOutput } from "@/composables/project/useProjectorOutput";
+	import { useNetworkStore } from "@/stores/network";
 
 	/**
-	 * A projector window: an independent client showing one page of the project
-	 * the main window has open. It scrolls in sync with every other window on the
-	 * same page (see useScrollEngine).
+	 * A projector window on a monitor of this computer. The main window says what
+	 * to show; with that it is a projector like any other (see useProjectorOutput),
+	 * also while the main window shows the dashboard or the remote control.
 	 */
 	definePageMeta({ layout: false });
 
 	const { t } = useI18n();
 	const route = useRoute();
-	const store = useStore();
-	const session = useProjectSession();
-	useScrollEngine();
+	const network = useNetworkStore();
+	const { onWsMessage } = useTelecatServer();
 
 	const projectorId = route.query.id as string;
-	const config = ref<ProjectorConfig | null>(null);
-	const unlisteners: UnlistenFn[] = [];
+	const CONFIG_KEYS = ["pageId", "inheritMirror", "mirrorX", "mirrorY", "rotation", "style"] as const satisfies (keyof ProjectorConfig)[];
+	const mainPage = ref<string | null>(null);
+	const look = ref<ProjectLook>("project");
+	let started = false;
+	/** Project of the main window when it last said something; a remote may have chosen another one since */
+	let mainProject: string | null = null;
 
-	const mirror = computed(() => {
-		const c = config.value;
-		if (!c || c.inheritMirror) return { x: store.settings.mirroredX, y: store.settings.mirroredY };
-		return { x: c.mirrorX, y: c.mirrorY };
-	});
-
-	const rotation = computed(() => {
-		const c = config.value;
-		return !c || c.inheritMirror ? store.settings.rotation : normalizeRotation(c.rotation);
-	});
-
-	function wantedPage(state: ProjectorBroadcast, c: ProjectorConfig) {
-		const pages = session.state.pages;
-		if (c.pageId && pages.some((p) => p.id === c.pageId)) return c.pageId;
-		return state.mainPageId;
-	}
-
-	let applying: Promise<void> = Promise.resolve();
-
-	async function applyState(state: ProjectorBroadcast) {
-		const own = state.projectors.find((p) => p.id === projectorId) ?? null;
-		config.value = own;
-		if (!own || !state.projectId) return;
-		const sameProject = session.state.projectId === state.projectId && session.state.serverUrl === state.serverUrl;
-		if (!sameProject) {
-			await session.openProject(state.projectId, {
-				serverUrl: state.serverUrl,
-				pageId: own.pageId ?? state.mainPageId,
-				role: "projector"
-			});
+	const { assignment, start } = useProjectorOutput({
+		mainPage: () => mainPage.value,
+		look: () => look.value,
+		onChange: (changes) => {
+			const patch = Object.fromEntries(CONFIG_KEYS.filter((key) => key in changes).map((key) => [key, changes[key]]));
+			if (Object.keys(patch).length) emit("projector:config", { id: projectorId, patch: JSON.parse(JSON.stringify(patch)) }).catch(() => {});
 		}
-		const page = wantedPage(state, own);
-		if (page && page !== session.state.pageId) session.setPage(page);
+	});
+
+	function applyState(state: ProjectorBroadcast) {
+		const index = state.projectors.findIndex((p) => p.id === projectorId);
+		const own = state.projectors[index];
+		if (!own || !state.projectId) return;
+		// Not with the store's actions: they would save it for the main window too
+		network.serverUrl = state.serverUrl;
+		network.instanceName = `${state.instanceName} – ${t("projector.numbered", { n: index + 1 })}`;
+		mainPage.value = state.mainPageId;
+		look.value = state.look;
+		const changes: Partial<ProjectorAssignment> = { window: projectorId };
+		if (state.projectId !== mainProject) changes.projectId = state.projectId;
+		if ((changes.projectId ?? assignment.projectId) === state.projectId) changes.controller = state.instanceId;
+		mainProject = state.projectId;
+		for (const key of CONFIG_KEYS) {
+			if (JSON.stringify(assignment[key]) !== JSON.stringify(own[key])) Object.assign(changes, { [key]: own[key] });
+		}
+		Object.assign(assignment, changes);
+		if (!started) start();
+		started = true;
 	}
+
+	const unlisteners: UnlistenFn[] = [];
 
 	async function closeSelf() {
 		await emit("projector:closed", { id: projectorId }).catch(() => {});
 		await getCurrentWindow().destroy().catch(() => window.close());
 	}
 
-	function onKeydown(event: KeyboardEvent) {
+	onWsMessage("session:kicked", () => {
+		closeSelf();
+	});
+
+	useEventListener(window, "keydown", (event) => {
 		if (event.key === "Escape") closeSelf();
-	}
+	});
 
 	onMounted(async () => {
-		store.previewState = true;
-		document.documentElement.classList.add("projector-mode");
-		window.addEventListener("keydown", onKeydown);
-		unlisteners.push(await listen<ProjectorBroadcast>("projector:state", (event) => {
-			// Serialize: opening a project is async
-			applying = applying.then(() => applyState(event.payload)).catch((e) => console.error("Projector:", e));
-		}));
+		// The server has to be known before the window can join
+		await initServerTarget();
+		unlisteners.push(await listen<ProjectorBroadcast>("projector:state", (event) => applyState(event.payload)));
 		await emit("projector:ready", { id: projectorId });
 	});
 
 	onUnmounted(() => {
-		document.documentElement.classList.remove("projector-mode");
-		window.removeEventListener("keydown", onKeydown);
 		unlisteners.forEach((fn) => fn());
-		session.closeProject();
 	});
 </script>
-
-<style>
-html.projector-mode,
-html.projector-mode body {
-	scrollbar-width: none;
-	scrollbar-gutter: auto !important;
-	cursor: none;
-	background: rgb(var(--prompt_bg));
-}
-
-html.projector-mode ::-webkit-scrollbar {
-	display: none;
-}
-
-.projector {
-	min-height: 100vh;
-	background: rgb(var(--prompt_bg));
-}
-
-.projector-waiting {
-	position: fixed;
-	inset: 0;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	color: var(--ui-text-muted);
-	font-size: 2rem;
-	font-family: var(--ui-font);
-}
-</style>

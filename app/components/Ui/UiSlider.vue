@@ -162,27 +162,33 @@
 
 .ui-slider__range::-webkit-slider-thumb {
 	appearance: none;
-	inline-size: 2.2rem;
-	block-size: 2.2rem;
-	margin-block-start: -0.8rem;
-	border: 0.3rem solid var(--ui-surface);
+	inline-size: 1.8rem;
+	block-size: 1.8rem;
+	margin-block-start: -0.6rem;
+	border: 0;
 	border-radius: 50%;
 	background: var(--ui-accent);
-	box-shadow: 0 0 0 0.1rem var(--ui-border);
 }
 
 .ui-slider__range::-moz-range-thumb {
-	inline-size: 1.6rem;
-	block-size: 1.6rem;
-	border: 0.3rem solid var(--ui-surface);
+	inline-size: 1.8rem;
+	block-size: 1.8rem;
+	border: 0;
 	border-radius: 50%;
 	background: var(--ui-accent);
-	box-shadow: 0 0 0 0.1rem var(--ui-border);
 }
 
 @media (forced-colors: active) {
 	.ui-slider__range::-webkit-slider-runnable-track {
 		background: CanvasText;
+	}
+
+	.ui-slider__range::-webkit-slider-thumb {
+		background: Highlight;
+	}
+
+	.ui-slider__range::-moz-range-thumb {
+		background: Highlight;
 	}
 }
 </style>

@@ -32,9 +32,8 @@ const SPEED_MAX: f64 = 150.0;
 /// Control messages are tiny; the limit also bounds how deep bundles can be nested
 const MAX_PACKET: usize = 8 * 1024;
 
-/// Commands that also work for a page shown only on a projector (see remoteProtocol.ts)
-const PAGE_LEVEL: [&str; 9] =
-    ["play", "stop", "jumpStart", "jumpEnd", "toggleDirection", "speedUp", "speedDown", "setSpeed", "gotoBookmark"];
+/// Commands a projector has no use for: it never shows the editor
+const MAIN_ONLY: [&str; 1] = ["togglePreview"];
 
 // ---------- configuration and status ----------
 
@@ -276,15 +275,14 @@ fn is_release(message: &OscMessage) -> bool {
 
 /// Everything that shows a prompter, oldest connection first
 async fn outputs(sessions: &Sessions) -> Vec<SessionInfo> {
-    sessions.list().await.into_iter().filter(|s| s.role != "control").collect()
+    sessions.targets().await
 }
 
-/// Live values of one output: the main window, or the page a projector shows
+/// Live values of one output: the main window or a projector (a closed one has those of its page)
 struct Output {
     playing: bool,
     forward: bool,
     speed: f64,
-    page_id: Value,
     page: String,
     projector_id: Option<String>,
 }
@@ -312,7 +310,8 @@ fn output(status: &Value, projector: Option<usize>) -> Option<Output> {
         Some(n) => {
             let projector = items(status, "projectors").get(n - 1)?;
             let id = projector["id"].as_str()?.to_string();
-            (page_of(&projector["pageId"])?, &projector["pageId"], Some(id))
+            let source = if projector["playing"].is_boolean() { projector } else { page_of(&projector["pageId"])? };
+            (source, &projector["pageId"], Some(id))
         }
     };
     Some(Output {
@@ -320,7 +319,6 @@ fn output(status: &Value, projector: Option<usize>) -> Option<Output> {
         forward: source["direction"].as_bool().unwrap_or(true),
         speed: source["speed"].as_f64().unwrap_or(0.0),
         page: page_of(page_id).and_then(|p| p["name"].as_str()).unwrap_or_default().to_string(),
-        page_id: page_id.clone(),
         projector_id,
     })
 }
@@ -339,8 +337,6 @@ fn resolve(request: &Request, sessions: &[SessionInfo]) -> Vec<(String, Value)> 
     let any_forward = targets.iter().any(|(_, o)| o.as_ref().is_none_or(|o| o.forward));
 
     let mut out = Vec::new();
-    // Windows on the same page share its direction: turning it around twice would change nothing
-    let mut turned = HashSet::new();
     for (session, current) in &targets {
         let status = session.status.as_ref().unwrap_or(&Value::Null);
         let projector_id = current.as_ref().and_then(|o| o.projector_id.as_ref());
@@ -348,15 +344,12 @@ fn resolve(request: &Request, sessions: &[SessionInfo]) -> Vec<(String, Value)> 
             Action::Command(name) => (*name, None),
             Action::Playing(wanted) => (if wanted.unwrap_or(!any_playing) { "play" } else { "stop" }, None),
             Action::Direction(wanted) => {
-                if current.as_ref().is_none_or(|o| o.forward) == wanted.unwrap_or(!any_forward) {
+                // Explicit, because windows that scroll together would turn it around twice
+                let wanted = wanted.unwrap_or(!any_forward);
+                if current.as_ref().is_none_or(|o| o.forward) == wanted {
                     continue;
                 }
-                if let Some(current) = current {
-                    if !turned.insert((&session.project_id, current.page_id.to_string())) {
-                        continue;
-                    }
-                }
-                ("toggleDirection", None)
+                ("setDirection", Some(json!(wanted)))
             }
             Action::Speed(speed) => ("setSpeed", Some(json!(speed))),
             Action::Rotation(degrees) => ("setRotation", Some(json!(degrees))),
@@ -380,7 +373,7 @@ fn resolve(request: &Request, sessions: &[SessionInfo]) -> Vec<(String, Value)> 
             message["value"] = value;
         }
         if let Some(id) = projector_id {
-            if !PAGE_LEVEL.contains(&command) {
+            if MAIN_ONLY.contains(&command) {
                 continue;
             }
             message["projectorId"] = json!(id);
@@ -589,8 +582,9 @@ mod tests {
             [("a".to_string(), json!({ "type": "control:command", "command": "stop", "projectorId": "beamer" }))]
         );
         assert_eq!(parse(&msg("/telecat/projector/0/stop", vec![])), None);
-        // Step scrolling needs a window, a projector alone cannot do it
-        assert!(send("/telecat/projector/1/scroll/up", vec![], &sessions).is_empty());
+        assert_eq!(send("/telecat/projector/1/scroll/up", vec![], &sessions).len(), 2);
+        // A projector has no editor
+        assert!(send("/telecat/projector/1/preview", vec![], &sessions).is_empty());
         assert!(send("/telecat/projector/7/stop", vec![], &sessions).is_empty());
     }
 
@@ -599,12 +593,19 @@ mod tests {
         let sessions = [session("a", "host", true), session("b", "client", false)];
         let sent = send("/telecat/toggle", vec![], &sessions);
         assert!(sent.len() == 2 && sent.iter().all(|(_, m)| m["command"] == "stop"));
-        // Both show the same page: its direction is turned once
-        assert_eq!(send("/telecat/reverse", vec![], &sessions).len(), 1);
+        // They may scroll together: turning twice would change nothing, so the direction is explicit
+        let sent = send("/telecat/reverse", vec![], &sessions);
+        assert!(sent.len() == 2 && sent.iter().all(|(_, m)| m["command"] == "setDirection" && m["value"] == false));
         // Already forwards
         assert!(send("/telecat/direction", vec![OscType::Int(1)], &sessions).is_empty());
-        // The projector's page runs backwards
-        assert_eq!(send("/telecat/projector/1/direction", vec![OscType::Int(1)], &sessions).len(), 1);
+        // The page of both projectors runs backwards, and each window has its own
+        assert_eq!(send("/telecat/projector/1/direction", vec![OscType::Int(1)], &sessions).len(), 2);
+        // Once it is open it reports its own values
+        let mut open = session("a", "host", true);
+        open.status.as_mut().unwrap()["projectors"][0]["playing"] = json!(false);
+        open.status.as_mut().unwrap()["projectors"][0]["direction"] = json!(true);
+        assert!(send("/telecat/projector/1/direction", vec![OscType::Int(1)], &[open.clone()]).is_empty());
+        assert_eq!(send("/telecat/projector/1/toggle", vec![], &[open])[0].1["command"], "play");
     }
 
     #[test]

@@ -7,7 +7,7 @@ export interface NetworkSession {
 	connectionId: number
 	instanceId: string
 	instanceName: string
-	/** "host" edits, "client" follows (with overrides), "control" = dashboard/remote */
+	/** "host" edits, "client" follows (with overrides), "projector" = browser as projector, "control" = dashboard/remote */
 	role: string
 	projectId: string | null
 	projectName: string | null

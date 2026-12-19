@@ -5,13 +5,15 @@ use std::net::SocketAddr;
 use std::sync::Arc;
 use std::time::Duration;
 use tauri::{AppHandle, Manager, State};
+use telecat_server::discovery::UsedLocalId;
+use telecat_server::web_ui::{Asset, WebUi};
 use telecat_server::{discovery, osc, DiscoveredServer, OscConfig, OscStatus, ServerConfig, ServerInfo, TelecatServer};
 use tokio::sync::OnceCell;
 
 /// Preferred local port; a free one is used when it is taken (e.g. a second app instance)
 const LOCAL_PORT: u16 = 4010;
-/// Port used when sharing in the LAN (same as the Docker server, so scans find both)
-pub const LAN_PORT: u16 = 4000;
+/// Default port for sharing in the LAN (same as the Docker server, so scans find both)
+const LAN_PORT: u16 = 4000;
 
 #[derive(Default)]
 pub struct EmbeddedServer {
@@ -25,6 +27,8 @@ pub struct EmbeddedInfo {
     #[serde(flatten)]
     info: ServerInfo,
     local_url: String,
+    /// Port chosen for sharing; `lanPort` differs when another program holds it
+    share_port: u16,
 }
 
 impl EmbeddedServer {
@@ -42,7 +46,11 @@ impl EmbeddedServer {
     async fn info(&self) -> Result<EmbeddedInfo, String> {
         let server = self.get().await?;
         let port = *self.local_port.get().ok_or("sync server not running")?;
-        Ok(EmbeddedInfo { info: server.info().await, local_url: format!("http://127.0.0.1:{port}") })
+        Ok(EmbeddedInfo {
+            info: server.info().await,
+            local_url: format!("http://127.0.0.1:{port}"),
+            share_port: share_port(server).await,
+        })
     }
 
     /// Persist open documents (async variant of `flush_blocking`)
@@ -53,10 +61,28 @@ impl EmbeddedServer {
     }
 }
 
+async fn share_port(server: &TelecatServer) -> u16 {
+    let stored = server.state.store.get_setting("lan_port").await.ok().flatten();
+    stored.and_then(|p| p.parse().ok()).filter(|p| *p != 0).unwrap_or(LAN_PORT)
+}
+
 fn host_name() -> String {
     std::env::var("COMPUTERNAME")
         .or_else(|_| std::env::var("HOSTNAME"))
         .unwrap_or_else(|_| "TeleCat".into())
+}
+
+/// The pages other devices open in their browser: the same ones this app shows
+fn web_ui(app: &AppHandle) -> WebUi {
+    // `tauri dev` builds no pages into the app, they come from the dev server
+    if let Some(url) = app.config().build.dev_url.as_ref().filter(|_| tauri::is_dev()) {
+        return WebUi::DevServer(url.to_string());
+    }
+    let assets = app.asset_resolver();
+    WebUi::Embedded(Arc::new(move |path| {
+        let asset = assets.get(path.to_string())?;
+        Some(Asset { bytes: asset.bytes, mime_type: asset.mime_type })
+    }))
 }
 
 /// Starts the embedded server (called from setup)
@@ -75,7 +101,7 @@ async fn start_inner(app: &AppHandle) -> anyhow::Result<()> {
     let db = dir.join("telecat-sync.sqlite");
     let server = TelecatServer::new(ServerConfig {
         database_url: format!("sqlite:{}", db.to_string_lossy().replace('\\', "/")),
-        static_dir: None,
+        web_ui: Some(web_ui(app)),
         name: host_name(),
         password: None,
         trust_loopback: true,
@@ -92,7 +118,7 @@ async fn start_inner(app: &AppHandle) -> anyhow::Result<()> {
 
     // Restore LAN sharing from the last session
     if server.state.store.get_setting("lan_shared").await?.as_deref() == Some("1") {
-        if let Err(e) = server.set_shared(true, LAN_PORT).await {
+        if let Err(e) = server.set_shared(true, share_port(&server).await).await {
             eprintln!("[telecat] could not restore LAN sharing: {e:#}");
         }
     }
@@ -133,7 +159,7 @@ pub async fn server_info(state: State<'_, EmbeddedServer>) -> Result<EmbeddedInf
 #[tauri::command]
 pub async fn server_set_shared(state: State<'_, EmbeddedServer>, enabled: bool) -> Result<EmbeddedInfo, String> {
     let server = state.get().await?;
-    server.set_shared(enabled, LAN_PORT).await.map_err(|e| format!("{e:#}"))?;
+    server.set_shared(enabled, share_port(server).await).await.map_err(|e| format!("{e:#}"))?;
     server
         .state
         .store
@@ -149,6 +175,10 @@ pub struct ServerSettings {
     name: Option<String>,
     /// Some("") removes the password, None leaves it unchanged
     password: Option<String>,
+    /// Port for sharing in the LAN
+    port: Option<u16>,
+    /// Four digits for `telecat<id>.local`
+    local_id: Option<String>,
 }
 
 #[tauri::command]
@@ -160,12 +190,31 @@ pub async fn server_configure(state: State<'_, EmbeddedServer>, settings: Server
     if let Some(password) = settings.password.as_deref() {
         server.set_password(Some(password).filter(|p| !p.is_empty())).await.map_err(|e| e.to_string())?;
     }
-    // Re-announce with the new name/auth flag when shared
-    let info = server.info().await;
-    if info.shared {
-        server.set_shared(true, LAN_PORT).await.map_err(|e| format!("{e:#}"))?;
+    if let Some(id) = settings.local_id.as_deref() {
+        server.set_local_id(id).await.map_err(|e| e.to_string())?;
+    }
+    if let Some(port) = settings.port {
+        if port == 0 {
+            return Err("invalid port".into());
+        }
+        server.state.store.set_setting("lan_port", Some(&port.to_string())).await.map_err(|e| e.to_string())?;
+    }
+    if let Some(port) = server.info().await.lan_port {
+        if settings.password.is_some() || settings.port.is_some() {
+            // Also disconnects everyone who is connected over the network
+            server.set_shared(true, share_port(server).await).await.map_err(|e| format!("{e:#}"))?;
+        } else {
+            server.announce(port).await;
+        }
     }
     state.info().await
+}
+
+/// Ids of `telecat<id>.local` that other servers in the LAN use right now
+#[tauri::command]
+pub async fn used_local_ids(state: State<'_, EmbeddedServer>) -> Result<Vec<UsedLocalId>, String> {
+    let server = state.get().await?;
+    Ok(discovery::used_local_ids(Duration::from_millis(1500), &server.state.server_id).await)
 }
 
 #[tauri::command]

@@ -17,7 +17,8 @@
 	const store = useStore();
 
 	const isClientMode = computed(() => store.isClientMode);
-	const isControlPage = computed(() => route.path === "/control");
+	// Opened directly, the server adds a slash at the end
+	const isControlPage = computed(() => route.path.replace(/\/$/, "") === "/control");
 
 	// Keep the teleprompter CSS variables in sync with the settings
 	watch(() => store.settings, () => applyThemeFromStore(store), { deep: true, immediate: true });

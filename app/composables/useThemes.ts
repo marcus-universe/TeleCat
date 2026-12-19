@@ -116,8 +116,18 @@ export function defaultProjectTheme(): ProjectTheme {
 	})) as ProjectTheme;
 }
 
+/** The theme this window shows, in the same form */
+export function currentTheme(): ProjectTheme {
+	return projectTheme.value ?? defaultProjectTheme();
+}
+
+/** A theme from the list in the form a project stores it */
+export function toProjectTheme(theme: TelecatTheme): ProjectTheme {
+	return JSON.parse(JSON.stringify({ id: theme.id, custom: theme.custom ? theme : undefined })) as ProjectTheme;
+}
+
 /** Prompter values that belong to a theme */
-function prompterSettings(theme: TelecatTheme) {
+export function prompterSettings(theme: TelecatTheme) {
 	return {
 		colorText: theme.prompter.text,
 		colorTheme: theme.prompter.accent,

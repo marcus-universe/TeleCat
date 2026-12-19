@@ -86,7 +86,12 @@
 		"import": "Import",
 		"importHint": "Import TeleCat projects or documents (Word, PDF, Markdown, text). You can also drop files on this window.",
 		"dropHint": "Drop files here to import them as projects",
-		"download": "Download as .telecat file"
+		"download": "Download as .telecat file",
+		"scanPorts": "Search on ports",
+		"scanPortsHint": "For example 4000, 4005-4007 (up to {n} ports). More ports take longer. Servers that announce themselves in the network are found on any port.",
+		"scanPortsInvalid": "Please enter up to {n} ports from 1 to 65535, for example 4000, 4005-4007.",
+		"joinAs": "Use this computer there as",
+		"joinAsHint": "You are connected to another computer. As a projector this one shows its script; on the other computer you choose it in the projector menu. As a remote it controls everything that is open there."
 	},
 	"roleDialog": {
 		"clientBanner": "Client mode – preview is controlled by the host"
@@ -95,15 +100,7 @@
 		"title": "Remote Control",
 		"refresh": "Refresh",
 		"play": "Play",
-		"stop": "Stop",
-		"clientStyling": "Client Styling",
-		"mirrorOverrideHint": "Mirror overrides apply only to client previews, not the host editor.",
-		"mirrorOverrideX": "Mirror X",
-		"mirrorOverrideY": "Mirror Y",
-		"tabs": {
-			"general": "General",
-			"styling": "Styling"
-		}
+		"stop": "Stop"
 	},
 	"fileMenu": {
 		"new": "New",
@@ -125,7 +122,7 @@
 		"open": "Open fullscreen projector",
 		"move": "Move to monitor",
 		"close": "Close",
-		"hint": "Each projector shows its own page and scrolls in sync with every window showing the same page. Close: Esc or double-click in the projector.",
+		"hint": "Every projector shows its own page. On the same page it scrolls together with this window until you control it on its own. Close: Esc or double click in the projector.",
 		"live": "Live",
 		"mirroring": "Mirroring and rotation",
 		"waiting": "TeleCat projector – waiting for the main window…",
@@ -133,7 +130,19 @@
 		"remove": "Remove projector",
 		"followMain": "Same as main window",
 		"add": "Add projector",
-		"closeAll": "Close all"
+		"closeAll": "Close all",
+		"monitors": "Monitors of this computer",
+		"devices": "Devices on the network",
+		"devicesHint": "To add a tablet, phone or another computer, open {address} in its browser and choose “Projector”.",
+		"devicesShare": "To add devices on the network, turn on “Share on the network” in the dashboard under “Server”.",
+		"use": "Show here",
+		"release": "Stop showing",
+		"usedBy": "Used by {name}. “Show here” takes it over.",
+		"ready": "Ready. Pick this device in TeleCat in the projector menu, or give it a project with the remote control.",
+		"name": "Name of this device",
+		"keepAwake": "Turn off the automatic screen lock on this device so the script stays visible.",
+		"leave": "Stop being a projector",
+		"together": "Scrolls together with this window"
 	},
 	"import": {
 		"title": "Import document",
@@ -374,7 +383,26 @@
 		"passwordPlaceholder": "Without a password the server is open",
 		"savePassword": "Save password",
 		"removePassword": "Remove password",
-		"firewallHint": "When sharing for the first time, Windows may ask for a firewall exception for private networks (port 4000) – please allow it."
+		"firewallHint": "When sharing for the first time, Windows may ask for a firewall exception for private networks (port {port}) – please allow it.",
+		"addressKind": "Show as",
+		"ip": "IP address",
+		"noAddress": "This computer has no address in a network.",
+		"noLocalName": "The .local name is not available in this network right now. Please use the IP address.",
+		"port": "Port",
+		"portHint": "Other devices reach TeleCat on this port. 4000 is the standard and is found automatically. With port 80 the address needs no number. Changing it disconnects connected devices.",
+		"portInvalid": "Please enter a port from 1 to 65535.",
+		"portTaken": "Port {port} is used by another program, so TeleCat is on port {used}.",
+		"localId": "Number in the .local name",
+		"localIdHint": "Each TeleCat in a network needs its own four digits. The name stays the same when the IP address changes.",
+		"randomId": "Random free number",
+		"idFormat": "Please enter four digits.",
+		"idUsed": "{id} is already used by {name}.",
+		"idOwn": "{id} is your number.",
+		"idFree": "{id} is free.",
+		"idChecking": "Checking …",
+		"freeIds": "Free:",
+		"usedIds": "In use in this network: {ids}",
+		"noUsedIds": "No other TeleCat in this network uses a .local name."
 	},
 	"auth": {
 		"title": "Password required",
@@ -460,8 +488,6 @@
 		"disconnected": "Not connected",
 		"noTargets": "No TeleCat instance found. Open a project on a computer using the same server.",
 		"targets": "Targets",
-		"selectAll": "Select all",
-		"targetsHint": "Tick what you want to control: single windows or several at once.",
 		"roleHost": "Edits the project",
 		"roleClient": "Follows only (client)",
 		"project": "Project",
@@ -471,10 +497,6 @@
 		"stopped": "stopped",
 		"pageOf": "Page for {name}",
 		"followMain": "Same as main window",
-		"selectFirst": "Select at least one target above.",
-		"controlsAll": "Controls all {n} targets",
-		"controlsOne": "Controls: {name}",
-		"controlsSome": "Controls {n} targets",
 		"jumpStart": "To start",
 		"jumpEnd": "To end",
 		"scrollUp": "Scroll up",
@@ -483,7 +505,20 @@
 		"slower": "Slower",
 		"faster": "Faster",
 		"prevPage": "Previous page",
-		"nextPage": "Next page"
+		"nextPage": "Next page",
+		"projectorWaiting": "Projector, waiting for a project",
+		"more": "More controls",
+		"noneSelected": "No target selected",
+		"noBookmarks": "The selected targets have no bookmarks.",
+		"all": "All",
+		"active": "Active targets",
+		"activeHint": "The remote only acts on active targets. Targets on the same page scroll together, the others stay where they are.",
+		"mainFollows": "Main window scrolls along with the projectors",
+		"forwards": "Forwards",
+		"backwards": "Backwards",
+		"gestures": "Tap: start/stop · Double tap: direction · Up/down: speed · Sideways: page",
+		"lookHint": "Only for: {names}. The project stays as it is.",
+		"resetLook": "Use the project's look"
 	},
 	"companion": {
 		"enable": "Enable Companion access",
@@ -570,5 +605,35 @@
 		"done": "Imported: {names}",
 		"notTelecat": "“{name}” is not a TeleCat project file, or it is damaged.",
 		"unsupported": "This format is not supported. Supported are .telecat, PDF, Word (.docx), Markdown and text."
+	},
+	"start": {
+		"title": "What should this device do?",
+		"remote": "Remote control",
+		"remoteHint": "Start, stop and steer the prompters and projectors on this network.",
+		"projector": "Projector",
+		"projectorHint": "Show the script fullscreen. You pick this device in TeleCat on the computer.",
+		"dashboard": "Dashboard",
+		"dashboardHint": "Open, edit and manage projects in this browser."
+	},
+	"openProject": {
+		"title": "Open “{name}”",
+		"question": "Which settings should be used?",
+		"project": "Project settings",
+		"projectHint": "Look, speed and sizes as saved in the project. Changes apply to everyone who uses it.",
+		"device": "Client/server settings",
+		"deviceHint": "The values from the Settings tab of this device. Changes are saved on this device, the project stays as it is.",
+		"remember": "Remember for this project",
+		"rememberHint": "You can change this in the open project under Settings → General.",
+		"used": "Settings in use",
+		"usedProject": "Project",
+		"usedDevice": "This device",
+		"ownStyle": "A remote has given this window its own look. What you change here applies to the project again."
+	},
+	"qr": {
+		"show": "Show QR code",
+		"title": "Open on a phone",
+		"alt": "QR code for {url}",
+		"hint": "Scan the code with the camera. The phone has to be in the same network.",
+		"localHint": "If a phone does not find the .local name, use the code of the IP address."
 	}
 }

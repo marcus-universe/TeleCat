@@ -96,7 +96,7 @@
 <script lang="ts" setup>
 	import ConfirmDialog from "~/components/Layout/ConfirmDialog.vue";
 	import NamePromptDialog from "~/components/Layout/NamePromptDialog.vue";
-	import { playbackMap } from "~/composables/project/projectDoc";
+	import { isPagePlaying } from "~/composables/project/projectDoc";
 	import { useProjectSession } from "~/composables/project/useProjectSession";
 	import { usePopoverMenu } from "~/composables/usePopoverMenu";
 
@@ -133,7 +133,7 @@
 	function isPlaying(pageId: string) {
 		void session.awarenessTick;
 		void session.pages;
-		return !!(doc.value && playbackMap(doc.value).get(pageId)?.playing);
+		return !!doc.value && isPagePlaying(doc.value, pageId);
 	}
 
 	function select(pageId: string) {

@@ -1,11 +1,13 @@
 import type { UnlistenFn } from "@tauri-apps/api/event";
+import type { OwnStyle } from "@/composables/project/ownStyle";
+import type { ProjectLook } from "@/composables/project/projectLook";
 import type { Rotation } from "@/composables/useRotation";
 import { isTauri } from "@tauri-apps/api/core";
 import { emit, listen } from "@tauri-apps/api/event";
 import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { availableMonitors, currentMonitor, getCurrentWindow, PhysicalPosition, PhysicalSize } from "@tauri-apps/api/window";
 import { useProjectSession } from "@/composables/project/useProjectSession";
-import { useStore } from "@/stores/store";
+import { useNetworkStore } from "@/stores/network";
 import { randomUUID } from "~/utils/uuid";
 
 /**
@@ -16,6 +18,8 @@ import { randomUUID } from "~/utils/uuid";
  *
  * The main window tells the projectors which project/page to show via the
  * Tauri event "projector:state"; a projector asks for it with "projector:ready".
+ * On the server each one is a session of its own, so remotes reach it directly. What
+ * they change comes back as "projector:config" and is kept for the next time.
  */
 
 const CONFIG_KEY = "telecat-projectors";
@@ -31,14 +35,18 @@ export interface ProjectorConfig {
 	mirrorX: boolean
 	mirrorY: boolean
 	rotation: Rotation
+	/** Look of this projector only, null = as in the project */
+	style: OwnStyle | null
 }
 
 export interface ProjectorBroadcast {
+	/** The main window */
+	instanceId: string
+	instanceName: string
 	projectId: string | null
 	serverUrl: string
 	mainPageId: string | null
-	mirroredX: boolean
-	mirroredY: boolean
+	look: ProjectLook
 	projectors: ProjectorConfig[]
 }
 
@@ -57,6 +65,7 @@ function newProjector(partial: Partial<ProjectorConfig> = {}): ProjectorConfig {
 		mirrorX: false,
 		mirrorY: false,
 		rotation: 0,
+		style: null,
 		...partial
 	};
 }
@@ -81,7 +90,7 @@ watch(projectors, (value) => {
 	if (import.meta.client) localStorage.setItem(CONFIG_KEY, JSON.stringify(value));
 }, { deep: true });
 
-export function projectorLabel(id: string) {
+function projectorLabel(id: string) {
 	return `projector-${id}`;
 }
 
@@ -129,7 +138,13 @@ export function useProjector() {
 		openStateInitialized = true;
 		const states = await Promise.all(projectors.map(async (p) => ((await getWindow(p.id)) ? p.id : null)));
 		openIds.value = states.filter((id): id is string => !!id);
-		await listen<{ id: string }>("projector:closed", (event) => markClosed(event.payload.id));
+		await Promise.all([
+			listen<{ id: string }>("projector:closed", (event) => markClosed(event.payload.id)),
+			listen<{ id: string, patch: Partial<ProjectorConfig> }>("projector:config", ({ payload }) => {
+				const projector = projectors.find((p) => p.id === payload.id);
+				if (projector) Object.assign(projector, payload.patch);
+			})
+		]);
 	}
 
 	async function listMonitors(): Promise<ProjectorMonitor[]> {
@@ -238,18 +253,19 @@ export function useProjector() {
 export function useProjectorHost() {
 	if (!projectorSupported()) return;
 
-	const store = useStore();
+	const network = useNetworkStore();
 	const session = useProjectSession();
 	const { initOpenState } = useProjector();
 	const unlisteners: UnlistenFn[] = [];
 
 	function broadcast() {
 		const payload: ProjectorBroadcast = {
+			instanceId: network.instanceId,
+			instanceName: network.instanceName,
 			projectId: session.state.projectId,
 			serverUrl: session.state.serverUrl,
 			mainPageId: session.state.pageId,
-			mirroredX: store.settings.mirroredX,
-			mirroredY: store.settings.mirroredY,
+			look: session.state.look,
 			projectors: JSON.parse(JSON.stringify(projectors)) as ProjectorConfig[]
 		};
 		emit("projector:state", payload).catch(() => {});
@@ -262,7 +278,7 @@ export function useProjectorHost() {
 	});
 
 	watch(
-		() => [session.state.projectId, session.state.serverUrl, session.state.pageId, store.settings.mirroredX, store.settings.mirroredY] as const,
+		() => [session.state.projectId, session.state.serverUrl, session.state.pageId, session.state.look, network.instanceName] as const,
 		() => broadcast()
 	);
 	watch(projectors, () => broadcast(), { deep: true });

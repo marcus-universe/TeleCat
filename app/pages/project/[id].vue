@@ -15,10 +15,12 @@
 </template>
 
 <script lang="ts" setup>
+	import type { ProjectLook } from "@/composables/project/projectLook";
 	import { useInputRouter } from "@/composables/controls/useInputRouter";
+	import { cleanStyle, loadOwnStyle, saveOwnStyle } from "@/composables/project/ownStyle";
+	import { rememberedLook } from "@/composables/project/projectLook";
 	import { useProjectSession } from "@/composables/project/useProjectSession";
 	import { useRemoteHost } from "@/composables/project/useRemoteHost";
-	import { loadPersistedClientOverrides } from "@/composables/useClientStylePersistence";
 	import { useProjectorHost } from "@/composables/useProjector";
 	import { useNetworkStore } from "@/stores/network";
 	import { useStore } from "@/stores/store";
@@ -36,8 +38,7 @@
 		updateSessionPage,
 		onWsMessage,
 		leaveSession,
-		goToDashboard,
-		sendClientStateResponse
+		goToDashboard
 	} = useTelecatServer();
 	useProjectorHost();
 	useInputRouter();
@@ -51,6 +52,12 @@
 	useRemoteHost(projectId);
 	const serverUrl = computed(() => (route.query.server as string | undefined) ?? network.serverUrl);
 	const role = computed(() => (route.query.role === "client" ? "client" : "host"));
+
+	/** Chosen when opening it (DashboardOpenProject) */
+	const look = computed<ProjectLook>(() => {
+		const { settings } = route.query;
+		return settings === "device" || settings === "project" ? settings : rememberedLook(projectId.value) ?? "project";
+	});
 
 	const statusMessage = computed(() => {
 		switch (session.state.status) {
@@ -67,39 +74,24 @@
 		}
 	});
 
-	function buildClientStatePayload() {
-		return {
-			...store.exportSettings(),
-			...(store.clientOverrides ?? {}),
-			playState: store.playState,
-			previewState: store.previewState,
-			pageId: session.state.pageId
-		};
-	}
-
 	function isForThisProject(data: Record<string, unknown>) {
 		return !data.projectId || data.projectId === projectId.value;
 	}
 
 	onWsMessage("control:style", (data) => {
-		if (!store.isClientMode || !isForThisProject(data)) return;
-		if (data.payload && typeof data.payload === "object") {
-			store.applyClientOverrides(data.payload as Record<string, unknown>);
-		}
+		if (!isForThisProject(data)) return;
+		const style = cleanStyle(data.payload);
+		session.setOwnStyle(style && { ...session.state.ownStyle, ...style });
+	});
+
+	watch(() => session.state.ownStyle, (style) => {
+		if (session.state.projectId) saveOwnStyle(session.state.projectId, network.instanceId, style);
 	});
 
 	onWsMessage("control:switchProject", async (data) => {
 		const newProjectId = data.projectId as string;
 		if (!newProjectId || newProjectId === projectId.value) return;
 		await router.replace({ path: `/project/${newProjectId}`, query: { ...route.query } });
-	});
-
-	onWsMessage("client:state:request", () => {
-		sendClientStateResponse({
-			instanceId: network.instanceId,
-			projectId: projectId.value,
-			payload: buildClientStatePayload()
-		});
 	});
 
 	onWsMessage("session:kicked", () => {
@@ -114,7 +106,9 @@
 			const opened = await session.openProject(projectId.value, {
 				serverUrl: serverUrl.value,
 				pageId: (route.query.page as string | undefined) ?? null,
-				role: "main"
+				role: "main",
+				look: look.value,
+				ownStyle: loadOwnStyle(projectId.value, network.instanceId)
 			});
 			// Left or replaced while opening
 			if (!opened) return;
@@ -122,11 +116,7 @@
 			console.error("Opening project failed:", e);
 			return;
 		}
-		if (isClient) {
-			store.previewState = true;
-			const saved = loadPersistedClientOverrides(projectId.value, network.instanceId);
-			if (saved) store.applyClientOverrides(saved);
-		}
+		if (isClient) store.previewState = true;
 		joinSession(role.value, projectId.value, session.state.pageId);
 	}
 

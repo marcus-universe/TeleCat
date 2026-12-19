@@ -18,6 +18,11 @@ anyhow = "1"
 axum = { version = "0.8", features = [ "ws" ] }
 base64 = "0.23"
 futures-util = "0.3"
+hyper-util = { version = "0.1", features = [
+  "client-legacy",
+  "http1",
+  "tokio"
+] }
 if-addrs = "0.16"
 mdns-sd = "0.23"
 argon2 = "0.6"
@@ -39,6 +44,7 @@ tokio = { version = "1", features = [
   "signal"
 ] }
 tower-http = { version = "0.7", features = [
+  "compression-gzip",
   "cors",
   "fs"
 ] }
@@ -50,6 +56,17 @@ rosc = "0.11.4"
 
 [dev-dependencies]
 tokio-tungstenite = "0.26"
+
+[lints.clippy]
+cloned_instead_of_copied = "warn"
+explicit_iter_loop = "warn"
+implicit_clone = "warn"
+inefficient_to_string = "warn"
+map_unwrap_or = "warn"
+needless_collect = "warn"
+redundant_clone = "warn"
+redundant_closure_for_method_calls = "warn"
+unnested_or_patterns = "warn"
 
 [profile.release]
 opt-level = "s"

@@ -1,11 +1,13 @@
-import type { RemoteCommand, RemoteTarget, SessionStatus } from "@/composables/project/remoteProtocol";
+import type { OwnStyle } from "@/composables/project/ownStyle";
+import type { ProjectorAssignment, RemoteCommand, RemoteTarget, SessionStatus } from "@/composables/project/remoteProtocol";
+import type { ScrollTarget } from "@/composables/project/scrollGroups";
 import type { NetworkSession, ProjectSummary } from "@/stores/network";
 import { AuthRequiredError, getServerToken, resolveServerUrl, toWsUrl } from "@/composables/project/serverTarget";
 import { useNetworkStore } from "@/stores/network";
 import { useStore } from "@/stores/store";
 
 type WsHandler = (data: Record<string, unknown>) => void;
-type SessionRole = "host" | "client" | "control";
+type SessionRole = "host" | "client" | "projector" | "control";
 
 /**
  * REST + session/remote-control channel (`/ws`) of the selected sync server.
@@ -17,6 +19,9 @@ let wsUrlInUse = "";
 let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
 let wantConnected = false;
 let wsSessionReady = false;
+/** When the server last sent anything */
+let lastMessageAt = 0;
+let watchesVisibility = false;
 let lastJoin: { role?: SessionRole, projectId?: string, pageId?: string | null } = {};
 const WS_QUEUE_MAX = 50;
 /** Queued remote commands expire: they are only meaningful right away (covers connecting and joining) */
@@ -127,6 +132,7 @@ function openSocket() {
 	};
 
 	socket.onmessage = (event) => {
+		lastMessageAt = Date.now();
 		try {
 			const data = JSON.parse(event.data as string) as Record<string, unknown>;
 			if (typeof data.type !== "string") return;
@@ -161,10 +167,30 @@ function openSocket() {
 	};
 }
 
+/** A phone that was locked can keep a dead connection that still looks open: ask, and reconnect without an answer */
+function checkConnection() {
+	if (document.hidden || !wantConnected || ws?.readyState !== WebSocket.OPEN) return;
+	const socket = ws;
+	const askedAt = Date.now();
+	socket.send(JSON.stringify({ type: "clients:list" }));
+	setTimeout(() => {
+		if (ws !== socket || lastMessageAt >= askedAt) return;
+		socket.onclose = null;
+		socket.close();
+		ws = null;
+		useNetworkStore().setConnected(false);
+		openSocket();
+	}, 2000);
+}
+
 /** Connects (or re-joins) the session channel */
 function joinSession(role: SessionRole, projectId?: string, pageId?: string | null) {
 	lastJoin = { role, projectId, pageId };
 	wantConnected = true;
+	if (!watchesVisibility) {
+		watchesVisibility = true;
+		document.addEventListener("visibilitychange", checkConnection);
+	}
 	openSocket();
 }
 
@@ -276,6 +302,13 @@ export function useTelecatServer() {
 		disconnectWebSocket();
 	}
 
+	/** Leaves the projector role, unless the next page has already joined with another one */
+	function leaveProjectorSession() {
+		if (lastJoin.role !== "projector") return;
+		lastStatus = null;
+		disconnectWebSocket();
+	}
+
 	/** Reconnects the session channel after the selected server changed */
 	function reconnect() {
 		if (!wantConnected) return;
@@ -301,43 +334,37 @@ export function useTelecatServer() {
 		return { targetInstanceId: target };
 	}
 
-	function sendControlStyle(
-		payload: Record<string, unknown>,
-		options?: { projectId?: string, targetInstanceId?: string }
-	) {
-		if (!options?.targetInstanceId) return;
-		sendWs({
-			type: "control:style",
-			payload,
-			projectId: options?.projectId,
-			targetInstanceId: options.targetInstanceId
-		});
+	/** Look of single windows; null = as in the project again */
+	function sendControlStyle(target: string[], payload: OwnStyle | null) {
+		if (target.length) sendWs({ type: "control:style", payload, ...routing(target) });
 	}
 
 	/**
-	 * Remote command. `projectorId` addresses the page of that projector of the
-	 * target instance instead of its main window; `value` belongs to commands
-	 * like setSpeed, setRotation or gotoBookmark.
+	 * Remote command; `value` belongs to commands like setSpeed, setRotation or
+	 * gotoBookmark, `scroll` says which windows scroll together for it.
 	 */
 	function sendControlCommand(
 		command: RemoteCommand,
-		options: { target: RemoteTarget, projectId?: string | null, pageId?: string | null, projectorId?: string | null, value?: string | number }
+		options: { target: RemoteTarget, scroll?: ScrollTarget, value?: string | number | boolean }
 	) {
 		if (Array.isArray(options.target) && options.target.length === 0) return;
 		sendWs({
 			type: "control:command",
 			command,
 			value: options.value,
-			projectId: options.projectId ?? undefined,
-			pageId: options.pageId ?? undefined,
-			projectorId: options.projectorId ?? undefined,
+			scroll: options.scroll && { id: options.scroll.id, lead: options.scroll.lead },
 			...routing(options.target)
 		});
 	}
 
-	/** Shows a page in the main window of an instance, or on one of its projectors */
-	function sendControlPage(targetInstanceId: string, projectId: string | null, pageId: string | null, projectorId?: string | null) {
-		sendWs({ type: "control:page", targetInstanceId, projectId: projectId ?? undefined, pageId, projectorId: projectorId ?? undefined });
+	/** Shows a page; null lets a projector follow its main window again */
+	function sendControlPage(targetInstanceId: string, projectId: string | null, pageId: string | null) {
+		sendWs({ type: "control:page", targetInstanceId, projectId: projectId ?? undefined, pageId });
+	}
+
+	/** Tells a browser projector what to show and how; only the given fields change */
+	function sendProjectorAssignment(targetInstanceId: string, assignment: Partial<ProjectorAssignment>) {
+		sendWs({ type: "control:projector", targetInstanceId, assignment });
 	}
 
 	/** Reports this instance's live state to remotes (kept and re-sent on reconnect) */
@@ -348,18 +375,6 @@ export function useTelecatServer() {
 
 	function requestClientsList(projectId?: string) {
 		sendWs({ type: "clients:list", projectId });
-	}
-
-	function requestClientState(targetInstanceId: string) {
-		sendWs({ type: "client:state:request", targetInstanceId });
-	}
-
-	function sendClientStateResponse(payload: {
-		instanceId: string
-		projectId: string
-		payload: Record<string, unknown>
-	}) {
-		sendWs({ type: "client:state:response", ...payload });
 	}
 
 	function sendSwitchProject(targetInstanceId: string, projectId: string) {
@@ -389,15 +404,15 @@ export function useTelecatServer() {
 		joinSession,
 		updateSessionPage,
 		leaveSession,
+		leaveProjectorSession,
 		reconnect,
 		goToDashboard,
 		sendControlCommand,
 		sendControlStyle,
 		sendControlPage,
+		sendProjectorAssignment,
 		sendSessionStatus,
 		requestClientsList,
-		requestClientState,
-		sendClientStateResponse,
 		sendSwitchProject,
 		onWsMessage,
 		disconnectWebSocket

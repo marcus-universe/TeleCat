@@ -5,7 +5,8 @@
 		<h1 class="visually-hidden">
 			{{ t("nav.dashboard") }}
 		</h1>
-		<UiTabs v-model="tab" class="dashboard-tabs" :tabs="tabs" :label="t('nav.dashboard')">
+		<DashboardDeviceRole v-if="choosesRole" @dashboard="dashboardChosen = true" />
+		<UiTabs v-else-if="target.ready || dashboardChosen || isApp" v-model="tab" class="dashboard-tabs" :tabs="tabs" :label="t('nav.dashboard')">
 			<template #projects>
 				<div class="dash-bar">
 					<button type="button" class="server-chip" :title="t('dashboard.changeServer')" @click="tab = 'server'">
@@ -45,7 +46,7 @@
 						:project="project"
 						:playing="playingProjects.has(project.id)"
 						:targets="transferTargets"
-						@open="openProject(project.id, $event)"
+						@open="requestOpen(project, $event)"
 						@rename="onRenameProject(project.id, project.name)"
 						@remove="onDeleteProject(project.id, project.name)"
 						@download="onDownload(project.id, project.name)"
@@ -62,11 +63,12 @@
 					:local-name="localLabel"
 					:status="status"
 					:scanning="scanning"
-					:scan-port="scanPort"
+					:scan-ports="scanPorts"
 					:connecting="validatingCustomUrl"
 					@select="useServer"
 					@custom="connectCustomServer"
 					@scan="scanServers"
+					@scan-ports="changeScanPorts"
 					@renamed="announceName"
 				/>
 			</template>
@@ -114,6 +116,8 @@
 				</button>
 			</template>
 		</UiDialog>
+
+		<DashboardOpenProject :project="pendingOpen?.project ?? null" @choose="confirmOpen" @cancel="pendingOpen = null" />
 
 		<ConfirmDialog
 			:show="showDeleteDialog"
@@ -171,11 +175,14 @@
 </template>
 
 <script lang="ts" setup>
+	import type { ProjectLook } from "~/composables/project/projectLook";
 	import type { DiscoveredServer } from "~/composables/useServerDiscovery";
 	import type { ProjectSummary } from "~/stores/network";
+	import { isTauri } from "@tauri-apps/api/core";
 	import ConfirmDialog from "~/components/Layout/ConfirmDialog.vue";
 	import NamePromptDialog from "~/components/Layout/NamePromptDialog.vue";
 	import { copyProject, createProjectFromData, deleteProjectOn, migrateLegacyLocalProjects } from "~/composables/project/projectFiles";
+	import { rememberedLook, rememberLook } from "~/composables/project/projectLook";
 	import { AuthRequiredError, initServerTarget, loginToServer, refreshLocalInfo, resolveServerUrl, useServerTarget } from "~/composables/project/serverTarget";
 	import { pickProjectFiles, PROJECT_ACCEPT, useProjectImport } from "~/composables/project/useProjectImport";
 	import { IMPORT_ACCEPT } from "~/composables/useDocumentImport";
@@ -204,13 +211,17 @@
 		disconnectWebSocket,
 		onWsMessage
 	} = useTelecatServer();
-	const { servers: discoveredServers, scanning, scanPort, scanServers, validateServerUrl, selectServer } = useServerDiscovery();
+	const { servers: discoveredServers, scanning, scanPorts, setScanPorts, scanServers, validateServerUrl, selectServer } = useServerDiscovery();
 	const localProjectsStore = useLocalProjects();
 	const { busy: importing, importFiles } = useProjectImport();
 	const { downloadProject } = useTelecatFileHandler();
 
 	/** Stays selected when coming back from a project */
 	const tab = useState<string>("dashboard-tab", () => "projects");
+	/** A browser on the address of a server first picks what it is for; the dashboard is remembered for this tab */
+	const isApp = isTauri();
+	const dashboardChosen = useSessionStorage("telecat-dashboard-chosen", false);
+	const choosesRole = computed(() => target.kind === "origin" && !dashboardChosen.value);
 	const loading = ref(true);
 	const authFailed = ref(false);
 	const serverError = ref(false);
@@ -362,6 +373,11 @@
 		else joinSession("control");
 	}
 
+	function changeScanPorts(ports: number[]) {
+		setScanPorts(ports);
+		scanServers().catch(() => {});
+	}
+
 	async function connectCustomServer(candidate: string) {
 		validatingCustomUrl.value = true;
 		try {
@@ -403,11 +419,29 @@
 
 	// ---------- projects ----------
 
-	async function openProject(id: string, role: "host" | "client" = "host") {
+	const pendingOpen = ref<{ project: ProjectSummary, role: "host" | "client" } | null>(null);
+
+	/** Asks whose settings to use, unless that is remembered for the project */
+	function requestOpen(project: ProjectSummary, role: "host" | "client") {
+		const look = rememberedLook(project.id);
+		if (look) openProject(project.id, role, look);
+		else pendingOpen.value = { project, role };
+	}
+
+	function confirmOpen(look: ProjectLook, remember: boolean) {
+		const open = pendingOpen.value;
+		pendingOpen.value = null;
+		if (!open) return;
+		if (remember) rememberLook(open.project.id, look);
+		openProject(open.project.id, open.role, look);
+	}
+
+	async function openProject(id: string, role: "host" | "client" = "host", look: ProjectLook = "project") {
 		store.setClientMode(role === "client");
 		const query: Record<string, string> = {};
 		if (network.serverUrl) query.server = network.serverUrl;
 		if (role === "client") query.role = "client";
+		if (look === "device") query.settings = "device";
 		await router.push({ path: `/project/${id}`, query });
 	}
 

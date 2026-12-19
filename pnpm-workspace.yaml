@@ -1,3 +1,7 @@
+patchedDependencies:
+  # Closed browser connections are no errors (newer 3.x versions even crash on them)
+  "@nuxt/cli@3.29.2": patches/@nuxt__cli@3.29.2.patch
+
 ignoredBuiltDependencies:
   - "@parcel/watcher"
   - esbuild

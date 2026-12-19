@@ -1,56 +1,69 @@
 import type { Ref } from "vue";
-import type { RemoteCommand, SessionStatus } from "@/composables/project/remoteProtocol";
-import { pagesMap, playbackMap, setPlayback, START_ANCHOR } from "@/composables/project/projectDoc";
-import { PAGE_LEVEL_COMMANDS } from "@/composables/project/remoteProtocol";
-import { useBookmarks } from "@/composables/project/useBookmarks";
+import type { OwnStyle } from "@/composables/project/ownStyle";
+import type { Mirroring, RemoteCommand } from "@/composables/project/remoteProtocol";
+import { deviceLook } from "@/composables/project/projectLook";
+import { MIRROR_COMMANDS } from "@/composables/project/remoteProtocol";
+import { useLiveStatus } from "@/composables/project/useLiveStatus";
 import { stepPage, useProjectSession } from "@/composables/project/useProjectSession";
+import { useScrollCommand } from "@/composables/project/useScrollCommand";
+import { useScrollTogether } from "@/composables/project/useScrollTogether";
+import { useNetworkProjectors } from "@/composables/useNetworkProjectors";
 import { useProjector } from "@/composables/useProjector";
 import { normalizeRotation } from "@/composables/useRotation";
-import { useScrollEngine } from "@/composables/useScrollEngine";
 import { useTelecatServer } from "@/composables/useTelecatServer";
 import { useStore } from "@/stores/store";
 
-const SPEED_STEP = 10;
-const STATUS_DELAY = 120;
-/** Past the last block: resolves to the end of the page in any layout */
-const END_ANCHOR = { block: Number.MAX_SAFE_INTEGER, offset: 1 };
-
-function clampSpeed(value: number) {
-	return Math.min(150, Math.max(1, value));
-}
-
 /**
- * Instance side of the remote control, used by the project page:
- * executes commands from remotes and reports the live state they display.
+ * Instance side of the remote control, used by the project page: executes
+ * commands from remotes and reports the live state they display. Commands with
+ * a `projectorId` (Companion, OSC) are passed on to that projector.
  */
 export function useRemoteHost(projectId: Ref<string>) {
 	const { t } = useI18n();
 	const store = useStore();
 	const session = useProjectSession();
-	const engine = useScrollEngine();
-	const bookmarks = useBookmarks();
 	const { projectors, isOpen } = useProjector();
-	const { onWsMessage, sendSessionStatus } = useTelecatServer();
+	const { ownDevices, ownProjector, assign } = useNetworkProjectors();
+	const scrollCommand = useScrollCommand();
+	const { follows, groupsFor, join, setFollows } = useScrollTogether();
+	const { onWsMessage, sendControlCommand } = useTelecatServer();
+
+	// Browser projectors show the same look as this window, without what belongs to this window only
+	const ownLook = computed(() => {
+		if (!session.state.synced || session.state.look !== "device") return null;
+		const { direction: _, ...look } = store.exportSettings() as Record<string, unknown>;
+		const { ownStyle, group } = session.state;
+		if (!ownStyle && !group) return look;
+		const device = deviceLook();
+		for (const key of [...Object.keys(ownStyle ?? {}), ...(group ? ["speed"] : [])]) {
+			if (key in look) look[key] = device[key];
+		}
+		return look;
+	});
+	watch(
+		() => [JSON.stringify(ownLook.value), session.state.synced, ownDevices.value.map((device) => device.instanceId).join()] as const,
+		([look, synced]) => {
+			if (!synced) return;
+			for (const { instanceId, status } of ownDevices.value) {
+				if (JSON.stringify(status?.projector?.look ?? null) !== look) assign(instanceId, { look: ownLook.value });
+			}
+		},
+		{ immediate: true }
+	);
 
 	function isForThisProject(data: Record<string, unknown>) {
 		return !data.projectId || data.projectId === projectId.value;
 	}
 
-	/** Command for the page the main window shows */
-	function mainCommand(command: RemoteCommand, value: unknown) {
+	/** Mirroring belongs to the project; a follower cannot change that, it keeps its own */
+	function mirror(values: OwnStyle) {
+		if (store.isClientMode) session.setOwnStyle({ ...session.state.ownStyle, ...values });
+		else store.importSettings(values);
+	}
+
+	function mainCommand(command: RemoteCommand, value: unknown, scroll: unknown) {
+		const { mirroredX, mirroredY } = store.settings;
 		switch (command) {
-			case "togglePlay":
-				engine.handleControlCommand(store.playState ? "stop" : "play");
-				break;
-			case "speedUp":
-				store.setSpeed(store.speed + SPEED_STEP);
-				break;
-			case "speedDown":
-				store.setSpeed(store.speed - SPEED_STEP);
-				break;
-			case "setSpeed":
-				if (Number.isFinite(Number(value))) store.setSpeed(Number(value));
-				break;
 			case "nextPage":
 				stepPage(1);
 				break;
@@ -60,179 +73,105 @@ export function useRemoteHost(projectId: Ref<string>) {
 			case "togglePreview":
 				store.switchPreviewState();
 				break;
+			case "setFollow":
+				setFollows(value !== false);
+				break;
 			case "toggleMirrorX":
-				store.toggleMirroredX();
+				mirror({ mirroredX: !mirroredX });
 				break;
 			case "toggleMirrorY":
-				store.toggleMirroredY();
+				mirror({ mirroredY: !mirroredY });
+				break;
+			case "setMirrorX":
+				mirror({ mirroredX: !!value });
+				break;
+			case "setMirrorY":
+				mirror({ mirroredY: !!value });
 				break;
 			case "setRotation":
-				store.settings.rotation = normalizeRotation(value);
+				mirror({ rotation: normalizeRotation(value) });
 				break;
-			case "gotoBookmark": {
-				const bookmark = bookmarks.all.value.find((b) => b.id === value);
-				if (bookmark) bookmarks.jump(bookmark);
+			case "inheritMirror":
 				break;
-			}
 			default:
-				engine.handleControlCommand(command);
+				scrollCommand(command, value, scroll);
 		}
 	}
 
-	/**
-	 * Command for a page this window does not show (a projector's page): it is
-	 * written to the document, the windows showing the page react to that.
-	 */
-	function pageCommand(pageId: string, command: RemoteCommand, value: unknown) {
-		const doc = session.doc.value;
-		const page = doc ? pagesMap(doc).get(pageId) : null;
-		if (!doc || !page || !PAGE_LEVEL_COMMANDS.includes(command)) return;
-		const playing = !!playbackMap(doc).get(pageId)?.playing;
-		const speed = Number(page.get("speed") ?? store.speed);
-		const jumpSeq = Date.now();
-		switch (command) {
-			case "play":
-				setPlayback(doc, pageId, { playing: true });
-				break;
-			case "stop":
-				setPlayback(doc, pageId, { playing: false });
-				break;
-			case "togglePlay":
-				setPlayback(doc, pageId, { playing: !playing });
-				break;
-			case "jumpStart":
-				setPlayback(doc, pageId, { playing: false, anchor: START_ANCHOR, jumpSeq });
-				break;
-			case "jumpEnd":
-				setPlayback(doc, pageId, { playing: false, anchor: END_ANCHOR, jumpSeq });
-				break;
-			case "toggleDirection":
-				page.set("direction", !page.get("direction"));
-				break;
-			case "speedUp":
-				page.set("speed", clampSpeed(speed + SPEED_STEP));
-				break;
-			case "speedDown":
-				page.set("speed", clampSpeed(speed - SPEED_STEP));
-				break;
-			case "setSpeed":
-				if (Number.isFinite(Number(value))) page.set("speed", clampSpeed(Number(value)));
-				break;
-			case "gotoBookmark": {
-				const bookmark = bookmarks.all.value.find((b) => b.id === value && b.pageId === pageId);
-				if (bookmark) setPlayback(doc, pageId, { anchor: bookmark.anchor, jumpSeq });
-				break;
-			}
+	/** To one projector alone (and this window, if it scrolls along) */
+	function projectorCommand(projectorId: unknown, command: RemoteCommand, value: unknown) {
+		const target = ownProjector(projectorId)?.instanceId;
+		if (!target) return;
+		const options = { target, value: value as string | number | boolean | undefined };
+		if (MIRROR_COMMANDS.includes(command) || command === "nextPage" || command === "prevPage") {
+			sendControlCommand(command, options);
+			return;
 		}
-	}
-
-	/** Page a projector shows: its own, or the main window's when it follows */
-	function projectorPage(projectorId: unknown) {
-		const projector = projectors.find((p) => p.id === projectorId);
-		if (!projector) return undefined;
-		const own = projector.pageId && session.state.pages.some((p) => p.id === projector.pageId) ? projector.pageId : null;
-		return own ?? session.state.pageId;
+		for (const group of groupsFor([target])) {
+			// The projector decides what happens, whoever it scrolls with
+			const scroll = { ...group, lead: target };
+			join(scroll, [target]);
+			sendControlCommand(command, { ...options, scroll });
+		}
 	}
 
 	onWsMessage("control:command", async (data) => {
 		if (!isForThisProject(data) || typeof data.command !== "string") return;
 		const command = data.command as RemoteCommand;
 		if (data.projectorId !== undefined) {
-			const pageId = projectorPage(data.projectorId);
-			if (!pageId) return;
-			if (pageId !== session.state.pageId) {
-				pageCommand(pageId, command, data.value);
-				return;
-			}
-		} else if (typeof data.pageId === "string" && data.pageId !== session.state.pageId) {
+			projectorCommand(data.projectorId, command, data.value);
+			return;
+		}
+		if (typeof data.pageId === "string" && data.pageId !== session.state.pageId) {
 			if (!session.state.pages.some((p) => p.id === data.pageId)) return;
 			session.setPage(data.pageId);
 			await nextTick();
 		}
-		mainCommand(command, data.value);
+		mainCommand(command, data.value, data.scroll);
 	});
 
 	onWsMessage("control:page", (data) => {
 		if (!isForThisProject(data)) return;
 		const known = typeof data.pageId === "string" && session.state.pages.some((p) => p.id === data.pageId);
 		if (data.projectorId !== undefined) {
-			const projector = projectors.find((p) => p.id === data.projectorId);
 			// null = follow the main window again
-			if (projector && (known || data.pageId === null)) projector.pageId = (data.pageId as string | null);
+			if (!known && data.pageId !== null) return;
+			const pageId = data.pageId as string | null;
+			const projector = projectors.find((p) => p.id === data.projectorId);
+			const device = ownDevices.value.find((d) => d.instanceId === data.projectorId);
+			if (projector) projector.pageId = pageId;
+			else if (device) assign(device.instanceId, { pageId });
 			return;
 		}
 		if (known) session.setPage(data.pageId as string);
 	});
 
-	// ---------- live status for remotes ----------
-
-	const docTick = ref(0);
-	let observed: ReturnType<typeof playbackMap> | null = null;
-	let observedPages: ReturnType<typeof pagesMap> | null = null;
-	const bump = () => docTick.value++;
-
-	watch(session.doc, (doc) => {
-		observed?.unobserve(bump);
-		observedPages?.unobserveDeep(bump);
-		observed = doc ? playbackMap(doc) : null;
-		observedPages = doc ? pagesMap(doc) : null;
-		observed?.observe(bump);
-		observedPages?.observeDeep(bump);
-		bump();
-	}, { immediate: true });
-
-	function buildStatus(): SessionStatus {
-		void docTick.value;
-		const doc = session.doc.value;
-		const pages = session.state.pages.map((page) => {
-			const settings = doc ? pagesMap(doc).get(page.id) : null;
-			return {
-				id: page.id,
-				name: page.name,
-				playing: !!(doc && playbackMap(doc).get(page.id)?.playing),
-				speed: Number(settings?.get("speed") ?? store.speed),
-				direction: settings?.get("direction") !== false
-			};
-		});
+	/** What a projector of this window shows: `id` as in ownProjector() */
+	function projectorStatus(id: string, { pageId, inheritMirror, mirrorX, mirrorY, rotation }: Mirroring & { pageId: string | null }) {
+		const status = ownProjector(id)?.status;
+		const own = session.state.pages.some((p) => p.id === pageId) ? pageId : null;
 		return {
-			pageId: session.state.pageId,
-			playing: store.playState,
-			speed: store.speed,
-			direction: store.settings.direction,
-			preview: store.previewState,
-			rotation: store.settings.rotation,
-			mirroredX: store.settings.mirroredX,
-			mirroredY: store.settings.mirroredY,
-			pages,
-			bookmarks: bookmarks.all.value.map((b) => ({ id: b.id, name: b.name, pageId: b.pageId })),
-			projectors: projectors.map((p, index) => ({
-				id: p.id,
-				name: t("projector.numbered", { n: index + 1 }),
-				pageId: projectorPage(p.id) ?? null,
-				followsMain: !p.pageId,
-				open: isOpen(p.id)
-			}))
+			id,
+			pageId: own ?? session.state.pageId,
+			followsMain: !pageId,
+			mirroring: { inheritMirror, mirrorX, mirrorY, rotation },
+			...(status && { playing: status.playing, speed: status.speed, direction: status.direction })
 		};
 	}
 
-	let timer: ReturnType<typeof setTimeout> | null = null;
-	let lastSent = "";
-
-	watch(buildStatus, (status) => {
-		if (!session.state.synced) return;
-		if (timer) clearTimeout(timer);
-		timer = setTimeout(() => {
-			timer = null;
-			const json = JSON.stringify(status);
-			if (json === lastSent) return;
-			lastSent = json;
-			sendSessionStatus(status);
-		}, STATUS_DELAY);
-	}, { deep: true, immediate: true });
-
-	onUnmounted(() => {
-		if (timer) clearTimeout(timer);
-		observed?.unobserve(bump);
-		observedPages?.unobserveDeep(bump);
-	});
+	useLiveStatus(() => ({
+		follows: follows.value,
+		projectors: [
+			...projectors.map((p, index) => ({
+				...projectorStatus(p.id, p),
+				name: t("projector.numbered", { n: index + 1 }),
+				open: isOpen(p.id)
+			})),
+			...ownDevices.value.filter((device) => device.status?.projector).map((device) => ({
+				...projectorStatus(device.instanceId, device.status!.projector!),
+				name: device.instanceName,
+				open: true
+			}))
+		]
+	}));
 }

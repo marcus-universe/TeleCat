@@ -86,7 +86,12 @@
 		"import": "Importuj",
 		"importHint": "Importuj projekty TeleCat lub dokumenty (Word, PDF, Markdown, tekst). Możesz też upuścić pliki w tym oknie.",
 		"dropHint": "Upuść pliki tutaj, aby zaimportować je jako projekty",
-		"download": "Pobierz jako plik .telecat"
+		"download": "Pobierz jako plik .telecat",
+		"scanPorts": "Szukaj na portach",
+		"scanPortsHint": "Na przykład 4000, 4005-4007 (do {n} portów). Więcej portów wydłuża szukanie. Serwery, które ogłaszają się w sieci, są znajdowane na każdym porcie.",
+		"scanPortsInvalid": "Wpisz do {n} portów od 1 do 65535, na przykład 4000, 4005-4007.",
+		"joinAs": "Użyj tam tego komputera jako",
+		"joinAsHint": "Masz połączenie z innym komputerem. Jako projektor ten komputer pokazuje jego tekst; na tamtym wybierasz go w menu projektorów. Jako pilot steruje wszystkim, co jest tam otwarte."
 	},
 	"roleDialog": {
 		"clientBanner": "Tryb klienta – podglądem steruje host"
@@ -95,15 +100,7 @@
 		"title": "Zdalne sterowanie",
 		"refresh": "Odśwież",
 		"play": "Start",
-		"stop": "Stop",
-		"clientStyling": "Wygląd klienta",
-		"mirrorOverrideHint": "Nadpisania odbicia dotyczą tylko podglądów klientów, nie edytora hosta.",
-		"mirrorOverrideX": "Odbicie X",
-		"mirrorOverrideY": "Odbicie Y",
-		"tabs": {
-			"general": "Ogólne",
-			"styling": "Wygląd"
-		}
+		"stop": "Stop"
 	},
 	"fileMenu": {
 		"new": "Nowy",
@@ -125,7 +122,7 @@
 		"open": "Otwórz projektor pełnoekranowy",
 		"move": "Przenieś na monitor",
 		"close": "Zamknij",
-		"hint": "Każdy projektor pokazuje własną stronę i przewija się synchronicznie ze wszystkimi oknami, które pokazują tę samą stronę. Zamknij: Esc lub dwukrotne kliknięcie w projektorze.",
+		"hint": "Każdy projektor pokazuje własną stronę. Na tej samej stronie przewija się razem z tym oknem, dopóki nie sterujesz nim osobno. Zamykanie: Esc lub dwuklik w projektorze.",
 		"live": "Na żywo",
 		"mirroring": "Odbicie i obrót",
 		"waiting": "Projektor TeleCat – oczekiwanie na okno główne…",
@@ -133,7 +130,19 @@
 		"remove": "Usuń projektor",
 		"followMain": "Jak okno główne",
 		"add": "Dodaj projektor",
-		"closeAll": "Zamknij wszystkie"
+		"closeAll": "Zamknij wszystkie",
+		"monitors": "Monitory tego komputera",
+		"devices": "Urządzenia w sieci",
+		"devicesHint": "Aby dodać tablet, telefon lub inny komputer, otwórz na nim {address} w przeglądarce i wybierz „Projektor”.",
+		"devicesShare": "Aby dodać urządzenia w sieci, włącz udostępnianie w sieci na pulpicie, na karcie serwera.",
+		"use": "Pokaż tutaj",
+		"release": "Przestań pokazywać",
+		"usedBy": "Używa go {name}. „Pokaż tutaj” przejmuje sterowanie.",
+		"ready": "Gotowe. Wybierz to urządzenie w menu projektorów TeleCat albo przydziel mu projekt pilotem.",
+		"name": "Nazwa tego urządzenia",
+		"keepAwake": "Wyłącz automatyczną blokadę ekranu tego urządzenia, aby scenariusz pozostał widoczny.",
+		"leave": "Zakończ tryb projektora",
+		"together": "Przewija się razem z tym oknem"
 	},
 	"import": {
 		"title": "Importuj dokument",
@@ -374,7 +383,26 @@
 		"passwordPlaceholder": "Bez hasła serwer jest otwarty",
 		"savePassword": "Zapisz hasło",
 		"removePassword": "Usuń hasło",
-		"firewallHint": "Przy pierwszym udostępnieniu Windows może poprosić o wyjątek zapory dla sieci prywatnych (port 4000) – zezwól na to."
+		"firewallHint": "Przy pierwszym udostępnieniu Windows może poprosić o wyjątek zapory dla sieci prywatnych (port {port}) – zezwól na to.",
+		"addressKind": "Pokaż jako",
+		"ip": "Adres IP",
+		"noAddress": "Ten komputer nie ma adresu w sieci.",
+		"noLocalName": "Nazwa .local jest teraz niedostępna w tej sieci. Użyj adresu IP.",
+		"port": "Port",
+		"portHint": "Przez ten port inne urządzenia łączą się z TeleCat. 4000 to port standardowy, znajdowany automatycznie. Przy porcie 80 adres nie wymaga numeru. Zmiana rozłącza połączone urządzenia.",
+		"portInvalid": "Wpisz port od 1 do 65535.",
+		"portTaken": "Port {port} jest zajęty przez inny program, dlatego TeleCat działa na porcie {used}.",
+		"localId": "Numer w nazwie .local",
+		"localIdHint": "Każdy TeleCat w sieci potrzebuje własnych czterech cyfr. Nazwa pozostaje taka sama, gdy zmieni się adres IP.",
+		"randomId": "Losowy wolny numer",
+		"idFormat": "Wpisz cztery cyfry.",
+		"idUsed": "{id} jest już używany przez {name}.",
+		"idOwn": "{id} to Twój numer.",
+		"idFree": "{id} jest wolny.",
+		"idChecking": "Sprawdzanie …",
+		"freeIds": "Wolne:",
+		"usedIds": "Zajęte w tej sieci: {ids}",
+		"noUsedIds": "Żaden inny TeleCat w tej sieci nie używa nazwy .local."
 	},
 	"auth": {
 		"title": "Wymagane hasło",
@@ -460,8 +488,6 @@
 		"disconnected": "Brak połączenia",
 		"noTargets": "Nie znaleziono instancji TeleCat. Otwórz projekt na komputerze korzystającym z tego samego serwera.",
 		"targets": "Cele",
-		"selectAll": "Zaznacz wszystkie",
-		"targetsHint": "Zaznacz, czym chcesz sterować: jednym oknem lub kilkoma naraz.",
 		"roleHost": "Edytuje projekt",
 		"roleClient": "Tylko śledzi (klient)",
 		"project": "Projekt",
@@ -471,10 +497,6 @@
 		"stopped": "zatrzymane",
 		"pageOf": "Strona dla {name}",
 		"followMain": "Jak okno główne",
-		"selectFirst": "Zaznacz powyżej co najmniej jeden cel.",
-		"controlsAll": "Steruje wszystkimi celami ({n})",
-		"controlsOne": "Steruje: {name}",
-		"controlsSome": "Steruje celami: {n}",
 		"jumpStart": "Na początek",
 		"jumpEnd": "Na koniec",
 		"scrollUp": "Przewiń w górę",
@@ -483,7 +505,20 @@
 		"slower": "Wolniej",
 		"faster": "Szybciej",
 		"prevPage": "Poprzednia strona",
-		"nextPage": "Następna strona"
+		"nextPage": "Następna strona",
+		"projectorWaiting": "Projektor, czeka na projekt",
+		"more": "Więcej opcji sterowania",
+		"noneSelected": "Nie wybrano celu",
+		"noBookmarks": "Wybrane cele nie mają zakładek.",
+		"all": "Wszystkie",
+		"active": "Aktywne cele",
+		"activeHint": "Pilot działa tylko na aktywne cele. Cele na tej samej stronie przewijają się razem, pozostałe stoją w miejscu.",
+		"mainFollows": "Okno główne przewija się razem z projektorami",
+		"forwards": "Do przodu",
+		"backwards": "Do tyłu",
+		"gestures": "Dotknięcie: start/stop · Dwa razy: kierunek · Góra/dół: prędkość · W bok: strona",
+		"lookHint": "Tylko dla: {names}. Projekt się nie zmienia.",
+		"resetLook": "Wygląd jak w projekcie"
 	},
 	"companion": {
 		"enable": "Włącz dostęp dla Companion",
@@ -570,5 +605,35 @@
 		"done": "Zaimportowano: {names}",
 		"notTelecat": "„{name}” nie jest plikiem projektu TeleCat lub jest uszkodzony.",
 		"unsupported": "Ten format nie jest obsługiwany. Obsługiwane są .telecat, PDF, Word (.docx), Markdown i tekst."
+	},
+	"start": {
+		"title": "Co ma robić to urządzenie?",
+		"remote": "Pilot",
+		"remoteHint": "Uruchamiaj, zatrzymuj i steruj prompterami oraz projektorami w tej sieci.",
+		"projector": "Projektor",
+		"projectorHint": "Pokazuje scenariusz na pełnym ekranie. Na komputerze wybierasz to urządzenie w TeleCat.",
+		"dashboard": "Pulpit",
+		"dashboardHint": "Otwieraj, edytuj i zarządzaj projektami w tej przeglądarce."
+	},
+	"openProject": {
+		"title": "Otwórz „{name}”",
+		"question": "Których ustawień użyć?",
+		"project": "Ustawienia projektu",
+		"projectHint": "Wygląd, prędkość i rozmiary zapisane w projekcie. Zmiany dotyczą wszystkich, którzy z niego korzystają.",
+		"device": "Ustawienia klienta/serwera",
+		"deviceHint": "Wartości z karty „Ustawienia” na tym urządzeniu. Zmiany są zapisywane na tym urządzeniu, projekt pozostaje bez zmian.",
+		"remember": "Zapamiętaj dla tego projektu",
+		"rememberHint": "Możesz to zmienić w otwartym projekcie: Ustawienia → Ogólne.",
+		"used": "Używane ustawienia",
+		"usedProject": "Projekt",
+		"usedDevice": "To urządzenie",
+		"ownStyle": "Pilot nadał temu oknu własny wygląd. To, co zmienisz tutaj, znów dotyczy projektu."
+	},
+	"qr": {
+		"show": "Pokaż kod QR",
+		"title": "Otwórz na telefonie",
+		"alt": "Kod QR dla {url}",
+		"hint": "Zeskanuj kod aparatem. Telefon musi być w tej samej sieci.",
+		"localHint": "Jeśli telefon nie znajduje nazwy .local, użyj kodu adresu IP."
 	}
 }

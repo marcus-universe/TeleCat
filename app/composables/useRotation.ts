@@ -1,6 +1,6 @@
 export type Rotation = 0 | 90 | 180 | 270;
 
-export const ROTATIONS: Rotation[] = [0, 90, 180, 270];
+const ROTATIONS: Rotation[] = [0, 90, 180, 270];
 
 /** Any stored/remote value → a valid rotation (−90 is stored as 270) */
 export function normalizeRotation(value: unknown): Rotation {

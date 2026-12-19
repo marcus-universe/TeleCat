@@ -47,7 +47,7 @@ export interface ExportDocument {
 }
 
 /** Highlight colour when a mark has none (TipTap single-colour highlight) */
-export const DEFAULT_HIGHLIGHT = "#fff176";
+const DEFAULT_HIGHLIGHT = "#fff176";
 
 const BLOCK_TAGS = new Set(["p", "h1", "h2", "h3", "h4", "h5", "h6", "ul", "ol", "li", "pre", "blockquote", "hr", "div", "section", "article", "figure"]);
 

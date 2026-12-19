@@ -3,6 +3,7 @@
 		<legend class="ui-segmented__legend">
 			{{ label }}
 		</legend>
+		<slot name="info" />
 		<div class="ui-segmented__options">
 			<label v-for="option in options" :key="String(option.value)" class="ui-segmented__option">
 				<input
@@ -23,6 +24,7 @@
 	/**
 	 * Segmented choice of a few exclusive values (native radios, so arrow keys,
 	 * form semantics and screen readers work without extra script).
+	 * The `info` slot is for a UiInfo button next to the label.
 	 */
 	defineProps<{
 		label: string

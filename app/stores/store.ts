@@ -1,9 +1,7 @@
 import type { Rotation } from "@/composables/useRotation";
 import { acceptHMRUpdate, defineStore } from "pinia";
 import { applyThemeFromStore } from "@/composables/applyThemeFromStore";
-import { persistClientOverrides } from "@/composables/useClientStylePersistence";
 import { normalizeRotation } from "@/composables/useRotation";
-import { useNetworkStore } from "@/stores/network";
 
 export const useStore = defineStore("store", {
 	state: () => {
@@ -12,7 +10,6 @@ export const useStore = defineStore("store", {
 			playState: false,
 			fullscreen: false,
 			isClientMode: false,
-			clientOverrides: null as Record<string, unknown> | null,
 			speed: 80,
 			settings: {
 				open: false,
@@ -89,19 +86,6 @@ export const useStore = defineStore("store", {
 			};
 		},
 
-		applyClientOverrides(payload: Record<string, unknown>) {
-			this.clientOverrides = { ...(this.clientOverrides ?? {}), ...payload };
-			this.applyValues(payload);
-			applyThemeFromStore(this);
-
-			if (import.meta.client && this.isClientMode) {
-				const network = useNetworkStore();
-				if (network.projectId && network.instanceId) {
-					persistClientOverrides(network.projectId, network.instanceId, this.clientOverrides);
-				}
-			}
-		},
-
 		applyValues(data: Record<string, unknown>) {
 			if (data.speed !== undefined) this.speed = data.speed as number;
 			if (data.mirroredX !== undefined) this.settings.mirroredX = data.mirroredX as boolean;
@@ -121,21 +105,15 @@ export const useStore = defineStore("store", {
 			if (data.sidePadding !== undefined) this.settings.sidePadding = data.sidePadding as number;
 		},
 
-		/** Takes over values of the open document (a client's own overrides win) */
 		importSettings(data: Record<string, unknown>) {
 			this.applyValues(data);
 			if (data.direction !== undefined) this.settings.direction = data.direction as boolean;
-			if (this.isClientMode && this.clientOverrides) this.applyValues(this.clientOverrides);
 			applyThemeFromStore(this);
 		},
 
 		setClientMode(value: boolean) {
 			this.isClientMode = value;
-			if (value) {
-				this.previewState = true;
-			} else {
-				this.clientOverrides = null;
-			}
+			if (value) this.previewState = true;
 		}
 	}
 });

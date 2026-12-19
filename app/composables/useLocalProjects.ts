@@ -21,7 +21,7 @@ export interface LocalProjectSummary {
 const STORE_FILE = "local-projects.json";
 const INDEX_KEY = "projects";
 const LS_PREFIX = "telecat-local:";
-export const LOCAL_PROJECT_PREFIX = "local-";
+const LOCAL_PROJECT_PREFIX = "local-";
 
 interface Backend {
 	get: <T>(key: string) => Promise<T | undefined>

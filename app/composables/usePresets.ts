@@ -13,7 +13,7 @@ import { randomUUID } from "~/utils/uuid";
  * remote server), so every computer on that server sees them. Without any
  * server (plain browser) they are kept in localStorage.
  */
-export const PRESET_KEYS = [
+const PRESET_KEYS = [
 	"colorText",
 	"colorTheme",
 	"colorBackground",

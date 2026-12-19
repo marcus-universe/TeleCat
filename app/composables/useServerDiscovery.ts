@@ -14,7 +14,9 @@ export interface DiscoveredServer {
 export const DEFAULT_SCAN_PORT = 4000;
 
 const KNOWN_SERVERS_KEY = "telecat-known-servers";
-const SCAN_PORT_KEY = "telecat-scan-port";
+const SCAN_PORTS_KEY = "telecat-scan-ports";
+/** Every port is tried on every address of the network */
+export const MAX_SCAN_PORTS = 10;
 
 function getStoredServers(): string[] {
 	if (!import.meta.client) return [];
@@ -33,12 +35,37 @@ function storeServer(url: string) {
 	localStorage.setItem(KNOWN_SERVERS_KEY, JSON.stringify(stored.slice(0, 10)));
 }
 
-function loadScanPort(): number {
-	if (!import.meta.client) return DEFAULT_SCAN_PORT;
-	const stored = localStorage.getItem(SCAN_PORT_KEY);
-	const port = stored ? Number(stored) : DEFAULT_SCAN_PORT;
-	if (!Number.isInteger(port) || port < 1 || port > 65535) return DEFAULT_SCAN_PORT;
-	return port;
+export function isPort(port: number) {
+	return Number.isInteger(port) && port >= 1 && port <= 65535;
+}
+
+/** "4000, 4005-4007" → [4000, 4005, 4006, 4007]; null = not a usable list of ports */
+export function parsePorts(text: string): number[] | null {
+	const ports = new Set<number>();
+	for (const part of text.replace(/\s*[-–]\s*/g, "-").split(/[\s,;]+/).filter(Boolean)) {
+		const range = /^(\d{1,5})(?:-(\d{1,5}))?$/.exec(part);
+		if (!range) return null;
+		const from = Number(range[1]);
+		const to = Number(range[2] ?? range[1]);
+		if (!isPort(from) || !isPort(to) || to < from || to - from >= MAX_SCAN_PORTS) return null;
+		for (let port = from; port <= to; port++) ports.add(port);
+	}
+	return ports.size >= 1 && ports.size <= MAX_SCAN_PORTS ? [...ports] : null;
+}
+
+/** [4000, 4005, 4006, 4007] → "4000, 4005-4007" */
+export function formatPorts(ports: number[]) {
+	const ranges: [number, number][] = [];
+	for (const port of ports) {
+		const last = ranges.at(-1);
+		if (last && port === last[1] + 1) last[1] = port;
+		else ranges.push([port, port]);
+	}
+	return ranges.map(([from, to]) => (from === to ? `${from}` : `${from}-${to}`)).join(", ");
+}
+
+function loadScanPorts(): number[] {
+	return (import.meta.client && parsePorts(localStorage.getItem(SCAN_PORTS_KEY) ?? "")) || [DEFAULT_SCAN_PORT];
 }
 
 function normalizeApiUrl(url: string, defaultPort = DEFAULT_SCAN_PORT): string {
@@ -64,7 +91,7 @@ function isTelecatDiscoverResponse(data: unknown): data is { name: string, serve
 		&& (data as { name: unknown }).name === "TeleCat";
 }
 
-export async function probeServer(baseUrl: string, timeoutMs = 800): Promise<DiscoveredServer | null> {
+async function probeServer(baseUrl: string, timeoutMs = 800): Promise<DiscoveredServer | null> {
 	const url = baseUrl.replace(/\/$/, "");
 	if (!url) return null;
 
@@ -137,11 +164,8 @@ function getVlanSubnetBases(parts: [number, number, number, number]): string[] {
 	return bases;
 }
 
-function getStaticCandidates(port: number): string[] {
-	const candidates = new Set<string>([
-		`http://localhost:${port}`,
-		`http://127.0.0.1:${port}`
-	]);
+function getStaticCandidates(ports: number[]): string[] {
+	const candidates = new Set<string>(ports.flatMap((port) => [`http://localhost:${port}`, `http://127.0.0.1:${port}`]));
 
 	for (const stored of getStoredServers()) {
 		candidates.add(stored.replace(/\/$/, ""));
@@ -171,16 +195,14 @@ function getNetworkScanHosts(): { fullSubnet: string[], vlanSubnets: string[] } 
 
 async function probeHosts(
 	hosts: string[],
-	port: number,
+	ports: number[],
 	found: Map<string, DiscoveredServer>,
 	timeoutMs = 600,
 	batchSize = 40
 ) {
-	for (let i = 0; i < hosts.length; i += batchSize) {
-		const batch = hosts.slice(i, i + batchSize);
-		const results = await Promise.all(
-			batch.map((host) => probeServer(`http://${host}:${port}`, timeoutMs))
-		);
+	const urls = ports.flatMap((port) => hosts.map((host) => `http://${host}:${port}`));
+	for (let i = 0; i < urls.length; i += batchSize) {
+		const results = await Promise.all(urls.slice(i, i + batchSize).map((url) => probeServer(url, timeoutMs)));
 		for (const result of results) {
 			if (result) found.set(result.url, result);
 		}
@@ -190,7 +212,15 @@ async function probeHosts(
 export function useServerDiscovery() {
 	const servers = ref<DiscoveredServer[]>([]);
 	const scanning = ref(false);
-	const scanPort = ref(loadScanPort());
+	const scanPorts = ref(loadScanPorts());
+
+	function setScanPorts(ports: number[]) {
+		scanPorts.value = ports;
+		localStorage.setItem(SCAN_PORTS_KEY, formatPorts(ports));
+	}
+
+	/** Only the latest scan counts (the ports can change while one runs) */
+	let scanRun = 0;
 
 	/** Removes this computer's own server and duplicates (same server id) */
 	function finish(found: Map<string, DiscoveredServer>) {
@@ -210,46 +240,47 @@ export function useServerDiscovery() {
 
 		scanning.value = true;
 		const found = new Map<string, DiscoveredServer>();
-		const port = scanPort.value;
+		const run = ++scanRun;
+		const ports = scanPorts.value;
 
 		if (isTauri()) {
 			// Desktop: mDNS + sweep of the real interface subnets (done natively)
 			try {
 				const [native, stored] = await Promise.all([
-					invoke<Omit<DiscoveredServer, "label">[]>("discover_servers", { timeoutMs: 2500, ports: [port] }),
+					invoke<Omit<DiscoveredServer, "label">[]>("discover_servers", { timeoutMs: 2500, ports }),
 					Promise.all(getStoredServers().map((url) => probeServer(url)))
 				]);
 				for (const server of native) found.set(server.url, { ...server, label: `${server.serverName} (${server.url})` });
 				for (const server of stored) {
 					if (server) found.set(server.url, server);
 				}
-				finish(found);
+				if (run === scanRun) finish(found);
 			} finally {
-				scanning.value = false;
+				if (run === scanRun) scanning.value = false;
 			}
 			return servers.value;
 		}
 
 		try {
-			const staticResults = await Promise.all(getStaticCandidates(port).map((url) => probeServer(url)));
+			const staticResults = await Promise.all(getStaticCandidates(ports).map((url) => probeServer(url)));
 			for (const result of staticResults) {
 				if (result) found.set(result.url, result);
 			}
 
 			const { fullSubnet, vlanSubnets } = getNetworkScanHosts();
-			await probeHosts(fullSubnet, port, found);
-			await probeHosts(vlanSubnets, port, found, 500, 50);
+			await probeHosts(fullSubnet, ports, found);
+			await probeHosts(vlanSubnets, ports, found, 500, 50);
 
-			finish(found);
+			if (run === scanRun) finish(found);
 		} finally {
-			scanning.value = false;
+			if (run === scanRun) scanning.value = false;
 		}
 
 		return servers.value;
 	}
 
 	async function validateServerUrl(url: string): Promise<DiscoveredServer | null> {
-		const normalized = normalizeApiUrl(url, scanPort.value);
+		const normalized = normalizeApiUrl(url, scanPorts.value[0]);
 		if (!normalized) return null;
 		const found = await probeServer(normalized, 1500);
 		if (found) return found;
@@ -263,5 +294,5 @@ export function useServerDiscovery() {
 		if (url) storeServer(url);
 	}
 
-	return { servers, scanning, scanPort, scanServers, validateServerUrl, selectServer };
+	return { servers, scanning, scanPorts, setScanPorts, scanServers, validateServerUrl, selectServer };
 }
