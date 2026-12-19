@@ -17,25 +17,27 @@ const texts = {
 		locale: "en-US",
 		name: "Studio laptop",
 		phone: "Phone",
+		stage: "Stage",
 		project: example.en.name,
 		preset: "Studio A upright",
 		others: ["Wedding speech", "Product launch"],
 		pages: ["Intro", "Interview", "Outro"],
 		bookmarks: ["The sofa", "Sponsor"],
 		html: example.en.html,
-		l: { file: "File", exp: "Export …", settings: "Settings", appearance: "Appearance", controls: "Controls", preview: "Preview", addPage: "Add page", play: "Play" }
+		l: { file: "File", exp: "Export …", settings: "Settings", appearance: "Appearance", controls: "Controls", preview: "Preview", addPage: "Add page", play: "Play", reverse: "Reverse direction" }
 	},
 	de: {
 		locale: "de-DE",
 		name: "Studio-Laptop",
 		phone: "Handy",
+		stage: "Bühne",
 		project: example.de.name,
 		preset: "Studio A hochkant",
 		others: ["Hochzeitsrede", "Produktvorstellung"],
 		pages: ["Intro", "Interview", "Outro"],
 		bookmarks: ["Das Sofa", "Sponsor"],
 		html: example.de.html,
-		l: { file: "Datei", exp: "Exportieren …", settings: "Einstellungen", appearance: "Darstellung", controls: "Steuerung", preview: "Vorschau", addPage: "Page hinzufügen", play: "Abspielen" }
+		l: { file: "Datei", exp: "Exportieren …", settings: "Einstellungen", appearance: "Darstellung", controls: "Steuerung", preview: "Vorschau", addPage: "Page hinzufügen", play: "Abspielen", reverse: "Richtung umkehren" }
 	}
 };
 
@@ -44,10 +46,10 @@ const texts = {
  * answered by example values, so the pictures show no real addresses.
  */
 function desktopApp(serverName) {
-	const info = { name: "TeleCat", serverId: "shots", serverName, version: "2.0.0", auth: false, localUrl: location.origin, shared: true, lanPort: 4000, addresses: ["192.168.1.20"] };
+	const info = { name: "TeleCat", serverId: "shots", serverName, version: "2.0.0", auth: false, localUrl: location.origin, shared: true, lanPort: 4000, sharePort: 4000, localHost: "telecat4821.local", addresses: ["192.168.1.20"] };
 	const other = { url: "http://192.168.1.10:4000", serverId: "nas", serverName: "TeleCat Server", auth: true, source: "mdns" };
 	const osc = { enabled: true, running: true, port: 8000, feedback: "192.168.1.50:9000", error: null, lastMessage: { address: "/telecat/play", from: "192.168.1.50:9000", at: 1, known: true }, instances: [] };
-	const answers = { server_info: info, discover_servers: [other], osc_status: osc, update_mode: "none" };
+	const answers = { server_info: info, discover_servers: [other], used_local_ids: [], osc_status: osc, update_mode: "none" };
 	window.isTauri = true;
 	window.__TAURI_INTERNALS__ = {
 		metadata: { currentWindow: { label: "main" }, currentWebview: { label: "main" } },
@@ -83,7 +85,11 @@ async function run(browser, lang) {
 	const context = async (viewport, extra = {}) => {
 		const ctx = await browser.newContext({ viewport, locale: t.locale, colorScheme: "dark", deviceScaleFactor: 2, reducedMotion: "reduce", ...extra });
 		await ctx.addCookies([{ name: "telecat-locale", value: lang, url }]);
-		await ctx.addInitScript(l => localStorage.setItem("telecat-locale", l), lang);
+		await ctx.addInitScript((l) => {
+			localStorage.setItem("telecat-locale", l);
+			// Skips the question what the browser is for
+			sessionStorage.setItem("telecat-dashboard-chosen", "true");
+		}, lang);
 		return ctx;
 	};
 	const dashboardTab = (page, index) => page.locator(".dashboard-tabs > .ui-tabs__bar [role=tab]").nth(index).click();
@@ -235,23 +241,38 @@ async function run(browser, lang) {
 	await toTop();
 	await shot(page, "prompter");
 
-	// The remote on a phone, with this window and a client connected
+	// The remote on a phone, with this window, a client and a projector connected
 	const id = page.url().match(/project\/([^?]+)/)[1];
 	const tablet = await context({ width: 1024, height: 768 });
 	const follower = await tablet.newPage();
 	await follower.goto(url);
 	await rename(follower, "Tablet");
 	await follower.goto(`${url}/project/${id}?role=client`);
+	const stage = await context({ width: 1280, height: 720 });
+	const screen = await stage.newPage();
+	await screen.goto(url);
+	await rename(screen, t.stage);
+	await screen.goto(`${url}/screen`);
+	await page.locator(".projector-menu > button").click();
+	await page.locator(".projector-card", { hasText: t.stage }).locator(".ui-btn--primary").click();
+	await page.keyboard.press("Escape");
+	await screen.locator(".ProseMirror").waitFor();
 	await pause(1200);
 	const phone = await context({ width: 390, height: 844 }, { isMobile: true, hasTouch: true });
 	const remote = await phone.newPage();
 	await remote.goto(url);
 	await rename(remote, t.phone);
-	// Opened from the dashboard, like a user would: a direct visit to /control does not connect
 	await remote.locator('a[href="/control"]').first().click();
-	await remote.locator(".remote-output").first().waitFor();
+	await remote.locator(".remote-badge").first().waitFor();
+	await remote.locator(".remote-badge", { hasText: t.stage }).waitFor();
 	await pause(800);
 	await shot(remote, "remote");
+	// The look of one target only
+	await remote.locator(".remote-badge").first().click();
+	await remote.locator(".remote-badge", { hasText: "Tablet" }).click();
+	await remote.locator(".remote > .ui-tabs > .ui-tabs__bar [role=tab]").last().click();
+	await pause(500);
+	await shot(remote, "remote-look");
 
 	// Dashboard while the project is playing elsewhere
 	await page.getByRole("button", { name: t.l.play, exact: true }).click();
@@ -270,6 +291,7 @@ async function run(browser, lang) {
 	await shot(second, "defaults");
 	await second.close();
 	await tablet.close();
+	await stage.close();
 	await phone.close();
 	await page.getByRole("button", { name: t.l.play, exact: true }).click();
 
@@ -287,10 +309,14 @@ async function run(browser, lang) {
 	await shot(app, "server");
 	await dashboardTab(app, 0);
 	await app.locator(".project-open", { hasText: t.project }).click();
+	await app.locator("dialog[open] .open-project__choice").first().click();
 	await app.locator(".ProseMirror").first().waitFor();
 	await pause(800);
 	await app.keyboard.press("Home");
 	await pause(800);
+	// The text may have run to its end meanwhile, where TeleCat turns around
+	const turned = app.getByRole("button", { name: t.l.reverse, exact: true, pressed: true }).first();
+	if (await turned.isVisible()) await turned.click();
 	await app.locator(".settingsButton").click();
 	await app.getByRole("tab", { name: t.l.controls }).first().click();
 	await app.getByRole("tab", { name: "OSC" }).click();

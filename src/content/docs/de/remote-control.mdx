@@ -3,13 +3,13 @@ title: Fernbedienung
 description: Mach dein Handy zur Fernbedienung, für einen Bildschirm oder für alle.
 ---
 
-<RemoteDiagram caption="Du hakst die Bildschirme an, das Handy schickt den Befehl, der Server gibt ihn weiter." />
+<RemoteDiagram caption="Du wählst die Bildschirme, das Handy schickt den Befehl, der Server gibt ihn weiter." />
 
 ## Was du brauchst [#requirements]
 
 - TeleCat mit eingeschalteter [Freigabe im Netzwerk](/TeleCat/de/docs/network/#share) oder einen [Docker-Server](/TeleCat/de/docs/docker/)
 - Ein Handy oder Tablet im selben WLAN
-- Ein geöffnetes Projekt auf dem Rechner, den du steuern willst
+- Ein geöffnetes Projekt auf dem Rechner, den du steuern willst, oder ein Gerät, das [im Browser als Projektor](/TeleCat/de/docs/projector/#browser) wartet
 
 Die öffentliche Web-Demo lässt sich nicht fernsteuern, weil sie keinen Server hat.
 
@@ -18,26 +18,55 @@ Die öffentliche Web-Demo lässt sich nicht fernsteuern, weil sie keinen Server 
 1. Such die Adresse deines TeleCat. In der Desktop-App steht sie auf dem Dashboard im Tab **Server** unter **Erreichbar unter**.
 2. Tippe sie in den Browser deines Handys, zum Beispiel `http://192.168.1.20:4000`.
 3. Gib das Passwort ein, falls du eines gesetzt hast.
-4. Tippe oben auf das **Joystick-Symbol**.
+4. Wähle **Fernbedienung**. Vom Dashboard aus geht es auch oben über das **Joystick-Symbol**.
 
-<Note title="Da steht „Nicht verbunden“?">
-Geh zurück zum Dashboard und öffne die Fernbedienung über das Joystick-Symbol. Rufst du einen gespeicherten Link direkt zur Fernbedienung auf, hat sie noch keine Verbindung.
-</Note>
-
-Die TeleCat-App für Android geht genauso: Wähle auf ihrem Dashboard im Tab **Server** die Zeile **Eigene URL…** und gib dieselbe Adresse ein.
+Die TeleCat-App für Android geht genauso: Wähle auf ihrem Dashboard im Tab **Server** die Zeile **Eigene URL…** und gib dieselbe Adresse ein. Auch ein [zweiter Computer mit der Desktop-App](/TeleCat/de/docs/network/#join) kann die Fernbedienung sein.
 
 ## Die Bedienelemente [#panel]
 
 <RemotePanel />
 
-1. **Ziele.** Hake an, was du steuern willst: das Hauptfenster, einen Projektor, ein anderes Gerät oder mit **Alle auswählen** alles. Für jedes Ziel kannst du auch Projekt und Page wechseln.
-2. **Position.** Zum Anfang, hoch scrollen, Richtung wechseln, runter scrollen, zum Ende.
-3. **Play und Stop.**
-4. **Tempo.** Minus und Plus ändern es in Zehnerschritten.
-5. **Pages.** Vorige und nächste Page.
+1. **Aktive Ziele.** Jedes Fenster und jeder Projektor hat oben einen eigenen Knopf. Antippen schaltet ihn aktiv oder inaktiv, **Alle** schaltet alle um. Passen nicht alle nebeneinander, wischst du die Reihe zur Seite. Ein grüner Punkt heißt: läuft gerade.
+2. **Das Trackpad.** Die große Fläche steuerst du mit [Gesten](#gestures), auch ohne hinzusehen.
+3. **Weitere Steuerung.** Dasselbe als einzelne Knöpfe, dazu zum Anfang, zum Ende und ein Stück hoch oder runter scrollen. Das Handy merkt sich, ob sie offen ist.
+4. **Die vier Tabs.**
+5. **Vollbild.** Blendet die Leisten des Browsers aus. Auf dem iPhone fehlt der Knopf, weil Safari dort kein Vollbild für Webseiten kennt.
 
-Ist genau ein Bildschirm angehakt, siehst du auch seine Lesezeichen und kannst zu ihnen springen.
+Die Fernbedienung übernimmt das Theme des Hauptfensters.
+
+## Blind steuern mit Gesten [#gestures]
+
+| Geste | Was passiert |
+| --- | --- |
+| Einmal tippen | Start oder Stopp |
+| Schnell doppelt tippen | Richtung wechseln |
+| Halten und nach oben oder unten schieben | Schneller oder langsamer |
+| Nach links oder rechts wischen | Nächste oder vorige Page |
+
+Währenddessen steht groß in der Mitte, was sich ändert, zum Beispiel das Tempo oder der Name der Page. Auf Android vibriert das Handy zusätzlich, für jede Geste anders.
+
+Am Computer geht es genauso mit der Maus. Mit der Tastatur: <kbd>Enter</kbd> für Start und Stopp, <kbd>↑</kbd> <kbd>↓</kbd> für das Tempo, <kbd>←</kbd> <kbd>→</kbd> für die Page.
+
+## Was zusammen scrollt [#together]
+
+Die Fernbedienung bewegt nur die aktiven Ziele. Alle anderen bleiben, wo sie sind.
+
+- **Mehrere aktive Ziele auf derselben Page** scrollen gemeinsam in dieselbe Richtung. Wer zuerst unten ist, wartet. Erst wenn alle angekommen sind, stoppen sie und wechseln die Richtung.
+- **Ein einzelner Projektor** stoppt und wendet an seinem eigenen Ende.
+- **Ziele auf verschiedenen Pages** laufen unabhängig voneinander.
+
+Soll der Editor immer mitlaufen? Schalte im Tab **Ziele** beim Hauptfenster **Hauptfenster scrollt mit den Projektoren mit** ein. Derselbe Schalter steht im [Projektor-Menü](/TeleCat/de/docs/projector/#several).
+
+## Die anderen Tabs [#tabs]
+
+**Lesezeichen** zeigt die Lesezeichen der aktiven Ziele. Ein Tipp springt hin.
+
+**Ziele** zeigt jedes Ziel mit Projekt und Page. Beides kannst du dort wechseln.
 
 ## Das Aussehen aus der Ferne ändern [#styling]
 
-Unter **Client-Styling** stellst du Tempo, Schriftgröße, Seitenrand, Farben, Spiegelung und Rotation der Bildschirme ein, die nur folgen. Das hilft, wenn ein Tablet im Prompter steckt und du nicht herankommst. Der Editor des Hosts bleibt, wie er ist.
+<Shot name="remote-look" alt="Der Tab Einstellungen der Fernbedienung mit Reglern für die Textgrößen, nur das Tablet ist aktiv" device="phone" />
+
+Im Tab **Einstellungen** änderst du Textgrößen, Theme, Preset, Spiegelung und Rotation. Das gilt nur für die aktiven Ziele. So bekommt das Tablet im Prompter größeren Text, ohne dass sich am Editor etwas ändert.
+
+Das Projekt selbst bleibt unverändert. Mit **Aussehen wie im Projekt** nimmst du die eigenen Einstellungen eines Ziels wieder zurück.

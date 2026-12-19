@@ -49,7 +49,7 @@ const en = {
 		remote: {
 			title: "Your phone is the remote",
 			text: "Open TeleCat on your phone and control play, speed, position and pages. Pick one screen or all of them at once.",
-			alt: "The remote control page on a phone with play, stop and speed buttons"
+			alt: "The remote control page on a phone with a big play area and the active screens above it"
 		},
 		projector: {
 			title: "Projectors for every monitor",
@@ -140,7 +140,7 @@ const de: typeof en = {
 		remote: {
 			title: "Dein Handy ist die Fernbedienung",
 			text: "Öffne TeleCat auf dem Handy und steuere Wiedergabe, Tempo, Position und Pages. Wähle einen Bildschirm oder alle gleichzeitig.",
-			alt: "Die Fernbedienung auf dem Handy mit Tasten für Play, Stop und Tempo"
+			alt: "Die Fernbedienung auf dem Handy mit einer großen Play-Fläche und den aktiven Bildschirmen darüber"
 		},
 		projector: {
 			title: "Projektoren für jeden Monitor",

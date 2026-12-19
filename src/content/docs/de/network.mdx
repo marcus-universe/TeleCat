@@ -36,12 +36,24 @@ Die Desktop-App kann der Server für alle anderen sein. Docker brauchst du dafü
 1. Öffne in der Desktop-App das Dashboard und wechsle in den Tab **Server**.
 2. Schalte **Im Netzwerk freigeben** ein.
 3. Windows fragt eventuell nach der Firewall. Erlaube den Zugriff für **private Netzwerke**.
-4. TeleCat zeigt unter **Erreichbar unter** eine oder mehrere Adressen, zum Beispiel `http://192.168.1.20:4000`.
+4. TeleCat zeigt unter **Erreichbar unter** die Adresse, zum Beispiel `http://192.168.1.20:4000`. Der QR-Code-Knopf daneben zeigt einen Code, den du mit dem Handy scannst.
 
-Jedes Gerät im selben Netzwerk kann diese Adresse jetzt im Browser öffnen. Dort muss nichts installiert werden. TeleCat merkt sich den Schalter für den nächsten Start.
+Jedes Gerät im selben Netzwerk kann diese Adresse jetzt im Browser öffnen. Dort muss nichts installiert werden. Es fragt zuerst, was das Gerät tun soll: **Fernbedienung**, **Projektor** oder **Dashboard**. TeleCat merkt sich den Schalter für den nächsten Start.
 
-<Note title="Port 4000 ist belegt?">
-Dann nimmt TeleCat den nächsten freien Port, zum Beispiel 4001. Verwende immer die Adresse, die in der App steht.
+### Ein Name statt Zahlen [#local-name]
+
+Stelle **Anzeigen als** von **IP-Adresse** auf **.local** um. Die Adresse sieht dann so aus: `http://telecat4821.local:4000`. Sie bleibt gleich, auch wenn sich die IP-Adresse ändert.
+
+Die vier Ziffern wählt TeleCat zufällig. Unter der Adresse siehst du, welche Nummern frei sind und welche andere TeleCat-Rechner im Netzwerk benutzen. Tippe eine eigene Nummer ein, klicke auf eine freie oder lass den Knopf mit den zwei Pfeilen wählen.
+
+Manche Handys und Netzwerke unterstützen keine .local-Namen. Nimm dort die IP-Adresse. Läuft auf dem Handy ein VPN, schalte es für den Test aus: Damit werden solche Namen oft nicht gefunden.
+
+### Ein anderer Port [#port]
+
+Unter **Port** wählst du, welchen Port TeleCat im Netzwerk benutzt. Eine Änderung trennt verbundene Geräte. Mit Port 80 braucht die Adresse keine Nummer am Ende. Andere Rechner finden den neuen Port von selbst, wenn das Netzwerk Ankündigungen erlaubt. Sonst trägst du ihn dort unter **Auf diesen Ports suchen** ein.
+
+<Note title="Der Port ist belegt?">
+Dann nimmt TeleCat den nächsten freien und sagt dir Bescheid. Verwende immer die Adresse, die in der App steht.
 </Note>
 
 ## Einen Server finden [#find]
@@ -50,9 +62,20 @@ Dann nimmt TeleCat den nächsten freien Port, zum Beispiel 4001. Verwende immer 
 
 **In der Desktop-App:** Öffne auf dem Dashboard den Tab **Server** und wähle einen aus der Liste. Der runde Pfeil (**Server suchen**) sucht noch einmal.
 
+Ein Server nutzt einen anderen Port als 4000? Trage ihn unter **Auf diesen Ports suchen** ein, zum Beispiel `4000, 4005-4007`. Bis zu zehn Ports sind möglich.
+
 **Im Browser:** Webseiten dürfen das Netzwerk nicht durchsuchen. Öffne die Adresse des Servers direkt oder wähle im Tab **Server** die Zeile **Eigene URL…** und tippe sie ein.
 
 Die Suche findet deinen Server nicht? Gib die Adresse unter **Eigene URL…** ein. Das klappt auch über getrennte Netzwerke hinweg, solange sich die Geräte erreichen.
+
+## Einen zweiten Computer dazunehmen [#join]
+
+Läuft die Desktop-App auf zwei Rechnern, kann einer davon Projektor oder Fernbedienung des anderen werden.
+
+1. Schalte auf dem ersten Rechner **Im Netzwerk freigeben** ein und öffne dort dein Projekt.
+2. Öffne auf dem zweiten Rechner den Tab **Server** und wähle den ersten aus der Liste.
+3. Klicke unter **Diesen Computer dort verwenden als** auf **Projektor** oder **Fernbedienung**.
+4. Als Projektor wartet er jetzt. Öffne auf dem ersten Rechner das [Projektor-Menü](/TeleCat/de/docs/projector/#browser) und klicke bei ihm auf **Hier anzeigen**.
 
 ## Ein Passwort setzen [#password]
 
@@ -61,7 +84,7 @@ Ohne Passwort kann jeder in deinem Netzwerk die Projekte öffnen und bearbeiten.
 Ein neues Passwort meldet alle Geräte ab. Auf einem Docker-Server setzt du es [in der Compose-Datei](/TeleCat/de/docs/docker/#settings).
 
 <Note title="Lass TeleCat in deinem Netzwerk">
-TeleCat verschlüsselt Verbindungen nicht selbst. Öffne Port 4000 nicht ins Internet. Für den Zugriff von außen nimmst du ein VPN oder schaltest einen Reverse Proxy mit HTTPS davor.
+TeleCat verschlüsselt Verbindungen nicht selbst. Öffne seinen Port nicht ins Internet. Für den Zugriff von außen nimmst du ein VPN oder schaltest einen Reverse Proxy mit HTTPS davor.
 </Note>
 
 ## Wer was darf [#roles]
@@ -70,6 +93,7 @@ TeleCat verschlüsselt Verbindungen nicht selbst. Öffne Port 4000 nicht ins Int
 | --- | --- |
 | **Host** | Öffnet das Projekt und bearbeitet es. Mehrere Personen können gleichzeitig schreiben |
 | **Client** | Folgt nur. Gut für ein Tablet neben der Kamera |
+| **Projektor** | Zeigt im Browser nur das Skript, siehe [Projektoren](/TeleCat/de/docs/projector/#browser) |
 | **Dashboard** | Hat das Dashboard oder die Fernbedienung offen |
 
 Als Client trittst du mit dem Augen-Symbol am Projekt bei (**Als Client öffnen**).

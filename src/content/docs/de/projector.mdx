@@ -3,7 +3,7 @@ title: Projektoren und Prompter-Glas
 description: Zeig das Skript im Vollbild auf anderen Monitoren, gespiegelt fürs Glas oder normal für die Bühne.
 ---
 
-Ein **Projektor** ist ein Vollbildfenster ohne Bedienelemente auf einem Monitor deiner Wahl. Den Editor behältst du auf deinem eigenen Bildschirm. Projektoren brauchen die **Desktop-App**.
+Ein **Projektor** ist ein Vollbildfenster ohne Bedienelemente auf einem Monitor deiner Wahl. Den Editor behältst du auf deinem eigenen Bildschirm. Auf den Monitoren deines Computers öffnet ihn die **Desktop-App**. Tablets, Handys und andere Computer werden [im Browser zum Projektor](#browser).
 
 <ProjectorDiagram caption="Ein Rechner, zwei Projektoren: gespiegelt unter dem Prompter-Glas, normal auf dem Bühnenmonitor." />
 
@@ -38,10 +38,28 @@ Dein eigenes Fenster und alle anderen Projektoren bleiben lesbar.
 
 ## Mehrere Projektoren [#several]
 
-Projektoren mit **derselben Page** scrollen gemeinsam. Projektoren mit **verschiedenen Pages** laufen unabhängig voneinander. So lesen Moderation und Gast jeweils ihr eigenes Skript.
+Projektoren mit **derselben Page** scrollen gemeinsam mit deinem Fenster. Projektoren mit **verschiedenen Pages** laufen unabhängig voneinander. So lesen Moderation und Gast jeweils ihr eigenes Skript.
 
-In der [Fernbedienung](/TeleCat/de/docs/remote-control/) und in [Companion](/TeleCat/de/docs/companion/) ist jeder Projektor ein eigenes Ziel.
+In der [Fernbedienung](/TeleCat/de/docs/remote-control/) und in [Companion](/TeleCat/de/docs/companion/) ist jeder Projektor ein eigenes Ziel. Steuerst du einen davon einzeln, scrollt er ab dann für sich, und dein Fenster bleibt stehen. Im Projektor-Menü bestimmst du, was zusammengehört:
 
-## Keine Desktop-App an diesem Monitor? [#browser]
+- **Scrollt mit diesem Fenster zusammen** holt einen einzelnen Projektor zurück oder löst ihn.
+- **Hauptfenster scrollt mit den Projektoren mit** nimmt dein Fenster immer mit, auch wenn du nur einen Projektor steuerst.
 
-Öffne das Projekt auf einem beliebigen Gerät im Browser als [Client](/TeleCat/de/docs/network/#roles) und wechsle mit <kbd>F11</kbd> ins Vollbild. Mit einem Tablet im Prompter geht das genauso.
+Die Fernbedienung kann einem Projektor eigene Textgrößen oder ein eigenes Theme geben. **Aussehen wie im Projekt** im Projektor-Menü nimmt das zurück.
+
+## Ein anderes Gerät als Projektor [#browser]
+
+Ein Tablet im Prompter oder ein zweiter Computer braucht nur einen Browser. Läuft dort die Desktop-App, geht es [auch mit ihr](/TeleCat/de/docs/network/#join).
+
+1. Schalte in der Desktop-App die [Freigabe im Netzwerk](/TeleCat/de/docs/network/#share) ein. Mit einem [Docker-Server](/TeleCat/de/docs/docker/) geht es genauso.
+2. Öffne auf dem anderen Gerät die Adresse im Browser, zum Beispiel `http://192.168.1.20:4000`, und wähle **Projektor**.
+3. Gib dem Gerät einen Namen, zum Beispiel „Tablet Kamera 1“, und tippe auf **Vollbild**.
+4. Öffne am Computer dein Projekt und klicke oben auf das Projektor-Symbol. Unter **Geräte im Netzwerk** klickst du beim Gerät auf **Hier anzeigen**.
+
+Page, Spiegelung und Rotation stellst du dort ein wie bei einem Monitor. Schließt du das Projekt am Computer, bleibt das Skript auf dem Gerät stehen. Mit der [Fernbedienung](/TeleCat/de/docs/remote-control/) kannst du es dann weiter steuern.
+
+Die Bedienelemente auf dem Gerät verschwinden beim Lesen. Tippe auf den Bildschirm, um sie zu zeigen.
+
+<Note title="Der Bildschirm geht aus?">
+Schalte die automatische Bildschirmsperre des Geräts aus. Browser dürfen den Bildschirm im lokalen Netzwerk meist nicht selbst wach halten. Auf dem iPhone gibt es außerdem kein Vollbild im Browser.
+</Note>

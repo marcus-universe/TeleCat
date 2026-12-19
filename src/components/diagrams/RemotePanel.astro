@@ -2,41 +2,38 @@
 import { asLang } from "../../lib/site";
 import Diagram from "./Diagram.astro";
 const t = {
-	en: { label: "The remote control page with five numbered areas, explained in the list below.", title: "Remote Control", targets: "Targets", pc: "Studio laptop", main: "Main window", pro: "Projector 1", play: "Play", stop: "Stop" },
-	de: { label: "Die Fernbedienung mit fünf nummerierten Bereichen, erklärt in der Liste darunter.", title: "Remote Control", targets: "Ziele", pc: "Studio-Laptop", main: "Hauptfenster", pro: "Projektor 1", play: "Play", stop: "Stop" }
+	en: { label: "The remote control page with five numbered areas, explained in the list below.", title: "Remote Control", all: "All", target: "Studio", other: "Tablet", play: "Play", more: "More controls", tabs: ["Play", "Bookmarks", "Targets", "Settings"] },
+	de: { label: "Die Fernbedienung mit fünf nummerierten Bereichen, erklärt in der Liste darunter.", title: "Remote Control", all: "Alle", target: "Studio", other: "Tablet", play: "Play", more: "Weitere Steuerung", tabs: ["Play", "Lesezeichen", "Ziele", "Einstell."] }
 }[asLang(Astro.currentLocale)];
-const btn = "M0 10a10 10 0 0 1 10-10h32a10 10 0 0 1 10 10v22a10 10 0 0 1-10 10h-32a10 10 0 0 1-10-10z";
-const icons = ["M18 13v16M34 13l-11 8 11 8z", "M26 30V13M19 20l7-7 7 7", "M20 30V13M15 18l5-5 5 5M32 12v17M27 24l5 5 5-5", "M26 12v17M19 22l7 7 7-7", "M34 13v16M18 13l11 8-11 8z"];
+const btn = "M0 10a10 10 0 0 1 10-10h28a10 10 0 0 1 10 10v18a10 10 0 0 1-10 10h-28a10 10 0 0 1-10-10z";
+const icons = ["M17 12v14M32 12l-10 7 10 7z", "M24 27V11M17 18l7-7 7 7", "M18 27V11M13 16l5-5 5 5M30 11v16M25 22l5 5 5-5", "M24 11v16M17 20l7 7 7-7", "M31 12v14M16 12l10 7-10 7z"];
 ---
 
 <Diagram label={t.label} viewBox="0 0 420 520" max="26rem">
-	<g font-size="15">
+	<g font-size="14">
 		<rect class="case" x="50" y="4" width="320" height="512" rx="30" /><rect class="glass" x="60" y="14" width="300" height="492" rx="21" />
 		<g fill="#f3f1ff">
-			<text x="80" y="50" font-size="20" font-weight="800">{t.title}</text>
-			<text x="80" y="88">{t.targets}</text>
-			<rect x="76" y="102" width="268" height="172" rx="14" fill="none" stroke="#6d73a3" stroke-width="1.500" />
-			<text x="94" y="130" font-weight="700">{t.pc}</text>
-			{[t.main, t.pro].map((name, i) => (
-				<g transform={`translate(90 ${144 + i * 62})`}>
-					<rect width="240" height="52" rx="10" fill={i ? "none" : "#232a54"} stroke="#6d73a3" stroke-width="1.500" />
-					<rect x="12" y="15" width="22" height="22" rx="6" fill={i ? "none" : "#5e43ff"} stroke="#8d8dff" stroke-width="2" />
-					{i === 0 && <path d="M17 26l4.500 5 8-10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />}
-					<text x="46" y="31">{name}</text>
-				</g>
-			))}
-			<g fill="none" stroke="#f3f1ff" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round">
-				{icons.map((d, i) => <g transform={`translate(${76 + i * 54} 306)`}><path d={btn} stroke="#6d73a3" stroke-width="1.500" /><path d={d} /></g>)}
-				<rect x="76" y="364" width="160" height="50" rx="12" fill="#f3f1ff" /><rect x="246" y="364" width="98" height="50" rx="12" stroke="#6d73a3" stroke-width="1.500" />
-				{[76, 182, 238, 292].map(x => <g transform={`translate(${x} 430)`}><path d={btn} stroke="#6d73a3" stroke-width="1.500" /></g>)}
-				<path d="M95 451h14M201 451h14M208 444v14M268 443l-8 8 8 8M314 443l8 8-8 8" />
+			<text x="80" y="48" font-size="19" font-weight="800">{t.title}</text>
+			<g font-weight="700" fill="none" stroke-width="1.500">
+				<rect x="76" y="64" width="54" height="32" rx="16" stroke="#6d73a3" stroke-dasharray="4 3" /><text x="103" y="85" text-anchor="middle" fill="#a9aed6">{t.all}</text>
+				<rect x="138" y="64" width="100" height="32" rx="16" fill="#3a4070" stroke="#f3f1ff" /><circle cx="155" cy="80" r="5" fill="#3ddc84" /><text x="168" y="85" fill="#f3f1ff">{t.target}</text>
+				<rect x="246" y="64" width="98" height="32" rx="16" stroke="#6d73a3" stroke-dasharray="4 3" /><circle cx="263" cy="80" r="5" fill="#a9aed6" /><text x="276" y="85" fill="#a9aed6">{t.other}</text>
 			</g>
-			<path d="M124 379v20l16-10z" fill="#14172e" /><text x="150" y="394" fill="#14172e" font-size="17" font-weight="700">{t.play}</text>
-			<rect x="264" y="382" width="14" height="14" rx="2" /><text x="286" y="394">{t.stop}</text>
-			<text x="155" y="456" text-anchor="middle">80</text>
+			<rect x="76" y="108" width="268" height="158" rx="16" /><path d="M210 128v-9m-6 5 6-6 6 6M210 246v9m-6-5 6 6 6-6M100 187H91m5-6-6 6 6 6M320 187h9m-5-6 6 6-6 6" fill="none" stroke="#6d73a3" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" /><circle cx="210" cy="172" r="30" fill="#14172e" /><path d="M202 157v30l24-15z" /><text x="210" y="234" text-anchor="middle" fill="#14172e" font-size="20" font-weight="800">{t.play}</text>
+			<rect x="76" y="278" width="268" height="154" rx="14" fill="none" stroke="#6d73a3" stroke-width="1.500" /><text x="92" y="303" font-weight="700">{t.more}</text>
+			<g fill="none" stroke="#f3f1ff" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round">
+				{[86, 286].map(x => <g transform={`translate(${x} 316)`}><path d={btn} stroke="#6d73a3" stroke-width="1.500" /></g>)}
+				<path d="M103 335h14M303 335h14M310 328v14M318 296l6 6 6-6" />
+				{icons.map((d, i) => <g transform={`translate(${86 + i * 50} 382)`}><path d={btn} stroke="#6d73a3" stroke-width="1.500" /><path d={d} /></g>)}
+			</g>
+			<text x="210" y="342" text-anchor="middle" font-size="20" font-weight="700">80</text>
+			<path d="M61 446h298" stroke="#6d73a3" stroke-width="1.500" />
+			<g font-size="11.500" font-weight="700" text-anchor="middle">{t.tabs.map((name, i) => <text x={[88, 145, 206, 264][i]} y="480" fill={i ? "#a9aed6" : "#f3f1ff"}>{name}</text>)}</g>
+			<path d="M72 490h32" stroke="#8d8dff" stroke-width="4" stroke-linecap="round" />
+			<path d="M314 471v-7h7M333 464h7v7M340 483v7h-7M321 490h-7v-7" fill="none" stroke="#f3f1ff" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" />
 		</g>
 	</g>
-	{[[34, 170, 1], [34, 327, 2], [34, 389, 3], [34, 451, 4], [386, 451, 5]].map(([x, y, n]) => (
+	{[[34, 80, 1], [34, 187, 2], [34, 355, 3], [34, 476, 4], [386, 476, 5]].map(([x, y, n]) => (
 		<g class="num" transform={`translate(${x} ${y})`}><circle r="15" /><text y="5">{n}</text></g>
 	))}
 </Diagram>

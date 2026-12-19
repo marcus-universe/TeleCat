@@ -34,6 +34,7 @@ Trage Einstellungen in der Compose-Datei unter `environment:` ein und führe noc
 | `TELECAT_NAME` | TeleCat Server | Name, den andere sehen |
 | `TELECAT_PASSWORD` | leer | Passwort für alle Geräte. Hat Vorrang vor einem Passwort aus der App |
 | `TELECAT_MDNS` | 0 | 1 kündigt den Server im Netzwerk an, siehe [unten](#mdns) |
+| `TELECAT_LOCAL_ID` | zufällig | Mit mDNS: die vier Ziffern in `telecat4821.local` |
 | `DATABASE_URL` | `sqlite:///data/telecat.sqlite` | Wo die Projekte gespeichert werden |
 | `TELECAT_PORT` | 4000 | Port im Container |
 | `TELECAT_OSC_PORT` | aus | UDP-Port für [OSC](/TeleCat/de/docs/osc/#docker), meistens 8000 |
@@ -56,13 +57,13 @@ Schreibe **vor dem ersten Start** dein eigenes Passwort in eine Datei namens `.e
 
 <DockerNetworkDiagram caption="Die Suche über Port 4000 geht in beiden Fällen. mDNS braucht das Host-Netzwerk." />
 
-Die Desktop-App fragt jede Adresse in deinem Netzwerk auf Port 4000. Deshalb findet sie auch einen normalen Docker-Server, solange du Port 4000 behältst und beide im selben Netzwerk sind.
+Die Desktop-App fragt jede Adresse in deinem Netzwerk auf Port 4000. Deshalb findet sie auch einen normalen Docker-Server, solange du Port 4000 behältst und beide im selben Netzwerk sind. Einen anderen Port trägst du in der App unter [**Auf diesen Ports suchen**](/TeleCat/de/docs/network/#find) ein.
 
 Soll sich der Server zusätzlich per mDNS ankündigen, braucht er das Host-Netzwerk. Das geht unter Linux:
 
 <CodeBlock label="docker-compose.yml" code={props.composeHost} />
 
-Mit `network_mode: host` entfällt der Abschnitt `ports:`. Den Port änderst du dann mit `TELECAT_PORT`.
+Mit `network_mode: host` entfällt der Abschnitt `ports:`. Den Port änderst du dann mit `TELECAT_PORT`. Der Server hat dann auch einen Namen wie `telecat4821.local`. Du findest ihn im Log.
 
 ## Aktualisieren [#update]
 

@@ -3,13 +3,13 @@ title: Remote control
 description: Turn your phone into the remote for one screen or for all of them.
 ---
 
-<RemoteDiagram caption="You tick the screens, the phone sends the command, the server passes it on." />
+<RemoteDiagram caption="You choose the screens, the phone sends the command, the server passes it on." />
 
 ## What you need [#requirements]
 
 - TeleCat with [network sharing](/TeleCat/docs/network/#share) switched on, or a [Docker server](/TeleCat/docs/docker/)
 - A phone or tablet on the same Wi-Fi
-- An open project on the computer you want to control
+- An open project on the computer you want to control, or a device waiting [in the browser as a projector](/TeleCat/docs/projector/#browser)
 
 The public web demo cannot be controlled remotely, because it has no server.
 
@@ -18,26 +18,55 @@ The public web demo cannot be controlled remotely, because it has no server.
 1. Look up the address of your TeleCat. In the desktop app it is on the dashboard, tab **Server**, under **Reachable at**.
 2. Type it into the browser of your phone, for example `http://192.168.1.20:4000`.
 3. Enter the password if you have set one.
-4. Tap the **joystick icon** at the top.
+4. Choose **Remote control**. From the dashboard, the **joystick icon** at the top opens it too.
 
-<Note title="Says “Not connected”?">
-Go back to the dashboard and open the remote with the joystick icon. If you open a saved link straight to the remote page, it has no connection yet.
-</Note>
-
-The TeleCat app for Android works as well: choose **Custom URL…** on its dashboard, tab **Server**, and enter the same address.
+The TeleCat app for Android works as well: choose **Custom URL…** on its dashboard, tab **Server**, and enter the same address. A [second computer with the desktop app](/TeleCat/docs/network/#join) can be the remote too.
 
 ## The buttons [#panel]
 
 <RemotePanel />
 
-1. **Targets.** Tick what you want to control: the main window, a projector, another device, or everything with **Select all**. You can also switch the project and the page for each one.
-2. **Position.** Jump to the start, scroll up, change the direction, scroll down, jump to the end.
-3. **Play and Stop.**
-4. **Speed.** Minus and plus change it in steps of 10.
-5. **Pages.** Previous and next page.
+1. **Active targets.** Every window and every projector has its own button at the top. Tap it to make it active or inactive, **All** switches all of them. If they do not fit next to each other, swipe the row sideways. A green dot means it is running.
+2. **The trackpad.** You control the big area with [gestures](#gestures), even without looking.
+3. **More controls.** The same as single buttons, plus jump to the start or the end and scroll up or down a little. The phone remembers whether they are open.
+4. **The four tabs.**
+5. **Fullscreen.** Hides the bars of the browser. The button is missing on an iPhone, because Safari has no fullscreen for web pages there.
 
-If exactly one screen is ticked, you also see its bookmarks and can jump to them.
+The remote takes on the theme of the main window.
+
+## Control it without looking [#gestures]
+
+| Gesture | What happens |
+| --- | --- |
+| Tap once | Start or stop |
+| Tap twice quickly | Change the direction |
+| Hold and slide up or down | Faster or slower |
+| Swipe left or right | Next or previous page |
+
+Meanwhile the middle shows in large letters what is changing, for example the speed or the name of the page. Android phones also vibrate, differently for each gesture.
+
+On a computer it works the same way with the mouse. With the keyboard: <kbd>Enter</kbd> to start and stop, <kbd>↑</kbd> <kbd>↓</kbd> for the speed, <kbd>←</kbd> <kbd>→</kbd> for the page.
+
+## What scrolls together [#together]
+
+The remote only moves the active targets. All others stay where they are.
+
+- **Several active targets on the same page** scroll together in the same direction. The first one to reach the end waits. Only when all have arrived do they stop and turn around.
+- **A single projector** stops and turns at its own end.
+- **Targets on different pages** run independently.
+
+Should the editor always come along? In the **Targets** tab, switch on **Main window scrolls along with the projectors** for the main window. The same switch is in the [projector menu](/TeleCat/docs/projector/#several).
+
+## The other tabs [#tabs]
+
+**Bookmarks** shows the bookmarks of the active targets. One tap jumps there.
+
+**Targets** shows every target with its project and page. You can switch both there.
 
 ## Change the look from afar [#styling]
 
-In **Client Styling** you set the speed, font size, side margin, colours, mirroring and rotation of the screens that only follow along. This is useful if a tablet hangs in the prompter and you cannot reach it. The editor of the host stays as it is.
+<Shot name="remote-look" alt="The Settings tab of the remote with sliders for the text sizes, only the tablet is active" device="phone" />
+
+In the **Settings** tab you change text sizes, theme, preset, mirroring and rotation. This only affects the active targets. That way the tablet in the prompter gets larger text while nothing changes in the editor.
+
+The project itself stays as it is. **Use the project's look** removes a target's own settings again.

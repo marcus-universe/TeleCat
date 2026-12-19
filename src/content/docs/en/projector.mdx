@@ -3,7 +3,7 @@ title: Projectors and prompter glass
 description: Show the script full screen on other monitors, mirrored for the glass or plain for the stage.
 ---
 
-A **projector** is a fullscreen window without any buttons, on a monitor of your choice. You keep the editor on your own screen. Projectors need the **desktop app**.
+A **projector** is a fullscreen window without any buttons, on a monitor of your choice. You keep the editor on your own screen. On the monitors of your computer, the **desktop app** opens it. Tablets, phones and other computers [become projectors in the browser](#browser).
 
 <ProjectorDiagram caption="One computer, two projectors: mirrored under the prompter glass, plain on the stage monitor." />
 
@@ -38,10 +38,28 @@ Your own window and all other projectors stay readable.
 
 ## Several projectors [#several]
 
-Projectors that show the **same page** scroll together. Projectors with **different pages** run independently. That way the host and the guest can each read their own script.
+Projectors that show the **same page** scroll together with your window. Projectors with **different pages** run independently. That way the host and the guest can each read their own script.
 
-On the [remote](/TeleCat/docs/remote-control/) and in [Companion](/TeleCat/docs/companion/), every projector appears as its own target.
+On the [remote](/TeleCat/docs/remote-control/) and in [Companion](/TeleCat/docs/companion/), every projector appears as its own target. If you control one of them alone, it scrolls by itself from then on and your window stays where it is. The projector menu decides what belongs together:
 
-## No desktop app on that monitor? [#browser]
+- **Scrolls together with this window** brings a single projector back or releases it.
+- **Main window scrolls along with the projectors** always takes your window along, even if you only control a projector.
 
-Open the project on any device in the browser as a [client](/TeleCat/docs/network/#roles) and switch to fullscreen with <kbd>F11</kbd>. A tablet in the prompter works the same way.
+The remote can give a projector its own text sizes or its own theme. **Use the project's look** in the projector menu takes that back.
+
+## Use another device as a projector [#browser]
+
+A tablet in the prompter or a second computer only needs a browser. If the desktop app runs there, you can [use that instead](/TeleCat/docs/network/#join).
+
+1. Switch on [network sharing](/TeleCat/docs/network/#share) in the desktop app. A [Docker server](/TeleCat/docs/docker/) works the same way.
+2. On the other device, open the address in the browser, for example `http://192.168.1.20:4000`, and choose **Projector**.
+3. Give the device a name, for example “Tablet camera 1”, and tap **Fullscreen**.
+4. On the computer, open your project and click the projector icon at the top. Under **Devices on the network**, click **Show here** on that device.
+
+You set the page, mirroring and rotation there, just like for a monitor. If you close the project on the computer, the script stays on the device, and you can keep controlling it with the [remote](/TeleCat/docs/remote-control/).
+
+The buttons on the device disappear while you read. Tap the screen to show them.
+
+<Note title="The screen turns off?">
+Turn off the automatic screen lock of the device. On a local network, browsers usually may not keep the screen awake themselves. The iPhone also has no fullscreen mode in the browser.
+</Note>

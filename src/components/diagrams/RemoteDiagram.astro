@@ -3,8 +3,8 @@ import { asLang } from "../../lib/site";
 import Device from "./Device.astro";
 import Diagram from "./Diagram.astro";
 const t = {
-	en: { label: "The phone sends play to the TeleCat computer or server. It passes the command on to the ticked outputs. The output without a tick keeps standing still.", phone: "Phone", play: "Play", server: "Computer or server", a: "Main window", b: "Projector 1", c: "Tablet", on: "scrolls", off: "stands still" },
-	de: { label: "Das Handy schickt Play an den TeleCat-Rechner oder Server. Der gibt den Befehl an die angehakten Ausgaben weiter. Die Ausgabe ohne Haken bleibt stehen.", phone: "Handy", play: "Play", server: "Rechner oder Server", a: "Hauptfenster", b: "Projektor 1", c: "Tablet", on: "scrollt", off: "steht" }
+	en: { label: "The phone sends play to the TeleCat computer or server. It passes the command on to the active outputs. The output that is not active keeps standing still.", phone: "Phone", play: "Play", server: "Computer or server", a: "Main window", b: "Projector 1", c: "Tablet", on: "scrolls", off: "stands still" },
+	de: { label: "Das Handy schickt Play an den TeleCat-Rechner oder Server. Der gibt den Befehl an die aktiven Ausgaben weiter. Die Ausgabe, die nicht aktiv ist, bleibt stehen.", phone: "Handy", play: "Play", server: "Rechner oder Server", a: "Hauptfenster", b: "Projektor 1", c: "Tablet", on: "scrollt", off: "steht" }
 }[asLang(Astro.currentLocale)];
 interface Props { caption?: string }
 ---
