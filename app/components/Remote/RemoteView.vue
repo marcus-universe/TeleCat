@@ -78,7 +78,7 @@
 	// ---------- text sizes ----------
 
 	const sizes = computed<{ key: TypographyKey, label: string, unit: string, min: number, max: number, step: number }[]>(() => [
-		{ key: "fontScale", label: t("settings.fontScale"), unit: "×", min: 0.5, max: 7, step: 0.1 },
+		{ key: "fontScale", label: t("settings.fontScale"), unit: "×", min: 0.5, max: 20, step: 0.1 },
 		{ key: "sidePadding", label: t("settings.sidePadding"), unit: "rem", min: 0.4, max: 50, step: 0.1 },
 		{ key: "h1Scale", label: t("settings.h1"), unit: "rem", min: 1, max: 10, step: 0.1 },
 		{ key: "h2Scale", label: t("settings.h2"), unit: "rem", min: 1, max: 10, step: 0.1 },

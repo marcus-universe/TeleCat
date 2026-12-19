@@ -18,7 +18,7 @@
 			icon="textsize"
 			unit="×"
 			:min="0.5"
-			:max="7"
+			:max="20"
 			:step="0.1"
 		/>
 		<UiSlider

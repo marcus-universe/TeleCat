@@ -22,6 +22,11 @@ import { useStore } from "@/stores/store";
  *  - The anchor is stored in the doc (playback map) when stopping, after manual
  *    scrolling and every 2 s while playing, so it survives restarts and is the
  *    start position when a window switches to the page.
+ *  - The speed counts in lines of running text per second (100 = one line), measured
+ *    in the window that scrolls. So a speed is the same reading pace with any text
+ *    size, window size, screen resolution and length of the text.
+ *  - Browsers scroll by whole screen pixels only. While the text moves, the rest is
+ *    made up by shifting it (`translate`), so it also moves evenly when it is slow.
  */
 
 const PUBLISH_INTERVAL = 50;
@@ -32,6 +37,14 @@ const USER_INPUT_WINDOW = 350;
 const SAME_END = 0.01;
 /** A follower that is ahead by less than this waits instead of scrolling back (px) */
 const WAIT_AHEAD = 40;
+/** Lines of running text per second for each step of speed */
+const LINES_PER_SPEED = 0.01;
+/** Line height until the window has measured its own (px) */
+const DEFAULT_LINE = 67.5;
+/** A window that follows closes its gap to the one that scrolls within about this time (s) */
+const CATCH_UP = 0.6;
+/** No position for this long: the window that scrolls has stopped or cannot be reached (ms) */
+const NEWS_TIMEOUT = 300;
 
 interface ViewState {
 	pageId: string | null
@@ -53,6 +66,19 @@ let timerId: ReturnType<typeof setTimeout> | null = null;
 let lastTs = 0;
 let pos = 0;
 let expectedY = -1;
+/** What is missing between `pos` and where the browser really scrolled to; the text is shifted by it (px) */
+let nudge = 0;
+let nudgedEl: HTMLElement | null = null;
+/** Measures one line of running text */
+let lineProbe: HTMLElement | null = null;
+let lineHeight = 0;
+/** When the last position of the window that scrolls arrived, and whether the pace was trimmed with it already */
+let newsAt = 0;
+let trimmedAt = 0;
+/** How much faster this window has to scroll than its own speed says, to keep up with the one that scrolls */
+let glideRatio = 1;
+/** Extra pace that closes the current gap (px/s) */
+let glideCatchUp = 0;
 let seq = 0;
 let lastPublish = 0;
 let lastPersist = 0;
@@ -91,9 +117,15 @@ function port(): HTMLElement | null {
 	return document.querySelector<HTMLElement>(".markdown-editor.is-rotated");
 }
 
-function scrollPos() {
+/** Where the browser has scrolled to: whole screen pixels */
+function scrolledTo() {
 	const p = port();
 	return p ? p.scrollTop : window.scrollY;
+}
+
+/** Where the text stands */
+function scrollPos() {
+	return scrolledTo() + nudge;
 }
 
 function viewExtent() {
@@ -115,7 +147,7 @@ function offsetWithin(el: HTMLElement, container: HTMLElement) {
 function blockTop(el: Element) {
 	const p = port();
 	if (p) return offsetWithin(el as HTMLElement, p);
-	return el.getBoundingClientRect().top + window.scrollY;
+	return el.getBoundingClientRect().top + scrollPos();
 }
 
 function blockHeight(el: Element) {
@@ -134,7 +166,7 @@ function maxScroll() {
  */
 function docYFromRect(rect: { left: number, right: number, top: number, bottom: number }) {
 	const p = port();
-	if (!p) return rect.top + window.scrollY;
+	if (!p) return rect.top + scrollPos();
 	const box = p.getBoundingClientRect();
 	const rotation = Number(p.dataset.rotation);
 	// Where the port's local "up" points on screen: 90° → right, 180° → down, 270° → left
@@ -143,7 +175,7 @@ function docYFromRect(rect: { left: number, right: number, top: number, bottom: 
 		: rotation === 180
 			? box.bottom - rect.bottom
 			: rotation === 270 ? rect.left - box.left : rect.top - box.top;
-	return local + p.scrollTop;
+	return local + scrollPos();
 }
 
 function blockExtent(blocks: HTMLCollection, i: number) {
@@ -184,18 +216,72 @@ function yFromAnchor(anchor: ScrollAnchor): number {
 	return Math.min(maxScroll(), Math.max(0, top + anchor.offset * (anchor.offset < 0 ? top : height)));
 }
 
-function scrollToY(y: number) {
+/** `fine`: the text is moving and has to stand exactly at `y`, not at the next whole screen pixel */
+function scrollToY(y: number, fine = false) {
 	const clamped = Math.min(maxScroll(), Math.max(0, y));
 	pos = clamped;
 	expectedY = clamped;
 	const p = port();
 	if (p) p.scrollTop = clamped;
 	else window.scrollTo({ top: clamped, behavior: "instant" as ScrollBehavior });
+	setNudge(fine ? clamped - scrolledTo() : 0);
 }
 
-/** px per second; matches the former "1px every (100 − speed) ms" timer */
+/**
+ * Shifts the text by what the browser did not scroll. The box around the editor is
+ * shifted, not the editor: mirroring flips that box, and the shift must not flip with it.
+ */
+function setNudge(value: number) {
+	const el = contentEl()?.parentElement ?? null;
+	if (nudgedEl && nudgedEl !== el) nudgedEl.style.translate = "";
+	nudgedEl = el;
+	// More than a pixel is not rounding: something else moved the page
+	nudge = el && Math.abs(value) <= 1 ? Math.round(value * 1000) / 1000 : 0;
+	const shift = nudge ? `0 ${-nudge}px` : "";
+	if (el && el.style.translate !== shift) el.style.translate = shift;
+}
+
+/** The text stands still: back on whole pixels, where it is sharpest */
+function settle() {
+	if (!nudge) return;
+	setNudge(0);
+	pos = scrolledTo();
+}
+
+function lineHeightPx() {
+	if (!lineHeight && lineProbe) lineHeight = lineProbe.getBoundingClientRect().height;
+	return lineHeight || DEFAULT_LINE;
+}
+
+/** px per second in this window */
 function pixelsPerSecond(speed: number) {
-	return 1000 / Math.max(4, 100 - speed);
+	return speed * LINES_PER_SPEED * lineHeightPx();
+}
+
+function resetGlide() {
+	trimmedAt = 0;
+	glideRatio = 1;
+	glideCatchUp = 0;
+}
+
+/**
+ * Pace of a window that follows another one while it plays (px/s in scroll direction).
+ * Positions arrive 20 times a second and not evenly; chasing each of them stutters.
+ * So this window scrolls at an even pace of its own and trims it with every position:
+ * by the gap (px it is behind), and over time by how much more or less way the same
+ * text is here, where the lines break differently.
+ */
+function glidePace(gap: number, own: number) {
+	if (trimmedAt !== newsAt) {
+		const elapsed = trimmedAt ? Math.min(0.25, (newsAt - trimmedAt) / 1000) : 0;
+		trimmedAt = newsAt;
+		// A large gap is a jump of the other window, not a difference in pace
+		if (own > 0 && Math.abs(gap) < 2 * lineHeightPx()) {
+			glideRatio = Math.min(4, Math.max(0.25, glideRatio + (gap * elapsed) / (4 * CATCH_UP ** 2 * own)));
+		}
+		glideCatchUp = gap / CATCH_UP;
+	}
+	return Math.max(0, own * glideRatio + glideCatchUp);
 }
 
 function session() {
@@ -345,7 +431,7 @@ function tick(ts: number) {
 			pos = scrollPos();
 		} else {
 			const direction = store.settings.direction ? 1 : -1;
-			scrollToY(pos + direction * pixelsPerSecond(store.speed) * dt);
+			scrollToY(pos + direction * pixelsPerSecond(store.speed) * dt, true);
 			currentAnchor = anchorFromY(scrollPos());
 			const max = maxScroll();
 			if ((direction > 0 && pos >= max - 0.5) || (direction < 0 && pos <= 0.5)) {
@@ -360,17 +446,24 @@ function tick(ts: number) {
 		const actual = scrollPos();
 		const from = Math.abs(pos - actual) < 1 ? pos : actual;
 		const diff = target - from;
-		const ahead = store.playState && diff * (store.settings.direction ? 1 : -1) < 0 && Math.abs(diff) < WAIT_AHEAD;
-		if (ahead) {
+		const direction = store.settings.direction ? 1 : -1;
+		const gap = diff * direction;
+		const hasNews = store.playState && ts - newsAt < NEWS_TIMEOUT;
+		if (hasNews && gap > -WAIT_AHEAD && Math.abs(diff) <= viewExtent()) {
+			// The other window is scrolling: glide along; a little ahead only slows this one down
+			scrollToY(from + direction * glidePace(gap, pixelsPerSecond(store.speed)) * dt, true);
+			currentAnchor = anchorFromY(scrollPos());
+		} else if (store.playState && gap < 0 && gap > -WAIT_AHEAD) {
 			// The window that scrolls gets here in a moment
 		} else if (Math.abs(diff) < 0.75) {
 			currentAnchor = followTarget;
+			settle();
 			if (!store.playState) followTarget = null;
 		} else if (Math.abs(diff) > viewExtent()) {
 			scrollToY(target);
 			currentAnchor = followTarget;
 		} else {
-			scrollToY(from + diff * Math.min(1, dt * 12));
+			scrollToY(from + diff * Math.min(1, dt * 12), true);
 			currentAnchor = anchorFromY(scrollPos());
 		}
 		keepRunning = true;
@@ -379,8 +472,12 @@ function tick(ts: number) {
 		keepRunning = true;
 	}
 
-	if (keepRunning) ensureLoop();
-	else lastTs = 0;
+	if (keepRunning) {
+		ensureLoop();
+	} else {
+		lastTs = 0;
+		settle();
+	}
 }
 
 function ensureLoop() {
@@ -412,6 +509,7 @@ function onAwarenessChange({ added, updated, removed }: { added: number[], updat
 		appliedSeq.set(id, view.seq);
 		if (playing ? id === driver : view.manual) {
 			followTarget = view.anchor;
+			if (playing) newsAt = performance.now();
 			ensureLoop();
 		}
 	}
@@ -545,6 +643,7 @@ function joinScrollGroup(group: string | null, lead: string) {
 	});
 	appliedSeq.clear();
 	followTarget = null;
+	resetGlide();
 	if (isLead) {
 		currentAnchor = anchor;
 		publish(anchor, true);
@@ -574,6 +673,14 @@ function install() {
 		measureEnd();
 	});
 	resizeObserver.observe(document.documentElement);
+	// One line of running text as this window shows it (text size, line height, small screens)
+	lineProbe = document.createElement("div");
+	lineProbe.className = "prompter-line-probe";
+	lineProbe.setAttribute("aria-hidden", "true");
+	document.body.append(lineProbe);
+	new ResizeObserver(([entry]) => {
+		lineHeight = entry?.borderBoxSize?.[0]?.blockSize ?? entry?.contentRect.height ?? 0;
+	}).observe(lineProbe);
 	// Only the height of the window changed: the content keeps its size, but ends somewhere else
 	window.addEventListener("resize", () => {
 		if (contentReady) measureEnd();
@@ -612,6 +719,10 @@ function install() {
 			endAnchor = null;
 			currentAnchor = null;
 			followTarget = null;
+			// The editor of the old page is gone, and with it the box that was shifted
+			nudge = 0;
+			nudgedEl = null;
+			resetGlide();
 			if (pageId) {
 				// The editor of the new page renders on the next ticks
 				afterRender(() => {
@@ -624,6 +735,7 @@ function install() {
 
 		watch(() => [store.playState, store.previewState] as const, ([playing], [wasPlaying]) => {
 			justStarted = playing && !wasPlaying;
+			if (justStarted) resetGlide();
 			if (playing) {
 				pos = scrollPos();
 				lastPersist = performance.now();
