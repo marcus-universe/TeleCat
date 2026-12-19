@@ -115,10 +115,12 @@
 
 	/** Movement before it counts as a slide (px) */
 	const SLOP = 12;
+	/** A quick second tap often slips a little */
+	const SECOND_TAP_SLOP = 28;
 	/** Way for one step of speed (px) */
 	const PX_PER_SPEED = 4;
-	/** A single tap waits this long for a second one */
-	const DOUBLE_TAP_MS = 260;
+	/** A single tap waits this long for a second finger down */
+	const DOUBLE_TAP_MS = 300;
 	const LONG_PRESS_MS = 600;
 	const HUD_MS = 900;
 
@@ -186,7 +188,7 @@
 	const held = ref(false);
 	/** Where the page names are while they follow the finger (px) */
 	const offset = ref(0);
-	let gesture: { id: number, x: number, y: number, at: number, speed: number, slide: "speed" | "page" | null } | null = null;
+	let gesture: { id: number, x: number, y: number, at: number, speed: number, slide: "speed" | "page" | null, isSecond: boolean } | null = null;
 	/** Runs out when no second tap follows */
 	const { start: waitForSecondTap, stop: dropFirstTap, isPending: tappedOnce } = useTimeoutFn(tap, DOUBLE_TAP_MS, { immediate: false });
 	/** The click after a pointer gesture is not another tap */
@@ -195,7 +197,9 @@
 	function onDown(event: PointerEvent) {
 		if (event.button !== 0 || gesture || noSelection.value) return;
 		pad.value?.setPointerCapture(event.pointerId);
-		gesture = { id: event.pointerId, x: event.clientX, y: event.clientY, at: event.timeStamp, speed: baseSpeed.value, slide: null };
+		gesture = { id: event.pointerId, x: event.clientX, y: event.clientY, at: event.timeStamp, speed: baseSpeed.value, slide: null, isSecond: tappedOnce.value };
+		// Decided when the finger goes down: however long it stays, the first tap must not stop playback
+		dropFirstTap();
 		held.value = true;
 	}
 
@@ -204,7 +208,9 @@
 		const dx = event.clientX - gesture.x;
 		const dy = event.clientY - gesture.y;
 		if (!gesture.slide) {
-			if (Math.hypot(dx, dy) < SLOP) return;
+			if (Math.hypot(dx, dy) < (gesture.isSecond ? SECOND_TAP_SLOP : SLOP)) return;
+			// A tap and then a slide: both count
+			if (gesture.isSecond) tap();
 			gesture.slide = Math.abs(dx) > Math.abs(dy) ? "page" : "speed";
 			// Count from here, so nothing jumps
 			Object.assign(gesture, { x: event.clientX, y: event.clientY, at: event.timeStamp });
@@ -228,17 +234,12 @@
 
 	function onUp(event: PointerEvent) {
 		if (gesture?.id !== event.pointerId) return;
-		const { x, at, slide } = gesture;
+		const { x, at, slide, isSecond } = gesture;
 		finish();
 		handledAt = Date.now();
 		if (!slide) {
-			if (event.timeStamp - at > LONG_PRESS_MS) return;
-			if (tappedOnce.value) {
-				dropFirstTap();
-				turn();
-			} else {
-				waitForSecondTap();
-			}
+			if (isSecond) turn();
+			else if (event.timeStamp - at <= LONG_PRESS_MS) waitForSecondTap();
 		} else if (slide === "speed") {
 			show("speed", `${t("settings.speed")}: ${Math.round(baseSpeed.value)}`);
 		} else {
