@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Installs TeleCat and picks the right package for your Linux distribution
-# Usage: curl -fsSL https://marcus-universe.github.io/TeleCat/install/install.sh | bash
+# Usage: curl -fsSL https://telecat.marcus-universe.com/install/install.sh | bash
 # Only show what would happen: curl -fsSL … | bash -s -- --dry-run
 set -euo pipefail
 
@@ -83,7 +83,7 @@ install_appimage() {
 	download
 	run mkdir -p "$HOME/.local/bin" "$data/applications" "$data/icons/hicolor/scalable/apps"
 	run install -m 755 "$FILE" "$app"
-	run curl -fsSL -o "$data/icons/hicolor/scalable/apps/telecat.svg" "https://marcus-universe.github.io/TeleCat/logo.svg"
+	run curl -fsSL -o "$data/icons/hicolor/scalable/apps/telecat.svg" "https://telecat.marcus-universe.com/logo.svg"
 	entry="$data/applications/telecat.desktop"
 	if [ "$DRY_RUN" = 1 ]; then
 		say "would write: $entry"
@@ -118,7 +118,7 @@ main() {
 			*) die "Unknown option: $arg (only --dry-run is supported)" ;;
 		esac
 	done
-	[ "$(uname -s)" = Linux ] || die "This script is for Linux. Other systems: https://marcus-universe.github.io/TeleCat/download/"
+	[ "$(uname -s)" = Linux ] || die "This script is for Linux. Other systems: https://telecat.marcus-universe.com/download/"
 	install_auto
 }
 main "$@"

@@ -1,0 +1,1 @@
+import{i as e,r as t}from"./site.Dc0lhyej.js";var n=location.pathname.startsWith(t)?e(location.pathname.slice(t.length)):`en`;n!==`en`&&(document.documentElement.lang=n,document.querySelectorAll(`.lost [data-lang]`).forEach(e=>{e.hidden=e.dataset.lang!==n}));

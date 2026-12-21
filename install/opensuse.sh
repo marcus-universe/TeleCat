@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Installs TeleCat on openSUSE (.rpm)
-# Usage: curl -fsSL https://marcus-universe.github.io/TeleCat/install/opensuse.sh | bash
+# Usage: curl -fsSL https://telecat.marcus-universe.com/install/opensuse.sh | bash
 # Only show what would happen: curl -fsSL … | bash -s -- --dry-run
 set -euo pipefail
 
@@ -70,7 +70,7 @@ main() {
 			*) die "Unknown option: $arg (only --dry-run is supported)" ;;
 		esac
 	done
-	[ "$(uname -s)" = Linux ] || die "This script is for Linux. Other systems: https://marcus-universe.github.io/TeleCat/download/"
+	[ "$(uname -s)" = Linux ] || die "This script is for Linux. Other systems: https://telecat.marcus-universe.com/download/"
 	install_zypper
 }
 main "$@"
