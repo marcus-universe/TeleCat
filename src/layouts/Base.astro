@@ -1,9 +1,9 @@
 ---
+// No <link rel=preload> for the fonts: after the first page they are already loaded, and Firefox
+// then warns that the preloaded file was not used
 import "@fontsource-variable/assistant/wght.css";
 import "@fontsource-variable/rubik/wght-italic.css";
 import "@fontsource-variable/rubik/wght.css";
-import assistant from "@fontsource-variable/assistant/files/assistant-latin-wght-normal.woff2?url";
-import rubik from "@fontsource-variable/rubik/files/rubik-latin-wght-italic.woff2?url";
 import "../styles/global.css";
 import { getImage } from "astro:assets";
 import card from "../assets/social-card.png";
@@ -31,8 +31,6 @@ const social = await getImage({ src: card, width: 1280, format: "png" });
 		<meta name="description" content={description} />
 		<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f1ff" />
 		<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#14172e" />
-		<link rel="preload" href={rubik} as="font" type="font/woff2" crossorigin />
-		<link rel="preload" href={assistant} as="font" type="font/woff2" crossorigin />
 		<link rel="icon" href={`${base}favicon/favicon.ico`} sizes="32x32" />
 		<link rel="icon" href={`${base}logo.svg`} type="image/svg+xml" />
 		<link rel="apple-touch-icon" href={`${base}favicon/apple-touch-icon.png`} />
