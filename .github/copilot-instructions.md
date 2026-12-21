@@ -41,7 +41,7 @@ pnpm bump              # New version in package.json, tauri.conf.json and Cargo.
 
 Use pnpm only (enforced by `preinstall`).
 
-`nuxt.config.ts` picks the base URL: `/` for Tauri builds, `NUXT_APP_BASE_URL` if set (Docker), otherwise `/TeleCat/` for GitHub Pages.
+`nuxt.config.ts` picks the base URL: `/` for Tauri builds, `NUXT_APP_BASE_URL` if set (Docker), otherwise `/TeleCat/` (the website workflow builds the demo for `/app/` on telecat.marcus-universe.com).
 
 ## Data flow
 

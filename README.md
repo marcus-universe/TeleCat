@@ -1,5 +1,5 @@
 <p align="center">
-<a href="https://marcus-universe.github.io/TeleCat/" target="_blank">
+<a href="https://telecat.marcus-universe.com/" target="_blank">
     <img width="400" src="https://raw.githubusercontent.com/marcus-universe/TeleCat/main/public/SVG/logo_wide.svg" alt="logo">
 </a>
 </p>
@@ -31,7 +31,7 @@ Open Source Teleprompter App for you and your cat😺!
 <a href="https://github.com/marcus-universe/TeleCat/releases/latest" target="_blank">
     <img width="200" src="https://raw.githubusercontent.com/marcus-universe/TeleCat/main/public/SVG/download.svg" alt="logo">
 </a>
-<a href="https://marcus-universe.github.io/TeleCat/app/" target="_blank">
+<a href="https://telecat.marcus-universe.com/app/" target="_blank">
     <img width="200" src="https://raw.githubusercontent.com/marcus-universe/TeleCat/main/public/SVG/webview.svg" alt="logo">
 </a>
 
