@@ -4,12 +4,12 @@ import { useBookmarks } from "@/composables/project/useBookmarks";
 import { useProjectSession } from "@/composables/project/useProjectSession";
 import { useScrollEngine } from "@/composables/useScrollEngine";
 import { useNetworkStore } from "@/stores/network";
-import { useStore } from "@/stores/store";
+import { SPEED_MAX, SPEED_MIN, useStore } from "@/stores/store";
 
 export const SPEED_STEP = 10;
 
 export function clampSpeed(value: number) {
-	return Math.min(150, Math.max(1, value));
+	return Math.min(SPEED_MAX, Math.max(SPEED_MIN, value));
 }
 
 /** Where a command wants the windows to scroll together (it comes from the network) */

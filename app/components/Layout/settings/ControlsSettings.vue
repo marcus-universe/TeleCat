@@ -47,8 +47,8 @@
 						<p class="ui-hint">
 							{{ t("controls.speedRangeHint") }}
 						</p>
-						<UiSlider v-model="controlConfig.speedMin" :label="t('controls.speedMin')" :min="1" :max="controlConfig.speedMax" :step="1" />
-						<UiSlider v-model="controlConfig.speedMax" :label="t('controls.speedMax')" :min="controlConfig.speedMin" :max="150" :step="1" />
+						<UiSlider v-model="controlConfig.speedMin" :label="t('controls.speedMin')" :min="SPEED_MIN" :max="controlConfig.speedMax" :step="1" />
+						<UiSlider v-model="controlConfig.speedMax" :label="t('controls.speedMax')" :min="controlConfig.speedMin" :max="SPEED_MAX" :step="1" />
 					</fieldset>
 
 					<!-- Conflict confirmation -->
@@ -140,6 +140,7 @@
 		startCapture
 	} from "~/composables/controls/bindings";
 	import { enableMidi, initControlInputs, inputStatus } from "~/composables/controls/inputs";
+	import { SPEED_MAX, SPEED_MIN } from "~/stores/store";
 
 	type Source = InputSource;
 

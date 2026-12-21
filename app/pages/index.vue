@@ -2,6 +2,8 @@
 	<div class="dashboard">
 		<!-- Only visible when the daily check found a newer version -->
 		<LayoutUpdatePanel banner />
+		<!-- Linux: asks to open the firewall when sharing is on -->
+		<DashboardFirewallPrompt />
 		<h1 class="visually-hidden">
 			{{ t("nav.dashboard") }}
 		</h1>

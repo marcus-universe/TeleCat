@@ -3,6 +3,10 @@ import { acceptHMRUpdate, defineStore } from "pinia";
 import { applyThemeFromStore } from "@/composables/applyThemeFromStore";
 import { normalizeRotation } from "@/composables/useRotation";
 
+/** Range of the scroll speed (lines of running text per second × 100, linear) */
+export const SPEED_MIN = 0;
+export const SPEED_MAX = 300;
+
 export const useStore = defineStore("store", {
 	state: () => {
 		return {
@@ -43,7 +47,7 @@ export const useStore = defineStore("store", {
 			if (!this.previewState) this.previewState = true;
 		},
 		setSpeed(newSpeed: number) {
-			this.speed = Math.min(Math.max(Math.round(newSpeed), 1), 150);
+			this.speed = Math.min(Math.max(Math.round(newSpeed), SPEED_MIN), SPEED_MAX);
 		},
 		setSettingsOpen() {
 			this.settings.open = true;

@@ -1,3 +1,6 @@
+mod firewall;
+#[cfg(target_os = "linux")]
+mod gtk_log;
 mod sync_server;
 mod updater;
 
@@ -44,6 +47,8 @@ fn allow_web_midi(window: &tauri::WebviewWindow) {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    #[cfg(target_os = "linux")]
+    gtk_log::install();
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_shell::init())
@@ -51,6 +56,8 @@ pub fn run() {
         .plugin(tauri_plugin_store::Builder::new().build())
         .manage(sync_server::EmbeddedServer::default())
         .invoke_handler(tauri::generate_handler![
+            firewall::firewall_check,
+            firewall::firewall_open,
             sync_server::server_info,
             sync_server::server_set_shared,
             sync_server::server_configure,

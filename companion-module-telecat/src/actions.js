@@ -61,7 +61,7 @@ export function UpdateActions(self) {
 
 	actions.set_speed = {
 		name: 'Set speed',
-		options: [target, { id: 'speed', type: 'number', label: 'Speed (1–150)', default: 80, min: 1, max: 150, step: 0.5, range: true }],
+		options: [target, { id: 'speed', type: 'number', label: 'Speed (0–300)', default: 80, min: 0, max: 300, step: 0.5, range: true }],
 		callback: async (event) => sendCommand(self, event.options.target, 'setSpeed', () => Number(event.options.speed)),
 	}
 

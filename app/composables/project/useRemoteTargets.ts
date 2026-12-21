@@ -296,7 +296,7 @@ export const useRemoteTargets = createSharedComposable(() => {
 	}
 
 	function formatSpeed(value: number | null) {
-		return value ? n(Math.round(value * 10) / 10) : "–";
+		return value === null || value === undefined ? "–" : n(Math.round(value * 10) / 10);
 	}
 
 	return {

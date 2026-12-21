@@ -29,7 +29,7 @@
 			<span class="remote-pad__layer remote-pad__speed">
 				<DesignIcons icon="speed" />
 				<span class="remote-pad__value">{{ Math.round(baseSpeed) }}</span>
-				<span class="remote-pad__gauge" :style="{ '--share': baseSpeed / 150 }" />
+				<span class="remote-pad__gauge" :style="{ '--share': baseSpeed / SPEED_MAX }" />
 			</span>
 
 			<span class="remote-pad__layer remote-pad__turn">
@@ -102,6 +102,7 @@
 <script lang="ts" setup>
 	import { useRemoteTargets } from "~/composables/project/useRemoteTargets";
 	import { SPEED_STEP } from "~/composables/project/useScrollCommand";
+	import { SPEED_MAX } from "~/stores/store";
 
 	/**
 	 * A trackpad to operate without looking: tap = play/stop, double tap = direction,

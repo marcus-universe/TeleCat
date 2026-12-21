@@ -27,8 +27,8 @@ use tokio::sync::{Mutex, RwLock};
 use tokio::task::JoinHandle;
 
 pub const DEFAULT_PORT: u16 = 8000;
-const SPEED_MIN: f64 = 1.0;
-const SPEED_MAX: f64 = 150.0;
+const SPEED_MIN: f64 = 0.0;
+const SPEED_MAX: f64 = 300.0;
 /// Control messages are tiny; the limit also bounds how deep bundles can be nested
 const MAX_PACKET: usize = 8 * 1024;
 
@@ -533,8 +533,8 @@ mod tests {
             opened_at: 0,
             client: None,
             status: Some(json!({
-                "pageId": "one", "playing": playing, "speed": 75.5, "direction": true,
-                "pages": [{ "id": "one", "name": "Intro", "playing": playing, "speed": 75.5, "direction": true },
+                "pageId": "one", "playing": playing, "speed": 150.0, "direction": true,
+                "pages": [{ "id": "one", "name": "Intro", "playing": playing, "speed": 150.0, "direction": true },
                           { "id": "two", "name": "Outro", "playing": true, "speed": 20, "direction": false }],
                 "bookmarks": [{ "id": "b1", "name": "Sponsor", "pageId": "one" }],
                 "projectors": [{ "id": "beamer", "name": "Projector 1", "pageId": "two" }]
@@ -562,11 +562,11 @@ mod tests {
 
     #[test]
     fn values_are_checked() {
-        assert_eq!(action("/telecat/speed", vec![OscType::Int(999)]), Some(Action::Speed(150.0)));
+        assert_eq!(action("/telecat/speed", vec![OscType::Int(999)]), Some(Action::Speed(300.0)));
         assert_eq!(action("/telecat/speed", vec![OscType::Float(f32::NAN)]), None);
         assert_eq!(action("/telecat/speed", vec![]), None);
-        assert_eq!(action("/telecat/fader", vec![OscType::Float(0.0)]), Some(Action::Speed(1.0)));
-        assert_eq!(action("/telecat/fader", vec![OscType::Float(1.0)]), Some(Action::Speed(150.0)));
+        assert_eq!(action("/telecat/fader", vec![OscType::Float(0.0)]), Some(Action::Speed(0.0)));
+        assert_eq!(action("/telecat/fader", vec![OscType::Float(1.0)]), Some(Action::Speed(300.0)));
         assert_eq!(action("/telecat/playing", vec![OscType::Int(0)]), Some(Action::Playing(Some(false))));
         assert_eq!(action("/telecat/page", vec![OscType::String("#2".into())]), Some(Action::Page(Pick::Position(2))));
         assert_eq!(action("/telecat/page", vec![OscType::Int(-1)]), None);

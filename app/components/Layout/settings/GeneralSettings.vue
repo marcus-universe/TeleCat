@@ -7,8 +7,8 @@
 			:model-value="store.speed"
 			:label="t('settings.speed')"
 			icon="speed"
-			:min="1"
-			:max="150"
+			:min="SPEED_MIN"
+			:max="SPEED_MAX"
 			:step="0.5"
 			@update:model-value="store.setSpeed($event)"
 		/>
@@ -55,7 +55,7 @@
 </template>
 
 <script lang="ts" setup>
-	import { useStore } from "@/stores/store";
+	import { SPEED_MAX, SPEED_MIN, useStore } from "@/stores/store";
 	import ProjectLookSettings from "~/components/Layout/settings/ProjectLookSettings.vue";
 	import SettingsPresets from "~/components/Layout/settings/SettingsPresets.vue";
 	import { useProjectSession } from "~/composables/project/useProjectSession";

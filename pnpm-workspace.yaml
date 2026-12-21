@@ -2,6 +2,13 @@ patchedDependencies:
   # Closed browser connections are no errors (newer 3.x versions even crash on them)
   "@nuxt/cli@3.29.2": patches/@nuxt__cli@3.29.2.patch
 
+# Dual-boot: the same node_modules is used on Windows and Linux,
+# so install the native binaries (tauri CLI, esbuild, rollup, oxc, ...) for both.
+supportedArchitectures:
+  os: [current, win32, linux]
+  cpu: [current, x64]
+  libc: [current, glibc]
+
 ignoredBuiltDependencies:
   - "@parcel/watcher"
   - esbuild

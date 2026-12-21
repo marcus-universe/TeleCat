@@ -35,7 +35,7 @@ export type RemoteCommand
 		| "setFollow"
 		| "speedUp"
 		| "speedDown"
-		/** value: 1…150 */
+		/** value: 0…300 */
 		| "setSpeed"
 		| "nextPage"
 		| "prevPage"

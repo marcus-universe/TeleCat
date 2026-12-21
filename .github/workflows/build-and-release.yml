@@ -267,6 +267,13 @@ jobs:
             echo "> The Android APK is signed with a throwaway key. Uninstall an older TeleCat build before installing it." >> "$NOTES"
           fi
 
+          # Hand-written description of this version (above the generated list of changes)
+          if [ -f ".github/release-notes/v$VERSION.md" ]; then
+            [ -s "$NOTES" ] && echo >> "$NOTES"
+            cat ".github/release-notes/v$VERSION.md" >> "$NOTES"
+            echo >> "$NOTES"
+          fi
+
           # latest.json tells installed desktop apps about this version (in-app updater)
           if node scripts/make-latest-json.mjs release "$TAG" "$GITHUB_REPOSITORY" "$VERSION"; then
             :

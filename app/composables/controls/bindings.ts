@@ -1,4 +1,5 @@
 import type { ControlActionId } from "./actions";
+import { SPEED_MAX, SPEED_MIN } from "~/stores/store";
 
 /**
  * Per-machine control bindings (keyboard, MIDI, gamepad).
@@ -100,8 +101,8 @@ function defaultConfig(): ControlConfig {
 		midiEnabled: false,
 		gamepadEnabled: true,
 		midiDevice: "all",
-		speedMin: 1,
-		speedMax: 150,
+		speedMin: SPEED_MIN,
+		speedMax: SPEED_MAX,
 		bindings: defaultBindings()
 	};
 }
@@ -113,7 +114,10 @@ function loadConfig(): ControlConfig {
 		if (!raw) return defaultConfig();
 		const parsed = JSON.parse(raw) as Partial<ControlConfig>;
 		if (parsed.version !== 1 || !Array.isArray(parsed.bindings)) return defaultConfig();
-		return { ...defaultConfig(), ...parsed } as ControlConfig;
+		const config = { ...defaultConfig(), ...parsed } as ControlConfig;
+		// 150 was the highest speed in earlier versions: keep meaning "as fast as possible"
+		if (config.speedMax === 150) config.speedMax = SPEED_MAX;
+		return config;
 	} catch {
 		return defaultConfig();
 	}

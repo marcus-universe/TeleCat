@@ -156,7 +156,7 @@
 		["playing 1 | 0", t("osc.command.playing")],
 		["reverse", t("controls.actions.toggleDirection")],
 		["direction 1 | 0", t("osc.command.direction")],
-		["speed 1 … 150", t("osc.command.speed")],
+		["speed 0 … 300", t("osc.command.speed")],
 		["fader 0.0 … 1.0", t("controls.actions.speed")],
 		["speed/up", t("controls.actions.speedUp")],
 		["speed/down", t("controls.actions.speedDown")],

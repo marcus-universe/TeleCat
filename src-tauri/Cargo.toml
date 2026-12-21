@@ -37,6 +37,10 @@ telecat-server = { path = "../crates/telecat-server" }
 # In-app updates; Android apps cannot replace themselves
 tauri-plugin-updater = "2"
 
+[target.'cfg(target_os = "linux")'.dependencies]
+# Same version Tauri/GTK already use; filters known GTK warnings (src/gtk_log.rs)
+glib = "0.18"
+
 [target.'cfg(windows)'.dependencies]
 # Same version Tauri/wry already use; needed to auto-grant Web MIDI in WebView2.
 webview2-com = "0.38"
