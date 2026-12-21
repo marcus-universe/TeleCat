@@ -4,8 +4,8 @@ import { defineConfig } from "astro/config";
 import headingIds from "./src/lib/heading-ids.mjs";
 
 export default defineConfig({
-	site: "https://marcus-universe.github.io",
-	base: "/TeleCat",
+	site: "https://telecat.marcus-universe.com",
+	base: "/",
 	trailingSlash: "always",
 	integrations: [mdx()],
 	i18n: {

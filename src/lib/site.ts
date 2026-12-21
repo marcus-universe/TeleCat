@@ -21,9 +21,9 @@ export const prefixed = langs.filter(lang => lang !== DEFAULT_LANG);
 
 export const REPO = "https://github.com/marcus-universe/TeleCat";
 export const RELEASES = `${REPO}/releases`;
-export const SITE = "https://marcus-universe.github.io";
+export const SITE = "https://telecat.marcus-universe.com";
 
-/** "/TeleCat/" – always with a slash at both ends */
+/** "/" – always with a slash at both ends */
 export const base = `${import.meta.env.BASE_URL.replace(/\/+$/, "")}/`;
 /** The web app, built from the main branch and published next to this site */
 export const APP_URL = `${base}app/`;

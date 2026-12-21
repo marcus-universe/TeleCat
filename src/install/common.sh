@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # __TITLE__
-# Usage: curl -fsSL https://marcus-universe.github.io/TeleCat/install/__FILE__ | bash
+# Usage: curl -fsSL https://telecat.marcus-universe.com/install/__FILE__ | bash
 # Only show what would happen: curl -fsSL … | bash -s -- --dry-run
 set -euo pipefail
 

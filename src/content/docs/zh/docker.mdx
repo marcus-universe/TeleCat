@@ -37,7 +37,7 @@ docker compose up -d
 | `TELECAT_LOCAL_ID` | 随机 | 使用 mDNS 时：`telecat4821.local` 中的四位数字 |
 | `DATABASE_URL` | `sqlite:///data/telecat.sqlite` | 项目保存的位置 |
 | `TELECAT_PORT` | 4000 | 容器内的端口 |
-| `TELECAT_OSC_PORT` | 关闭 | [OSC](/TeleCat/zh/docs/osc/#docker) 的 UDP 端口，通常为 8000 |
+| `TELECAT_OSC_PORT` | 关闭 | [OSC](/zh/docs/osc/#docker) 的 UDP 端口，通常为 8000 |
 | `TELECAT_OSC_FEEDBACK` | 空 | OSC 把状态报告到哪里，例如 `192.168.1.20:9000` |
 | `RUST_LOG` | info | 日志的详细程度，例如 `debug` |
 
@@ -57,7 +57,7 @@ docker compose up -d
 
 <DockerNetworkDiagram caption="在 4000 端口上的搜索两种方式都有效。mDNS 需要主机网络。" />
 
-桌面应用会在 4000 端口上询问您网络中的每个地址。因此，只要保留 4000 端口并且两者在同一网络中，它也能找到普通的 Docker 服务器。如果使用其他端口，请在应用的[**搜索端口**](/TeleCat/zh/docs/network/#find)下添加它。
+桌面应用会在 4000 端口上询问您网络中的每个地址。因此，只要保留 4000 端口并且两者在同一网络中，它也能找到普通的 Docker 服务器。如果使用其他端口，请在应用的[**搜索端口**](/zh/docs/network/#find)下添加它。
 
 如果希望服务器通过 mDNS 通告自己，它需要主机网络。这在 Linux 上可行：
 

@@ -37,7 +37,7 @@ Trage Einstellungen in der Compose-Datei unter `environment:` ein und führe noc
 | `TELECAT_LOCAL_ID` | zufällig | Mit mDNS: die vier Ziffern in `telecat4821.local` |
 | `DATABASE_URL` | `sqlite:///data/telecat.sqlite` | Wo die Projekte gespeichert werden |
 | `TELECAT_PORT` | 4000 | Port im Container |
-| `TELECAT_OSC_PORT` | aus | UDP-Port für [OSC](/TeleCat/de/docs/osc/#docker), meistens 8000 |
+| `TELECAT_OSC_PORT` | aus | UDP-Port für [OSC](/de/docs/osc/#docker), meistens 8000 |
 | `TELECAT_OSC_FEEDBACK` | leer | Wohin OSC den Status meldet, zum Beispiel `192.168.1.20:9000` |
 | `RUST_LOG` | info | Wie ausführlich das Log ist, zum Beispiel `debug` |
 
@@ -57,7 +57,7 @@ Schreibe **vor dem ersten Start** dein eigenes Passwort in eine Datei namens `.e
 
 <DockerNetworkDiagram caption="Die Suche über Port 4000 geht in beiden Fällen. mDNS braucht das Host-Netzwerk." />
 
-Die Desktop-App fragt jede Adresse in deinem Netzwerk auf Port 4000. Deshalb findet sie auch einen normalen Docker-Server, solange du Port 4000 behältst und beide im selben Netzwerk sind. Einen anderen Port trägst du in der App unter [**Auf diesen Ports suchen**](/TeleCat/de/docs/network/#find) ein.
+Die Desktop-App fragt jede Adresse in deinem Netzwerk auf Port 4000. Deshalb findet sie auch einen normalen Docker-Server, solange du Port 4000 behältst und beide im selben Netzwerk sind. Einen anderen Port trägst du in der App unter [**Auf diesen Ports suchen**](/de/docs/network/#find) ein.
 
 Soll sich der Server zusätzlich per mDNS ankündigen, braucht er das Host-Netzwerk. Das geht unter Linux:
 

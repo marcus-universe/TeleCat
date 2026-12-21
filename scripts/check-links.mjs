@@ -1,9 +1,9 @@
-// Checks every internal link, image, script and anchor in dist/. Links below /TeleCat/app/ belong to the web app and are skipped.
+// Checks every internal link, image, script and anchor in dist/. Links below /app/ belong to the web app and are skipped.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 
-const base = "/TeleCat/";
-const site = "https://marcus-universe.github.io";
+const base = "/";
+const site = "https://telecat.marcus-universe.com";
 const dist = resolve(import.meta.dirname, "../dist");
 // One file per language. English pages have no language folder.
 const others = readdirSync(resolve(import.meta.dirname, "../src/i18n/locales")).map(file => file.replace(/\.json$/, "")).filter(lang => lang !== "en");

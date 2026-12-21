@@ -37,7 +37,7 @@ Inserisci le impostazioni sotto `environment:` nel file Compose ed esegui di nuo
 | `TELECAT_LOCAL_ID` | casuale | Con mDNS: le quattro cifre in `telecat4821.local` |
 | `DATABASE_URL` | `sqlite:///data/telecat.sqlite` | Dove vengono salvati i progetti |
 | `TELECAT_PORT` | 4000 | Porta all’interno del container |
-| `TELECAT_OSC_PORT` | disattivato | Porta UDP per [OSC](/TeleCat/it/docs/osc/#docker), di solito 8000 |
+| `TELECAT_OSC_PORT` | disattivato | Porta UDP per [OSC](/it/docs/osc/#docker), di solito 8000 |
 | `TELECAT_OSC_FEEDBACK` | vuoto | Dove OSC comunica lo stato, per esempio `192.168.1.20:9000` |
 | `RUST_LOG` | info | Quanto è dettagliato il log, per esempio `debug` |
 
@@ -57,7 +57,7 @@ Scrivi la tua password in un file chiamato `.env` nella stessa cartella **prima 
 
 <DockerNetworkDiagram caption="La ricerca sulla porta 4000 funziona in entrambi i casi. mDNS ha bisogno della rete dell’host." />
 
-L’app desktop interroga ogni indirizzo della tua rete sulla porta 4000. Per questo trova anche un normale server Docker, purché tu mantenga la porta 4000 e i due siano nella stessa rete. Se usi un’altra porta, aggiungila nell’app in [**Cerca sulle porte**](/TeleCat/it/docs/network/#find).
+L’app desktop interroga ogni indirizzo della tua rete sulla porta 4000. Per questo trova anche un normale server Docker, purché tu mantenga la porta 4000 e i due siano nella stessa rete. Se usi un’altra porta, aggiungila nell’app in [**Cerca sulle porte**](/it/docs/network/#find).
 
 Se vuoi che il server si annunci con mDNS, gli serve la rete dell’host. Funziona su Linux:
 

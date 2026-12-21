@@ -9,7 +9,7 @@ import en from "../src/i18n/locales/en.json" with { type: "json" };
 // The example project of each language that has its own pictures
 const example = { en: en.example, de: de.example };
 
-const site = process.env.SITE_URL ?? "http://localhost:4173/TeleCat/";
+const site = process.env.SITE_URL ?? "http://localhost:4173/";
 const root = new URL("../src/", import.meta.url);
 const labels = { en: { look: "Appearance", all: "Show all themes" }, de: { look: "Darstellung", all: "Alle Themes" } };
 const names = {};

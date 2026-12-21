@@ -1,13 +1,13 @@
 # TeleCat website
 
 Landing page, download page and docs for [TeleCat](https://github.com/marcus-universe/TeleCat), in the nine languages of the app.
-Published at https://marcus-universe.github.io/TeleCat/. The app itself lives on the `main` and `dev` branches.
+Published at https://telecat.marcus-universe.com/ (GitHub Pages with its own domain, see `public/CNAME`). The app itself lives on the `main` and `dev` branches.
 
 ## Work on it
 
 ```bash
 pnpm install
-pnpm dev        # http://localhost:4321/TeleCat/
+pnpm dev        # http://localhost:4321/
 ```
 
 Before you push:
@@ -16,7 +16,7 @@ Before you push:
 pnpm check          # types
 pnpm build          # website and search index in dist/
 pnpm check:links    # dead links, missing translations, doubled ids
-pnpm preview        # http://localhost:4173/TeleCat/, behaves like GitHub Pages
+pnpm preview        # http://localhost:4173/, behaves like GitHub Pages
 ```
 
 The search and the 404 page only work in `pnpm preview`, not in `pnpm dev`.
@@ -49,8 +49,8 @@ The pictures of all themes come from the same preview: `node scripts/theme-shots
 
 ## The old version
 
-`public/old` is the site as it was published on 14 November 2025 (TeleCat 1.0.0, commit `d24f177` on `gh-pages`). It stays online at https://marcus-universe.github.io/TeleCat/old/. Only its paths were changed and search engines are asked to skip it. Do not edit it.
+`public/old` is the site as it was published on 14 November 2025 (TeleCat 1.0.0, commit `d24f177` on `gh-pages`). It stays online at https://telecat.marcus-universe.com/old/. Only its paths were changed and search engines are asked to skip it. Do not edit it.
 
 ## Publishing
 
-A push to `website` runs `.github/workflows/deploy.yml`. It builds this site, builds the web app from `main` into `/TeleCat/app/` and writes both to the `gh-pages` branch. Everything else in that branch is replaced.
+A push to `website` runs `.github/workflows/deploy.yml`. It builds this site, builds the web app from `main` into `/app/` and writes both to the `gh-pages` branch. Everything else in that branch is replaced, so the custom domain lives in `public/CNAME`. Old links to `marcus-universe.github.io/TeleCat/…` arrive as `/TeleCat/…` and the 404 page forwards them.

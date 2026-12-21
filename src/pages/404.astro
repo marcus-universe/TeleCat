@@ -1,6 +1,7 @@
 ---
 // GitHub Pages shows this for every unknown address, and that includes links into the web app:
-// /TeleCat/app/project/<id> is no file, the app itself works out what to show there. Same for the old version in /TeleCat/old/.
+// /app/project/<id> is no file, the app itself works out what to show there. Same for the old version in /old/.
+// Until December 2026 the site lived at marcus-universe.github.io/TeleCat/; GitHub forwards those links here as /TeleCat/….
 import CatHead from "../components/CatHead.astro";
 import { ui } from "../i18n";
 import Base from "../layouts/Base.astro";
@@ -10,9 +11,16 @@ import { APP_URL, base, DEFAULT_LANG, href, langs } from "../lib/site";
 <Base lang={DEFAULT_LANG} title="TeleCat" description={ui[DEFAULT_LANG].notFoundText} notFound>
 	<script slot="head-first" is:inline define:vars={{ base, app: APP_URL, archive: `${base}old/` }}>
 		const path = location.pathname;
-		// The app used to live at /TeleCat/ itself
+		const moved = /^\/TeleCat(\/|$)/.exec(path);
+		if (moved) {
+			// Old address below /TeleCat/: the same page now sits at the root of the domain
+			location.replace(`${base}${path.slice(moved[0].length)}${location.search}${location.hash}`);
+		}
+		// The app used to live at the root of the site itself (/project/…, /control/…)
 		const old = /^(project|control|about)(\/|$)/.exec(path.slice(base.length));
-		if (old && path.startsWith(base)) {
+		if (moved) {
+			// forwarded above
+		} else if (old && path.startsWith(base)) {
 			location.replace(`${app}?go=${encodeURIComponent(path.slice(base.length) + location.search + location.hash)}`);
 		} else if (path.startsWith(app)) {
 			// scripts/app-links.mjs prepares the app for this

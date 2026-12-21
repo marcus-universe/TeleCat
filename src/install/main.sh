@@ -8,7 +8,7 @@ main() {
 			*) die "Unknown option: $arg (only --dry-run is supported)" ;;
 		esac
 	done
-	[ "$(uname -s)" = Linux ] || die "This script is for Linux. Other systems: https://marcus-universe.github.io/TeleCat/download/"
+	[ "$(uname -s)" = Linux ] || die "This script is for Linux. Other systems: https://telecat.marcus-universe.com/download/"
 	__INSTALL__
 }
 main "$@"

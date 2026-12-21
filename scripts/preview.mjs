@@ -1,10 +1,10 @@
-// Serves dist/ the way GitHub Pages does: below /TeleCat/, with 404.html for unknown paths.
-// Optional: APP_DIR=<folder with a generated web app> to preview the demo below /TeleCat/app/ too.
+// Serves dist/ the way GitHub Pages does: at the root of the domain, with 404.html for unknown paths.
+// Optional: APP_DIR=<folder with a generated web app> to preview the demo below /app/ too.
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize, resolve } from "node:path";
 
-const base = "/TeleCat/";
+const base = "/";
 const port = Number(process.env.PORT ?? 4173);
 const dist = resolve(import.meta.dirname, "../dist");
 const app = process.env.APP_DIR && resolve(process.env.APP_DIR);
@@ -16,7 +16,7 @@ const types = {
 
 createServer((request, response) => {
 	const path = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
-	if (path === "/" || path === base.slice(0, -1)) return response.writeHead(302, { location: base }).end();
+	if (base !== "/" && (path === "/" || path === base.slice(0, -1))) return response.writeHead(302, { location: base }).end();
 
 	let file;
 	if (path.startsWith(base)) {

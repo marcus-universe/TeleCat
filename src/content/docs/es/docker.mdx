@@ -37,7 +37,7 @@ Escribe los ajustes bajo `environment:` en el archivo de Compose y ejecuta otra 
 | `TELECAT_LOCAL_ID` | al azar | Con mDNS: las cuatro cifras de `telecat4821.local` |
 | `DATABASE_URL` | `sqlite:///data/telecat.sqlite` | Dónde se guardan los proyectos |
 | `TELECAT_PORT` | 4000 | Puerto dentro del contenedor |
-| `TELECAT_OSC_PORT` | desactivado | Puerto UDP para [OSC](/TeleCat/es/docs/osc/#docker), normalmente 8000 |
+| `TELECAT_OSC_PORT` | desactivado | Puerto UDP para [OSC](/es/docs/osc/#docker), normalmente 8000 |
 | `TELECAT_OSC_FEEDBACK` | vacío | Adónde comunica OSC el estado, por ejemplo `192.168.1.20:9000` |
 | `RUST_LOG` | info | Cuánto detalle tiene el registro, por ejemplo `debug` |
 
@@ -57,7 +57,7 @@ Escribe tu propia contraseña en un archivo llamado `.env` en la misma carpeta *
 
 <DockerNetworkDiagram caption="La búsqueda en el puerto 4000 funciona en los dos casos. mDNS necesita la red del host." />
 
-La aplicación de escritorio pregunta a todas las direcciones de tu red en el puerto 4000. Por eso también encuentra un servidor Docker normal, siempre que mantengas el puerto 4000 y los dos estén en la misma red. Si usas otro puerto, añádelo en la aplicación en [**Buscar en los puertos**](/TeleCat/es/docs/network/#find).
+La aplicación de escritorio pregunta a todas las direcciones de tu red en el puerto 4000. Por eso también encuentra un servidor Docker normal, siempre que mantengas el puerto 4000 y los dos estén en la misma red. Si usas otro puerto, añádelo en la aplicación en [**Buscar en los puertos**](/es/docs/network/#find).
 
 Si quieres que el servidor se anuncie con mDNS, necesita la red del host. Eso funciona en Linux:
 

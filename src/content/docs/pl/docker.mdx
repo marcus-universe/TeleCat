@@ -37,7 +37,7 @@ Wpisz ustawienia w pliku Compose pod `environment:` i jeszcze raz uruchom `docke
 | `TELECAT_LOCAL_ID` | losowe | Z mDNS: cztery cyfry w `telecat4821.local` |
 | `DATABASE_URL` | `sqlite:///data/telecat.sqlite` | Gdzie zapisywane są projekty |
 | `TELECAT_PORT` | 4000 | Port wewnątrz kontenera |
-| `TELECAT_OSC_PORT` | wyłączone | Port UDP dla [OSC](/TeleCat/pl/docs/osc/#docker), zwykle 8000 |
+| `TELECAT_OSC_PORT` | wyłączone | Port UDP dla [OSC](/pl/docs/osc/#docker), zwykle 8000 |
 | `TELECAT_OSC_FEEDBACK` | puste | Dokąd OSC zgłasza stan, na przykład `192.168.1.20:9000` |
 | `RUST_LOG` | info | Jak szczegółowy jest dziennik, na przykład `debug` |
 
@@ -57,7 +57,7 @@ Wpisz własne hasło do pliku o nazwie `.env` w tym samym folderze **przed pierw
 
 <DockerNetworkDiagram caption="Wyszukiwanie na porcie 4000 działa w obu przypadkach. mDNS wymaga sieci hosta." />
 
-Aplikacja desktopowa odpytuje każdy adres w twojej sieci na porcie 4000. Dzięki temu znajduje też zwykły serwer Docker, o ile zostawisz port 4000 i oba urządzenia są w tej samej sieci. Jeśli używasz innego portu, dodaj go w aplikacji w polu [**Szukaj na portach**](/TeleCat/pl/docs/network/#find).
+Aplikacja desktopowa odpytuje każdy adres w twojej sieci na porcie 4000. Dzięki temu znajduje też zwykły serwer Docker, o ile zostawisz port 4000 i oba urządzenia są w tej samej sieci. Jeśli używasz innego portu, dodaj go w aplikacji w polu [**Szukaj na portach**](/pl/docs/network/#find).
 
 Jeśli serwer ma się ogłaszać przez mDNS, potrzebuje sieci hosta. To działa w Linuksie:
 

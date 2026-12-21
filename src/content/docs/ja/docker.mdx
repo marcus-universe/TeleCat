@@ -37,7 +37,7 @@ Compose を使わない場合は、次のコマンド1つで同じことがで�
 | `TELECAT_LOCAL_ID` | ランダム | mDNS を使う場合：`telecat4821.local` の4桁の数字 |
 | `DATABASE_URL` | `sqlite:///data/telecat.sqlite` | プロジェクトの保存先 |
 | `TELECAT_PORT` | 4000 | コンテナ内のポート |
-| `TELECAT_OSC_PORT` | オフ | [OSC](/TeleCat/ja/docs/osc/#docker) 用の UDP ポート。通常は 8000 |
+| `TELECAT_OSC_PORT` | オフ | [OSC](/ja/docs/osc/#docker) 用の UDP ポート。通常は 8000 |
 | `TELECAT_OSC_FEEDBACK` | 空 | OSC が状態を通知する宛先。たとえば `192.168.1.20:9000` |
 | `RUST_LOG` | info | ログの詳しさ。たとえば `debug` |
 
@@ -57,7 +57,7 @@ Compose を使わない場合は、次のコマンド1つで同じことがで�
 
 <DockerNetworkDiagram caption="ポート 4000 での検索は、どちらの場合も使えます。mDNS にはホストネットワークが必要です。" />
 
-デスクトップアプリは、ネットワーク内のすべてのアドレスにポート 4000 で問い合わせます。そのため、ポート 4000 のままで、両方が同じネットワークにあれば、通常の Docker サーバーも見つかります。別のポートを使う場合は、アプリの「[**検索するポート**](/TeleCat/ja/docs/network/#find)」に追加してください。
+デスクトップアプリは、ネットワーク内のすべてのアドレスにポート 4000 で問い合わせます。そのため、ポート 4000 のままで、両方が同じネットワークにあれば、通常の Docker サーバーも見つかります。別のポートを使う場合は、アプリの「[**検索するポート**](/ja/docs/network/#find)」に追加してください。
 
 サーバーが mDNS で自分を通知するようにしたい場合は、ホストネットワークが必要です。これは Linux で使えます。
 

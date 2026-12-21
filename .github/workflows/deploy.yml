@@ -1,4 +1,5 @@
-# Builds this website plus the web app (demo below /TeleCat/app/) and publishes both to GitHub Pages.
+# Builds this website plus the web app (demo below /app/) and publishes both to GitHub Pages
+# at https://telecat.marcus-universe.com (domain in public/CNAME).
 # Runs on every push to "website". The workflow deploy-website.yml on main calls it as well,
 # so that the demo follows the app and the download page follows new releases.
 name: Deploy website
@@ -53,16 +54,20 @@ jobs:
           pnpm check
           pnpm build
           pnpm check:links
+          # Install commands from before the own domain (marcus-universe.github.io/TeleCat/install/…)
+          # arrive as /TeleCat/install/…; a 404 page cannot help curl, so the scripts are there too
+          mkdir -p dist/TeleCat
+          cp -R dist/install dist/TeleCat/install
 
-      - name: Build the web app for /TeleCat/app/
+      - name: Build the web app for /app/
         working-directory: demo
         run: |
           # Prerendering reads the base path from the config, an environment variable is not enough
-          sed -i 's#"/TeleCat/"#"/TeleCat/app/"#' nuxt.config.ts
-          grep -q '"/TeleCat/app/"' nuxt.config.ts || { echo "::error::Base path not found in nuxt.config.ts"; exit 1; }
+          sed -i 's#"/TeleCat/"#"/app/"#' nuxt.config.ts
+          grep -q '"/app/"' nuxt.config.ts || { echo "::error::Base path not found in nuxt.config.ts"; exit 1; }
           pnpm install --frozen-lockfile
           pnpm generate
-          grep -q '/TeleCat/app/' .output/public/index.html || { echo "::error::The app was built for the wrong path"; exit 1; }
+          grep -q '"/app/' .output/public/index.html || { echo "::error::The app was built for the wrong path"; exit 1; }
           mkdir -p ../site/dist/app
           cp -R .output/public/. ../site/dist/app/
           node ../site/scripts/app-links.mjs ../site/dist/app

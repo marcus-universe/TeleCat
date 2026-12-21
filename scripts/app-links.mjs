@@ -1,5 +1,5 @@
-// GitHub Pages has no file for addresses like /TeleCat/app/project/<id>. The 404 page sends them to
-// /TeleCat/app/?go=project/<id>, and the line added here restores the address before the app starts.
+// GitHub Pages has no file for addresses like /app/project/<id>. The 404 page sends them to
+// /app/?go=project/<id>, and the line added here restores the address before the app starts.
 // Usage: node scripts/app-links.mjs <folder with the generated web app>
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";

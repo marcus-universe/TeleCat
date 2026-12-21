@@ -5,7 +5,7 @@ install_appimage() {
 	download
 	run mkdir -p "$HOME/.local/bin" "$data/applications" "$data/icons/hicolor/scalable/apps"
 	run install -m 755 "$FILE" "$app"
-	run curl -fsSL -o "$data/icons/hicolor/scalable/apps/telecat.svg" "https://marcus-universe.github.io/TeleCat/logo.svg"
+	run curl -fsSL -o "$data/icons/hicolor/scalable/apps/telecat.svg" "https://telecat.marcus-universe.com/logo.svg"
 	entry="$data/applications/telecat.desktop"
 	if [ "$DRY_RUN" = 1 ]; then
 		say "would write: $entry"
