@@ -1,6 +1,6 @@
 ---
 // All built-in themes as a strip that moves by itself. Pictures and list come from scripts/theme-shots.mjs.
-import { landing } from "../i18n/landing";
+import { landing } from "../i18n";
 import themes from "../lib/themes.json";
 import type { Lang } from "../lib/site";
 import Icon from "./Icon.astro";
@@ -24,7 +24,7 @@ const t = landing[lang].features.themes;
 	</div>
 	<div class="strip" tabindex="0" role="region" aria-label={t.title}>
 		<ul role="list">
-			{Object.entries(themes).map(([id, name]) => <li><Shot name={`theme-${id}`} alt={t.alt.replace("{name}", name[lang])} sizes="(width < 40rem) 72vw, 22rem" /></li>)}
+			{Object.entries(themes).map(([id, name]) => <li><Shot name={`theme-${id}`} alt={t.alt.replace("{name}", (name as Record<string, string>)[lang] ?? name.en)} sizes="(width < 40rem) 72vw, 22rem" /></li>)}
 		</ul>
 	</div>
 </section>

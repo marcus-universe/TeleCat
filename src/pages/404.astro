@@ -2,12 +2,12 @@
 // GitHub Pages shows this for every unknown address, and that includes links into the web app:
 // /TeleCat/app/project/<id> is no file, the app itself works out what to show there. Same for the old version in /TeleCat/old/.
 import CatHead from "../components/CatHead.astro";
-import { ui } from "../i18n/ui";
+import { ui } from "../i18n";
 import Base from "../layouts/Base.astro";
-import { APP_URL, base, href, langs } from "../lib/site";
+import { APP_URL, base, DEFAULT_LANG, href, langs } from "../lib/site";
 ---
 
-<Base lang="en" title="TeleCat" description={ui.en.notFoundText} notFound>
+<Base lang={DEFAULT_LANG} title="TeleCat" description={ui[DEFAULT_LANG].notFoundText} notFound>
 	<script slot="head-first" is:inline define:vars={{ base, app: APP_URL, archive: `${base}old/` }}>
 		const path = location.pathname;
 		// The app used to live at /TeleCat/ itself
@@ -34,7 +34,7 @@ import { APP_URL, base, href, langs } from "../lib/site";
 	<div class="lost wrap">
 		<CatHead />
 		{langs.map(lang => (
-			<div lang={lang} data-lang={lang} hidden={lang === "de"}>
+			<div lang={lang} data-lang={lang} hidden={lang !== DEFAULT_LANG}>
 				<h1>{ui[lang].notFoundTitle}</h1>
 				<p>{ui[lang].notFoundText}</p>
 				<p class="links">
@@ -55,9 +55,11 @@ import { APP_URL, base, href, langs } from "../lib/site";
 </style>
 
 <script>
-	import { base } from "../lib/site";
-	if (location.pathname.startsWith(`${base}de/`)) {
-		document.documentElement.lang = "de";
-		document.querySelectorAll<HTMLElement>(".lost [data-lang]").forEach(block => { block.hidden = block.dataset.lang !== "de"; });
+	import { base, DEFAULT_LANG, langOfPath } from "../lib/site";
+	// The page is the same file for every language: the address says which text to show
+	const lang = location.pathname.startsWith(base) ? langOfPath(location.pathname.slice(base.length)) : DEFAULT_LANG;
+	if (lang !== DEFAULT_LANG) {
+		document.documentElement.lang = lang;
+		document.querySelectorAll<HTMLElement>(".lost [data-lang]").forEach((block) => { block.hidden = block.dataset.lang !== lang; });
 	}
 </script>

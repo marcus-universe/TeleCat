@@ -1,5 +1,5 @@
 ---
-import { downloadText } from "../i18n/download";
+import { downloadText, messages } from "../i18n";
 import Base from "../layouts/Base.astro";
 import { composePostgres, composeSimple, dockerRun } from "../lib/docker";
 import { release } from "../lib/release-build";
@@ -21,11 +21,20 @@ const groups = [
 	{ title: t.desktop, rows: [["windows", ["exe", "msi"]], ["macos", ["dmg"]], ["linux", []]] },
 	{ title: t.mobile, rows: [["android", ["apk"]]] }
 ] as { title: string; rows: [keyof typeof t.platforms, Kind[]][] }[];
-const distros = t.linux.distros;
+// What each tab installs. Names and descriptions are in the language files.
+const distros = ([
+	{ id: "auto", script: "install", kinds: ["deb", "rpm", "appimage"] },
+	{ id: "debian", script: "debian", kinds: ["deb"] },
+	{ id: "fedora", script: "fedora", kinds: ["rpm"] },
+	{ id: "opensuse", script: "opensuse", kinds: ["rpm"] },
+	{ id: "arch", script: "appimage", kinds: ["appimage"] },
+	{ id: "other", script: "appimage", kinds: ["appimage"] }
+] as const).map(d => ({ ...d, ...t.linux.distros[d.id] }));
+const next = ["getting-started", "network", "remote-control", "projector"] as const;
 ---
 
 <Base lang={lang} title={t.title} description={t.description}>
-	<div class="wrap page" data-lang={lang}>
+	<div class="wrap page" data-lang={lang} data-notes={JSON.stringify(messages[lang].releases)}>
 		<header class="top">
 			<h1>{t.h1}</h1>
 			<p class="intro">{t.intro}</p>
@@ -66,7 +75,7 @@ const distros = t.linux.distros;
 						<CodeBlock label={t.linux.terminal} code={`curl -fsSL ${INSTALL_URL}/${d.script}.sh | bash`} />
 						<p class="after-code"><a href={`${base}install/${d.script}.sh`}>{t.linux.read}</a></p>
 						<p class="direct">{t.linux.direct}</p>
-						<div class="files">{d.kinds.map(kind => <AssetLink kind={kind as Kind} quiet />)}</div>
+						<div class="files">{d.kinds.map(kind => <AssetLink kind={kind} quiet />)}</div>
 					</Fragment>
 				))}
 			</Tabs>
@@ -97,7 +106,7 @@ const distros = t.linux.distros;
 
 		<section class="next">
 			<h2>{t.next.title}</h2>
-			<ul>{t.next.links.map(([path, label]) => <li><a href={href(path!, lang)}>{label}</a></li>)}</ul>
+			<ul>{next.map(slug => <li><a href={href(`docs/${slug}/`, lang)}>{t.next.links[slug]}</a></li>)}</ul>
 		</section>
 	</div>
 </Base>
@@ -134,11 +143,13 @@ const distros = t.linux.distros;
 </style>
 
 <script>
+	import type { Messages } from "../i18n";
 	import { API_LATEST, assetOf, dateOf, noteOf, sizeOf, type Kind, type Release } from "../lib/releases";
 	import { asLang } from "../lib/site";
 
 	const page = document.querySelector<HTMLElement>(".page")!;
 	const lang = asLang(page.dataset.lang);
+	const notes = JSON.parse(page.dataset.notes!) as Messages["releases"];
 
 	function detect() {
 		const agent = navigator.userAgent;
@@ -173,7 +184,7 @@ const distros = t.linux.distros;
 			fill(box.querySelector(".missing span")!, box.querySelector<HTMLElement>(".missing span")!.dataset.text!);
 			box.querySelector("a")!.href = asset?.browser_download_url ?? release.html_url;
 			box.querySelector(".size")!.textContent = asset ? sizeOf(asset.size, lang) : "";
-			box.querySelector(".note")!.textContent = asset ? noteOf(kind, asset.name, lang) : "";
+			box.querySelector(".note")!.textContent = asset ? noteOf(kind, asset.name, notes) : "";
 		}
 		const versionText = page.querySelector<HTMLElement>("[data-version]")!;
 		fill(versionText, versionText.dataset.version!);

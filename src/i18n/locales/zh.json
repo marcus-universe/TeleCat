@@ -1,0 +1,413 @@
+{
+	"ui": {
+		"skip": "跳到正文",
+		"navLabel": "主导航",
+		"menu": "菜单",
+		"home": "TeleCat 首页",
+		"features": "功能",
+		"download": "下载",
+		"docs": "文档",
+		"toDark": "切换到深色主题",
+		"toLight": "切换到浅色主题",
+		"language": "语言",
+		"copy": "复制",
+		"copied": "已复制",
+		"copyFailed": "复制失败",
+		"footerMade": "由 Marcus Universe 制作。",
+		"footerLicense": "基于 MIT 许可证开源。",
+		"footerSource": "源代码",
+		"footerIssues": "报告问题",
+		"footerApp": "网页应用",
+		"notFoundTitle": "找不到页面",
+		"notFoundText": "猫把这个页面从桌上推下去了。试试下面这些吧。",
+		"docsNav": "文档",
+		"docsMenu": "所有文档页面",
+		"docsClose": "关闭菜单",
+		"onThisPage": "本页内容",
+		"prev": "上一篇",
+		"next": "下一篇",
+		"search": "搜索文档",
+		"searchHint": "输入关键词搜索，例如“投影”或“密码”。",
+		"searchNone": "没有找到结果。试试更短的词。",
+		"searchCount": "{n} 条结果",
+		"searchClose": "关闭搜索",
+		"searchUnavailable": "搜索只在已发布的网站上可用。",
+		"editPage": "在 GitHub 上编辑此页"
+	},
+	"landing": {
+		"title": "TeleCat – 为您和您的猫准备的开源提词器",
+		"description": "免费的开源提词器，适用于 Windows、macOS、Linux、Android 和浏览器。撰写稿件、提词、同步并遥控。",
+		"hero": {
+			"h1": "为您和您的猫准备的开源提词器。",
+			"script": [
+				"写下您的稿件。",
+				"点击或按空格键暂停。",
+				"看着镜头，开口说。",
+				"忘了读到哪儿？往回滚。",
+				"隔着玻璃读？镜像一下。",
+				"手机就是遥控器。",
+				"呼噜。"
+			],
+			"play": "播放",
+			"pause": "暂停",
+			"screen": "提词器演示",
+			"lede": "TeleCat 免费，可在 Windows、macOS、Linux、Android 和您的浏览器中运行。",
+			"download": "下载 TeleCat",
+			"demo": "在浏览器中试用"
+		},
+		"demo": {
+			"title": "先遛一圈试试",
+			"text": "这就是真正的应用。它直接在这里运行，不需要账号，稿件保存在这个浏览器里。",
+			"start": "在这里启动 TeleCat",
+			"open": "在新标签页中打开",
+			"frame": "TeleCat 网页应用",
+			"alt": "TeleCat 编辑器，里面是一份关于猫的稿件"
+		},
+		"features": {
+			"title": "它能做什么",
+			"write": {
+				"title": "写稿和提词，一个窗口搞定",
+				"text": "用标题、高亮和图片排好稿件，然后切换到预览，按下空格键。喜欢的话也可以输入 Markdown，它会边输入边变成格式。",
+				"alt": "TeleCat 编辑器中的稿件和格式工具栏",
+				"alt2": "同一份稿件变成大号提词文本，旁边有阅读箭头"
+			},
+			"pages": {
+				"title": "一个项目，多个页面",
+				"text": "给每个场景或每位发言人一个页面，各有自己的速度和文字大小。书签带您直接回到需要的位置。",
+				"alt": "页面菜单，其中有一个项目的多个页面"
+			},
+			"sync": {
+				"title": "每块屏幕都在同一行",
+				"text": "在网络中共享项目，一起编辑。显示同一页面的屏幕同步滚动，出镜的人和导演读的是同一行。"
+			},
+			"remote": {
+				"title": "手机就是遥控器",
+				"text": "在手机上打开 TeleCat，控制播放、速度、位置和页面。可以选择一块屏幕，也可以同时控制所有屏幕。",
+				"demo": {
+					"label": "手机上的遥控器。猫爪轻点一下开始，向上滑加速，双击切换方向，滑动到下一页，再轻点一下停止。",
+					"connected": "已连接",
+					"all": "全部",
+					"targets": [
+						"演播室",
+						"平板"
+					],
+					"play": "播放",
+					"stop": "停止",
+					"forwards": "向前",
+					"backwards": "向后",
+					"pages": [
+						"Intro",
+						"Interview",
+						"Outro"
+					],
+					"hint": "轻点：开始/停止 · 双击：方向 · 上下滑：速度 · 左右滑：页面",
+					"more": "更多控制",
+					"pause": "暂停演示",
+					"resume": "播放演示",
+					"gestures": {
+						"tap": "轻点：开始和停止",
+						"slide": "向上滑：加速",
+						"double": "双击：切换方向",
+						"swipe": "滑动：下一页"
+					}
+				}
+			},
+			"projector": {
+				"title": "每台显示器都有自己的投影",
+				"text": "把稿件全屏显示在任何已连接的显示器上。每个投影都有自己的页面、镜像和旋转，这正是提词器玻璃需要的。"
+			},
+			"controls": {
+				"title": "手边有什么就按什么",
+				"text": "键盘、MIDI 推子、游戏手柄、通过 Bitfocus Companion 连接的 Stream Deck，以及通过 OSC 连接的灯光控台。每个按键和按钮都可以重新分配。",
+				"alt": "控制设置，其中有播放、方向和速度的键盘快捷键",
+				"list": "支持的输入设备",
+				"items": [
+					"键盘",
+					"MIDI",
+					"游戏手柄",
+					"Stream Deck",
+					"OSC"
+				]
+			},
+			"themes": {
+				"title": "27 个主题，或者您自己的",
+				"text": "从朴素的黑白到 Catppuccin、Nord 和 Synthwave。可以更改任何颜色，并把结果保存为自己的主题。",
+				"alt": "使用 {name} 主题的 TeleCat",
+				"stop": "停止主题滚动",
+				"go": "让主题滚动起来",
+				"previous": "上一组主题",
+				"next": "下一组主题"
+			},
+			"files": {
+				"title": "稿件带得来，也带得走",
+				"text": "把 Word、PDF、Markdown 或 TeleCat 文件拖到仪表板上，就完成了。可以导出为 Word、PDF、ODT 或 Markdown，每个页面一个文件，或者全部合并为一个。",
+				"alt": "导出对话框，每个页面各有一种格式"
+			}
+		},
+		"closing": {
+			"title": "您准备好了就开始。猫已经坐在键盘上了。",
+			"download": "下载 TeleCat",
+			"github": "在 GitHub 上查看"
+		},
+		"docsLink": {
+			"sync": "同步是怎么工作的",
+			"remote": "连接手机",
+			"projector": "设置投影",
+			"controls": "所有快捷键和设备",
+			"files": "文件和格式"
+		}
+	},
+	"download": {
+		"title": "下载适用于 Windows、macOS、Linux 和 Android 的 TeleCat",
+		"description": "各平台的免费下载、Linux 安装脚本，以及用于搭建您自己的 TeleCat 服务器的 Docker 命令。",
+		"h1": "获取 TeleCat",
+		"intro": "免费，无需账号，没有试用期。选好设备就开始。",
+		"version": "版本 {version}，发布于 {date}",
+		"forYou": "下载 {os} 版",
+		"toLinux": "在 Linux 上安装",
+		"all": "所有版本",
+		"notes": "发行说明",
+		"missing": "版本 {version} 中尚未提供",
+		"desktop": "用于电脑",
+		"mobile": "用于手机或平板",
+		"platforms": {
+			"windows": {
+				"name": "Windows",
+				"text": "Windows 10 和 11，64 位。安装程序适合大多数人，MSI 适用于受管理的电脑。"
+			},
+			"macos": {
+				"name": "macOS",
+				"text": "打开 DMG，把 TeleCat 拖到“应用程序”文件夹。"
+			},
+			"linux": {
+				"name": "Linux",
+				"text": "适合您的发行版的软件包和安装脚本在下方。"
+			},
+			"android": {
+				"name": "Android",
+				"text": "在手机上下载 APK 并轻点它。Android 会询问一次是否允许来自此来源的应用。"
+			}
+		},
+		"buttons": {
+			"exe": "安装程序",
+			"msi": "MSI",
+			"dmg": "DMG",
+			"apk": "APK",
+			"deb": "deb 软件包",
+			"rpm": "rpm 软件包",
+			"appimage": "AppImage",
+			"companion": "Companion 模块"
+		},
+		"linux": {
+			"title": "Linux",
+			"text": "选择您的发行版，把这一行复制到终端，就完成了。脚本会从 GitHub 发布页面下载软件包并安装。",
+			"tabs": "发行版",
+			"distros": {
+				"auto": {
+					"label": "任意发行版",
+					"text": "检测您的发行版并选用匹配的软件包；如果没有，就用 AppImage。"
+				},
+				"debian": {
+					"label": "Debian, Ubuntu, Mint",
+					"text": "用 apt 安装 deb 软件包。"
+				},
+				"fedora": {
+					"label": "Fedora, RHEL",
+					"text": "用 dnf 安装 rpm 软件包。"
+				},
+				"opensuse": {
+					"label": "openSUSE",
+					"text": "用 zypper 安装 rpm 软件包。"
+				},
+				"arch": {
+					"label": "Arch",
+					"text": "把 AppImage 放入 ~/.local/bin 并添加到应用菜单。它会自行更新，需要 fuse2 软件包。"
+				},
+				"other": {
+					"label": "AppImage",
+					"text": "几乎适用于所有发行版，无需 root 权限。AppImage 会放入 ~/.local/bin 并自行更新。"
+				}
+			},
+			"read": "先阅读脚本",
+			"direct": "或者自己下载软件包：",
+			"warn": "版本 {version} 还没有 Linux 软件包。在下一个版本发布之前，脚本会显示一条提示后停止，不做任何更改。",
+			"terminal": "终端"
+		},
+		"docker": {
+			"title": "用 Docker 搭建自己的服务器",
+			"text": "一个容器，包含网页应用和同步服务器。您网络中的每台设备都能在浏览器中打开它，桌面应用也可以连接。",
+			"tabs": "启动容器的方式",
+			"compose": "Docker Compose",
+			"postgres": "带 Postgres 的 Compose",
+			"run": "docker run",
+			"composeText": "把它保存为 docker-compose.yml，然后在同一文件夹中运行“docker compose up -d”。项目保存在 telecat-data 卷中。",
+			"postgresText": "同样的服务器，使用 Postgres 数据库。首次启动之前，在旁边的 .env 文件中设置 POSTGRES_PASSWORD。",
+			"runText": "立即启动服务器。项目保存在 telecat-data 卷中。",
+			"after": "然后打开 http://localhost:4000，或者从其他任何设备打开服务器的地址。",
+			"docs": "Docker 指南：设置、更新和备份"
+		},
+		"companion": {
+			"title": "Stream Deck",
+			"text": "Bitfocus Companion 的模块把播放、速度、页面和书签放到您的按键上。",
+			"docs": "设置 Companion"
+		},
+		"next": {
+			"title": "装好了？接下来可以这样做",
+			"links": {
+				"getting-started": "写下第一份稿件并开始提词",
+				"network": "在网络中共享项目",
+				"remote-control": "把手机用作遥控器",
+				"projector": "设置投影和提词器玻璃"
+			}
+		}
+	},
+	"docs": {
+		"overview": "概览",
+		"table": "表格",
+		"groups": {
+			"basics": "基础",
+			"devices": "更多设备",
+			"lookup": "查阅"
+		},
+		"home": {
+			"title": "TeleCat 文档",
+			"description": "从第一份稿件到三个投影加一台 Stream Deck，这里都有。第一次来？从第一章开始，大约只需五分钟。",
+			"caption": "一张图说明全部：一份稿件，想要多少块屏幕都可以。"
+		}
+	},
+	"releases": {
+		"arm": "适用于搭载 Apple 芯片的 Mac（M1 及更新机型）",
+		"intel": "适用于搭载 Intel 处理器的 Mac",
+		"universal": "适用于搭载 Apple 芯片和 Intel 处理器的 Mac",
+		"testSigned": "使用测试密钥签名。如果要换到之后使用正式密钥的版本，请先卸载这一版。"
+	},
+	"diagrams": {
+		"discovery": {
+			"label": "TeleCat 同时用两种方式查找服务器：通过 mDNS 发出呼叫，并在 4000 端口上询问本地网络中的每个地址。",
+			"you": "您的电脑",
+			"one": "1. 发出呼叫（mDNS）",
+			"oneSub": "自我通告的服务器",
+			"oneSub2": "会作出回应",
+			"two": "2. 敲一敲 4000 端口",
+			"twoSub": "询问您网络中的",
+			"twoSub2": "每一个地址",
+			"desk": "桌面应用",
+			"dock": "Docker 服务器"
+		},
+		"docker": {
+			"label": "浏览器和桌面应用通过 4000 端口访问 TeleCat 容器。容器提供网页应用和同步服务器，并把项目保存在卷或 Postgres 中。",
+			"host": "您的 Docker 主机",
+			"web": "网页版",
+			"sync": "同步服务器",
+			"box": "telecat 容器",
+			"port": "端口 4000",
+			"browser": "浏览器",
+			"app": "桌面应用",
+			"phone": "手机",
+			"vol": "卷",
+			"volSub": "SQLite 文件",
+			"or": "或",
+			"pg": "Postgres",
+			"pgSub": "独立容器"
+		},
+		"dockerNetwork": {
+			"label": "使用普通的 Docker 网络时，容器无法通过 mDNS 通告自己，但 4000 端口可以访问。在 Linux 上使用主机网络时，两者都可用。",
+			"a": "普通（bridge）",
+			"b": "主机网络",
+			"bSub": "仅 Linux",
+			"m": "mDNS",
+			"p": "端口 4000",
+			"yes": "可用",
+			"no": "被阻止"
+		},
+		"projector": {
+			"label": "运行 TeleCat 的电脑为两个投影提供画面。投影 1 是镜像的：它的显示器放在摄像机前的提词器玻璃下方，所以反射影像可以正常阅读。投影 2 在舞台显示器上显示正常的文本。",
+			"you": "TeleCat",
+			"p1": "投影 1",
+			"p1s": "已镜像",
+			"p2": "投影 2",
+			"p2s": "未镜像",
+			"glass": "玻璃",
+			"cam": "摄像机",
+			"stage": "舞台显示器",
+			"word": "喵呜"
+		},
+		"projectorMenu": {
+			"label": "投影菜单，其中有五项带编号的设置，在下方的列表中说明。",
+			"title": "投影 1",
+			"live": "直播",
+			"monitor": "显示器",
+			"mon": "2: DELL U2720Q",
+			"page": "页面",
+			"pageV": "与主窗口相同",
+			"mirror": "镜像与旋转",
+			"inherit": "使用项目设置",
+			"x": "镜像 X",
+			"y": "镜像 Y",
+			"open": "打开全屏投影",
+			"add": "添加投影"
+		},
+		"remote": {
+			"label": "手机把播放命令发送给运行 TeleCat 的电脑或服务器。它把命令转发给启用的输出。未启用的输出保持不动。",
+			"phone": "手机",
+			"play": "播放",
+			"server": "电脑或服务器",
+			"a": "主窗口",
+			"b": "投影 1",
+			"c": "平板",
+			"on": "滚动",
+			"off": "不动"
+		},
+		"remotePanel": {
+			"label": "遥控器页面，其中有五个带编号的区域，在下方的列表中说明。",
+			"title": "远程控制",
+			"all": "全部",
+			"target": "演播室",
+			"other": "平板",
+			"play": "播放",
+			"more": "更多控制",
+			"tabs": [
+				"播放",
+				"书签",
+				"控制目标",
+				"设置"
+			]
+		},
+		"storage": {
+			"label": "项目可以保存在三个位置：此浏览器、此电脑，或网络中的服务器。",
+			"rows": {
+				"browser": {
+					"title": "此浏览器",
+					"line1": "网页演示。只有这个浏览器",
+					"line2": "能看到这些项目。"
+				},
+				"computer": {
+					"title": "此电脑",
+					"line1": "桌面应用。可离线使用，",
+					"line2": "也可在网络中共享。"
+				},
+				"server": {
+					"title": "服务器",
+					"line1": "Docker。始终在线，",
+					"line2": "供网络中每台设备使用。"
+				}
+			}
+		},
+		"sync": {
+			"label": "一台笔记本电脑在网络中共享它的项目。一部手机、一台平板和第二台电脑连接到它，全都显示同一行。",
+			"host": "您的电脑",
+			"hostSub": "共享项目",
+			"edit": "第二台电脑",
+			"editSub": "一起编辑",
+			"tablet": "平板",
+			"tabletSub": "跟随",
+			"phone": "手机",
+			"phoneSub": "控制",
+			"net": "您的网络"
+		}
+	},
+	"example": {
+		"name": "猫咪视频，第 12 集",
+		"html": "<h1>猫为什么爱坐在<mark>键盘</mark>上</h1><p>大家好，欢迎回来！今天我终于要回答我们这个时代<strong>最重要的问题</strong>。</p><h2>键盘是暖的</h2><p>猫喜欢暖和的地方。而这个房间里，没有什么比一台渲染了一整夜视频的笔记本电脑更暖和。</p><ul><li><p>暖暖的按键</p></li><li><p>你全部的注意力</p></li><li><p>看鼠标的绝佳视角</p></li></ul><h2>你在看着它</h2><p>一样东西能让你盯上好几个小时，那它一定很<mark>值钱</mark>。所以你的猫就坐了上去。这就是会做生意。</p><p>现在，有请专家。她正在沙发上睡觉，所以请小声一点。</p><h2>感谢观看</h2><p>留下评论，喂喂你的猫，我们下周见！</p>"
+	}
+}

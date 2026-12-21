@@ -1,0 +1,99 @@
+---
+title: Docker
+description: Faites tourner votre propre serveur TeleCat, toujours allumé. Un conteneur, un port, un volume.
+---
+
+<DockerDiagram caption="Le conteneur apporte l’application web et le serveur de synchronisation. Les projets se trouvent dans un volume ou dans Postgres." />
+
+## Démarrage rapide [#quick-start]
+
+Il vous faut un ordinateur avec [Docker](https://docs.docker.com/get-started/get-docker/). Un petit serveur domestique ou un NAS suffit.
+
+1. Créez un dossier et enregistrez ceci sous le nom `docker-compose.yml` :
+
+<CodeBlock label="docker-compose.yml" code={props.composeSimple} />
+
+2. Lancez-le dans le même dossier :
+
+```
+docker compose up -d
+```
+
+3. Ouvrez `http://localhost:4000`, ou l’adresse du serveur depuis un autre appareil, par exemple `http://192.168.1.10:4000`.
+
+Sans Compose, cette seule commande fait la même chose :
+
+<CodeBlock label="Terminal" code={props.dockerRun} />
+
+## Paramètres [#settings]
+
+Placez les paramètres sous `environment:` dans le fichier Compose et relancez `docker compose up -d`.
+
+| Nom | Par défaut | Ce qu’il fait |
+| --- | --- | --- |
+| `TELECAT_NAME` | TeleCat Server | Nom que les autres voient |
+| `TELECAT_PASSWORD` | vide | Mot de passe pour tous les appareils. Prioritaire sur celui défini dans l’application |
+| `TELECAT_MDNS` | 0 | 1 annonce le serveur sur le réseau, voir [ci-dessous](#mdns) |
+| `TELECAT_LOCAL_ID` | aléatoire | Avec mDNS : les quatre chiffres de `telecat4821.local` |
+| `DATABASE_URL` | `sqlite:///data/telecat.sqlite` | Où les projets sont enregistrés |
+| `TELECAT_PORT` | 4000 | Port à l’intérieur du conteneur |
+| `TELECAT_OSC_PORT` | désactivé | Port UDP pour [OSC](/TeleCat/fr/docs/osc/#docker), en général 8000 |
+| `TELECAT_OSC_FEEDBACK` | vide | Où OSC signale l’état, par exemple `192.168.1.20:9000` |
+| `RUST_LOG` | info | Niveau de détail du journal, par exemple `debug` |
+
+Pour utiliser un autre port sur votre serveur, changez seulement le premier nombre : `"8080:4000"`.
+
+## Avec Postgres [#postgres]
+
+SQLite suffit à la plupart des gens. Si vous utilisez déjà Postgres ou voulez vous servir de ses outils de sauvegarde, prenez cette version :
+
+<CodeBlock label="docker-compose.yml" code={props.composePostgres} />
+
+Mettez votre propre mot de passe dans un fichier nommé `.env`, dans le même dossier, **avant le premier démarrage**. Utilisez des lettres et des chiffres, car il fait partie d’une adresse :
+
+<CodeBlock label=".env" code={"POSTGRES_PASSWORD=a-changer\nTELECAT_PASSWORD=secret-pour-vos-appareils"} />
+
+## Permettre à l’application de trouver le serveur [#mdns]
+
+<DockerNetworkDiagram caption="La recherche sur le port 4000 fonctionne dans les deux cas. mDNS a besoin du réseau de l’hôte." />
+
+L’application de bureau interroge chaque adresse de votre réseau sur le port 4000. Elle trouve donc aussi un serveur Docker normal, tant que vous gardez le port 4000 et que les deux sont sur le même réseau. Si vous utilisez un autre port, ajoutez-le dans l’application sous [**Rechercher sur les ports**](/TeleCat/fr/docs/network/#find).
+
+Si vous voulez que le serveur s’annonce avec mDNS, il a besoin du réseau de l’hôte. Cela fonctionne sous Linux :
+
+<CodeBlock label="docker-compose.yml" code={props.composeHost} />
+
+Avec `network_mode: host`, il n’y a pas de section `ports:`. Changez le port avec `TELECAT_PORT`. Le serveur a alors aussi un nom comme `telecat4821.local`. Vous le trouvez dans le journal.
+
+## Mise à jour [#update]
+
+```
+docker compose pull
+docker compose up -d
+```
+
+Vos projets restent dans le volume.
+
+## Sauvegarde [#backup]
+
+**SQLite :** arrêtez le serveur, emballez le volume dans un fichier et redémarrez-le. Dans le dossier du fichier Compose :
+
+```
+docker compose stop
+docker run --rm -v telecat-data:/data -v "$PWD":/backup alpine tar czf /backup/telecat-backup.tgz -C /data .
+docker compose start
+```
+
+Pour restaurer, décompressez le fichier dans le volume :
+
+```
+docker compose stop
+docker run --rm -v telecat-data:/data -v "$PWD":/backup alpine tar xzf /backup/telecat-backup.tgz -C /data
+docker compose start
+```
+
+**Postgres :** cela fonctionne pendant que le serveur tourne.
+
+```
+docker compose exec -T db pg_dump -U telecat telecat > telecat.sql
+```

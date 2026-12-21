@@ -1,5 +1,5 @@
 ---
-import { ui } from "../../i18n/ui";
+import { docsText } from "../../i18n";
 import type { DocsNav } from "../../lib/docs";
 import { href, type Lang } from "../../lib/site";
 interface Props { nav: DocsNav; lang: Lang }
@@ -9,7 +9,7 @@ const start = href("docs/", lang);
 ---
 
 <ul role="list" class="docs-nav">
-	<li><a href={start} aria-current={here === start ? "page" : undefined}>{lang === "de" ? "Übersicht" : "Overview"}</a></li>
+	<li><a href={start} aria-current={here === start ? "page" : undefined}>{docsText[lang].overview}</a></li>
 	{nav.map(group => (
 		<li>
 			<p>{group.title}</p>

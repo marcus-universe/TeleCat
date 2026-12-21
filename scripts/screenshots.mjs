@@ -6,7 +6,11 @@
 // Then: TELECAT_URL=http://127.0.0.1:4599 pnpm screenshots [en|de]
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
-import example from "../src/lib/example.json" with { type: "json" };
+import de from "../src/i18n/locales/de.json" with { type: "json" };
+import en from "../src/i18n/locales/en.json" with { type: "json" };
+
+// The example project of each language that has its own pictures
+const example = { en: en.example, de: de.example };
 
 const url = process.env.TELECAT_URL ?? "http://127.0.0.1:4599";
 const only = process.argv[2];

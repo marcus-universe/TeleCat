@@ -1,0 +1,94 @@
+---
+title: OSC
+description: Controlla il prompter tramite la rete da console luci, QLab, TouchOSC o Ableton.
+---
+
+OSC (Open Sound Control) è un modo semplice con cui le apparecchiature di palco e di studio comunicano tra loro. Una cue in QLab può avviare il prompter, e un fader su un tablet può regolare la velocità.
+
+## Attivarlo [#setup]
+
+<Shot name="osc" alt="Le impostazioni OSC con l’interruttore, la porta e l’elenco dei comandi" caption="Impostazioni, scheda Comandi, poi OSC." />
+
+1. Nell’app desktop apri un progetto e le impostazioni, scheda **Comandi**, poi **OSC**.
+2. Accendi **Attiva OSC**.
+3. Nell’altro programma inserisci l’**indirizzo IP** e la **porta** che TeleCat mostra. La porta di solito è 8000.
+4. Invia `/telecat/play`. Il testo inizia a scorrere, e TeleCat mostra il comando come **Ultimo messaggio**.
+
+<Note title="OSC non ha password">
+Chiunque raggiunga la porta può avviare, fermare e far scorrere il prompter. In questo modo nessuno può leggere o modificare i tuoi testi. Usa OSC solo in una rete di cui ti fidi.
+</Note>
+
+## Comandi [#commands]
+
+| Indirizzo | Cosa fa |
+| --- | --- |
+| `/telecat/toggle` | Avvia e ferma |
+| `/telecat/play`, `/telecat/stop` | Avvia, ferma |
+| `/telecat/playing 1` | 1 avvia, 0 ferma. Adatto a un interruttore |
+| `/telecat/reverse` | Inverte la direzione |
+| `/telecat/direction 1` | 1 è in avanti, 0 è all’indietro |
+| `/telecat/speed 60` | Velocità da 0 a 300 |
+| `/telecat/fader 0.5` | Lo stesso come fader da 0 a 1 |
+| `/telecat/speed/up`, `/telecat/speed/down` | Più veloce, più lento |
+| `/telecat/scroll/up`, `/telecat/scroll/down` | Scorre un poco |
+| `/telecat/start`, `/telecat/end` | Va all’inizio, alla fine |
+| `/telecat/page/next`, `/telecat/page/prev` | Pagina successiva, pagina precedente |
+| `/telecat/page 2` | Mostra una pagina, per posizione o per nome |
+| `/telecat/bookmark 1` | Va a un segnalibro, per posizione o per nome |
+| `/telecat/preview` | Passa tra anteprima ed editor |
+| `/telecat/mirror/x`, `/telecat/mirror/y` | Specchia orizzontalmente, verticalmente |
+| `/telecat/rotation 90` | Ruota a 0, 90, 180 o 270 gradi |
+
+I pulsanti inviano un 1 o nessun valore. Uno 0 significa che il pulsante è stato rilasciato, e TeleCat lo ignora.
+
+Il tuo programma può inviare solo un indirizzo senza valore? Allora scrivi il numero nell’indirizzo: `/telecat/page/2` oppure `/telecat/bookmark/1`.
+
+## Controllare un solo schermo [#targets]
+
+Senza un nome reagisce ogni TeleCat aperto su questo server. Per raggiungerne uno solo, anteponi il suo nome:
+
+- Un computer: `/telecat/instance/studio_laptop/play`
+- Un proiettore: `/telecat/projector/1/play`
+- Il secondo proiettore di un computer: `/telecat/instance/studio_laptop/projector/2/play`
+
+Il nome si scrive in lettere minuscole, con `_` al posto di spazi e caratteri speciali. Le impostazioni elencano l’indirizzo giusto per ogni istanza in **Tutti i comandi**.
+
+Un proiettore capisce avvio, arresto, direzione, velocità, salti, segnalibri e la pagina. Il comando muove solo quel proiettore. La finestra principale resta dov’è, a meno che non sia impostata per [scorrere insieme](/TeleCat/it/docs/projector/#several).
+
+## Rimandare indietro lo stato [#feedback]
+
+Inserisci l’indirizzo della tua console o del tuo tablet in **Invia stato a**, per esempio `192.168.1.50:9000`. Da quel momento TeleCat comunica ogni modifica:
+
+| Indirizzo | Valore |
+| --- | --- |
+| `/telecat/playing` | 1 durante la riproduzione, altrimenti 0 |
+| `/telecat/direction` | 1 in avanti, 0 all’indietro |
+| `/telecat/speed` | Da 0 a 300 |
+| `/telecat/fader` | La velocità da 0 a 1 |
+| `/telecat/page` | Nome della pagina |
+| `/telecat/instances` | Numero di istanze connesse |
+
+Questi valori appartengono alla prima istanza. Per ogni istanza arrivano anche con il suo nome, per esempio `/telecat/instance/studio_laptop/playing`.
+
+Per chiedere tutto in una volta, invia `/telecat/status`. La risposta va a chi ha chiesto.
+
+## Con un server Docker [#docker]
+
+Imposta la porta nel file Compose e aprila per UDP:
+
+```
+    ports:
+      - "4000:4000"
+      - "8000:8000/udp"
+    environment:
+      TELECAT_OSC_PORT: 8000
+      TELECAT_OSC_FEEDBACK: 192.168.1.50:9000
+```
+
+La seconda variabile è facoltativa. Le impostazioni in TeleCat mostrano poi se i messaggi arrivano.
+
+## Non succede nulla? [#troubleshooting]
+
+1. **Ultimo messaggio** cambia quando invii qualcosa? Se no, controlla l’indirizzo IP, la porta e il firewall. OSC usa UDP, non TCP.
+2. C’è scritto «indirizzo sconosciuto»? Confronta la scrittura con la tabella qui sopra.
+3. C’è un progetto aperto? Senza un progetto non c’è nulla da far scorrere.

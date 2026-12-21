@@ -1,0 +1,49 @@
+---
+title: Companion i Stream Deck
+description: Przypisz start, prędkość, strony i zakładki do prawdziwych przycisków za pomocą Bitfocus Companion.
+---
+
+[Bitfocus Companion](https://bitfocus.io/companion) łączy urządzenia Stream Deck i inne panele sterujące z twoim oprogramowaniem. Potrzebujesz Companion w wersji 4.0 lub nowszej.
+
+## Konfiguracja [#setup]
+
+1. **W TeleCat:** otwórz ustawienia, kartę **Sterowanie**, a potem **Companion**. Włącz opcję **Włącz dostęp dla Companion**. To włącza też udostępnianie w sieci.
+2. **Pobierz moduł:** pobierz `companion-module-telecat` ze [strony pobierania](/TeleCat/pl/download/#companion) i zaimportuj go w Companion jako moduł.
+3. **W Companion:** dodaj połączenie **TeleCat** i wybierz swój komputer z listy.
+4. Przeciągnij jeden z gotowych **presetów** na przycisk i naciśnij go.
+
+Twojego komputera nie ma na liście? Wpisz ręcznie adres IP, port (zwykle 4000) i hasło. TeleCat pokazuje wszystkie trzy w sekcji **Dane połączenia**.
+
+Z serwerem Docker pomijasz krok 1 i używasz adresu serwera.
+
+## Wybierz cel [#targets]
+
+Każda akcja pyta, czym ma sterować:
+
+- **Wszystkie instancje:** każdy otwarty TeleCat na tym serwerze
+- **Jedna instancja:** pojedynczy komputer
+- **Jeden projektor:** tylko to wyjście. Okno główne zostaje w miejscu, chyba że ma [przewijać się razem z nim](/TeleCat/pl/docs/projector/#several)
+
+## Akcje [#actions]
+
+| Obszar | Akcje |
+| --- | --- |
+| Odtwarzanie | Start, stop, start/stop, szybciej, wolniej, ustaw prędkość, zmień kierunek |
+| Pozycja | Przewiń w górę, przewiń w dół, na początek, na koniec, przejdź do zakładki |
+| Strony | Następna strona, poprzednia strona, pokaż stronę |
+| Widok | Przełącz podgląd, przełącz odbicie, ustaw obrót |
+
+Akcja **Pokaż stronę** przyjmuje nazwę strony albo jej pozycję poprzedzoną krzyżykiem: `#2` to druga strona.
+
+## Kolory przycisków i zmienne [#feedback]
+
+Przyciski mogą się podświetlać, gdy coś jest spełnione. W module te stany nazywają się **Playing** (odtwarza), **Scrolling backwards** (przewija wstecz), **Page is shown** (strona jest pokazywana) i **Instance online** (instancja połączona).
+
+Te zmienne pokazują tekst na przycisku:
+
+| Zmienna | Pokazuje |
+| --- | --- |
+| `$(telecat:instances)` | Liczba połączonych instancji |
+| `$(telecat:playing_count)` | Ile z nich odtwarza |
+
+Dla każdej instancji są też zmienne, które kończą się na `_playing`, `_speed`, `_page` i `_project`. Companion podaje je z pełnymi nazwami.

@@ -1,0 +1,65 @@
+---
+title: Proiettori e vetro del prompter
+description: Mostra il copione a schermo intero su altri monitor, specchiato per il vetro o normale per il palco.
+---
+
+Un **proiettore** è una finestra a schermo intero senza pulsanti, su un monitor a tua scelta. L’editor resta sul tuo schermo. Sui monitor del tuo computer lo apre l’**app desktop**. Tablet, telefoni e altri computer [diventano proiettori nel browser](#browser).
+
+<ProjectorDiagram caption="Un computer, due proiettori: specchiato sotto il vetro del prompter, normale sul monitor di palco." />
+
+## Aprire un proiettore [#open]
+
+1. Collega il monitor. Nelle impostazioni di sistema scegli di **estendere** lo schermo, non di duplicarlo.
+2. Apri il tuo progetto nell’app desktop.
+3. Fai clic sull’icona del proiettore in alto.
+4. Scegli il **monitor** e fai clic su **Apri proiettore a schermo intero**.
+
+Un’etichetta rossa **Live** indica che il proiettore è attivo. Per chiuderlo premi <kbd>Esc</kbd> o fai doppio clic nel proiettore, oppure usa **Chiudi** nel menu.
+
+## Il menu dei proiettori [#menu]
+
+<ProjectorMenuDiagram />
+
+1. **Monitor:** dove appare il proiettore. Se è già aperto, puoi spostarlo.
+2. **Pagina:** **Come la finestra principale** ti segue. Oppure scegli una pagina fissa per questo proiettore.
+3. **Specchio e rotazione:** prendili dal progetto o impostali solo per questo proiettore.
+4. **Apri proiettore a schermo intero.**
+5. **Aggiungi proiettore:** uno per ogni monitor.
+
+## Specchiare per il vetro [#mirror]
+
+In un prompter il monitor sta sotto una lastra di vetro. Tu leggi il riflesso, e un riflesso è sempre al contrario. Perciò il monitor deve mostrare il testo specchiato.
+
+1. Disattiva **Usa le impostazioni del progetto** per questo proiettore.
+2. Attiva **Specchia X**.
+3. Guarda nel vetro da davanti. Se il testo è capovolto, attiva anche **Specchia Y** oppure ruotalo di 180 gradi.
+
+La tua finestra e tutti gli altri proiettori restano leggibili.
+
+## Più proiettori [#several]
+
+I proiettori che mostrano la **stessa pagina** scorrono insieme alla tua finestra. I proiettori con **pagine diverse** vanno ognuno per conto proprio. Così chi conduce e l’ospite possono leggere ciascuno il proprio copione.
+
+Nel [telecomando](/TeleCat/it/docs/remote-control/) e in [Companion](/TeleCat/it/docs/companion/) ogni proiettore appare come una destinazione a sé. Se ne controlli uno da solo, da quel momento scorre per conto suo e la tua finestra resta dov’è. Il menu dei proiettori decide che cosa va insieme:
+
+- **Scorre insieme a questa finestra** riporta indietro un singolo proiettore oppure lo sgancia.
+- **La finestra principale scorre con i proiettori** porta sempre con sé la tua finestra, anche se controlli solo un proiettore.
+
+Il telecomando può dare a un proiettore dimensioni del testo proprie o un tema proprio. **Usa l’aspetto del progetto** nel menu dei proiettori annulla queste scelte.
+
+## Usare un altro dispositivo come proiettore [#browser]
+
+A un tablet nel prompter o a un secondo computer basta un browser. Se lì gira l’app desktop, puoi [usare quella](/TeleCat/it/docs/network/#join).
+
+1. Attiva la [condivisione in rete](/TeleCat/it/docs/network/#share) nell’app desktop. Con un [server Docker](/TeleCat/it/docs/docker/) funziona allo stesso modo.
+2. Sull’altro dispositivo apri l’indirizzo nel browser, per esempio `http://192.168.1.20:4000`, e scegli **Proiettore**.
+3. Dai un nome al dispositivo, per esempio «Tablet telecamera 1», e tocca **Schermo intero**.
+4. Sul computer apri il tuo progetto e fai clic sull’icona del proiettore in alto. In **Dispositivi in rete** fai clic su **Mostra qui** accanto a quel dispositivo.
+
+Lì imposti pagina, specchio e rotazione, proprio come per un monitor. Se chiudi il progetto sul computer, il copione resta sul dispositivo e puoi continuare a controllarlo con il [telecomando](/TeleCat/it/docs/remote-control/).
+
+I pulsanti sul dispositivo spariscono mentre leggi. Tocca lo schermo per mostrarli.
+
+<Note title="Lo schermo si spegne?">
+Disattiva il blocco automatico dello schermo del dispositivo. In una rete locale di solito i browser non possono tenere acceso lo schermo da soli. Inoltre sull’iPhone il browser non ha la modalità a schermo intero.
+</Note>

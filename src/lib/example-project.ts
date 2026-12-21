@@ -1,4 +1,4 @@
-import texts from "./example.json";
+import type { Messages } from "../i18n";
 import { APP_URL, type Lang } from "./site";
 
 // The web app keeps projects without a server in localStorage (see useLocalProjects.ts in the app)
@@ -7,16 +7,16 @@ const INDEX = "telecat-local:projects";
 const LOCALE = "telecat-locale";
 
 /** Puts the example project into this browser once and returns its address. Later edits stay untouched. */
-export function exampleUrl(lang: Lang) {
+export function exampleUrl(lang: Lang, example: Messages["example"]) {
 	const id = `local-example-${lang}`;
 	const key = `telecat-local:project:${id}`;
 	try {
 		const projects = JSON.parse(localStorage.getItem(INDEX) ?? "[]") as { id: string }[];
 		if (!localStorage.getItem(key) || !projects.some(project => project.id === id)) {
 			const now = new Date().toISOString();
-			localStorage.setItem(key, JSON.stringify({ textContent: texts[lang].html }));
+			localStorage.setItem(key, JSON.stringify({ textContent: example.html }));
 			localStorage.setItem(INDEX, JSON.stringify([
-				{ id, name: texts[lang].name, created_at: now, updated_at: now },
+				{ id, name: example.name, created_at: now, updated_at: now },
 				...projects.filter(project => project.id !== id)
 			]));
 		}

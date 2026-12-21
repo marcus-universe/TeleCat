@@ -1,0 +1,61 @@
+---
+title: Teclado, MIDI y mando
+description: Todos los atajos y cómo asignarles tus propias teclas, faders y botones.
+---
+
+<Shot name="controls" alt="La pestaña Controles con los atajos de teclado" caption="Ajustes, pestaña Controles: una lista para cada dispositivo de entrada." />
+
+## Teclado [#keyboard]
+
+| Tecla | Qué hace |
+| --- | --- |
+| <kbd>Espacio</kbd> | Reproducir y detener |
+| <kbd>Intro</kbd> | Invertir la dirección |
+| <kbd>Re Pág</kbd> <kbd>Av Pág</kbd> | Más rápido, más lento |
+| <kbd>↑</kbd> <kbd>↓</kbd> | Desplazar arriba, desplazar abajo |
+| <kbd>Inicio</kbd> <kbd>Fin</kbd> | Ir al inicio, al final |
+| <kbd>Alt</kbd> + <kbd>←</kbd> <kbd>→</kbd> | Página anterior, página siguiente |
+| <kbd>Tab</kbd> | Cambiar entre la vista previa y el editor |
+| <kbd>F11</kbd> | Pantalla completa |
+
+Los atajos solo funcionan en un proyecto abierto y nunca mientras escribes en el editor.
+
+## Usar tus propias teclas [#assign]
+
+1. Abre los ajustes y la pestaña **Controles**.
+2. Elige el dispositivo de entrada: **Teclado**, **MIDI** o **Mando**.
+3. Haz clic en **Asignar** junto a una acción.
+4. Pulsa la tecla, mueve el fader o aprieta el botón. <kbd>Esc</kbd> cancela.
+
+Una acción puede tener varias entradas. ¿La tecla ya está ocupada? TeleCat pregunta antes de reemplazar nada. **Restablecer valores predeterminados** recupera la asignación original.
+
+También puedes asignar acciones que al principio no tienen tecla: el espejo, abrir el proyector, abrir los ajustes u ocultar la navegación.
+
+## MIDI [#midi]
+
+Activa **Activar control MIDI** y permite el acceso si el navegador lo pide. Los botones y los pads lanzan acciones. Los faders y los potenciómetros pueden controlar la **velocidad**: define la velocidad mínima y la máxima en **Rango de velocidad del fader**.
+
+<Note>
+MIDI necesita que el navegador o el sistema lo admitan. Si TeleCat dice «MIDI no es compatible aquí», usa Chrome, Edge o la aplicación para Windows.
+</Note>
+
+## Gamepad y mando [#gamepad]
+
+Activa **Activar mando**, conecta el mando y pulsa cualquier botón para que TeleCat lo detecte.
+
+| Botón (nombres de Xbox) | Qué hace |
+| --- | --- |
+| A | Reproducir y detener |
+| B | Invertir la dirección |
+| LB, RB | Más lento, más rápido |
+| Start | Cambiar entre la vista previa y el editor |
+| Cruceta arriba, abajo | Desplazar |
+| Cruceta izquierda, derecha | Ir al inicio, al final |
+
+## Stream Deck [#stream-deck]
+
+Los Stream Deck se conectan a través de Bitfocus Companion. Eso tiene [su propio capítulo](/TeleCat/es/docs/companion/).
+
+## Mesas de luces y control de espectáculos [#osc]
+
+QLab, TouchOSC y muchas mesas de luces hablan OSC. TeleCat también, consulta [su capítulo](/TeleCat/es/docs/osc/).

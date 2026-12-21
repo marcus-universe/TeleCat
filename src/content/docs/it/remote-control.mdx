@@ -1,0 +1,72 @@
+---
+title: Telecomando
+description: Trasforma il tuo telefono nel telecomando per uno schermo o per tutti.
+---
+
+<RemoteDiagram caption="Tu scegli gli schermi, il telefono invia il comando, il server lo inoltra." />
+
+## Che cosa ti serve [#requirements]
+
+- TeleCat con la [condivisione in rete](/TeleCat/it/docs/network/#share) attiva, oppure un [server Docker](/TeleCat/it/docs/docker/)
+- Un telefono o un tablet sullo stesso Wi-Fi
+- Un progetto aperto sul computer che vuoi controllare, oppure un dispositivo in attesa [nel browser come proiettore](/TeleCat/it/docs/projector/#browser)
+
+La demo web pubblica non si può controllare a distanza, perché non ha un server.
+
+## Collega il telefono [#connect]
+
+1. Cerca l’indirizzo del tuo TeleCat. Nell’app desktop si trova nella dashboard, scheda **Server**, in **Raggiungibile a**.
+2. Digitalo nel browser del telefono, per esempio `http://192.168.1.20:4000`.
+3. Inserisci la password, se ne hai impostata una.
+4. Scegli **Telecomando**. Dalla dashboard lo apre anche l’**icona del joystick** in alto.
+
+L’app TeleCat per Android funziona allo stesso modo: scegli **URL personalizzato…** nella sua dashboard, scheda **Server**, e inserisci lo stesso indirizzo. Anche un [secondo computer con l’app desktop](/TeleCat/it/docs/network/#join) può fare da telecomando.
+
+## I pulsanti [#panel]
+
+<RemotePanel />
+
+1. **Destinazioni attive.** Ogni finestra e ogni proiettore ha il proprio pulsante in alto. Toccalo per renderlo attivo o inattivo, **Tutti** li cambia tutti insieme. Se non ci stanno uno accanto all’altro, scorri la riga di lato. Un punto verde significa che è in riproduzione.
+2. **Il trackpad.** Controlli l’area grande con i [gesti](#gestures), anche senza guardare.
+3. **Altri controlli.** Le stesse funzioni come pulsanti singoli, più il salto all’inizio o alla fine e un piccolo scorrimento in su o in giù. Il telefono ricorda se sono aperti.
+4. **Le quattro schede.**
+5. **Schermo intero.** Nasconde le barre del browser. Sull’iPhone il pulsante manca, perché lì Safari non ha lo schermo intero per le pagine web.
+
+Il telecomando adotta il tema della finestra principale.
+
+## Controllare senza guardare [#gestures]
+
+| Gesto | Cosa succede |
+| --- | --- |
+| Un tocco | Avvia o ferma |
+| Due tocchi rapidi | Cambia la direzione |
+| Tieni premuto e fai scorrere in su o in giù | Più veloce o più lento |
+| Scorri a sinistra o a destra | Pagina successiva o precedente |
+
+Intanto al centro compare in grande ciò che sta cambiando, per esempio la velocità o il nome della pagina. I telefoni Android inoltre vibrano, in modo diverso per ogni gesto.
+
+Su un computer funziona allo stesso modo con il mouse. Con la tastiera: <kbd>Invio</kbd> per avviare e fermare, <kbd>↑</kbd> <kbd>↓</kbd> per la velocità, <kbd>←</kbd> <kbd>→</kbd> per la pagina.
+
+## Che cosa scorre insieme [#together]
+
+Il telecomando muove solo le destinazioni attive. Tutte le altre restano dove sono.
+
+- **Più destinazioni attive sulla stessa pagina** scorrono insieme nella stessa direzione. La prima che arriva alla fine aspetta. Solo quando sono arrivate tutte si fermano e invertono la direzione.
+- **Un singolo proiettore** si ferma e inverte la direzione alla propria fine.
+- **Le destinazioni su pagine diverse** vanno ognuna per conto proprio.
+
+L’editor deve sempre seguire? Nella scheda **Destinazioni** attiva **La finestra principale scorre con i proiettori** per la finestra principale. Lo stesso interruttore è nel [menu dei proiettori](/TeleCat/it/docs/projector/#several).
+
+## Le altre schede [#tabs]
+
+**Segnalibri** mostra i segnalibri delle destinazioni attive. Un tocco e ci salti.
+
+**Destinazioni** mostra ogni destinazione con il suo progetto e la sua pagina. Lì puoi cambiare entrambi.
+
+## Cambiare l’aspetto a distanza [#styling]
+
+<Shot name="remote-look" alt="La scheda Impostazioni del telecomando con i cursori per le dimensioni del testo, solo il tablet è attivo" device="phone" />
+
+Nella scheda **Impostazioni** cambi dimensioni del testo, tema, preset, specchio e rotazione. Questo riguarda solo le destinazioni attive. Così il tablet nel prompter ha un testo più grande, mentre nell’editor non cambia nulla.
+
+Il progetto in sé resta com’è. **Usa l’aspetto del progetto** toglie di nuovo le impostazioni proprie di una destinazione.

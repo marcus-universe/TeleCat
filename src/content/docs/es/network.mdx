@@ -1,0 +1,107 @@
+---
+title: Red y servidores
+description: Dónde están tus proyectos, cómo compartirlos y cómo los encuentran otros dispositivos.
+---
+
+## Dónde están los proyectos [#storage]
+
+<StorageDiagram caption="En la pestaña Servidor del panel eliges cuál de los tres estás viendo." />
+
+TeleCat no tiene nube ni cuenta. Un proyecto se guarda siempre en uno de estos lugares:
+
+| Lugar | Quién puede abrirlo | Bueno para |
+| --- | --- | --- |
+| Este navegador (sin conexión) | Solo este navegador en este dispositivo | Hacer pruebas |
+| Este equipo | Tú, y otros mientras lo compartes | Trabajar con la aplicación de escritorio |
+| Un servidor | Todos los dispositivos de tu red | Estudios, grupos de trabajo, una instalación fija |
+
+## Copiar o mover un proyecto [#move]
+
+El icono de la carpeta con la flecha, en un proyecto, abre una lista de los demás servidores. Con **Mover a …** el proyecto pasa allí y desaparece de aquí; con **Copiar a …** queda después en los dos.
+
+Si otras ventanas tienen el proyecto abierto, TeleCat pregunta antes de moverlo, porque lo pierden. ¿No hay ningún servidor en la lista? Busca uno primero en la pestaña **Servidor**.
+
+<Note title="No en la página de un servidor abierta en el navegador">
+Una página que has abierto desde un servidor solo trabaja con ese servidor, por eso allí falta el icono. Usa la aplicación de escritorio, o [descarga el proyecto](/TeleCat/es/docs/writing/#telecat-files) e impórtalo en el otro servidor.
+</Note>
+
+## Compartir desde tu ordenador [#share]
+
+La aplicación de escritorio puede ser el servidor para todos los demás. Para esto no necesitas Docker.
+
+<SyncDiagram caption="Un ordenador comparte y todos los demás se conectan a él." />
+
+<Shot name="server" alt="La pestaña Servidor con una lista de servidores a la izquierda y el uso compartido en la red a la derecha" caption="Panel, pestaña Servidor: a la izquierda eliges un servidor, a la derecha compartes este ordenador." />
+
+1. Abre el panel en la aplicación de escritorio y ve a la pestaña **Servidor**.
+2. Activa **Compartir en la red**.
+3. Puede que Windows pregunte por el firewall. Permite el acceso para **redes privadas**. En Linux con ufw o firewalld, TeleCat ofrece añadir la regla y el sistema pide la contraseña de administrador.
+4. TeleCat muestra la dirección en **Accesible en**, por ejemplo `http://192.168.1.20:4000`. El botón del código QR que hay al lado muestra un código que escaneas con el móvil.
+
+Cualquier dispositivo de la misma red puede abrir ahora esta dirección en su navegador. Allí no hay que instalar nada. Primero pregunta qué debe hacer el dispositivo: **Control remoto**, **Proyector** o **Panel**. TeleCat recuerda el interruptor la próxima vez que se inicia.
+
+### Un nombre en lugar de números [#local-name]
+
+Cambia **Mostrar como** de **Dirección IP** a **.local**. La dirección tiene entonces este aspecto: `http://telecat4821.local:4000`. No cambia aunque cambie la dirección IP.
+
+TeleCat elige las cuatro cifras al azar. Debajo de la dirección ves qué números están libres y cuáles usan otros ordenadores con TeleCat en la red. Escribe tu propio número, haz clic en uno libre o deja que elija el botón de las dos flechas.
+
+Algunos móviles y redes no admiten los nombres .local. Usa allí la dirección IP. Si hay una VPN activa en el móvil, desactívala para hacer una prueba: con ella, esos nombres muchas veces no se encuentran.
+
+### Otro puerto [#port]
+
+En **Puerto** eliges el puerto que TeleCat usa en la red. Al cambiarlo, los dispositivos conectados se desconectan. Con el puerto 80, la dirección no necesita ningún número al final. Los demás ordenadores encuentran el nuevo puerto por sí solos si la red permite los anuncios. Si no, añádelo allí en **Buscar en los puertos**.
+
+<Note title="¿El puerto está ocupado?">
+Entonces TeleCat usa el siguiente libre y te avisa. Usa siempre la dirección que muestra la aplicación.
+</Note>
+
+## Encontrar un servidor [#find]
+
+<DiscoveryDiagram caption="«Buscar servidores» hace las dos cosas a la vez y muestra todo lo que responde." />
+
+**En la aplicación de escritorio:** abre la pestaña **Servidor** del panel y elige uno de la lista. La flecha redonda (**Buscar servidores**) vuelve a buscar.
+
+¿Un servidor usa un puerto distinto del 4000? Introdúcelo en **Buscar en los puertos**, por ejemplo `4000, 4005-4007`. Se pueden indicar hasta diez puertos.
+
+**En el navegador:** las páginas web no pueden buscar en la red. Abre directamente la dirección del servidor, o elige **URL personalizada…** en la pestaña **Servidor** y escríbela.
+
+¿La búsqueda no ha encontrado tu servidor? Escribe la dirección en **URL personalizada…**. Eso funciona también entre redes separadas, siempre que los dispositivos puedan comunicarse entre sí.
+
+## Añadir un segundo ordenador [#join]
+
+Si la aplicación de escritorio está en dos ordenadores, uno de ellos puede ser el proyector o el control remoto del otro.
+
+1. En el primer ordenador, activa **Compartir en la red** y abre tu proyecto.
+2. En el segundo ordenador, abre la pestaña **Servidor** y elige el primero en la lista.
+3. En **Usar este ordenador allí como**, haz clic en **Proyector** o **Control remoto**.
+4. Como proyector, ahora está esperando. En el primer ordenador, abre el [menú de proyectores](/TeleCat/es/docs/projector/#browser) y haz clic en **Mostrar aquí** junto a él.
+
+## Poner una contraseña [#password]
+
+Sin contraseña, cualquiera de tu red puede abrir y editar los proyectos. Para cambiarlo, escribe una en la pestaña **Servidor**, en **Contraseña (opcional)**, y haz clic en el icono del disquete (**Guardar contraseña**). A cada dispositivo se le pide una vez y luego la recuerda.
+
+Una contraseña nueva cierra la sesión de todos los dispositivos. En un servidor Docker defines la contraseña [en el archivo de Compose](/TeleCat/es/docs/docker/#settings).
+
+<Note title="Mantén TeleCat dentro de tu red">
+TeleCat no cifra las conexiones por sí mismo. No abras su puerto a internet. Para acceder desde fuera, usa una VPN o pon delante un proxy inverso con HTTPS.
+</Note>
+
+## Quién puede hacer qué [#roles]
+
+| Rol | Puede |
+| --- | --- |
+| **Host** | Abre el proyecto y lo edita. Varias personas pueden escribir a la vez |
+| **Cliente** | Solo sigue. Va bien para una tableta junto a la cámara |
+| **Proyector** | Muestra solo el guion en el navegador, consulta [proyectores](/TeleCat/es/docs/projector/#browser) |
+| **Panel** | Tiene abierto el panel o el control remoto |
+
+Para entrar como cliente, haz clic en el icono del ojo del proyecto (**Abrir como cliente**).
+
+<Shot name="sessions" alt="La pestaña Sesiones con un ordenador que está reproduciendo, una tableta y un móvil" caption="Panel, pestaña Sesiones: quién está conectado y qué se está reproduciendo ahora." />
+
+La pestaña **Sesiones** del panel muestra todos los dispositivos conectados. Desde allí también puedes desconectar uno.
+
+## Cuando se corta la conexión [#offline]
+
+Sigue trabajando. TeleCat avisa de que se ha perdido la conexión, conserva tus cambios y los envía en cuanto vuelve el servidor.

@@ -1,10 +1,8 @@
 ---
+import { diagrams } from "../../i18n";
 import { asLang } from "../../lib/site";
 import Diagram from "./Diagram.astro";
-const t = {
-	en: { label: "The projector menu with five numbered settings, explained in the list below.", title: "Projector 1", live: "Live", monitor: "Monitor", mon: "2: DELL U2720Q", page: "Page", pageV: "Same as main window", mirror: "Mirroring and rotation", inherit: "Use the project settings", x: "Mirror X", y: "Mirror Y", open: "Open fullscreen projector", add: "Add projector" },
-	de: { label: "Das Projektor-Menü mit fünf nummerierten Einstellungen, erklärt in der Liste darunter.", title: "Projektor 1", live: "Live", monitor: "Monitor", mon: "2: DELL U2720Q", page: "Page", pageV: "Wie Hauptfenster", mirror: "Spiegelung und Rotation", inherit: "Aus den Projekt-Einstellungen übernehmen", x: "Spiegeln X", y: "Spiegeln Y", open: "Vollbild-Projektor öffnen", add: "Projektor hinzufügen" }
-}[asLang(Astro.currentLocale)];
+const t = diagrams[asLang(Astro.currentLocale)].projectorMenu;
 ---
 
 <Diagram label={t.label} viewBox="0 0 420 420" max="27rem">

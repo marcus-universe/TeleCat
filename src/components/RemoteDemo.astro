@@ -1,0 +1,455 @@
+---
+// The remote control on a phone, operated by the cat. The paw shows every gesture of the
+// trackpad in turn and the screen answers like the real page does
+// (TeleCat: app/components/Remote/RemotePlay.vue).
+import { diagrams, landing } from "../i18n";
+import type { Lang } from "../lib/site";
+import Icon from "./Icon.astro";
+interface Props { lang: Lang }
+const t = landing[Astro.props.lang].features.remote.demo;
+// The page title is the same label as in the drawing of the remote in the docs
+const title = diagrams[Astro.props.lang].remotePanel.title;
+const arrow = "M12 5v14M6 13l6 6 6-6";
+const gauge = "M4 16a8 8 0 1 1 16 0M12 16l4-6";
+---
+
+<div class="remote-demo" data-label-pause={t.pause} data-label-resume={t.resume} data-label-forwards={t.forwards} data-label-backwards={t.backwards}>
+	<div class="phone" role="img" aria-label={t.label}>
+		<div class="screen" aria-hidden="true">
+			<div class="bar">
+				<svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+				<p><b>{title}</b><span><i class="dot on"></i>{t.connected}</span></p>
+			</div>
+			<ul class="badges">
+				<li>{t.all}</li>
+				{t.targets.map(name => <li><i class="dot run"></i>{name}</li>)}
+			</ul>
+			<div class="pad">
+				<div class="layer state">
+					<svg class="big play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" /><path d="M9.500 7.500v9l7.500-4.500z" /></svg>
+					<svg class="big stop" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3.500" /></svg>
+					<b class="play">{t.play}</b><b class="stop">{t.stop}</b>
+					<p class="facts">
+						<span><svg viewBox="0 0 24 24"><path d={gauge} /></svg><span class="speed-now">80</span></span>
+						<span><svg class="way" viewBox="0 0 24 24"><path d={arrow} /></svg><span class="way-now">{t.forwards}</span></span>
+						<span><svg viewBox="0 0 24 24"><path d="M8 4h8l4 4v8H8zM8 8H4v12h10v-4" /></svg><span class="page-now">{t.pages[0]}</span></span>
+					</p>
+				</div>
+				<div class="layer speed">
+					<svg viewBox="0 0 24 24"><path d={gauge} /></svg>
+					<b class="value">80</b>
+					<i class="bar-v"></i>
+				</div>
+				<div class="layer turn">
+					<svg class="big way" viewBox="0 0 24 24"><path d={arrow} /></svg>
+					<b>{t.backwards}</b>
+				</div>
+				<div class="layer pages">
+					{t.pages.slice(0, 2).map((name, i) => <p style={`--place: ${i}`}><small>{i + 1} / {t.pages.length}</small><b>{name}</b></p>)}
+				</div>
+				<i class="ring"></i>
+			</div>
+			<p class="hint">{t.hint}</p>
+			<p class="more"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M14 4v6M8 14v6" /></svg>{t.more}</p>
+		</div>
+	</div>
+
+	<p class="gesture" aria-hidden="true">
+		{Object.entries(t.gestures).map(([name, text]) => <span data-step={name}>{text}</span>)}
+	</p>
+
+	<svg class="arm" aria-hidden="true">
+		<path class="sleeve" />
+		<g class="paw">
+			<rect x="0" y="-38" width="92" height="76" rx="38" />
+			<path d="M4 -10h22M2 10h24" />
+		</g>
+	</svg>
+
+	<button class="toggle" type="button" aria-label={t.pause} hidden>
+		<span class="i-play"><Icon name="play" /></span><span class="i-pause"><Icon name="pause" /></span>
+	</button>
+</div>
+
+<style>
+	.remote-demo {
+		position: relative;
+		display: grid;
+		justify-items: center;
+		/* The top band holds the caption and the pause button, clear of the phone at every width */
+		padding: 3.500rem 1rem 0;
+		max-block-size: 38rem;
+		overflow: hidden;
+		border-radius: 2rem;
+		background: linear-gradient(45deg, var(--violet) 24%, var(--lilac));
+		container-type: inline-size;
+		--ink: #eee;
+		--muted: #a2a2a8;
+		/* Set by the script while the demonstration runs */
+		--press: 0;
+		--ring: 0;
+		--share: 0.53;
+		--slide: 0;
+		--fade: 1;
+	}
+
+	.phone {
+		inline-size: min(22rem, 100%);
+		border: 0.6rem solid #2a2f55;
+		border-block-end: 0;
+		border-radius: 2rem 2rem 0 0;
+		background: #000;
+		container-type: inline-size;
+	}
+	/* Everything on the screen is measured in em, and the em follows the width of the phone */
+	.screen {
+		display: grid;
+		gap: 0.9em;
+		padding: 1.3em 1em 1.1em;
+		color: var(--ink);
+		font-size: 4.400cqi;
+		font-weight: 600;
+		line-height: 1.25;
+		color-scheme: dark;
+
+		& svg { inline-size: 1.4em; block-size: 1.4em; flex: none; fill: none; stroke: currentColor; stroke-width: 2.200; stroke-linecap: round; stroke-linejoin: round; }
+		& p, & ul { margin: 0; padding: 0; }
+		& b { font-weight: 700; }
+	}
+	.bar { display: flex; align-items: center; gap: 0.9em; }
+	.bar p { display: grid; }
+	.bar span { display: flex; align-items: center; gap: 0.4em; color: var(--muted); font-size: 0.8em; }
+	.dot { inline-size: 0.55em; block-size: 0.55em; border-radius: 50%; background: var(--muted); }
+	.dot.on, .remote-demo[data-playing] .dot.run { background: #3ddc84; }
+	.badges {
+		display: flex;
+		gap: 0.5em;
+		overflow: hidden;
+		list-style: none;
+		font-size: 0.85em;
+		white-space: nowrap;
+		mask: linear-gradient(to right, #000 85%, transparent);
+		&:dir(rtl) { mask: linear-gradient(to left, #000 85%, transparent); }
+	}
+	.badges li { display: flex; align-items: center; gap: 0.45em; padding: 0.55em 0.9em; border: 0.12em solid var(--ink); border-radius: 99em; background: #1c1c1e; }
+
+	.pad {
+		position: relative;
+		display: grid;
+		block-size: 24em;
+		overflow: hidden;
+		border: 0.18em solid var(--ink);
+		border-radius: 1.1em;
+		background: var(--ink);
+		color: #111;
+		scale: calc(1 - var(--press) * 0.012);
+	}
+	.remote-demo[data-playing] .pad { background: #17171a; color: var(--ink); }
+
+	.layer {
+		grid-area: 1 / 1;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 0.6em;
+		min-inline-size: 0;
+		/* The lower part of the pad belongs to the paw, so it never covers what the pad says */
+		padding: 1em 1em 6em;
+		opacity: 0;
+		scale: 0.85;
+		text-align: center;
+	}
+	.remote-demo:not([data-hud]) .state,
+	.remote-demo[data-hud="speed"] .speed,
+	.remote-demo[data-hud="turn"] .turn,
+	.remote-demo[data-hud="page"] .pages { opacity: 1; scale: 1; }
+
+	.state { font-size: 1.5em; }
+	.state .facts { opacity: var(--fade); }
+	.big { inline-size: 3.6em !important; block-size: 3.6em !important; }
+	.big.play circle, .big.stop rect { fill: currentColor; stroke: none; }
+	.big.play path { fill: var(--ink); stroke: var(--ink); stroke-width: 1; }
+	.remote-demo[data-playing] .play, .remote-demo:not([data-playing]) .stop { display: none; }
+	.facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.3em 1em; font-size: 0.6em; font-variant-numeric: tabular-nums; }
+	.facts > span { display: flex; align-items: center; gap: 0.3em; }
+	.facts svg { inline-size: 1.2em; block-size: 1.2em; }
+	.remote-demo[data-backwards] .way { rotate: 180deg; }
+
+	.speed svg { inline-size: 2.4em; block-size: 2.4em; }
+	.value { font-size: 7em; font-variant-numeric: tabular-nums; line-height: 1; }
+	.bar-v {
+		position: absolute;
+		inset-block: 1.4em;
+		inset-inline-end: 1em;
+		inline-size: 0.55em;
+		overflow: hidden;
+		border-radius: 99em;
+		background: color-mix(in srgb, currentColor 25%, transparent);
+
+		&::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: currentColor; scale: 1 var(--share); transform-origin: bottom; }
+	}
+	.turn { font-size: 1.5em; }
+
+	.pages { position: relative; }
+	.pages p {
+		position: absolute;
+		inset: 0 0 5em;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5em;
+		padding: 1em;
+		translate: calc((var(--place) + var(--slide)) * 100%);
+		&:dir(rtl) { translate: calc((var(--place) + var(--slide)) * -100%); }
+	}
+	.pages small { font-size: 1em; font-variant-numeric: tabular-nums; }
+	.pages b { font-size: 2.4em; line-height: 1.1; overflow-wrap: anywhere; }
+
+	/* Where the paw touches the glass */
+	.ring {
+		position: absolute;
+		inset-block-start: var(--touch-y, 50%);
+		inset-inline-start: var(--touch-x, 50%);
+		inline-size: 5em;
+		block-size: 5em;
+		border: 0.25em solid currentColor;
+		border-radius: 50%;
+		translate: -50% -50%;
+		scale: calc(0.3 + var(--ring));
+		opacity: calc((1 - var(--ring)) * min(1, var(--ring) * 1000));
+		pointer-events: none;
+		&:dir(rtl) { translate: 50% -50%; }
+	}
+
+	.hint { color: var(--muted); font-size: 0.78em; text-align: center; text-wrap: balance; }
+	.more { display: flex; align-items: center; gap: 0.6em; padding: 0.9em 1em; border: 0.08em solid #3a3a40; border-radius: 0.9em; background: #17171a; }
+
+	/* Names the gesture the paw is making */
+	.gesture {
+		position: absolute;
+		inset: 0.9rem auto auto 0.9rem;
+		max-inline-size: calc(100% - 4.750rem);
+		display: grid;
+		margin: 0;
+		font-family: var(--display);
+		/* One line next to the button, also on a small phone */
+		font-size: min(0.95rem, 3.600cqi);
+		font-weight: 700;
+		white-space: nowrap;
+	}
+	.gesture span {
+		grid-area: 1 / 1;
+		place-self: start;
+		max-inline-size: 100%;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		padding: 0.3em 0.8em;
+		border-radius: 99em;
+		background: var(--night);
+		color: var(--paper);
+		line-height: 1.25;
+		opacity: 0;
+		translate: 0 -0.4rem;
+	}
+	.remote-demo[data-gesture="tap"] [data-step="tap"],
+	.remote-demo[data-gesture="slide"] [data-step="slide"],
+	.remote-demo[data-gesture="double"] [data-step="double"],
+	.remote-demo[data-gesture="swipe"] [data-step="swipe"] { opacity: 1; translate: 0; }
+
+	.arm { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; pointer-events: none; }
+	.sleeve { fill: none; stroke: #b9b5ff; stroke-linecap: round; }
+	.paw rect { fill: #cfccff; }
+	.paw path { fill: none; stroke: #1b1f3a; stroke-width: 7; stroke-linecap: round; }
+
+	.toggle {
+		position: absolute;
+		inset: 0.4rem 0.4rem auto auto;
+		display: grid;
+		place-items: center;
+		inline-size: 2.750rem;
+		block-size: 2.750rem;
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		background: var(--night);
+		color: var(--paper);
+		cursor: pointer;
+		--focus: #ffb08a;
+
+		&:hover { background: #262b50; }
+		&:focus-visible { border-radius: 50%; }
+		& :global(svg) { inline-size: 1.4rem; block-size: 1.4rem; }
+	}
+	.i-play, .i-pause { display: contents; }
+	.remote-demo:global(.running) .i-play, .remote-demo:not(:global(.running)) .i-pause { display: none; }
+	.remote-demo:not(:global(.running)) .toggle { background: var(--arrow); color: var(--night); }
+
+	/* The script moves paw, ring and numbers frame by frame; these only soften what switches */
+	.layer, .gesture span { transition: opacity 0.18s, scale 0.22s, translate 0.22s; }
+	.pad { transition: background-color 0.2s, color 0.2s; }
+</style>
+
+<script>
+	// One loop of the demonstration, in seconds. Everything on screen is a function of the time
+	// in the loop, so pausing, resuming and starting over need no bookkeeping.
+	const TAP = 1.5;
+	const SLIDE = [3, 4.3] as const;
+	const DOUBLE = [6.3, 6.6] as const;
+	const SWIPE = [8.8, 9.5] as const;
+	const STOP = 11.6;
+	const LOOP = 14.5;
+	const SPEED = [80, 110] as const;
+
+	type Spot = "rest" | "tap" | "low" | "high" | "right" | "left";
+	/** Where the paw is and whether it presses: [second, spot, pressed] */
+	const PATH: [number, Spot, number][] = [
+		[0, "rest", 0], [0.5, "rest", 0], [1.3, "tap", 0], [TAP, "tap", 1], [TAP + 0.18, "tap", 0],
+		[2.5, "tap", 0], [2.9, "low", 0], [SLIDE[0], "low", 1], [SLIDE[1], "high", 1], [SLIDE[1] + 0.15, "high", 0],
+		[5.6, "high", 0], [6.1, "tap", 0], [DOUBLE[0], "tap", 1], [DOUBLE[0] + 0.13, "tap", 0], [DOUBLE[1], "tap", 1], [DOUBLE[1] + 0.13, "tap", 0],
+		[8.1, "tap", 0], [8.6, "right", 0], [SWIPE[0], "right", 1], [SWIPE[1], "left", 1], [SWIPE[1] + 0.15, "left", 0],
+		[10.8, "left", 0], [11.3, "tap", 0], [STOP, "tap", 1], [STOP + 0.18, "tap", 0],
+		[12.2, "tap", 0], [13.2, "rest", 0], [LOOP, "rest", 0]
+	];
+	/** Spots on the trackpad as shares of its width and height */
+	const ON_PAD: Record<Exclude<Spot, "rest">, [number, number]> = { tap: [0.6, 0.86], low: [0.68, 0.95], high: [0.68, 0.74], right: [0.8, 0.87], left: [0.3, 0.87] };
+	const TAPS = [TAP, DOUBLE[0], DOUBLE[1], STOP];
+	/** Which gesture the caption names: [from, to, name] */
+	const GESTURES: [number, number, string][] = [[0.9, 2.5, "tap"], [2.6, 5.5, "slide"], [5.9, 8, "double"], [8.2, 10.7, "swipe"], [10.9, 12.3, "tap"]];
+
+	const ease = (x: number) => x * x * (3 - 2 * x);
+	const share = (t: number, from: number, to: number) => Math.min(1, Math.max(0, (t - from) / (to - from)));
+
+	for (const root of document.querySelectorAll<HTMLElement>(".remote-demo")) {
+		const pad = root.querySelector<HTMLElement>(".pad")!;
+		const sleeve = root.querySelector<SVGPathElement>(".sleeve")!;
+		const paw = root.querySelector<SVGGElement>(".paw")!;
+		const toggle = root.querySelector<HTMLButtonElement>(".toggle")!;
+		const text = { speed: root.querySelector(".speed-now")!, value: root.querySelector(".value")!, way: root.querySelector(".way-now")!, page: root.querySelector(".page-now")! };
+		const pages = [...root.querySelectorAll(".pages b")].map(b => b.textContent ?? "");
+		const rtl = getComputedStyle(root).direction === "rtl";
+
+		let box = { width: 0, height: 0, pad: { x: 0, y: 0, width: 0, height: 0 } };
+		function measure() {
+			const outer = root.getBoundingClientRect();
+			const inner = pad.getBoundingClientRect();
+			box = { width: outer.width, height: outer.height, pad: { x: inner.x - outer.x, y: inner.y - outer.y, width: inner.width, height: inner.height } };
+			draw();
+		}
+
+		/** Paw and arm grow with the phone */
+		const scale = () => box.pad.width / 430 || 0.6;
+
+		function spot(name: Spot): [number, number] {
+			// Waiting next to the phone, half out of the picture
+			if (name === "rest") return [Math.min(box.width - 34 * scale(), box.pad.x + box.pad.width * 1.16), box.height * 0.95];
+			const [x, y] = ON_PAD[name];
+			return [box.pad.x + box.pad.width * x, box.pad.y + box.pad.height * y];
+		}
+
+		/** Only writes what changed: most of it stays the same from frame to frame */
+		const shown = new Map<string, string>();
+		function set(key: string, value: string, write: (value: string) => void) {
+			if (shown.get(key) === value) return;
+			shown.set(key, value);
+			write(value);
+		}
+		const flag = (name: string, value: string | false) => set(name, String(value), () => (value === false ? root.removeAttribute(`data-${name}`) : root.setAttribute(`data-${name}`, value)));
+		const css = (name: string, value: number | string) => set(name, String(value), v => root.style.setProperty(name, v));
+
+		let time = 0;
+		function draw() {
+			const t = time;
+			// ---- the paw ----
+			const next = Math.max(1, PATH.findIndex(([at]) => at > t));
+			const [t0, from, press0] = PATH[next - 1]!;
+			const [t1, to, press1] = PATH[next]!;
+			const k = ease(share(t, t0, t1));
+			const [ax, ay] = spot(from);
+			const [bx, by] = spot(to);
+			const x = ax + (bx - ax) * k;
+			const y = ay + (by - ay) * k;
+			const press = press0 + (press1 - press0) * share(t, t0, t1);
+			// The arm comes up from below the phone and bends a little to the outside
+			const size = scale();
+			const sx = box.pad.x + box.pad.width * 0.96;
+			const sy = box.height + 110 * size;
+			const bend = Math.hypot(sx - x, sy - y) * 0.14;
+			const cx = (x + sx) / 2 + bend;
+			const cy = (y + sy) / 2 + bend * 0.4;
+			const angle = Math.atan2(cy - y, cx - x);
+			const wx = x + Math.cos(angle) * 60 * size;
+			const wy = y + Math.sin(angle) * 60 * size;
+			sleeve.setAttribute("d", `M${wx.toFixed(1)} ${wy.toFixed(1)}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${sx.toFixed(1)} ${sy.toFixed(1)}`);
+			sleeve.setAttribute("stroke-width", (58 * size).toFixed(1));
+			// A lifted paw is a little larger than one on the glass
+			paw.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(angle * 180 / Math.PI).toFixed(1)}) scale(${(size * (1.08 - press * 0.1)).toFixed(3)})`);
+
+			// ---- what the phone shows ----
+			const playing = t >= TAP && t < STOP;
+			const sliding = share(t, SLIDE[0], SLIDE[1]);
+			const speed = Math.round(SPEED[0] + (SPEED[1] - SPEED[0]) * sliding);
+			const backwards = t >= DOUBLE[1];
+			const swiped = (ON_PAD.left[0] - ON_PAD.right[0]) * ease(share(t, SWIPE[0], SWIPE[1]));
+			const slide = t < SWIPE[1] + 0.15 ? swiped : swiped + (-1 - swiped) * ease(share(t, SWIPE[1] + 0.15, SWIPE[1] + 0.5));
+			const hud = t >= SLIDE[0] && t < SLIDE[1] + 0.95 ? "speed" : t >= DOUBLE[1] && t < DOUBLE[1] + 1.1 ? "turn" : t >= SWIPE[0] && t < SWIPE[1] + 1.2 ? "page" : false;
+			const tapped = TAPS.findLast(at => at <= t);
+			const gesture = GESTURES.find(([a, b]) => t >= a && t < b)?.[2] ?? false;
+
+			flag("playing", playing && "");
+			flag("backwards", backwards && "");
+			flag("hud", hud);
+			flag("gesture", gesture);
+			set("speed", String(speed), (v) => { text.speed.textContent = v; text.value.textContent = v; });
+			set("way", String(backwards), () => { text.way.textContent = backwards ? root.dataset.labelBackwards! : root.dataset.labelForwards!; });
+			set("page", String(slide <= -1), () => { text.page.textContent = pages[slide <= -1 ? 1 : 0]!; });
+			css("--press", press.toFixed(2));
+			css("--share", (speed / 300).toFixed(3));
+			css("--slide", (rtl ? -slide : slide).toFixed(4));
+			css("--ring", tapped === undefined ? 0 : share(t, tapped, tapped + 0.45).toFixed(3));
+			css("--touch-x", `${((x - box.pad.x) / (box.pad.width || 1) * 100).toFixed(1)}%`);
+			css("--touch-y", `${((y - box.pad.y) / (box.pad.height || 1) * 100).toFixed(1)}%`);
+			// Before it starts over, the values of the last round fade away
+			css("--fade", Math.min(share(t, 0, 0.4), 1 - share(t, LOOP - 0.5, LOOP - 0.1)).toFixed(2));
+		}
+
+		let running = false;
+		let visible = false;
+		let frame = 0;
+		let last = 0;
+		function tick(now: number) {
+			time = (time + Math.min(0.1, (now - last) / 1000)) % LOOP;
+			last = now;
+			draw();
+			frame = requestAnimationFrame(tick);
+		}
+		function run() {
+			cancelAnimationFrame(frame);
+			if (!running || !visible) return;
+			last = performance.now();
+			frame = requestAnimationFrame(tick);
+		}
+		function setRunning(value: boolean) {
+			running = value;
+			root.classList.toggle("running", value);
+			toggle.setAttribute("aria-label", value ? root.dataset.labelPause! : root.dataset.labelResume!);
+			run();
+		}
+
+		toggle.addEventListener("click", () => setRunning(!running));
+		new ResizeObserver(measure).observe(root);
+		// Nothing moves while the phone is off screen
+		new IntersectionObserver(([entry]) => {
+			visible = entry!.isIntersecting;
+			run();
+		}, { threshold: 0.35 }).observe(root);
+
+		// It starts by itself, unless the visitor asked the system for less motion: then it waits, complete, for the play button
+		const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+		if (calm) time = 0.45;
+		measure();
+		toggle.hidden = false;
+		setRunning(!calm);
+	}
+</script>

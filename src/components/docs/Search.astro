@@ -1,5 +1,5 @@
 ---
-import { ui } from "../../i18n/ui";
+import { ui } from "../../i18n";
 import { base, type Lang } from "../../lib/site";
 import Icon from "../Icon.astro";
 interface Props { lang: Lang }
@@ -30,6 +30,7 @@ const t = ui[Astro.props.lang];
 		border-radius: 0.9rem;
 		background: var(--surface);
 		color: var(--muted);
+		text-align: start;
 		cursor: pointer;
 		&:hover { border-color: var(--accent); }
 		& :global(svg) { flex: none; inline-size: 1.25rem; }

@@ -1,0 +1,69 @@
+---
+title: Lire au prompteur
+description: Vitesse, sens, miroir, couleurs et taille du texte. Tout ce que vous réglez avant de lancer la lecture.
+---
+
+## Vitesse et sens [#speed]
+
+La vitesse va de 0 à 300 et démarre à 80. Elle se compte en lignes : à 100, une ligne de texte courant passe chaque seconde, à 50, une demi-ligne. La même vitesse donne donc le même rythme de lecture sur tous les écrans et à toutes les tailles de texte, et un nombre deux fois plus grand va deux fois plus vite. Modifiez-la pendant que le texte défile, avec <kbd>Page préc.</kbd> et <kbd>Page suiv.</kbd>, dans les paramètres, depuis votre téléphone ou avec un fader MIDI.
+
+<kbd>Entrée</kbd> inverse le sens. Pratique si vous avez manqué une ligne.
+
+La vitesse, le sens et la taille du texte appartiennent à la [page](/TeleCat/fr/docs/writing/#pages). Les couleurs et le miroir s’appliquent à tout le projet.
+
+## Miroir et rotation [#mirror]
+
+Une vitre de prompteur montre un reflet, le texte à l’écran doit donc être en miroir. Ouvrez les paramètres (icône d’engrenage), onglet **Général**, section **Miroir et rotation** :
+
+- **Miroir horizontal (X)** est ce qu’il faut pour la plupart des vitres de prompteur.
+- **Miroir vertical (Y)** met le texte la tête en bas. Certains montages à deux miroirs en ont besoin.
+- **Rotation** tourne le texte de 90 ou 180 degrés, pour les écrans montés à la verticale ou suspendus à l’envers.
+
+Seul l’aperçu est mis en miroir, l’éditeur reste toujours lisible. Si vous utilisez un second écran, vous pouvez [mettre en miroir celui-là seulement](/TeleCat/fr/docs/projector/#mirror).
+
+## Couleurs et thèmes [#themes]
+
+<Shot name="appearance" alt="L’onglet Apparence avec les thèmes et les couleurs" caption="Paramètres, onglet Apparence." />
+
+TeleCat est livré avec 27 thèmes. **Afficher tous les thèmes** ouvre la liste complète ; ceux qui portent le nom de marques et de logiciels sont à la fin. Chaque couleur peut être modifiée, pour le texte du prompteur comme pour l’interface.
+
+TeleCat vous avertit quand le texte est difficile à lire sur son arrière-plan. Le blanc sur noir reste le plus facile à lire de loin.
+
+Le thème appartient au projet. Quand vous ouvrez un projet, TeleCat passe à son thème, et quand vous le fermez, votre [thème par défaut](#defaults) revient.
+
+Vos propres couleurs vous plaisent ? **Enregistrer comme thème** les conserve, avec les tailles de texte si vous le souhaitez.
+
+## Taille du texte et marges [#text-size]
+
+Sous **Typographie**, dans le même onglet, vous réglez la taille de police, la marge latérale, la taille de chaque titre, l’espacement des paragraphes et la hauteur de ligne.
+
+<Note title="Un conseil de studio">
+Avec des lignes larges, vos yeux se promènent, et la caméra le voit. Augmentez la marge latérale jusqu’à pouvoir lire une ligne presque sans bouger les yeux.
+</Note>
+
+## Préréglages [#presets]
+
+Un préréglage mémorise toute l’apparence : couleurs, tailles de texte, vitesse, sens, miroir et rotation. Enregistrez-en un par installation, par exemple « Studio A vertical », et choisissez-le dans la liste quand vous en avez besoin.
+
+<Shot name="settings" alt="L’onglet Général avec la liste des préréglages et les boutons pour enregistrer et supprimer" caption="Paramètres, onglet Général : la liste charge un préréglage, la disquette en enregistre un, la corbeille le supprime." />
+
+Pour modifier un préréglage, chargez-le, ajustez les paramètres et enregistrez-le sous le même nom.
+
+Sur un serveur TeleCat, les préréglages sont enregistrés sur le serveur et tout le monde peut les utiliser. Sinon, ils restent sur votre ordinateur.
+
+## Valeurs des nouveaux projets [#defaults]
+
+<Shot name="defaults" alt="L’onglet Réglages du tableau de bord avec les thèmes, les préréglages, la vitesse, la taille de police et la marge latérale" caption="Tableau de bord, onglet Réglages." />
+
+Vous commencez toujours avec la même apparence ? Réglez-la une fois sur le tableau de bord, onglet **Réglages** : thème, couleurs, vitesse, taille de police, marge latérale, sens, miroir et rotation. Chaque nouveau projet démarre avec ces valeurs. Les projets que vous avez déjà ne changent pas.
+
+### Ouvrir un projet avec vos propres réglages [#open-with]
+
+Quand vous ouvrez un projet, TeleCat demande quels paramètres utiliser :
+
+- **Paramètres du projet :** thème, couleurs, vitesse et tailles tels qu’ils sont enregistrés dans le projet. Les modifications s’appliquent à tout le monde.
+- **Paramètres client/serveur :** les valeurs de l’onglet **Réglages** de cet appareil. Le projet reste tel quel et les autres ne remarquent rien. Vos modifications sont enregistrées sur cet appareil, elles deviennent donc aussi vos valeurs par défaut.
+
+Les projecteurs que vous ouvrez depuis cette fenêtre ont la même apparence qu’elle. Cochez **Mémoriser pour ce projet** et TeleCat ne pose plus la question. Vous pouvez changer à tout moment dans le projet ouvert, sous **Paramètres → Général**.
+
+Le thème que vous y choisissez est aussi celui que vous voyez sur le tableau de bord et au démarrage de TeleCat. Les valeurs par défaut sont enregistrées sur cet appareil.

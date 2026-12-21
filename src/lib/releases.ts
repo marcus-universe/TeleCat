@@ -1,5 +1,6 @@
 // Reads GitHub release data. Shared by the build and the browser.
-import type { Lang } from "./site";
+import type { Messages } from "../i18n";
+import { languages, type Lang } from "./site";
 
 export const API_LATEST = "https://api.github.com/repos/marcus-universe/TeleCat/releases/latest";
 
@@ -24,21 +25,19 @@ export function assetOf(release: Release, kind: Kind): Asset | undefined {
 	return found.find(a => /universal|x64|x86_64|amd64/i.test(a.name)) ?? found[0];
 }
 
-const notes = {
-	en: { arm: "For Macs with Apple silicon (M1 and newer)", intel: "For Macs with an Intel processor", universal: "For Apple silicon and Intel Macs", testSigned: "Signed with a test key. If you change to a later release with the final key, uninstall this one first." },
-	de: { arm: "Für Macs mit Apple-Chip (M1 und neuer)", intel: "Für Macs mit Intel-Prozessor", universal: "Für Macs mit Apple-Chip und Intel", testSigned: "Mit einem Test-Schlüssel signiert. Deinstalliere sie, bevor du auf ein späteres Release mit endgültigem Schlüssel wechselst." }
-};
-
-/** What the file name tells about the file */
-export function noteOf(kind: Kind, name: string, lang: Lang) {
-	const t = notes[lang];
+/** What the file name tells about the file. The texts come from the caller, so the browser only loads its own language. */
+export function noteOf(kind: Kind, name: string, t: Messages["releases"]) {
 	if (kind === "dmg") return /universal/i.test(name) ? t.universal : /aarch64|arm64/i.test(name) ? t.arm : t.intel;
 	if (kind === "apk" && /test-signed/i.test(name)) return t.testSigned;
 	return "";
 }
 
-export const sizeOf = (bytes: number, lang: Lang) =>
-	`${(bytes / 1e6).toLocaleString(lang, { maximumFractionDigits: 1 })} MB`;
+/** Small files (the Companion module) in kB, so they do not show as 0 MB */
+export const sizeOf = (bytes: number, lang: Lang) => {
+	const { locale } = languages[lang];
+	if (bytes < 1e6) return `${Math.max(1, Math.round(bytes / 1e3)).toLocaleString(locale)} kB`;
+	return `${(bytes / 1e6).toLocaleString(locale, { maximumFractionDigits: 1 })} MB`;
+};
 
 export const dateOf = (iso: string, lang: Lang) =>
-	new Date(iso).toLocaleDateString(lang === "de" ? "de-DE" : "en-GB", { dateStyle: "long", timeZone: "UTC" });
+	new Date(iso).toLocaleDateString(languages[lang].locale, { dateStyle: "long", timeZone: "UTC" });

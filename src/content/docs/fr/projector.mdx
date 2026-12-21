@@ -1,0 +1,65 @@
+---
+title: Projecteurs et vitre de prompteur
+description: Affichez le script en plein écran sur d’autres écrans, en miroir pour la vitre ou normal pour la scène.
+---
+
+Un **projecteur** est une fenêtre plein écran sans aucun bouton, sur l’écran de votre choix. Vous gardez l’éditeur sur votre propre écran. Sur les écrans de votre ordinateur, c’est l’**application de bureau** qui l’ouvre. Les tablettes, les téléphones et les autres ordinateurs [deviennent des projecteurs dans le navigateur](#browser).
+
+<ProjectorDiagram caption="Un ordinateur, deux projecteurs : en miroir sous la vitre du prompteur, normal sur l’écran de scène." />
+
+## Ouvrir un projecteur [#open]
+
+1. Branchez l’écran. Dans les paramètres du système, choisissez **étendre**, et non dupliquer.
+2. Ouvrez votre projet dans l’application de bureau.
+3. Cliquez sur l’icône de projecteur en haut.
+4. Choisissez l’**écran** et cliquez sur **Ouvrir le projecteur plein écran**.
+
+Un badge rouge **En direct** indique que le projecteur est en marche. Pour le fermer, appuyez sur <kbd>Échap</kbd> ou double-cliquez dans le projecteur, ou utilisez **Fermer** dans le menu.
+
+## Le menu des projecteurs [#menu]
+
+<ProjectorMenuDiagram />
+
+1. **Écran :** l’endroit où le projecteur apparaît. S’il est déjà ouvert, vous pouvez le déplacer.
+2. **Page :** **Comme la fenêtre principale** vous suit. Ou choisissez une page fixe pour ce projecteur.
+3. **Miroir et rotation :** reprenez-les du projet ou réglez-les pour ce projecteur seulement.
+4. **Ouvrir le projecteur plein écran.**
+5. **Ajouter un projecteur :** un pour chaque écran.
+
+## Miroir pour la vitre [#mirror]
+
+Dans un prompteur, l’écran est couché sous une vitre. Vous lisez le reflet, et un reflet est toujours inversé. L’écran doit donc afficher un texte en miroir.
+
+1. Désactivez **Reprendre les réglages du projet** pour ce projecteur.
+2. Activez **Miroir X**.
+3. Regardez la vitre de face. Si le texte est la tête en bas, activez aussi **Miroir Y** ou tournez-le de 180 degrés.
+
+Votre propre fenêtre et tous les autres projecteurs restent lisibles.
+
+## Plusieurs projecteurs [#several]
+
+Les projecteurs qui affichent la **même page** défilent avec votre fenêtre. Les projecteurs avec des **pages différentes** défilent indépendamment. Ainsi, l’animateur et l’invité peuvent lire chacun leur propre script.
+
+Sur la [télécommande](/TeleCat/fr/docs/remote-control/) et dans [Companion](/TeleCat/fr/docs/companion/), chaque projecteur apparaît comme une cible à part. Si vous en pilotez un seul, il défile ensuite de son côté et votre fenêtre reste où elle est. Le menu des projecteurs décide de ce qui va ensemble :
+
+- **Défile avec cette fenêtre** ramène un projecteur seul ou le libère.
+- **La fenêtre principale défile avec les projecteurs** emmène toujours votre fenêtre, même si vous ne pilotez qu’un projecteur.
+
+La télécommande peut donner à un projecteur ses propres tailles de texte ou son propre thème. **Reprendre l’apparence du projet**, dans le menu des projecteurs, annule cela.
+
+## Utiliser un autre appareil comme projecteur [#browser]
+
+Une tablette dans le prompteur ou un second ordinateur n’a besoin que d’un navigateur. Si l’application de bureau y tourne, vous pouvez [l’utiliser à la place](/TeleCat/fr/docs/network/#join).
+
+1. Activez le [partage sur le réseau](/TeleCat/fr/docs/network/#share) dans l’application de bureau. Un [serveur Docker](/TeleCat/fr/docs/docker/) fonctionne de la même façon.
+2. Sur l’autre appareil, ouvrez l’adresse dans le navigateur, par exemple `http://192.168.1.20:4000`, et choisissez **Projecteur**.
+3. Donnez un nom à l’appareil, par exemple « Tablette caméra 1 », et touchez **Plein écran**.
+4. Sur l’ordinateur, ouvrez votre projet et cliquez sur l’icône de projecteur en haut. Sous **Appareils du réseau**, cliquez sur **Afficher ici** pour cet appareil.
+
+Vous y réglez la page, le miroir et la rotation, comme pour un écran. Si vous fermez le projet sur l’ordinateur, le script reste sur l’appareil, et vous pouvez continuer à le piloter avec la [télécommande](/TeleCat/fr/docs/remote-control/).
+
+Les boutons de l’appareil disparaissent pendant que vous lisez. Touchez l’écran pour les afficher.
+
+<Note title="L’écran s’éteint ?">
+Désactivez le verrouillage automatique de l’écran de l’appareil. Sur un réseau local, les navigateurs n’ont généralement pas le droit de garder eux-mêmes l’écran allumé. L’iPhone n’a pas non plus de mode plein écran dans le navigateur.
+</Note>

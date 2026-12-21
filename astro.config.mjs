@@ -10,7 +10,7 @@ export default defineConfig({
 	integrations: [mdx()],
 	i18n: {
 		defaultLocale: "en",
-		locales: ["en", "de"],
+		locales: ["en", "de", "fr", "es", "it", "pl", "ru", "ja", "zh"],
 		routing: { prefixDefaultLocale: false }
 	},
 	markdown: {

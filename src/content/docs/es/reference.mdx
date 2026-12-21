@@ -1,0 +1,77 @@
+---
+title: Referencia y ayuda
+description: Puertos, formatos de archivo, actualizaciones y qué hacer cuando algo no funciona.
+---
+
+## Qué puede hacer cada versión [#versions]
+
+| | Demo web | Docker | Aplicación de escritorio | Aplicación para Android |
+| --- | --- | --- | --- | --- |
+| Escribir y usar el prompter | Sí | Sí | Sí | Sí |
+| Funciona sin red | Sí | No | Sí | Sí |
+| Sincronización con otros dispositivos | No | Sí | Sí | Con un servidor |
+| Compartir sus propios proyectos | No | Sí | Sí | No |
+| Proyectores | No | No | Sí | No |
+
+## Puertos [#ports]
+
+| Puerto | Para qué se usa |
+| --- | --- |
+| 4000 TCP | Aplicación web, sincronización, control remoto y Companion |
+| 5353 UDP | Encontrar servidores con mDNS |
+| 8000 UDP | [OSC](/TeleCat/es/docs/osc/), solo mientras está activado |
+
+Si el puerto 4000 está ocupado, la aplicación de escritorio usa el siguiente libre, hasta diez números más arriba.
+
+## Formatos de archivo [#formats]
+
+| | Importar | Exportar |
+| --- | --- | --- |
+| Word (.docx) | Sí | Sí |
+| PDF | Sí, si contiene texto | Sí |
+| Markdown (.md) | Sí | Sí |
+| Texto (.txt) | Sí | No |
+| ODT | No | Sí |
+| Proyecto de TeleCat (.telecat) | Sí | Sí |
+
+## Actualizaciones [#updates]
+
+| Versión | Cómo actualizar |
+| --- | --- |
+| Windows, macOS, AppImage | Ajustes, pestaña **General**, **Buscar actualizaciones** y luego **Instalar y reiniciar** |
+| deb, rpm | Ejecuta otra vez el [script de instalación](/TeleCat/es/download/#linux) |
+| Android | Descarga el nuevo APK e instálalo sobre el anterior |
+| Docker | [Descarga la nueva imagen](/TeleCat/es/docs/docker/#update) |
+
+## Idiomas [#languages]
+
+La aplicación habla inglés, alemán, francés, español, italiano, polaco, ruso, japonés y chino. Lo cambias en el panel, arriba a la derecha.
+
+## Algo no funciona [#troubleshooting]
+
+### Windows o macOS avisa sobre la aplicación [#warning]
+
+El sistema todavía no conoce al editor. En Windows, haz clic en **Más información** y luego en **Ejecutar de todas formas**. En macOS, intenta abrir la aplicación una vez, luego ve a **Ajustes del Sistema → Privacidad y seguridad** y haz clic en **Abrir igualmente**. Hazlo solo con archivos de las [versiones oficiales](https://github.com/marcus-universe/TeleCat/releases).
+
+### Otro dispositivo no puede abrir la dirección [#unreachable]
+
+1. ¿Están los dos dispositivos en la misma red? La wifi de invitados suele estar separada.
+2. ¿Sigue activado **Compartir en la red** y está TeleCat en marcha?
+3. ¿Has copiado también el puerto? La dirección termina en `:4000` o un número parecido.
+4. ¿Permite el firewall TeleCat en las redes privadas?
+
+### La búsqueda no encuentra ningún servidor [#not-found]
+
+Introduce la dirección en **URL personalizada…**. La búsqueda solo abarca tu propia red y solo mira el puerto 4000. En el navegador no hay ninguna búsqueda.
+
+### Los atajos no hacen nada [#shortcuts]
+
+Cambia a la vista previa, porque los atajos se pausan mientras escribes. Después comprueba en los ajustes, en **Controles**, que **Activar atajos de teclado** está activado.
+
+### La AppImage no se inicia [#appimage]
+
+Necesita FUSE 2. Instala `fuse2` en Arch, `libfuse2` en Debian y versiones antiguas de Ubuntu, o `libfuse2t64` en Ubuntu 24.04 y posteriores.
+
+### Mi problema no aparece aquí [#more-help]
+
+[Abre una incidencia en GitHub](https://github.com/marcus-universe/TeleCat/issues). Cuéntanos tu sistema, la versión de TeleCat y qué hiciste justo antes de que ocurriera.

@@ -1,11 +1,9 @@
 ---
+import { diagrams } from "../../i18n";
 import { asLang } from "../../lib/site";
 import Device from "./Device.astro";
 import Diagram from "./Diagram.astro";
-const t = {
-	en: { label: "TeleCat finds servers in two ways at once: it calls out over mDNS, and it asks every address of the local network on port 4000.", you: "Your computer", one: "1. Calls out (mDNS)", oneSub: "Servers that announce", oneSub2: "themselves answer", two: "2. Knocks on port 4000", twoSub: "Asks every address of", twoSub2: "your network", desk: "Desktop app", dock: "Docker server" },
-	de: { label: "TeleCat findet Server auf zwei Wegen gleichzeitig: Es ruft per mDNS ins Netz und fragt jede Adresse im lokalen Netzwerk auf Port 4000.", you: "Dein Rechner", one: "1. Ruft ins Netz (mDNS)", oneSub: "Server, die sich", oneSub2: "ankündigen, antworten", two: "2. Klopft an Port 4000", twoSub: "Fragt jede Adresse", twoSub2: "in deinem Netzwerk", desk: "Desktop-App", dock: "Docker-Server" }
-}[asLang(Astro.currentLocale)];
+const t = diagrams[asLang(Astro.currentLocale)].discovery;
 interface Props { caption?: string }
 ---
 

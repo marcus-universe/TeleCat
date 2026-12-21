@@ -1,0 +1,61 @@
+---
+title: Clavier, MIDI et manette
+description: Tous les raccourcis, et comment y placer vos propres touches, faders et boutons.
+---
+
+<Shot name="controls" alt="L’onglet Commandes avec les raccourcis clavier" caption="Paramètres, onglet Commandes : une liste pour chaque périphérique d’entrée." />
+
+## Clavier [#keyboard]
+
+| Touche | Ce qu’elle fait |
+| --- | --- |
+| <kbd>Espace</kbd> | Lecture et arrêt |
+| <kbd>Entrée</kbd> | Inverser le sens |
+| <kbd>Page préc.</kbd> <kbd>Page suiv.</kbd> | Plus vite, plus lent |
+| <kbd>↑</kbd> <kbd>↓</kbd> | Défiler vers le haut, vers le bas |
+| <kbd>Début</kbd> <kbd>Fin</kbd> | Aller au début, à la fin |
+| <kbd>Alt</kbd> + <kbd>←</kbd> <kbd>→</kbd> | Page précédente, page suivante |
+| <kbd>Tab</kbd> | Basculer entre l’aperçu et l’éditeur |
+| <kbd>F11</kbd> | Plein écran |
+
+Les raccourcis fonctionnent uniquement dans un projet ouvert, et jamais pendant que vous écrivez dans l’éditeur.
+
+## Utiliser vos propres touches [#assign]
+
+1. Ouvrez les paramètres et l’onglet **Commandes**.
+2. Choisissez le périphérique d’entrée : **Clavier**, **MIDI** ou **Manette**.
+3. Cliquez sur **Attribuer** à côté d’une action.
+4. Appuyez sur la touche, bougez le fader ou appuyez sur le bouton. <kbd>Échap</kbd> annule.
+
+Une action peut avoir plusieurs entrées. La touche est déjà prise ? TeleCat demande avant de remplacer quoi que ce soit. **Rétablir les valeurs par défaut** rétablit les attributions d’origine.
+
+Vous pouvez aussi attribuer des actions qui n’ont pas de touche au départ : le miroir, l’ouverture du projecteur, les paramètres ou le masquage de la navigation.
+
+## MIDI [#midi]
+
+Activez **Activer le contrôle MIDI** et autorisez l’accès si votre navigateur le demande. Les boutons et les pads déclenchent des actions. Les faders et les potentiomètres peuvent régler la **vitesse** : définissez la vitesse la plus basse et la plus haute sous **Plage de vitesse des faders**.
+
+<Note>
+MIDI doit être pris en charge par le navigateur ou le système. Si TeleCat indique « MIDI n’est pas pris en charge ici », utilisez Chrome, Edge ou l’application Windows.
+</Note>
+
+## Manette de jeu et contrôleur [#gamepad]
+
+Activez **Activer la manette**, branchez la manette et appuyez sur n’importe quel bouton pour que TeleCat la détecte.
+
+| Bouton (noms Xbox) | Ce qu’il fait |
+| --- | --- |
+| A | Lecture et arrêt |
+| B | Inverser le sens |
+| LB, RB | Plus lent, plus vite |
+| Start | Basculer entre l’aperçu et l’éditeur |
+| Croix directionnelle haut, bas | Défiler |
+| Croix directionnelle gauche, droite | Aller au début, à la fin |
+
+## Stream Deck [#stream-deck]
+
+Les Stream Deck se connectent par Bitfocus Companion. Ils ont [leur propre chapitre](/TeleCat/fr/docs/companion/).
+
+## Pupitres lumière et régie de spectacle [#osc]
+
+QLab, TouchOSC et de nombreux pupitres lumière parlent OSC. TeleCat aussi, voir [le chapitre qui lui est consacré](/TeleCat/fr/docs/osc/).

@@ -1,11 +1,9 @@
 ---
+import { diagrams } from "../../i18n";
 import { asLang } from "../../lib/site";
 import Device from "./Device.astro";
 import Diagram from "./Diagram.astro";
-const t = {
-	en: { label: "A laptop shares its projects on the network. A phone, a tablet and a second computer connect to it and all show the same line.", host: "Your computer", hostSub: "shares the project", edit: "Second computer", editSub: "edits with you", tablet: "Tablet", tabletSub: "follows", phone: "Phone", phoneSub: "controls", net: "Your network" },
-	de: { label: "Ein Laptop gibt seine Projekte im Netzwerk frei. Handy, Tablet und ein zweiter Rechner verbinden sich und zeigen alle dieselbe Zeile.", host: "Dein Rechner", hostSub: "gibt das Projekt frei", edit: "Zweiter Rechner", editSub: "schreibt mit", tablet: "Tablet", tabletSub: "folgt", phone: "Handy", phoneSub: "steuert", net: "Dein Netzwerk" }
-}[asLang(Astro.currentLocale)];
+const t = diagrams[asLang(Astro.currentLocale)].sync;
 interface Props { caption?: string }
 ---
 

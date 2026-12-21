@@ -9,7 +9,7 @@ import { getImage } from "astro:assets";
 import card from "../assets/social-card.png";
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
-import { base, langs, SITE, switchLang, type Lang } from "../lib/site";
+import { base, DEFAULT_LANG, langs, languages, SITE, switchLang, type Lang } from "../lib/site";
 
 interface Props { lang: Lang; title: string; description: string; notFound?: boolean }
 const { lang, title, description, notFound = false } = Astro.props;
@@ -41,7 +41,7 @@ const social = await getImage({ src: card, width: 1280, format: "png" });
 			: <Fragment>
 				<link rel="canonical" href={SITE + path} />
 				{langs.map(l => <link rel="alternate" hreflang={l} href={SITE + switchLang(path, l)} />)}
-				<link rel="alternate" hreflang="x-default" href={SITE + switchLang(path, "en")} />
+				<link rel="alternate" hreflang="x-default" href={SITE + switchLang(path, DEFAULT_LANG)} />
 			</Fragment>}
 		<meta property="og:type" content="website" />
 		<meta property="og:site_name" content="TeleCat" />
@@ -49,7 +49,7 @@ const social = await getImage({ src: card, width: 1280, format: "png" });
 		<meta property="og:description" content={description} />
 		<meta property="og:url" content={SITE + path} />
 		<meta property="og:image" content={SITE + social.src} />
-		<meta property="og:locale" content={lang === "de" ? "de_DE" : "en_US"} />
+		<meta property="og:locale" content={languages[lang].og} />
 		<meta name="twitter:card" content="summary_large_image" />
 	</head>
 	<body>

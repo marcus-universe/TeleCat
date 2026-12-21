@@ -1,4 +1,5 @@
 ---
+import { docsText } from "../../i18n";
 import { docsOf } from "../../lib/docs";
 import Docs from "../../layouts/Docs.astro";
 import type { Lang } from "../../lib/site";
@@ -6,10 +7,7 @@ import SyncDiagram from "../diagrams/SyncDiagram.astro";
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const nav = await docsOf(lang);
-const t = {
-	en: { title: "TeleCat docs", description: "Everything from your first script to three projectors and a Stream Deck. New here? Start with the first chapter, it takes about five minutes.", caption: "The whole idea in one picture: one script, as many screens as you like." },
-	de: { title: "TeleCat Doku", description: "Alles vom ersten Skript bis zu drei Projektoren und einem Stream Deck. Neu hier? Fang mit dem ersten Kapitel an, das dauert etwa fünf Minuten.", caption: "Die ganze Idee in einem Bild: ein Skript, so viele Bildschirme wie du willst." }
-}[lang];
+const t = docsText[lang].home;
 ---
 
 <Docs lang={lang} nav={nav} title={t.title} description={t.description}>

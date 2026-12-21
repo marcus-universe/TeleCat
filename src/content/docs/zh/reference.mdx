@@ -1,0 +1,77 @@
+---
+title: 参考和帮助
+description: 端口、文件格式、更新，以及出问题时该怎么办。
+---
+
+## 各版本的功能 [#versions]
+
+| | 网页演示 | Docker | 桌面应用 | Android 应用 |
+| --- | --- | --- | --- | --- |
+| 写稿和提词 | 是 | 是 | 是 | 是 |
+| 无需网络即可使用 | 是 | 否 | 是 | 是 |
+| 与其他设备同步 | 否 | 是 | 是 | 需要服务器 |
+| 共享自己的项目 | 否 | 是 | 是 | 否 |
+| 投影 | 否 | 否 | 是 | 否 |
+
+## 端口 [#ports]
+
+| 端口 | 用途 |
+| --- | --- |
+| 4000 TCP | 网页应用、同步、遥控器和 Companion |
+| 5353 UDP | 通过 mDNS 查找服务器 |
+| 8000 UDP | [OSC](/TeleCat/zh/docs/osc/)，仅在开启时使用 |
+
+如果 4000 端口被占用，桌面应用会使用下一个空闲端口，最多往上十个号码。
+
+## 文件格式 [#formats]
+
+| | 导入 | 导出 |
+| --- | --- | --- |
+| Word (.docx) | 是 | 是 |
+| PDF | 是，前提是包含文本 | 是 |
+| Markdown (.md) | 是 | 是 |
+| 文本 (.txt) | 是 | 否 |
+| ODT | 否 | 是 |
+| TeleCat 项目 (.telecat) | 是 | 是 |
+
+## 更新 [#updates]
+
+| 版本 | 更新方法 |
+| --- | --- |
+| Windows、macOS、AppImage | 设置，**常规**标签页，**检查更新**，然后**安装并重启** |
+| deb、rpm | 再次运行[安装脚本](/TeleCat/zh/download/#linux) |
+| Android | 下载新的 APK，覆盖安装旧版本 |
+| Docker | [拉取新镜像](/TeleCat/zh/docs/docker/#update) |
+
+## 语言 [#languages]
+
+应用支持英语、德语、法语、西班牙语、意大利语、波兰语、俄语、日语和中文。在仪表板的右上角切换。
+
+## 出问题了 [#troubleshooting]
+
+### Windows 或 macOS 对应用发出警告 [#warning]
+
+系统还不认识发布者。在 Windows 上，点击**更多信息**，然后点击**仍要运行**。在 macOS 上，先尝试打开一次应用，然后进入**系统设置 → 隐私与安全性**，点击**仍要打开**。请只对来自[官方发布页面](https://github.com/marcus-universe/TeleCat/releases)的文件这样做。
+
+### 另一台设备打不开地址 [#unreachable]
+
+1. 两台设备在同一网络中吗？访客 Wi-Fi 往往是隔离的。
+2. **在网络中共享**还开着吗？TeleCat 在运行吗？
+3. 端口也一起抄上了吗？地址以 `:4000` 或类似的数字结尾。
+4. 防火墙是否允许 TeleCat 在专用网络中通信？
+
+### 搜索找不到服务器 [#not-found]
+
+在 **自定义 URL…** 下输入地址。搜索只覆盖您自己的网络，并且只查看 4000 端口。在浏览器中完全没有搜索功能。
+
+### 快捷键没有反应 [#shortcuts]
+
+切换到预览，因为输入时快捷键会暂停。然后在设置的**控制**下检查**启用键盘快捷键**是否已开启。
+
+### AppImage 无法启动 [#appimage]
+
+它需要 FUSE 2。在 Arch 上安装 `fuse2`，在 Debian 和较旧的 Ubuntu 版本上安装 `libfuse2`，在 Ubuntu 24.04 及更新版本上安装 `libfuse2t64`。
+
+### 这里没有我的问题 [#more-help]
+
+[在 GitHub 上提交 issue](https://github.com/marcus-universe/TeleCat/issues)。请告诉我们您的系统、TeleCat 版本，以及问题出现之前您做了什么。

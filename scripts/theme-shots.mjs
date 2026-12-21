@@ -3,7 +3,11 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
-import example from "../src/lib/example.json" with { type: "json" };
+import de from "../src/i18n/locales/de.json" with { type: "json" };
+import en from "../src/i18n/locales/en.json" with { type: "json" };
+
+// The example project of each language that has its own pictures
+const example = { en: en.example, de: de.example };
 
 const site = process.env.SITE_URL ?? "http://localhost:4173/TeleCat/";
 const root = new URL("../src/", import.meta.url);

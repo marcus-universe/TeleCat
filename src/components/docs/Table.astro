@@ -1,6 +1,7 @@
 ---
+import { docsText } from "../../i18n";
 import { asLang } from "../../lib/site";
-const label = asLang(Astro.currentLocale) === "de" ? "Tabelle" : "Table";
+const label = docsText[asLang(Astro.currentLocale)].table;
 ---
 <div class="table-wrapper" tabindex="0" role="region" aria-label={label}><table><slot /></table></div>
 

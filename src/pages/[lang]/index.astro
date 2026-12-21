@@ -1,0 +1,9 @@
+---
+// Every language except English, which has the same pages without a prefix
+import Landing from "../../components/Landing.astro";
+import { prefixed, type Lang } from "../../lib/site";
+
+export const getStaticPaths = () => prefixed.map(lang => ({ params: { lang } }));
+---
+
+<Landing lang={Astro.params.lang as Lang} />

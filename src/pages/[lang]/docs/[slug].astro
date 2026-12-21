@@ -1,0 +1,11 @@
+---
+import DocsPage from "../../../components/docs/DocsPage.astro";
+import { docsOf, groups } from "../../../lib/docs";
+import { prefixed, type Lang } from "../../../lib/site";
+
+export const getStaticPaths = () => prefixed.flatMap(lang => groups.flatMap(g => g.slugs).map(slug => ({ params: { lang, slug } })));
+const lang = Astro.params.lang as Lang;
+const nav = await docsOf(lang);
+---
+
+<DocsPage lang={lang} nav={nav} slug={Astro.params.slug!} />

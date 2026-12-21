@@ -1,0 +1,72 @@
+---
+title: Pilot
+description: Zamień telefon w pilota do jednego ekranu albo do wszystkich.
+---
+
+<RemoteDiagram caption="Ty wybierasz ekrany, telefon wysyła polecenie, a serwer przekazuje je dalej." />
+
+## Czego potrzebujesz [#requirements]
+
+- TeleCat z włączonym [udostępnianiem w sieci](/TeleCat/pl/docs/network/#share) albo [serwer Docker](/TeleCat/pl/docs/docker/)
+- Telefon lub tablet w tej samej sieci Wi-Fi
+- Otwarty projekt na komputerze, którym chcesz sterować, albo urządzenie czekające [w przeglądarce jako projektor](/TeleCat/pl/docs/projector/#browser)
+
+Publicznym demo internetowym nie da się sterować zdalnie, bo nie ma ono serwera.
+
+## Połącz telefon [#connect]
+
+1. Sprawdź adres swojego TeleCat. W aplikacji desktopowej jest on na pulpicie, na karcie **Serwer**, w polu **Dostępny pod adresem**.
+2. Wpisz go w przeglądarce telefonu, na przykład `http://192.168.1.20:4000`.
+3. Wpisz hasło, jeśli jest ustawione.
+4. Wybierz **Pilot**. Z pulpitu otwiera go też **ikona joysticka** u góry.
+
+Aplikacja TeleCat na Androida też działa: wybierz **Własny URL…** na jej pulpicie, na karcie **Serwer**, i wpisz ten sam adres. Pilotem może być także [drugi komputer z aplikacją desktopową](/TeleCat/pl/docs/network/#join).
+
+## Przyciski [#panel]
+
+<RemotePanel />
+
+1. **Aktywne cele.** Każde okno i każdy projektor ma u góry własny przycisk. Dotknij go, aby włączyć albo wyłączyć cel, **Wszystkie** przełącza wszystkie naraz. Jeśli nie mieszczą się obok siebie, przesuń rząd palcem w bok. Zielona kropka oznacza, że cel odtwarza.
+2. **Gładzik.** Dużym polem sterujesz [gestami](#gestures), nawet bez patrzenia.
+3. **Więcej opcji sterowania.** To samo jako pojedyncze przyciski, a do tego przejście na początek lub na koniec i przewinięcie kawałek w górę lub w dół. Telefon pamięta, czy są otwarte.
+4. **Cztery karty.**
+5. **Pełny ekran.** Ukrywa paski przeglądarki. Na iPhonie tego przycisku nie ma, bo Safari nie ma tam pełnego ekranu dla stron internetowych.
+
+Pilot przejmuje motyw okna głównego.
+
+## Steruj bez patrzenia [#gestures]
+
+| Gest | Co się dzieje |
+| --- | --- |
+| Jedno dotknięcie | Start lub stop |
+| Dwa szybkie dotknięcia | Zmiana kierunku |
+| Przytrzymanie i przesunięcie w górę lub w dół | Szybciej lub wolniej |
+| Przesunięcie w lewo lub w prawo | Następna lub poprzednia strona |
+
+W tym czasie na środku widać dużymi literami, co się zmienia, na przykład prędkość albo nazwę strony. Telefony z Androidem dodatkowo wibrują, inaczej przy każdym geście.
+
+Na komputerze działa to tak samo za pomocą myszy. Klawiaturą: <kbd>Enter</kbd> uruchamia i zatrzymuje, <kbd>↑</kbd> <kbd>↓</kbd> zmieniają prędkość, <kbd>←</kbd> <kbd>→</kbd> zmieniają stronę.
+
+## Co przewija się razem [#together]
+
+Pilot porusza tylko aktywnymi celami. Wszystkie pozostałe zostają w miejscu.
+
+- **Kilka aktywnych celów na tej samej stronie** przewija się razem w tym samym kierunku. Ten, który pierwszy dotrze do końca, czeka. Dopiero gdy dotrą wszystkie, zatrzymują się i zawracają.
+- **Pojedynczy projektor** zatrzymuje się i zawraca na własnym końcu.
+- **Cele na różnych stronach** działają niezależnie.
+
+Czy edytor ma zawsze przewijać się razem z nimi? Na karcie **Cele** włącz dla okna głównego opcję **Okno główne przewija się razem z projektorami**. Ten sam przełącznik jest w [menu projektorów](/TeleCat/pl/docs/projector/#several).
+
+## Pozostałe karty [#tabs]
+
+Karta **Zakładki** pokazuje zakładki aktywnych celów. Jedno dotknięcie przenosi do zakładki.
+
+Karta **Cele** pokazuje każdy cel z jego projektem i stroną. Jedno i drugie możesz tam zmienić.
+
+## Zmień wygląd na odległość [#styling]
+
+<Shot name="remote-look" alt="Karta Ustawienia pilota z suwakami rozmiarów tekstu, aktywny jest tylko tablet" device="phone" />
+
+Na karcie **Ustawienia** zmieniasz rozmiary tekstu, motyw, preset, odbicie i obrót. Dotyczy to tylko aktywnych celów. Dzięki temu tablet w prompterze dostaje większy tekst, a w edytorze nic się nie zmienia.
+
+Sam projekt pozostaje bez zmian. **Wygląd jak w projekcie** usuwa własne ustawienia celu.

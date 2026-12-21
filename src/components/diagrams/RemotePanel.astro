@@ -1,10 +1,28 @@
 ---
+import { diagrams } from "../../i18n";
 import { asLang } from "../../lib/site";
 import Diagram from "./Diagram.astro";
-const t = {
-	en: { label: "The remote control page with five numbered areas, explained in the list below.", title: "Remote Control", all: "All", target: "Studio", other: "Tablet", play: "Play", more: "More controls", tabs: ["Play", "Bookmarks", "Targets", "Settings"] },
-	de: { label: "Die Fernbedienung mit fünf nummerierten Bereichen, erklärt in der Liste darunter.", title: "Remote Control", all: "Alle", target: "Studio", other: "Tablet", play: "Play", more: "Weitere Steuerung", tabs: ["Play", "Lesezeichen", "Ziele", "Einstell."] }
-}[asLang(Astro.currentLocale)];
+const t = diagrams[asLang(Astro.currentLocale)].remotePanel;
+// Texts differ a lot in length between languages, so pills and tabs are laid out from an estimate of their width.
+// Full-width characters (Chinese, Japanese) count as one em, the rest as about half.
+const widthOf = (text: string, size: number) => [...text].reduce((sum, char) => sum + (char > "\u2e7f" ? 1 : 0.56) * size, 0);
+// Three pills in a row of 268 with two gaps of 8. Spare room goes to the two targets; if the row is too full, all of it shrinks.
+const pillNeed = [Math.max(54, widthOf(t.all, 14) + 26), widthOf(t.target, 14) + 44, widthOf(t.other, 14) + 44];
+const pillSum = pillNeed.reduce((sum, width) => sum + width, 0);
+const pillScale = Math.min(1, 252 / pillSum);
+const spare = Math.max(0, 252 - pillSum) / 2;
+const [allWidth, targetWidth, otherWidth] = pillNeed.map((width, i) => width * pillScale + (i ? spare : 0)) as [number, number, number];
+const pills = { all: { x: 76, width: allWidth }, target: { x: 84 + allWidth, width: targetWidth }, other: { x: 92 + allWidth + targetWidth, width: otherWidth } };
+// Four tabs between the bezel and the fullscreen button, with equal gaps, smaller if they would touch
+const tabRoom = 228;
+const tabNeed = t.tabs.reduce((sum, name) => sum + widthOf(name, 11.5), 0);
+const tabSize = Math.min(11.5, 11.5 * (tabRoom - 3 * 9) / tabNeed);
+const tabGap = (tabRoom - tabNeed * tabSize / 11.5) / 3;
+const tabs = t.tabs.map((name, i) => {
+	const width = widthOf(name, tabSize);
+	const x = 72 + t.tabs.slice(0, i).reduce((sum, before) => sum + widthOf(before, tabSize) + tabGap, 0);
+	return { name, x, width };
+});
 const btn = "M0 10a10 10 0 0 1 10-10h28a10 10 0 0 1 10 10v18a10 10 0 0 1-10 10h-28a10 10 0 0 1-10-10z";
 const icons = ["M17 12v14M32 12l-10 7 10 7z", "M24 27V11M17 18l7-7 7 7", "M18 27V11M13 16l5-5 5 5M30 11v16M25 22l5 5 5-5", "M24 11v16M17 20l7 7 7-7", "M31 12v14M16 12l10 7-10 7z"];
 ---
@@ -14,10 +32,10 @@ const icons = ["M17 12v14M32 12l-10 7 10 7z", "M24 27V11M17 18l7-7 7 7", "M18 27
 		<rect class="case" x="50" y="4" width="320" height="512" rx="30" /><rect class="glass" x="60" y="14" width="300" height="492" rx="21" />
 		<g fill="#f3f1ff">
 			<text x="80" y="48" font-size="19" font-weight="800">{t.title}</text>
-			<g font-weight="700" fill="none" stroke-width="1.500">
-				<rect x="76" y="64" width="54" height="32" rx="16" stroke="#6d73a3" stroke-dasharray="4 3" /><text x="103" y="85" text-anchor="middle" fill="#a9aed6">{t.all}</text>
-				<rect x="138" y="64" width="100" height="32" rx="16" fill="#3a4070" stroke="#f3f1ff" /><circle cx="155" cy="80" r="5" fill="#3ddc84" /><text x="168" y="85" fill="#f3f1ff">{t.target}</text>
-				<rect x="246" y="64" width="98" height="32" rx="16" stroke="#6d73a3" stroke-dasharray="4 3" /><circle cx="263" cy="80" r="5" fill="#a9aed6" /><text x="276" y="85" fill="#a9aed6">{t.other}</text>
+			<g font-weight="700" fill="none" stroke-width="1.500" font-size={(14 * pillScale).toFixed(2)}>
+				<rect x={pills.all.x} y="64" width={pills.all.width} height="32" rx="16" stroke="#6d73a3" stroke-dasharray="4 3" /><text x={pills.all.x + pills.all.width / 2} y="85" text-anchor="middle" fill="#a9aed6">{t.all}</text>
+				<rect x={pills.target.x} y="64" width={pills.target.width} height="32" rx="16" fill="#3a4070" stroke="#f3f1ff" /><circle cx={pills.target.x + 17} cy="80" r="5" fill="#3ddc84" /><text x={pills.target.x + 30} y="85" fill="#f3f1ff">{t.target}</text>
+				<rect x={pills.other.x} y="64" width={pills.other.width} height="32" rx="16" stroke="#6d73a3" stroke-dasharray="4 3" /><circle cx={pills.other.x + 17} cy="80" r="5" fill="#a9aed6" /><text x={pills.other.x + 30} y="85" fill="#a9aed6">{t.other}</text>
 			</g>
 			<rect x="76" y="108" width="268" height="158" rx="16" /><path d="M210 128v-9m-6 5 6-6 6 6M210 246v9m-6-5 6 6 6-6M100 187H91m5-6-6 6 6 6M320 187h9m-5-6 6 6-6 6" fill="none" stroke="#6d73a3" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" /><circle cx="210" cy="172" r="30" fill="#14172e" /><path d="M202 157v30l24-15z" /><text x="210" y="234" text-anchor="middle" fill="#14172e" font-size="20" font-weight="800">{t.play}</text>
 			<rect x="76" y="278" width="268" height="154" rx="14" fill="none" stroke="#6d73a3" stroke-width="1.500" /><text x="92" y="303" font-weight="700">{t.more}</text>
@@ -28,8 +46,8 @@ const icons = ["M17 12v14M32 12l-10 7 10 7z", "M24 27V11M17 18l7-7 7 7", "M18 27
 			</g>
 			<text x="210" y="342" text-anchor="middle" font-size="20" font-weight="700">80</text>
 			<path d="M61 446h298" stroke="#6d73a3" stroke-width="1.500" />
-			<g font-size="11.500" font-weight="700" text-anchor="middle">{t.tabs.map((name, i) => <text x={[88, 145, 206, 264][i]} y="480" fill={i ? "#a9aed6" : "#f3f1ff"}>{name}</text>)}</g>
-			<path d="M72 490h32" stroke="#8d8dff" stroke-width="4" stroke-linecap="round" />
+			<g font-size={tabSize.toFixed(2)} font-weight="700">{tabs.map((tab, i) => <text x={tab.x.toFixed(1)} y="480" fill={i ? "#a9aed6" : "#f3f1ff"}>{tab.name}</text>)}</g>
+			<path d={`M${tabs[0]!.x.toFixed(1)} 490h${tabs[0]!.width.toFixed(1)}`} stroke="#8d8dff" stroke-width="4" stroke-linecap="round" />
 			<path d="M314 471v-7h7M333 464h7v7M340 483v7h-7M321 490h-7v-7" fill="none" stroke="#f3f1ff" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" />
 		</g>
 	</g>

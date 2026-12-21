@@ -1,0 +1,61 @@
+---
+title: Tastiera, MIDI e gamepad
+description: Tutte le scorciatoie, e come assegnarle ai tuoi tasti, fader e pulsanti.
+---
+
+<Shot name="controls" alt="La scheda Comandi con le scorciatoie da tastiera" caption="Impostazioni, scheda Comandi: un elenco per ogni dispositivo di input." />
+
+## Tastiera [#keyboard]
+
+| Tasto | Cosa fa |
+| --- | --- |
+| <kbd>Spazio</kbd> | Avvia e ferma |
+| <kbd>Invio</kbd> | Inverte la direzione |
+| <kbd>Pag ↑</kbd> <kbd>Pag ↓</kbd> | Più veloce, più lento |
+| <kbd>↑</kbd> <kbd>↓</kbd> | Scorre su, scorre giù |
+| <kbd>Home</kbd> <kbd>Fine</kbd> | Va all’inizio, alla fine |
+| <kbd>Alt</kbd> + <kbd>←</kbd> <kbd>→</kbd> | Pagina precedente, pagina successiva |
+| <kbd>Tab</kbd> | Passa tra anteprima ed editor |
+| <kbd>F11</kbd> | Schermo intero |
+
+Le scorciatoie funzionano solo in un progetto aperto e mai mentre scrivi nell’editor.
+
+## Usare i tuoi tasti [#assign]
+
+1. Apri le impostazioni e la scheda **Comandi**.
+2. Scegli il dispositivo di input: **Tastiera**, **MIDI** o **Controller**.
+3. Fai clic su **Assegna** accanto a un’azione.
+4. Premi il tasto, muovi il fader o premi il pulsante. <kbd>Esc</kbd> annulla.
+
+Un’azione può avere più input. Il tasto è già occupato? TeleCat chiede prima di sostituire qualcosa. **Ripristina predefiniti** riporta le assegnazioni originali.
+
+Puoi assegnare anche azioni che all’inizio non hanno un tasto: lo specchio, l’apertura del proiettore, le impostazioni o nascondere la navigazione.
+
+## MIDI [#midi]
+
+Accendi **Attiva controllo MIDI** e consenti l’accesso se il browser lo chiede. Pulsanti e pad attivano le azioni. Fader e manopole possono controllare la **velocità**: imposta la velocità più bassa e quella più alta in **Intervallo velocità fader**.
+
+<Note>
+MIDI deve essere supportato dal browser o dal sistema. Se TeleCat dice «MIDI non è supportato qui», usa Chrome, Edge o l’app per Windows.
+</Note>
+
+## Gamepad e controller [#gamepad]
+
+Accendi **Attiva input controller**, collega il controller e premi un pulsante qualsiasi, così TeleCat lo riconosce.
+
+| Pulsante (nomi Xbox) | Cosa fa |
+| --- | --- |
+| A | Avvia e ferma |
+| B | Inverte la direzione |
+| LB, RB | Più lento, più veloce |
+| Start | Passa tra anteprima ed editor |
+| Croce direzionale su, giù | Scorre |
+| Croce direzionale sinistra, destra | Va all’inizio, alla fine |
+
+## Stream Deck [#stream-deck]
+
+Gli Stream Deck si collegano tramite Bitfocus Companion. C’è [un capitolo dedicato](/TeleCat/it/docs/companion/).
+
+## Console luci e controllo dello spettacolo [#osc]
+
+QLab, TouchOSC e molte console luci parlano OSC. Anche TeleCat, vedi [il suo capitolo](/TeleCat/it/docs/osc/).

@@ -1,0 +1,61 @@
+---
+title: 键盘、MIDI 和游戏手柄
+description: 所有快捷键，以及如何把您自己的按键、推子和按钮分配给它们。
+---
+
+<Shot name="controls" alt="“控制”标签页，其中有键盘快捷键" caption="设置中的“控制”标签页：每种输入设备各有一个列表。" />
+
+## 键盘 [#keyboard]
+
+| 按键 | 作用 |
+| --- | --- |
+| <kbd>Space</kbd> | 播放和停止 |
+| <kbd>Enter</kbd> | 反转方向 |
+| <kbd>Page Up</kbd> <kbd>Page Down</kbd> | 加速、减速 |
+| <kbd>↑</kbd> <kbd>↓</kbd> | 向上滚动、向下滚动 |
+| <kbd>Home</kbd> <kbd>End</kbd> | 跳到开头、跳到结尾 |
+| <kbd>Alt</kbd> + <kbd>←</kbd> <kbd>→</kbd> | 上一页、下一页 |
+| <kbd>Tab</kbd> | 在预览和编辑器之间切换 |
+| <kbd>F11</kbd> | 全屏 |
+
+快捷键只在已打开的项目中有效，在编辑器中输入时不会生效。
+
+## 使用自己的按键 [#assign]
+
+1. 打开设置，进入**控制**标签页。
+2. 选择输入设备：**键盘**、**MIDI** 或**控制器**。
+3. 点击某个动作旁边的**分配**。
+4. 按下按键、推动推子或按下按钮。<kbd>Esc</kbd> 取消。
+
+一个动作可以有多个输入。按键已被占用？TeleCat 会先询问，再替换。**恢复默认设置**可以找回原来的分配。
+
+一开始没有按键的动作也可以分配：镜像、打开投影、打开设置或隐藏导航。
+
+## MIDI [#midi]
+
+开启**启用 MIDI 控制**，如果浏览器询问，请允许访问。按钮和打击垫触发动作。推子和旋钮可以控制**速度**：在**推子速度范围**下设置最低和最高速度。
+
+<Note>
+MIDI 需要浏览器或系统的支持。如果 TeleCat 提示“此处不支持 MIDI”，请使用 Chrome、Edge 或 Windows 应用。
+</Note>
+
+## 游戏手柄和控制器 [#gamepad]
+
+开启**启用控制器输入**，连接控制器，然后按任意按钮，让 TeleCat 识别到它。
+
+| 按钮（Xbox 名称） | 作用 |
+| --- | --- |
+| A | 播放和停止 |
+| B | 反转方向 |
+| LB、RB | 减速、加速 |
+| Start | 在预览和编辑器之间切换 |
+| 方向键上、下 | 滚动 |
+| 方向键左、右 | 跳到开头、跳到结尾 |
+
+## Stream Deck [#stream-deck]
+
+Stream Deck 通过 Bitfocus Companion 连接。这部分有[单独的一章](/TeleCat/zh/docs/companion/)。
+
+## 灯光控台和演出控制 [#osc]
+
+QLab、TouchOSC 和许多灯光控台都支持 OSC。TeleCat 也支持，详见[相关章节](/TeleCat/zh/docs/osc/)。

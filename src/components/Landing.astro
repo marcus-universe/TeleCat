@@ -1,6 +1,6 @@
 ---
 import { Image } from "astro:assets";
-import { landing } from "../i18n/landing";
+import { landing, messages } from "../i18n";
 import Base from "../layouts/Base.astro";
 import { shotOf } from "../lib/shots";
 import { APP_URL, href, REPO, type Lang } from "../lib/site";
@@ -11,6 +11,7 @@ import SyncDiagram from "./diagrams/SyncDiagram.astro";
 import Icon from "./Icon.astro";
 import PawTrail from "./PawTrail.astro";
 import Prompter from "./Prompter.astro";
+import RemoteDemo from "./RemoteDemo.astro";
 import Shot from "./Shot.astro";
 import ThemeStrip from "./ThemeStrip.astro";
 
@@ -38,7 +39,7 @@ const f = t.features;
 			<p>{t.demo.text}</p>
 		</div>
 		<PawTrail />
-		<div class="stage" data-title={t.demo.frame}>
+		<div class="stage" data-title={t.demo.frame} data-project={JSON.stringify(messages[lang].example)}>
 			<Image src={shotOf("editor", lang)} alt={t.demo.alt} widths={[480, 800, 1280, 1920]} sizes="(width < 80rem) 92vw, 76rem" format="webp" loading="lazy" />
 			<div class="stage-actions">
 				<button class="btn btn--primary start" type="button"><Icon name="play" />{t.demo.start}</button>
@@ -62,13 +63,7 @@ const f = t.features;
 				<h3>{f.remote.title}</h3><p>{f.remote.text}</p>
 				<p class="more"><a class="btn" href={href("docs/remote-control/", lang)}><Icon name="book" />{t.docsLink.remote}</a></p>
 			</div>
-			<div class="phone-stage"><Shot name="remote" alt={f.remote.alt} device="phone" />
-				<svg class="tap" viewBox="0 0 300 120" aria-hidden="true">
-					<path d="M60 60C140 56 220 66 320 92" fill="none" stroke="#b9b5ff" stroke-width="58" stroke-linecap="round" />
-					<rect x="6" y="18" width="92" height="76" rx="38" fill="#cfccff" />
-					<path d="M10 46h22M8 66h24" stroke="#1b1f3a" stroke-width="7" stroke-linecap="round" />
-				</svg>
-			</div>
+			<RemoteDemo lang={lang} />
 		</section>
 
 		<section class="row">
@@ -194,27 +189,6 @@ const f = t.features;
 		.duo > :global(:last-child) { grid-area: 1 / 6 / 2 / 13; margin-block-start: 7rem; z-index: 1; }
 	}
 
-	.phone-stage {
-		position: relative;
-		display: grid;
-		justify-items: center;
-		padding: 2.5rem 1rem 0;
-		max-block-size: 36rem;
-		overflow: hidden;
-		border-radius: 2rem;
-		background: linear-gradient(45deg, var(--violet) 24%, var(--lilac));
-	}
-
-	.tap {
-		position: absolute;
-		inset-block-end: 0;
-		inset-inline-end: 0;
-		inline-size: 48%;
-		translate: 0 22%;
-		@media (prefers-reduced-motion: no-preference) { transition: translate 0.35s cubic-bezier(0.2, 1.5, 0.4, 1); }
-	}
-	.phone-stage:hover .tap { translate: -8% 12%; }
-
 	.closing { margin-block-start: 2rem; background: var(--navy); color: var(--paper); color-scheme: dark; overflow: clip; }
 	.closing .wrap { display: grid; justify-items: center; gap: 1.75rem; padding-block: clamp(3rem, 8vw, 5.5rem) 0; text-align: center; }
 	.closing .wrap > :global(.cat) { inline-size: clamp(9rem, 20vw, 13rem); margin-block: 1rem -4.5rem; }
@@ -240,22 +214,24 @@ const f = t.features;
 </style>
 
 <script>
+	import type { Messages } from "../i18n";
 	import { exampleUrl } from "../lib/example-project";
 	import { asLang } from "../lib/site";
 	const lang = asLang(document.documentElement.lang);
+	const stage = document.querySelector<HTMLElement>(".stage")!;
+	const example = JSON.parse(stage.dataset.project!) as Messages["example"];
 
 	// The example script is written on the way there, not on every visit
 	for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-example]")) {
-		const prepare = () => { link.href = exampleUrl(lang); };
+		const prepare = () => { link.href = exampleUrl(lang, example); };
 		link.addEventListener("pointerdown", prepare);
 		link.addEventListener("click", prepare);
 	}
 
 	// Load the app only on request
-	const stage = document.querySelector<HTMLElement>(".stage")!;
 	stage.querySelector(".start")!.addEventListener("click", () => {
 		const frame = document.createElement("iframe");
-		frame.src = exampleUrl(lang);
+		frame.src = exampleUrl(lang, example);
 		frame.title = stage.dataset.title!;
 		frame.allow = "fullscreen; clipboard-read; clipboard-write; midi; gamepad";
 		stage.replaceChildren(frame);

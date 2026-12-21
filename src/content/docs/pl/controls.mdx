@@ -1,0 +1,61 @@
+---
+title: Klawiatura, MIDI i gamepad
+description: Wszystkie skróty oraz sposób, by przypisać do nich własne klawisze, suwaki i przyciski.
+---
+
+<Shot name="controls" alt="Karta Sterowanie ze skrótami klawiszowymi" caption="Ustawienia, karta Sterowanie: osobna lista dla każdego urządzenia wejściowego." />
+
+## Klawiatura [#keyboard]
+
+| Klawisz | Co robi |
+| --- | --- |
+| <kbd>Space</kbd> | Uruchamia i zatrzymuje |
+| <kbd>Enter</kbd> | Odwraca kierunek |
+| <kbd>Page Up</kbd> <kbd>Page Down</kbd> | Przyspiesza, zwalnia |
+| <kbd>↑</kbd> <kbd>↓</kbd> | Przewija w górę, przewija w dół |
+| <kbd>Home</kbd> <kbd>End</kbd> | Przechodzi na początek, na koniec |
+| <kbd>Alt</kbd> + <kbd>←</kbd> <kbd>→</kbd> | Poprzednia strona, następna strona |
+| <kbd>Tab</kbd> | Przełącza między podglądem a edytorem |
+| <kbd>F11</kbd> | Pełny ekran |
+
+Skróty działają tylko w otwartym projekcie i nigdy podczas pisania w edytorze.
+
+## Użyj własnych klawiszy [#assign]
+
+1. Otwórz ustawienia i kartę **Sterowanie**.
+2. Wybierz urządzenie wejściowe: **Klawiatura**, **MIDI** lub **Kontroler**.
+3. Kliknij **Przypisz** obok akcji.
+4. Naciśnij klawisz, porusz suwakiem albo naciśnij przycisk. <kbd>Esc</kbd> anuluje.
+
+Jedna akcja może mieć kilka wejść. Klawisz jest już zajęty? TeleCat pyta, zanim cokolwiek zastąpi. **Przywróć domyślne** przywraca pierwotny zestaw.
+
+Możesz też przypisać akcje, które na początku nie mają klawisza: odbicie, otwieranie projektora, otwieranie ustawień albo ukrywanie nawigacji.
+
+## MIDI [#midi]
+
+Włącz opcję **Włącz sterowanie MIDI** i zezwól na dostęp, jeśli przeglądarka o to zapyta. Przyciski i pady uruchamiają akcje. Suwaki i pokrętła mogą sterować **prędkością**: najniższą i najwyższą prędkość ustawisz w sekcji **Zakres prędkości suwaka**.
+
+<Note>
+MIDI wymaga obsługi ze strony przeglądarki lub systemu. Jeśli TeleCat wyświetla „MIDI nie jest tutaj obsługiwane”, użyj Chrome, Edge albo aplikacji dla Windows.
+</Note>
+
+## Gamepad i kontroler [#gamepad]
+
+Włącz opcję **Włącz sterowanie kontrolerem**, podłącz kontroler i naciśnij dowolny przycisk, aby TeleCat go zauważył.
+
+| Przycisk (nazwy z Xboxa) | Co robi |
+| --- | --- |
+| A | Uruchamia i zatrzymuje |
+| B | Odwraca kierunek |
+| LB, RB | Zwalnia, przyspiesza |
+| Start | Przełącza między podglądem a edytorem |
+| Krzyżak w górę, w dół | Przewija |
+| Krzyżak w lewo, w prawo | Przechodzi na początek, na koniec |
+
+## Stream Deck [#stream-deck]
+
+Urządzenia Stream Deck łączą się przez Bitfocus Companion. Jest o tym [osobny rozdział](/TeleCat/pl/docs/companion/).
+
+## Konsolety świetlne i sterowanie pokazem [#osc]
+
+QLab, TouchOSC i wiele konsolet świetlnych porozumiewa się przez OSC. TeleCat też, zobacz [rozdział o OSC](/TeleCat/pl/docs/osc/).

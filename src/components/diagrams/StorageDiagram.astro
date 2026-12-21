@@ -1,28 +1,20 @@
 ---
+import { diagrams } from "../../i18n";
 import { asLang } from "../../lib/site";
 import Device from "./Device.astro";
 import Diagram from "./Diagram.astro";
-const t = {
-	en: {
-		label: "Three places for projects: this browser, this computer, or a server on the network.",
-		rows: [["phone", "This browser", "The web demo. Only this browser", "sees the projects."], ["laptop", "This computer", "The desktop app. Works offline and", "can be shared on the network."], ["server", "A server", "Docker. Always on, for every", "device on the network."]]
-	},
-	de: {
-		label: "Drei Orte für Projekte: dieser Browser, dieser Rechner oder ein Server im Netzwerk.",
-		rows: [["phone", "Dieser Browser", "Die Web-Demo. Nur dieser Browser", "sieht die Projekte."], ["laptop", "Dieser Rechner", "Die Desktop-App. Läuft offline, lässt", "sich im Netzwerk freigeben."], ["server", "Ein Server", "Docker. Immer an, für jedes", "Gerät im Netzwerk."]]
-	}
-}[asLang(Astro.currentLocale)];
+const t = diagrams[asLang(Astro.currentLocale)].storage;
 interface Props { caption?: string }
 ---
 
 <Diagram label={t.label} caption={Astro.props.caption} viewBox="0 0 460 372" max="34rem">
-	{t.rows.map(([kind, title, a, b], i) => (
+	{(["browser", "computer", "server"] as const).map((place, i) => (
 		<g transform={`translate(0 ${i * 126})`}>
 			<rect class="box" x="1.500" y="1.500" width="457" height="114" rx="16" />
-			<Device kind={kind === "phone" ? "tablet" : kind as "laptop" | "server"} x={88} y={kind === "laptop" ? 15 : 20} />
-			<text x="178" y="42" font-size="20" font-weight="800">{title}</text>
-			<text class="soft" x="178" y="68">{a}</text>
-			<text class="soft" x="178" y="89">{b}</text>
+			<Device kind={place === "browser" ? "tablet" : place === "computer" ? "laptop" : "server"} x={88} y={place === "computer" ? 15 : 20} />
+			<text x="178" y="42" font-size="20" font-weight="800">{t.rows[place].title}</text>
+			<text class="soft" x="178" y="68">{t.rows[place].line1}</text>
+			<text class="soft" x="178" y="89">{t.rows[place].line2}</text>
 		</g>
 	))}
 </Diagram>

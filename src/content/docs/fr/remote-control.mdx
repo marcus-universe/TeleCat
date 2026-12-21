@@ -1,0 +1,72 @@
+---
+title: Télécommande
+description: Transformez votre téléphone en télécommande, pour un seul écran ou pour tous.
+---
+
+<RemoteDiagram caption="Vous choisissez les écrans, le téléphone envoie la commande, le serveur la transmet." />
+
+## Ce qu’il vous faut [#requirements]
+
+- TeleCat avec le [partage sur le réseau](/TeleCat/fr/docs/network/#share) activé, ou un [serveur Docker](/TeleCat/fr/docs/docker/)
+- Un téléphone ou une tablette sur le même Wi-Fi
+- Un projet ouvert sur l’ordinateur que vous voulez piloter, ou un appareil en attente [dans le navigateur comme projecteur](/TeleCat/fr/docs/projector/#browser)
+
+La démo web publique ne peut pas être pilotée à distance, car elle n’a pas de serveur.
+
+## Connecter votre téléphone [#connect]
+
+1. Cherchez l’adresse de votre TeleCat. Dans l’application de bureau, elle se trouve sur le tableau de bord, onglet **Serveur**, sous **Accessible à**.
+2. Saisissez-la dans le navigateur de votre téléphone, par exemple `http://192.168.1.20:4000`.
+3. Saisissez le mot de passe si vous en avez défini un.
+4. Choisissez **Télécommande**. Depuis le tableau de bord, l’**icône de joystick** en haut l’ouvre aussi.
+
+L’application TeleCat pour Android convient aussi : choisissez **URL personnalisée…** sur son tableau de bord, onglet **Serveur**, et saisissez la même adresse. Un [second ordinateur avec l’application de bureau](/TeleCat/fr/docs/network/#join) peut lui aussi servir de télécommande.
+
+## Les boutons [#panel]
+
+<RemotePanel />
+
+1. **Cibles actives.** Chaque fenêtre et chaque projecteur a son propre bouton en haut. Touchez-le pour le rendre actif ou inactif, **Tous** les bascule tous. S’ils ne tiennent pas côte à côte, faites glisser la rangée sur le côté. Un point vert signifie que la lecture est en cours.
+2. **Le pavé tactile.** Vous pilotez la grande zone avec des [gestes](#gestures), même sans regarder.
+3. **Plus de commandes.** La même chose sous forme de boutons séparés, avec en plus aller au début ou à la fin et défiler un peu vers le haut ou vers le bas. Le téléphone retient si elles sont ouvertes.
+4. **Les quatre onglets.**
+5. **Plein écran.** Masque les barres du navigateur. Le bouton est absent sur un iPhone, car Safari n’y propose pas de plein écran pour les pages web.
+
+La télécommande reprend le thème de la fenêtre principale.
+
+## Piloter sans regarder [#gestures]
+
+| Geste | Ce qui se passe |
+| --- | --- |
+| Toucher une fois | Marche ou arrêt |
+| Toucher deux fois rapidement | Changer de sens |
+| Maintenir et glisser vers le haut ou le bas | Plus rapide ou plus lent |
+| Balayer vers la gauche ou la droite | Page suivante ou précédente |
+
+Pendant ce temps, le centre affiche en grand ce qui change, par exemple la vitesse ou le nom de la page. Les téléphones Android vibrent aussi, différemment pour chaque geste.
+
+Sur un ordinateur, cela fonctionne de la même façon avec la souris. Au clavier : <kbd>Entrée</kbd> pour lancer et arrêter, <kbd>↑</kbd> <kbd>↓</kbd> pour la vitesse, <kbd>←</kbd> <kbd>→</kbd> pour la page.
+
+## Ce qui défile ensemble [#together]
+
+La télécommande ne déplace que les cibles actives. Toutes les autres restent où elles sont.
+
+- **Plusieurs cibles actives sur la même page** défilent ensemble dans le même sens. La première arrivée à la fin attend. Elles ne s’arrêtent et ne font demi-tour que lorsque toutes sont arrivées.
+- **Un projecteur seul** s’arrête et fait demi-tour à sa propre fin.
+- **Les cibles sur des pages différentes** défilent indépendamment.
+
+L’éditeur doit-il toujours suivre ? Dans l’onglet **Cibles**, activez **La fenêtre principale défile avec les projecteurs** pour la fenêtre principale. Le même interrupteur se trouve dans le [menu des projecteurs](/TeleCat/fr/docs/projector/#several).
+
+## Les autres onglets [#tabs]
+
+**Signets** affiche les signets des cibles actives. Un toucher y mène.
+
+**Cibles** affiche chaque cible avec son projet et sa page. Vous pouvez y changer les deux.
+
+## Modifier l’apparence à distance [#styling]
+
+<Shot name="remote-look" alt="L’onglet Paramètres de la télécommande avec des curseurs pour les tailles de texte, seule la tablette est active" device="phone" />
+
+Dans l’onglet **Paramètres**, vous modifiez les tailles de texte, le thème, le préréglage, le miroir et la rotation. Cela ne concerne que les cibles actives. Ainsi, la tablette du prompteur reçoit un texte plus grand sans que rien ne change dans l’éditeur.
+
+Le projet lui-même reste tel quel. **Reprendre l’apparence du projet** retire de nouveau les réglages propres à une cible.

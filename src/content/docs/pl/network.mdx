@@ -1,0 +1,107 @@
+---
+title: Sieć i serwery
+description: Gdzie są twoje projekty, jak je udostępniać i jak znajdują je inne urządzenia.
+---
+
+## Gdzie są projekty [#storage]
+
+<StorageDiagram caption="Na karcie Serwer na pulpicie wybierasz, które z tych trzech miejsc oglądasz." />
+
+TeleCat nie ma chmury ani konta. Projekt jest zawsze zapisany w jednym z tych miejsc:
+
+| Miejsce | Kto może go otworzyć | Do czego się nadaje |
+| --- | --- | --- |
+| Ta przeglądarka (offline) | Tylko ta przeglądarka na tym urządzeniu | Wypróbowanie |
+| Ten komputer | Ty oraz inni, dopóki go udostępniasz | Praca z aplikacją desktopową |
+| Serwer | Każde urządzenie w twojej sieci | Studia, zespoły, stała instalacja |
+
+## Skopiuj lub przenieś projekt [#move]
+
+Ikona folderu ze strzałką przy projekcie otwiera listę innych serwerów. **Przenieś do …** przenosi projekt tam i usuwa go stąd, a po **Kopiuj do …** projekt jest w obu miejscach.
+
+Jeśli projekt jest otwarty w innych oknach, TeleCat pyta przed przeniesieniem, bo te okna go stracą. Na liście nie ma serwera? Najpierw znajdź jakiś na karcie **Serwer**.
+
+<Note title="Nie na stronie serwera w przeglądarce">
+Strona otwarta z serwera działa tylko z tym serwerem, dlatego nie ma tam tej ikony. Użyj aplikacji desktopowej albo [pobierz projekt](/TeleCat/pl/docs/writing/#telecat-files) i zaimportuj go na drugim serwerze.
+</Note>
+
+## Udostępnij ze swojego komputera [#share]
+
+Aplikacja desktopowa może być serwerem dla wszystkich pozostałych. Nie potrzebujesz do tego Dockera.
+
+<SyncDiagram caption="Jeden komputer udostępnia, wszystkie pozostałe łączą się z nim." />
+
+<Shot name="server" alt="Karta Serwer z listą serwerów po lewej i udostępnianiem w sieci po prawej" caption="Pulpit, karta Serwer: po lewej wybierasz serwer, po prawej udostępniasz ten komputer." />
+
+1. Otwórz pulpit w aplikacji desktopowej i przejdź na kartę **Serwer**.
+2. Włącz **Udostępnij w sieci**.
+3. Windows może zapytać o zaporę. Zezwól na dostęp dla **sieci prywatnych**. W Linuksie z ufw lub firewalld TeleCat proponuje dodanie reguły, a system pyta o hasło administratora.
+4. TeleCat pokazuje adres w polu **Dostępny pod adresem**, na przykład `http://192.168.1.20:4000`. Przycisk kodu QR obok pokazuje kod, który zeskanujesz telefonem.
+
+Każde urządzenie w tej samej sieci może teraz otworzyć ten adres w przeglądarce. Nie trzeba tam niczego instalować. Najpierw pojawia się pytanie, co ma robić urządzenie: **Pilot**, **Projektor** czy **Pulpit**. TeleCat pamięta ustawienie przełącznika przy następnym uruchomieniu.
+
+### Nazwa zamiast liczb [#local-name]
+
+Przełącz **Pokaż jako** z **Adres IP** na **.local**. Adres wygląda wtedy tak: `http://telecat4821.local:4000` i pozostaje taki sam, nawet gdy zmieni się adres IP.
+
+TeleCat wybiera cztery cyfry losowo. Pod adresem widzisz, które numery są wolne, a których używają inne komputery z TeleCat w sieci. Wpisz własny numer, kliknij wolny albo pozwól wybrać przyciskowi z dwiema strzałkami.
+
+Niektóre telefony i sieci nie obsługują nazw .local. Użyj tam adresu IP. Jeśli na telefonie działa VPN, wyłącz go na próbę: z nim takie nazwy często nie są znajdowane.
+
+### Inny port [#port]
+
+W polu **Port** wybierasz port, którego TeleCat używa w sieci. Zmiana rozłącza połączone urządzenia. Przy porcie 80 adres nie wymaga numeru na końcu. Inne komputery same znajdą nowy port, jeśli sieć pozwala na ogłoszenia. W przeciwnym razie dodaj go tam w polu **Szukaj na portach**.
+
+<Note title="Port jest zajęty?">
+Wtedy TeleCat używa następnego wolnego i informuje cię o tym. Zawsze używaj adresu pokazanego w aplikacji.
+</Note>
+
+## Znajdź serwer [#find]
+
+<DiscoveryDiagram caption="„Wyszukaj serwery” robi jedno i drugie naraz i pokazuje wszystko, co odpowie." />
+
+**W aplikacji desktopowej:** otwórz kartę **Serwer** na pulpicie i wybierz serwer z listy. Okrągła strzałka (**Wyszukaj serwery**) szuka ponownie.
+
+Serwer używa innego portu niż 4000? Wpisz go w polu **Szukaj na portach**, na przykład `4000, 4005-4007`. Można podać do dziesięciu portów.
+
+**W przeglądarce:** strony internetowe nie mogą przeszukiwać sieci. Otwórz adres serwera bezpośrednio albo wybierz **Własny URL…** na karcie **Serwer** i wpisz go.
+
+Wyszukiwanie nie znalazło twojego serwera? Wpisz adres w polu **Własny URL…**. To działa także między oddzielnymi sieciami, o ile urządzenia mogą się ze sobą połączyć.
+
+## Dodaj drugi komputer [#join]
+
+Jeśli aplikacja desktopowa działa na dwóch komputerach, jeden z nich może stać się projektorem albo pilotem drugiego.
+
+1. Na pierwszym komputerze włącz **Udostępnij w sieci** i otwórz swój projekt.
+2. Na drugim komputerze otwórz kartę **Serwer** i wybierz pierwszy komputer z listy.
+3. W sekcji **Użyj tam tego komputera jako** kliknij **Projektor** albo **Pilot**.
+4. Jako projektor teraz czeka. Na pierwszym komputerze otwórz [menu projektorów](/TeleCat/pl/docs/projector/#browser) i kliknij przy nim **Pokaż tutaj**.
+
+## Ustaw hasło [#password]
+
+Bez hasła każdy w twojej sieci może otwierać i edytować projekty. Aby to zmienić, wpisz hasło na karcie **Serwer** w polu **Hasło (opcjonalnie)** i kliknij ikonę dyskietki (**Zapisz hasło**). Każde urządzenie zostanie zapytane raz, a potem je zapamięta.
+
+Nowe hasło wylogowuje wszystkie urządzenia. Na serwerze Docker hasło ustawiasz [w pliku Compose](/TeleCat/pl/docs/docker/#settings).
+
+<Note title="Trzymaj TeleCat w swojej sieci">
+TeleCat sam nie szyfruje połączeń. Nie otwieraj jego portu na internet. Do dostępu z zewnątrz użyj VPN albo postaw przed nim reverse proxy z HTTPS.
+</Note>
+
+## Kto co może [#roles]
+
+| Rola | Co może |
+| --- | --- |
+| **Host** | Otwiera projekt i go edytuje. Kilka osób może pisać jednocześnie |
+| **Klient** | Tylko śledzi. Dobre dla tabletu obok kamery |
+| **Projektor** | Pokazuje w przeglądarce tylko scenariusz, zobacz [projektory](/TeleCat/pl/docs/projector/#browser) |
+| **Pulpit** | Ma otwarty pulpit albo pilota |
+
+Aby dołączyć jako klient, kliknij ikonę oka przy projekcie (**Otwórz jako klient**).
+
+<Shot name="sessions" alt="Karta Sesje z komputerem, który odtwarza, tabletem i telefonem" caption="Pulpit, karta Sesje: kto jest połączony i co jest teraz odtwarzane." />
+
+Karta **Sesje** na pulpicie pokazuje wszystkie połączone urządzenia. Możesz tam też rozłączyć któreś z nich.
+
+## Gdy połączenie zostanie przerwane [#offline]
+
+Pracuj dalej. TeleCat informuje, że połączenie zostało utracone, zachowuje twoje zmiany i wysyła je, gdy tylko serwer wróci.

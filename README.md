@@ -1,6 +1,6 @@
 # TeleCat website
 
-Landing page, download page and docs for [TeleCat](https://github.com/marcus-universe/TeleCat), in English and German.
+Landing page, download page and docs for [TeleCat](https://github.com/marcus-universe/TeleCat), in the nine languages of the app.
 Published at https://marcus-universe.github.io/TeleCat/. The app itself lives on the `main` and `dev` branches.
 
 ## Work on it
@@ -29,8 +29,9 @@ The pictures of all themes come from the same preview: `node scripts/theme-shots
 
 | What | Where |
 | --- | --- |
-| Texts of the landing and download page | `src/i18n/landing.ts`, `src/i18n/download.ts` |
-| Docs chapters | `src/content/docs/en` and `src/content/docs/de` |
+| All texts outside the docs | `src/i18n/locales/<language>.json` |
+| Docs chapters | `src/content/docs/<language>` |
+| List of languages | `src/lib/site.ts` (and `i18n.locales` in `astro.config.mjs`) |
 | Order of the chapters | `src/lib/docs.ts` |
 | Drawings | `src/components/diagrams` |
 | Linux install scripts | `src/install`, put together by `src/pages/install/[file].sh.ts` |
@@ -38,11 +39,13 @@ The pictures of all themes come from the same preview: `node scripts/theme-shots
 | Which release file belongs to which platform | `src/lib/releases.ts` |
 | App screenshots | `src/assets/screenshots`, made by `scripts/screenshots.mjs` |
 
-**Docs:** every chapter exists in both languages with the same anchors. `## Set a password [#password]` sets the anchor. Components such as `<Note>`, `<Shot>` and the drawings work without an import.
+**Languages:** English is the model. A new language needs a line in `src/lib/site.ts` and `astro.config.mjs`, a file `src/i18n/locales/<language>.json` with the same keys as `en.json` (`pnpm check` reports missing ones), and the chapters in `src/content/docs/<language>`. Languages without their own screenshots show the English ones.
+
+**Docs:** every chapter exists in every language with the same anchors (`pnpm check:links` compares them). `## Set a password [#password]` sets the anchor. Components such as `<Note>`, `<Shot>` and the drawings work without an import.
 
 **Downloads:** the page reads the latest GitHub release in the browser. The build bakes in the state of that moment for visitors without script. `src/data/release.json` is the last resort when GitHub does not answer.
 
-**Screenshots:** start a TeleCat server with an empty throwaway database, then run `pnpm screenshots`. The top of the script explains the variables. It refuses to run against a server that already has projects.
+**Screenshots:** start a TeleCat server with an empty throwaway database, then run `pnpm screenshots`. It takes the English and German pictures. The top of the script explains the variables. It refuses to run against a server that already has projects.
 
 ## The old version
 

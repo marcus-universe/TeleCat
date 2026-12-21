@@ -1,0 +1,49 @@
+---
+title: Companion y Stream Deck
+description: Pon la reproducción, la velocidad, las páginas y los marcadores en botones de verdad con Bitfocus Companion.
+---
+
+[Bitfocus Companion](https://bitfocus.io/companion) conecta los Stream Deck y otros dispositivos de control con tu software. Necesitas Companion 4.0 o una versión más reciente.
+
+## Configurarlo [#setup]
+
+1. **En TeleCat:** abre los ajustes, pestaña **Controles**, y luego **Companion**. Activa **Activar el acceso de Companion**. Esto activa también el uso compartido en la red.
+2. **Consigue el módulo:** descarga `companion-module-telecat` desde la [página de descargas](/TeleCat/es/download/#companion) e impórtalo en Companion como módulo.
+3. **En Companion:** crea una conexión **TeleCat** y elige tu ordenador en la lista.
+4. Arrastra uno de los **presets** ya preparados a un botón y púlsalo.
+
+¿Tu ordenador no está en la lista? Introduce a mano la dirección IP, el puerto (normalmente 4000) y la contraseña. TeleCat muestra los tres en **Datos de conexión**.
+
+Con un servidor Docker te saltas el paso 1 y usas la dirección del servidor.
+
+## Elegir un destino [#targets]
+
+Cada acción pregunta qué debe controlar:
+
+- **Todas las instancias:** todos los TeleCat abiertos en este servidor
+- **Una instancia:** un solo ordenador
+- **Un proyector:** solo esta salida. La ventana principal se queda donde está, salvo que esté configurada para [desplazarse con él](/TeleCat/es/docs/projector/#several)
+
+## Acciones [#actions]
+
+| Área | Acciones |
+| --- | --- |
+| Reproducción | Reproducir, detener, reproducir/detener, más rápido, más lento, fijar la velocidad, cambiar la dirección |
+| Posición | Desplazar arriba, desplazar abajo, al inicio, al final, saltar a un marcador |
+| Páginas | Página siguiente, página anterior, mostrar una página |
+| Vista | Alternar la vista previa, alternar el espejo, fijar la rotación |
+
+**Mostrar una página** acepta el nombre de una página o su posición con una almohadilla: `#2` es la segunda página.
+
+## Colores de los botones y variables [#feedback]
+
+Los botones pueden iluminarse cuando algo se cumple. En el módulo, estos avisos se llaman **Playing** (en reproducción), **Scrolling backwards** (se desplaza hacia atrás), **Page is shown** (se muestra la página) e **Instance online** (instancia conectada).
+
+Estas variables muestran texto en un botón:
+
+| Variable | Muestra |
+| --- | --- |
+| `$(telecat:instances)` | Número de instancias conectadas |
+| `$(telecat:playing_count)` | Cuántas están reproduciendo |
+
+Para cada instancia hay además variables que terminan en `_playing`, `_speed`, `_page` y `_project`. Companion las muestra con su nombre completo.

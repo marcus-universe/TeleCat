@@ -1,0 +1,69 @@
+---
+title: Praca z prompterem
+description: Prędkość, kierunek, odbicie, kolory i rozmiar tekstu. Wszystko, co ustawiasz, zanim naciśniesz start.
+---
+
+## Prędkość i kierunek [#speed]
+
+Prędkość ma zakres od 0 do 300 i zaczyna od 80. Liczy się w wierszach: przy 100 co sekundę przesuwa się jeden wiersz zwykłego tekstu, przy 50 pół wiersza. Dlatego ta sama prędkość oznacza to samo tempo czytania na każdym ekranie i przy każdym rozmiarze tekstu, a dwa razy większa liczba to dwa razy szybciej. Zmieniasz ją, gdy tekst się przewija: klawiszami <kbd>Page Up</kbd> i <kbd>Page Down</kbd>, w ustawieniach, z telefonu albo suwakiem MIDI.
+
+<kbd>Enter</kbd> odwraca kierunek. Przydaje się, gdy przegapisz wiersz.
+
+Prędkość, kierunek i rozmiar tekstu należą do [strony](/TeleCat/pl/docs/writing/#pages). Kolory i odbicie dotyczą całego projektu.
+
+## Odbij i obróć [#mirror]
+
+Szyba promptera pokazuje odbicie, więc tekst na monitorze musi być odbity. Otwórz ustawienia (ikona koła zębatego), kartę **Ogólne**, sekcję **Odbicie i obrót**:
+
+- **Odbij w poziomie (X)** to ustawienie, którego potrzebuje większość szyb promptera.
+- **Odbij w pionie (Y)** odwraca tekst do góry nogami. Potrzebują tego niektóre zestawy z dwoma lustrami.
+- **Obrót** obraca tekst o 90 lub 180 stopni, dla monitorów zamontowanych pionowo lub nad głową.
+
+Odbijany jest tylko podgląd, edytor zawsze pozostaje czytelny. Jeśli używasz drugiego monitora, możesz [odbić tylko ten jeden](/TeleCat/pl/docs/projector/#mirror).
+
+## Kolory i motywy [#themes]
+
+<Shot name="appearance" alt="Karta Wygląd z motywami i kolorami" caption="Ustawienia, karta Wygląd." />
+
+TeleCat ma 27 motywów. **Pokaż wszystkie motywy** otwiera pełną listę; te nazwane od marek i programów są na końcu. Każdy kolor można zmienić, zarówno dla tekstu promptera, jak i dla interfejsu.
+
+TeleCat ostrzega, gdy tekst jest trudny do odczytania na swoim tle. Biały tekst na czarnym tle nadal najłatwiej czyta się z daleka.
+
+Motyw należy do projektu. Gdy otwierasz projekt, TeleCat przełącza się na jego motyw, a gdy go zamykasz, wraca twój [motyw domyślny](#defaults).
+
+Podobają ci się własne kolory? **Zapisz jako motyw** je zachowuje, a jeśli chcesz, także rozmiary tekstu.
+
+## Rozmiar tekstu i marginesy [#text-size]
+
+W sekcji **Typografia** na tej samej karcie ustawiasz rozmiar czcionki, margines boczny, rozmiar każdego nagłówka, odstęp między akapitami i interlinię.
+
+<Note title="Wskazówka ze studia">
+Przy szerokich wierszach oczy wędrują, a kamera to widzi. Zwiększaj margines boczny, aż będziesz czytać wiersz prawie bez poruszania oczami.
+</Note>
+
+## Presety [#presets]
+
+Preset zapamiętuje cały wygląd: kolory, rozmiary tekstu, prędkość, kierunek, odbicie i obrót. Zapisz po jednym dla każdego ustawienia sprzętu, na przykład „Studio A pionowo”, i wybierz go z listy, gdy będzie potrzebny.
+
+<Shot name="settings" alt="Karta Ogólne z listą presetów oraz przyciskami zapisu i usuwania" caption="Ustawienia, karta Ogólne: lista wczytuje preset, dyskietka go zapisuje, kosz go usuwa." />
+
+Aby zmienić preset, wczytaj go, dostosuj ustawienia i zapisz pod tą samą nazwą.
+
+Na serwerze TeleCat presety są zapisywane na serwerze i wszyscy mogą z nich korzystać. W przeciwnym razie zostają na twoim komputerze.
+
+## Wartości dla nowych projektów [#defaults]
+
+<Shot name="defaults" alt="Karta Ustawienia na pulpicie z motywami, presetami, prędkością, rozmiarem czcionki i marginesem bocznym" caption="Pulpit, karta Ustawienia." />
+
+Zawsze zaczynasz z tym samym wyglądem? Ustaw go raz na pulpicie, na karcie **Ustawienia**: motyw, kolory, prędkość, rozmiar czcionki, margines boczny, kierunek, odbicie i obrót. Każdy nowy projekt zaczyna z tymi wartościami. Projekty, które już masz, się nie zmieniają.
+
+### Otwórz projekt z własnymi ustawieniami [#open-with]
+
+Gdy otwierasz projekt, TeleCat pyta, których ustawień użyć:
+
+- **Ustawienia projektu:** motyw, kolory, prędkość i rozmiary zapisane w projekcie. Zmiany dotyczą wszystkich.
+- **Ustawienia klienta/serwera:** wartości z karty **Ustawienia** na tym urządzeniu. Projekt pozostaje bez zmian, a inni niczego nie zauważą. Twoje zmiany są zapisywane na tym urządzeniu, więc stają się też twoimi wartościami domyślnymi.
+
+Projektory otwierane z tego okna wyglądają tak samo jak to okno. Zaznacz **Zapamiętaj dla tego projektu**, a TeleCat przestanie pytać. W każdej chwili możesz to przełączyć w otwartym projekcie: **Ustawienia → Ogólne**.
+
+Motyw, który tam wybierzesz, widzisz też na pulpicie i przy uruchamianiu TeleCat. Wartości domyślne są zapisane na tym urządzeniu.

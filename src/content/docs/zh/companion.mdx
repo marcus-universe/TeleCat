@@ -1,0 +1,49 @@
+---
+title: Companion 和 Stream Deck
+description: 用 Bitfocus Companion 把播放、速度、页面和书签放到实体按键上。
+---
+
+[Bitfocus Companion](https://bitfocus.io/companion) 把 Stream Deck 和其他控制面板与您的软件连接起来。您需要 Companion 4.0 或更高版本。
+
+## 设置 [#setup]
+
+1. **在 TeleCat 中**：打开设置，进入**控制**标签页，然后选择 **Companion**。开启**启用 Companion 访问**。这也会开启网络共享。
+2. **获取模块**：从[下载页面](/TeleCat/zh/download/#companion)下载 `companion-module-telecat`，并在 Companion 中把它作为模块导入。
+3. **在 Companion 中**：添加一个 **TeleCat** 连接，从列表中选择您的电脑。
+4. 把一个现成的**预设**拖到按键上，然后按下它。
+
+列表中没有您的电脑？请手动输入 IP 地址、端口（通常是 4000）和密码。TeleCat 在**连接信息**下显示这三项。
+
+使用 Docker 服务器时，跳过第 1 步，直接使用服务器的地址。
+
+## 选择目标 [#targets]
+
+每个动作都会询问它要控制什么：
+
+- **全部实例**：这台服务器上每个打开的 TeleCat
+- **单个实例**：单独一台电脑
+- **某个投影**：只控制这一个输出。主窗口保持不动，除非它被设置为[跟着滚动](/TeleCat/zh/docs/projector/#several)
+
+## 动作 [#actions]
+
+| 类别 | 动作 |
+| --- | --- |
+| 播放 | 播放、停止、播放/停止、加速、减速、设置速度、切换方向 |
+| 位置 | 向上滚动、向下滚动、回到开头、跳到结尾、跳到书签 |
+| 页面 | 下一页、上一页、显示页面 |
+| 视图 | 切换预览、切换镜像、设置旋转 |
+
+**Show page**（显示页面）接受页面的名称，或者带井号的位置：`#2` 是第二个页面。
+
+## 按键颜色和变量 [#feedback]
+
+按键可以在某个条件成立时亮起：**Playing**（正在播放）、**Scrolling backwards**（反向滚动）、**Page is shown**（页面正在显示）或 **Instance online**（实例在线）。
+
+这些变量可以在按键上显示文本：
+
+| 变量 | 显示 |
+| --- | --- |
+| `$(telecat:instances)` | 已连接实例的数量 |
+| `$(telecat:playing_count)` | 有多少个正在播放 |
+
+每个实例还有以 `_playing`、`_speed`、`_page` 和 `_project` 结尾的变量。Companion 会列出它们的完整名称。

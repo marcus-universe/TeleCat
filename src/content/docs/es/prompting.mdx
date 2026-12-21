@@ -1,0 +1,69 @@
+---
+title: Usar el prompter
+description: Velocidad, dirección, espejo, colores y tamaño del texto. Todo lo que preparas antes de pulsar reproducir.
+---
+
+## Velocidad y dirección [#speed]
+
+La velocidad va de 0 a 300 y empieza en 80. Se cuenta en líneas: a 100 pasa una línea de texto corrido cada segundo, a 50 media línea. Así, la misma velocidad es el mismo ritmo de lectura en cualquier pantalla y con cualquier tamaño de texto, y el doble del número es el doble de rápido. Cámbiala mientras el texto se mueve, con <kbd>Re Pág</kbd> y <kbd>Av Pág</kbd>, en los ajustes, desde el móvil o con un fader MIDI.
+
+<kbd>Intro</kbd> invierte la dirección. Útil si te has saltado una línea.
+
+La velocidad, la dirección y el tamaño del texto pertenecen a la [página](/TeleCat/es/docs/writing/#pages). Los colores y el espejo se aplican a todo el proyecto.
+
+## Espejo y rotación [#mirror]
+
+El cristal del teleprompter muestra un reflejo, por eso el texto del monitor tiene que estar en espejo. Abre los ajustes (icono del engranaje), pestaña **General**, sección **Espejo y rotación**:
+
+- **Espejo horizontal (X)** es lo que necesita la mayoría de los cristales de teleprompter.
+- **Espejo vertical (Y)** pone el texto boca abajo. Algunos montajes con dos espejos lo necesitan.
+- **Rotación** gira el texto 90 o 180 grados, para monitores montados en vertical o colgados boca abajo.
+
+Solo se pone en espejo la vista previa, el editor siempre sigue siendo legible. Si usas un segundo monitor, puedes [poner en espejo solo ese](/TeleCat/es/docs/projector/#mirror).
+
+## Colores y temas [#themes]
+
+<Shot name="appearance" alt="La pestaña Apariencia con temas y colores" caption="Ajustes, pestaña Apariencia." />
+
+TeleCat incluye 27 temas. **Mostrar todos los temas** abre la lista completa; los que llevan nombre de marcas y programas están al final. Se puede cambiar cada color, del texto del prompter y de la interfaz.
+
+TeleCat te avisa cuando el texto se lee mal sobre su fondo. El blanco sobre negro sigue siendo lo más fácil de leer a distancia.
+
+El tema pertenece al proyecto. Cuando abres un proyecto, TeleCat cambia a su tema, y cuando lo cierras vuelve tu [tema predeterminado](#defaults).
+
+¿Te gustan tus propios colores? **Guardar como tema** los conserva, también con los tamaños de texto si quieres.
+
+## Tamaño del texto y márgenes [#text-size]
+
+En **Tipografía**, en la misma pestaña, defines el tamaño de fuente, el margen lateral, el tamaño de cada título, el espacio entre párrafos y el interlineado.
+
+<Note title="Un consejo del estudio">
+Con líneas anchas los ojos se mueven de un lado a otro, y la cámara lo ve. Aumenta el margen lateral hasta que puedas leer una línea casi sin mover los ojos.
+</Note>
+
+## Ajustes guardados [#presets]
+
+Un ajuste guardado recuerda todo el aspecto: colores, tamaños de texto, velocidad, dirección, espejo y rotación. Guarda uno para cada montaje, por ejemplo «Estudio A vertical», y elígelo en la lista cuando lo necesites.
+
+<Shot name="settings" alt="La pestaña General con la lista de ajustes guardados y los botones para guardar y eliminar" caption="Ajustes, pestaña General: la lista carga un ajuste guardado, el disquete guarda uno y la papelera lo elimina." />
+
+Para cambiar un ajuste guardado, cárgalo, modifica los ajustes y guárdalo con el mismo nombre.
+
+En un servidor TeleCat, los ajustes guardados están en el servidor y todos pueden usarlos. Si no, se quedan en tu ordenador.
+
+## Valores para proyectos nuevos [#defaults]
+
+<Shot name="defaults" alt="La pestaña Ajustes del panel con temas, ajustes guardados, velocidad, tamaño de fuente y margen lateral" caption="Panel, pestaña Ajustes." />
+
+¿Empiezas siempre con el mismo aspecto? Defínelo una vez en el panel, pestaña **Ajustes**: tema, colores, velocidad, tamaño de fuente, margen lateral, dirección, espejo y rotación. Cada proyecto nuevo empieza con estos valores. Los proyectos que ya tienes no cambian.
+
+### Abrir un proyecto con tus propios ajustes [#open-with]
+
+Cuando abres un proyecto, TeleCat pregunta qué ajustes se deben usar:
+
+- **Ajustes del proyecto:** tema, colores, velocidad y tamaños tal como están guardados en el proyecto. Los cambios valen para todos.
+- **Ajustes de cliente/servidor:** los valores de la pestaña **Ajustes** de este dispositivo. El proyecto queda como está y los demás no notan nada. Los cambios que hagas se guardan en este dispositivo, así que también pasan a ser tus valores para proyectos nuevos.
+
+Los proyectores que abres desde esta ventana tienen el mismo aspecto que la ventana. Marca **Recordar para este proyecto** y TeleCat deja de preguntar. Puedes cambiarlo en cualquier momento en el proyecto abierto, en **Ajustes → General**.
+
+El tema que eliges allí es también el que ves en el panel y al iniciar TeleCat. Los valores para proyectos nuevos se guardan en este dispositivo.

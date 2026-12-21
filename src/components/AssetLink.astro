@@ -1,6 +1,6 @@
 ---
 // Download button for one kind of file. Holds both states, the browser switches between them when GitHub has news.
-import { downloadText } from "../i18n/download";
+import { downloadText, messages } from "../i18n";
 import { release } from "../lib/release-build";
 import { assetOf, noteOf, sizeOf, type Kind } from "../lib/releases";
 import { asLang } from "../lib/site";
@@ -17,7 +17,7 @@ const version = release.tag_name.replace(/^v/, "");
 		<span>{t.buttons[kind]}</span> <span class="size">{asset && sizeOf(asset.size, lang)}</span>
 	</a>
 	<p class="missing"><b>{t.buttons[kind]}:</b> <span data-text={t.missing}>{t.missing.replace("{version}", version)}</span></p>
-	<p class="note">{asset && noteOf(kind, asset.name, lang)}</p>
+	<p class="note">{asset && noteOf(kind, asset.name, messages[lang].releases)}</p>
 </div>
 
 <style>

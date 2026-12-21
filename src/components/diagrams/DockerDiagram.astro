@@ -1,11 +1,9 @@
 ---
+import { diagrams } from "../../i18n";
 import { asLang } from "../../lib/site";
 import Device from "./Device.astro";
 import Diagram from "./Diagram.astro";
-const t = {
-	en: { label: "Browsers and desktop apps reach the TeleCat container on port 4000. The container serves the web app and the sync server and stores projects in a volume or in Postgres.", host: "Your Docker host", web: "Web app", sync: "Sync server", box: "telecat container", port: "Port 4000", browser: "Browser", app: "Desktop app", phone: "Phone", vol: "Volume", volSub: "SQLite file", or: "or", pg: "Postgres", pgSub: "own container" },
-	de: { label: "Browser und Desktop-Apps erreichen den TeleCat-Container über Port 4000. Der Container liefert die Web-App und den Sync-Server aus und speichert Projekte in einem Volume oder in Postgres.", host: "Dein Docker-Host", web: "Web-App", sync: "Sync-Server", box: "telecat-Container", port: "Port 4000", browser: "Browser", app: "Desktop-App", phone: "Handy", vol: "Volume", volSub: "SQLite-Datei", or: "oder", pg: "Postgres", pgSub: "eigener Container" }
-}[asLang(Astro.currentLocale)];
+const t = diagrams[asLang(Astro.currentLocale)].docker;
 interface Props { caption?: string }
 ---
 

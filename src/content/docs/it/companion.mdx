@@ -1,0 +1,49 @@
+---
+title: Companion e Stream Deck
+description: Metti avvio, velocità, pagine e segnalibri su pulsanti veri con Bitfocus Companion.
+---
+
+[Bitfocus Companion](https://bitfocus.io/companion) collega gli Stream Deck e altri pannelli di controllo al tuo software. Ti serve Companion 4.0 o più recente.
+
+## Configurazione [#setup]
+
+1. **In TeleCat:** apri le impostazioni, scheda **Comandi**, poi **Companion**. Accendi **Attiva l’accesso di Companion**. Così si attiva anche la condivisione in rete.
+2. **Procurati il modulo:** scarica `companion-module-telecat` dalla [pagina di download](/TeleCat/it/download/#companion) e importalo in Companion come modulo.
+3. **In Companion:** crea una connessione **TeleCat** e scegli il tuo computer dall’elenco.
+4. Trascina uno dei **preset** già pronti su un pulsante e premilo.
+
+Il tuo computer non è nell’elenco? Inserisci a mano l’indirizzo IP, la porta (di solito 4000) e la password. TeleCat li mostra tutti e tre in **Dati di connessione**.
+
+Con un server Docker salti il passaggio 1 e usi l’indirizzo del server.
+
+## Scegliere una destinazione [#targets]
+
+Ogni azione chiede che cosa deve controllare:
+
+- **Tutte le istanze:** ogni TeleCat aperto su questo server
+- **Un’istanza:** un solo computer
+- **Un proiettore:** solo questa uscita. La finestra principale resta dov’è, a meno che non sia impostata per [scorrere insieme](/TeleCat/it/docs/projector/#several)
+
+## Azioni [#actions]
+
+| Area | Azioni |
+| --- | --- |
+| Riproduzione | Avvia, ferma, avvia/ferma, più veloce, più lento, imposta la velocità, cambia direzione |
+| Posizione | Scorri su, scorri giù, all’inizio, alla fine, vai a un segnalibro |
+| Pagine | Pagina successiva, pagina precedente, mostra una pagina |
+| Visualizza | Attiva o disattiva l’anteprima, attiva o disattiva lo specchio, imposta la rotazione |
+
+Per **mostrare una pagina** indichi il suo nome oppure la sua posizione con il cancelletto: `#2` è la seconda pagina.
+
+## Colori dei pulsanti e variabili [#feedback]
+
+I pulsanti possono illuminarsi quando qualcosa è vero. Nel modulo questi feedback si chiamano **Playing** (in riproduzione), **Scrolling backwards** (scorre all’indietro), **Page is shown** (la pagina è mostrata) e **Instance online** (istanza connessa).
+
+Queste variabili mostrano un testo su un pulsante:
+
+| Variabile | Mostra |
+| --- | --- |
+| `$(telecat:instances)` | Numero di istanze connesse |
+| `$(telecat:playing_count)` | Quante sono in riproduzione |
+
+Per ogni istanza ci sono anche variabili che finiscono in `_playing`, `_speed`, `_page` e `_project`. Companion le elenca con il nome completo.

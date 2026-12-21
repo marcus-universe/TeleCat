@@ -1,0 +1,94 @@
+---
+title: OSC
+description: 通过网络，用灯光控台、QLab、TouchOSC 或 Ableton 控制提词器。
+---
+
+OSC（Open Sound Control）是舞台和演播室设备之间相互通信的一种简单方式。QLab 中的一个 cue 可以启动提词器，平板上的一个推子可以设置速度。
+
+## 开启 OSC [#setup]
+
+<Shot name="osc" alt="OSC 设置，其中有开关、端口和命令列表" caption="设置中的“控制”标签页，然后选择 OSC。" />
+
+1. 在桌面应用中打开一个项目，再打开设置，进入**控制**标签页，然后选择 **OSC**。
+2. 开启**启用 OSC**。
+3. 在您的另一个程序中，输入 TeleCat 显示的 **IP 地址**和**端口**。端口通常是 8000。
+4. 发送 `/telecat/play`。文本开始滚动，TeleCat 会把这条命令显示为**最近一条消息**。
+
+<Note title="OSC 没有密码">
+任何能访问该端口的人都可以启动、停止和滚动提词器。但没有人能通过这种方式读取或更改您的文本。请只在您信任的网络中使用 OSC。
+</Note>
+
+## 命令 [#commands]
+
+| 地址 | 作用 |
+| --- | --- |
+| `/telecat/toggle` | 播放和停止 |
+| `/telecat/play`、`/telecat/stop` | 播放、停止 |
+| `/telecat/playing 1` | 1 播放，0 停止。适合用于开关 |
+| `/telecat/reverse` | 反转方向 |
+| `/telecat/direction 1` | 1 为向前，0 为向后 |
+| `/telecat/speed 60` | 速度，从 0 到 300 |
+| `/telecat/fader 0.5` | 同上，以推子的形式，从 0 到 1 |
+| `/telecat/speed/up`、`/telecat/speed/down` | 加速、减速 |
+| `/telecat/scroll/up`、`/telecat/scroll/down` | 滚动一点 |
+| `/telecat/start`、`/telecat/end` | 跳到开头、跳到结尾 |
+| `/telecat/page/next`、`/telecat/page/prev` | 下一页、上一页 |
+| `/telecat/page 2` | 按位置或名称显示页面 |
+| `/telecat/bookmark 1` | 按位置或名称跳到书签 |
+| `/telecat/preview` | 在预览和编辑器之间切换 |
+| `/telecat/mirror/x`、`/telecat/mirror/y` | 水平镜像、垂直镜像 |
+| `/telecat/rotation 90` | 旋转到 0、90、180 或 270 度 |
+
+按钮发送 1 或者不带任何值。0 表示按钮被松开，TeleCat 会忽略它。
+
+您的程序只能发送不带值的地址？那就把数字写进地址里：`/telecat/page/2` 或 `/telecat/bookmark/1`。
+
+## 只控制一个屏幕 [#targets]
+
+不带名称时，这台服务器上每个打开的 TeleCat 都会响应。要只控制其中一个，请在前面加上它的名称：
+
+- 一台电脑：`/telecat/instance/studio_laptop/play`
+- 一个投影：`/telecat/projector/1/play`
+- 某台电脑的第二个投影：`/telecat/instance/studio_laptop/projector/2/play`
+
+名称用小写字母书写，空格和特殊字符用 `_` 代替。设置中的**所有命令**下列出了每个实例的正确地址。
+
+投影能识别播放、停止、方向、速度、跳转、书签和页面。命令只移动那一个投影。主窗口保持不动，除非它被设置为[跟着滚动](/TeleCat/zh/docs/projector/#several)。
+
+## 回传状态 [#feedback]
+
+在**发送状态到**下输入您的控台或平板的地址，例如 `192.168.1.50:9000`。之后 TeleCat 会报告每一次变化：
+
+| 地址 | 值 |
+| --- | --- |
+| `/telecat/playing` | 播放时为 1，否则为 0 |
+| `/telecat/direction` | 1 向前，0 向后 |
+| `/telecat/speed` | 0 到 300 |
+| `/telecat/fader` | 速度，从 0 到 1 |
+| `/telecat/page` | 页面名称 |
+| `/telecat/instances` | 已连接实例的数量 |
+
+这些值属于第一个实例。每个实例的值还会带着它的名称发送，例如 `/telecat/instance/studio_laptop/playing`。
+
+要一次查询全部状态，发送 `/telecat/status`。回复会发给提问的一方。
+
+## 使用 Docker 服务器 [#docker]
+
+在 compose 文件中设置端口，并为 UDP 开放它：
+
+```
+    ports:
+      - "4000:4000"
+      - "8000:8000/udp"
+    environment:
+      TELECAT_OSC_PORT: 8000
+      TELECAT_OSC_FEEDBACK: 192.168.1.50:9000
+```
+
+第二个变量是可选的。之后，TeleCat 的设置会显示消息是否到达。
+
+## 没有反应？ [#troubleshooting]
+
+1. 发送内容时，**最近一条消息**有变化吗？如果没有，请检查 IP 地址、端口和防火墙。OSC 使用 UDP，不是 TCP。
+2. 显示“未知地址”？请对照上面的表格检查拼写。
+3. 打开项目了吗？没有项目就没有东西可以滚动。

@@ -1,0 +1,8 @@
+---
+import DocsHome from "../../../components/docs/DocsHome.astro";
+import { prefixed, type Lang } from "../../../lib/site";
+
+export const getStaticPaths = () => prefixed.map(lang => ({ params: { lang } }));
+---
+
+<DocsHome lang={Astro.params.lang as Lang} />

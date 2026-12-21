@@ -1,0 +1,6 @@
+# Dual-boot: the same node_modules is used on Windows and Linux,
+# so install the native binaries (rolldown, esbuild, sharp, ...) for both.
+supportedArchitectures:
+  os: [current, win32, linux]
+  cpu: [current, x64]
+  libc: [current, glibc]

@@ -1,0 +1,49 @@
+---
+title: Companion et Stream Deck
+description: Placez la lecture, la vitesse, les pages et les signets sur de vrais boutons avec Bitfocus Companion.
+---
+
+[Bitfocus Companion](https://bitfocus.io/companion) relie les Stream Deck et d’autres pupitres de commande à vos logiciels. Il vous faut Companion 4.0 ou plus récent.
+
+## Mise en place [#setup]
+
+1. **Dans TeleCat :** ouvrez les paramètres, onglet **Commandes**, puis **Companion**. Activez **Activer l’accès Companion**. Cela active aussi le partage sur le réseau.
+2. **Obtenir le module :** téléchargez `companion-module-telecat` depuis la [page de téléchargement](/TeleCat/fr/download/#companion) et importez-le dans Companion comme module.
+3. **Dans Companion :** ajoutez une connexion **TeleCat** et choisissez votre ordinateur dans la liste.
+4. Faites glisser l’un des **presets** prêts à l’emploi sur un bouton et appuyez dessus.
+
+Votre ordinateur n’est pas dans la liste ? Saisissez à la main l’adresse IP, le port (en général 4000) et le mot de passe. TeleCat affiche les trois sous **Données de connexion**.
+
+Avec un serveur Docker, vous sautez l’étape 1 et utilisez l’adresse du serveur.
+
+## Choisir une cible [#targets]
+
+Chaque action demande ce qu’elle doit piloter :
+
+- **Toutes les instances :** chaque TeleCat ouvert sur ce serveur
+- **Une instance :** un seul ordinateur
+- **Un projecteur :** uniquement cette sortie. La fenêtre principale reste où elle est, sauf si elle doit [défiler avec lui](/TeleCat/fr/docs/projector/#several)
+
+## Actions [#actions]
+
+| Domaine | Actions |
+| --- | --- |
+| Lecture | Lecture, arrêt, lecture/arrêt, plus vite, plus lent, régler la vitesse, changer de sens |
+| Position | Défiler vers le haut, défiler vers le bas, au début, à la fin, aller à un signet |
+| Pages | Page suivante, page précédente, afficher une page |
+| Affichage | Basculer l’aperçu, basculer le miroir, régler la rotation |
+
+**Show page** (afficher une page) accepte le nom d’une page, ou sa position avec un signe dièse : `#2` est la deuxième page.
+
+## Couleurs des boutons et variables [#feedback]
+
+Les boutons peuvent s’allumer quand quelque chose est vrai : **Playing** (en lecture), **Scrolling backwards** (défile en arrière), **Page is shown** (la page est affichée) ou **Instance online** (instance connectée).
+
+Ces variables affichent du texte sur un bouton :
+
+| Variable | Affiche |
+| --- | --- |
+| `$(telecat:instances)` | Nombre d’instances connectées |
+| `$(telecat:playing_count)` | Combien sont en lecture |
+
+Pour chaque instance, il existe aussi des variables qui se terminent par `_playing`, `_speed`, `_page` et `_project`. Companion les liste avec leur nom complet.

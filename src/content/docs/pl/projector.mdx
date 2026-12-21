@@ -1,0 +1,65 @@
+---
+title: Projektory i szyba promptera
+description: Pokaż scenariusz na pełnym ekranie na innych monitorach, odbity dla szyby albo zwykły dla sceny.
+---
+
+**Projektor** to okno pełnoekranowe bez żadnych przycisków, na wybranym przez ciebie monitorze. Edytor zostaje na twoim własnym ekranie. Na monitorach twojego komputera otwiera go **aplikacja desktopowa**. Tablety, telefony i inne komputery [stają się projektorami w przeglądarce](#browser).
+
+<ProjectorDiagram caption="Jeden komputer, dwa projektory: odbity pod szybą promptera, zwykły na monitorze scenicznym." />
+
+## Otwórz projektor [#open]
+
+1. Podłącz monitor. W ustawieniach systemu wybierz **rozszerz**, a nie duplikuj.
+2. Otwórz swój projekt w aplikacji desktopowej.
+3. Kliknij ikonę projektora u góry.
+4. Wybierz **monitor** i kliknij **Otwórz projektor pełnoekranowy**.
+
+Czerwona plakietka **Na żywo** pokazuje, że projektor działa. Aby go zamknąć, naciśnij <kbd>Esc</kbd> albo kliknij dwukrotnie w projektorze, albo użyj **Zamknij** w menu.
+
+## Menu projektorów [#menu]
+
+<ProjectorMenuDiagram />
+
+1. **Monitor:** gdzie pojawia się projektor. Jeśli jest już otwarty, możesz go przenieść.
+2. **Strona:** **Jak okno główne** podąża za tobą. Możesz też wybrać stałą stronę dla tego projektora.
+3. **Odbicie i obrót:** przejmij je z projektu albo ustaw tylko dla tego projektora.
+4. **Otwórz projektor pełnoekranowy.**
+5. **Dodaj projektor:** jeden dla każdego monitora.
+
+## Odbij tekst dla szyby [#mirror]
+
+W prompterze monitor leży pod taflą szkła. Czytasz odbicie, a odbicie jest zawsze odwrócone. Dlatego monitor musi pokazywać odbity tekst.
+
+1. Wyłącz **Użyj ustawień projektu** dla tego projektora.
+2. Włącz **Odbicie X**.
+3. Spójrz w szybę od przodu. Jeśli tekst jest do góry nogami, włącz też **Odbicie Y** albo obróć go o 180 stopni.
+
+Twoje własne okno i wszystkie pozostałe projektory pozostają czytelne.
+
+## Kilka projektorów [#several]
+
+Projektory, które pokazują **tę samą stronę**, przewijają się razem z twoim oknem. Projektory z **różnymi stronami** działają niezależnie. Dzięki temu osoba prowadząca i gość mogą czytać każde swój scenariusz.
+
+Na [pilocie](/TeleCat/pl/docs/remote-control/) i w [Companion](/TeleCat/pl/docs/companion/) każdy projektor jest osobnym celem. Jeśli sterujesz jednym z nich osobno, od tej chwili przewija się sam, a twoje okno zostaje w miejscu. Menu projektorów decyduje, co działa razem:
+
+- **Przewija się razem z tym oknem** przywraca pojedynczy projektor albo go odłącza.
+- **Okno główne przewija się razem z projektorami** zawsze zabiera twoje okno, nawet jeśli sterujesz tylko projektorem.
+
+Pilot może nadać projektorowi własne rozmiary tekstu albo własny motyw. **Wygląd jak w projekcie** w menu projektorów to cofa.
+
+## Użyj innego urządzenia jako projektora [#browser]
+
+Tablet w prompterze albo drugi komputer potrzebuje tylko przeglądarki. Jeśli działa tam aplikacja desktopowa, możesz [użyć jej zamiast przeglądarki](/TeleCat/pl/docs/network/#join).
+
+1. Włącz [udostępnianie w sieci](/TeleCat/pl/docs/network/#share) w aplikacji desktopowej. [Serwer Docker](/TeleCat/pl/docs/docker/) działa tak samo.
+2. Na drugim urządzeniu otwórz adres w przeglądarce, na przykład `http://192.168.1.20:4000`, i wybierz **Projektor**.
+3. Nadaj urządzeniu nazwę, na przykład „Tablet kamera 1”, i dotknij **Pełny ekran**.
+4. Na komputerze otwórz swój projekt i kliknij ikonę projektora u góry. W sekcji **Urządzenia w sieci** kliknij **Pokaż tutaj** przy tym urządzeniu.
+
+Stronę, odbicie i obrót ustawiasz tam tak samo jak dla monitora. Jeśli zamkniesz projekt na komputerze, scenariusz zostaje na urządzeniu i możesz dalej sterować nim [pilotem](/TeleCat/pl/docs/remote-control/).
+
+Przyciski na urządzeniu znikają podczas czytania. Dotknij ekranu, aby je pokazać.
+
+<Note title="Ekran się wyłącza?">
+Wyłącz automatyczną blokadę ekranu urządzenia. W sieci lokalnej przeglądarki zwykle nie mogą same utrzymywać włączonego ekranu. iPhone nie ma też trybu pełnoekranowego w przeglądarce.
+</Note>

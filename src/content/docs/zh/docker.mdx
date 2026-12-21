@@ -1,0 +1,99 @@
+---
+title: Docker
+description: 运行您自己的、始终在线的 TeleCat 服务器。一个容器、一个端口、一个卷。
+---
+
+<DockerDiagram caption="容器自带网页应用和同步服务器。项目保存在卷或 Postgres 中。" />
+
+## 快速开始 [#quick-start]
+
+您需要一台装有 [Docker](https://docs.docker.com/get-started/get-docker/) 的电脑。一台小型家用服务器或 NAS 就够了。
+
+1. 创建一个文件夹，把以下内容保存为 `docker-compose.yml`：
+
+<CodeBlock label="docker-compose.yml" code={props.composeSimple} />
+
+2. 在同一文件夹中启动：
+
+```
+docker compose up -d
+```
+
+3. 打开 `http://localhost:4000`，或者从另一台设备打开服务器的地址，例如 `http://192.168.1.10:4000`。
+
+不用 Compose 的话，这一条命令效果相同：
+
+<CodeBlock label="Terminal" code={props.dockerRun} />
+
+## 设置 [#settings]
+
+把设置写在 compose 文件的 `environment:` 下，然后再次运行 `docker compose up -d`。
+
+| 名称 | 默认值 | 作用 |
+| --- | --- | --- |
+| `TELECAT_NAME` | TeleCat Server | 其他人看到的名称 |
+| `TELECAT_PASSWORD` | 空 | 所有设备的密码。优先于在应用中设置的密码 |
+| `TELECAT_MDNS` | 0 | 设为 1 时在网络中通告服务器，见[下文](#mdns) |
+| `TELECAT_LOCAL_ID` | 随机 | 使用 mDNS 时：`telecat4821.local` 中的四位数字 |
+| `DATABASE_URL` | `sqlite:///data/telecat.sqlite` | 项目保存的位置 |
+| `TELECAT_PORT` | 4000 | 容器内的端口 |
+| `TELECAT_OSC_PORT` | 关闭 | [OSC](/TeleCat/zh/docs/osc/#docker) 的 UDP 端口，通常为 8000 |
+| `TELECAT_OSC_FEEDBACK` | 空 | OSC 把状态报告到哪里，例如 `192.168.1.20:9000` |
+| `RUST_LOG` | info | 日志的详细程度，例如 `debug` |
+
+要在服务器上使用其他端口，只改第一个数字：`"8080:4000"`。
+
+## 使用 Postgres [#postgres]
+
+对大多数人来说，SQLite 就够用了。如果您已经在运行 Postgres，或者想使用它的备份工具，请用这个版本：
+
+<CodeBlock label="docker-compose.yml" code={props.composePostgres} />
+
+**首次启动之前**，把您自己的密码写入同一文件夹中名为 `.env` 的文件。请使用字母和数字，因为它会成为地址的一部分：
+
+<CodeBlock label=".env" code={"POSTGRES_PASSWORD=change-me\nTELECAT_PASSWORD=secret-for-your-devices"} />
+
+## 让应用找到服务器 [#mdns]
+
+<DockerNetworkDiagram caption="在 4000 端口上的搜索两种方式都有效。mDNS 需要主机网络。" />
+
+桌面应用会在 4000 端口上询问您网络中的每个地址。因此，只要保留 4000 端口并且两者在同一网络中，它也能找到普通的 Docker 服务器。如果使用其他端口，请在应用的[**搜索端口**](/TeleCat/zh/docs/network/#find)下添加它。
+
+如果希望服务器通过 mDNS 通告自己，它需要主机网络。这在 Linux 上可行：
+
+<CodeBlock label="docker-compose.yml" code={props.composeHost} />
+
+使用 `network_mode: host` 时没有 `ports:` 部分。端口用 `TELECAT_PORT` 更改。这时服务器还会有一个类似 `telecat4821.local` 的名称。可以在日志中找到它。
+
+## 更新 [#update]
+
+```
+docker compose pull
+docker compose up -d
+```
+
+您的项目保留在卷中。
+
+## 备份 [#backup]
+
+**SQLite**：停止服务器，把卷打包成一个文件，然后重新启动。在 compose 文件所在的文件夹中：
+
+```
+docker compose stop
+docker run --rm -v telecat-data:/data -v "$PWD":/backup alpine tar czf /backup/telecat-backup.tgz -C /data .
+docker compose start
+```
+
+要恢复，把文件解压到卷中：
+
+```
+docker compose stop
+docker run --rm -v telecat-data:/data -v "$PWD":/backup alpine tar xzf /backup/telecat-backup.tgz -C /data
+docker compose start
+```
+
+**Postgres**：服务器运行时也可以这样做。
+
+```
+docker compose exec -T db pg_dump -U telecat telecat > telecat.sql
+```

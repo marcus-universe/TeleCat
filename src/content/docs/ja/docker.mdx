@@ -1,0 +1,99 @@
+---
+title: Docker
+description: いつでも動いている自分の TeleCat サーバーを立てます。コンテナ1つ、ポート1つ、ボリューム1つです。
+---
+
+<DockerDiagram caption="コンテナにはウェブアプリと同期サーバーが入っています。プロジェクトはボリュームまたは Postgres に保存されます。" />
+
+## クイックスタート [#quick-start]
+
+[Docker](https://docs.docker.com/get-started/get-docker/) が入ったコンピューターが必要です。小さなホームサーバーや NAS で十分です。
+
+1. フォルダーを作り、次の内容を `docker-compose.yml` として保存します。
+
+<CodeBlock label="docker-compose.yml" code={props.composeSimple} />
+
+2. 同じフォルダーで起動します。
+
+```
+docker compose up -d
+```
+
+3. `http://localhost:4000` を開きます。ほかのデバイスからは、サーバーのアドレスを開きます。たとえば `http://192.168.1.10:4000` です。
+
+Compose を使わない場合は、次のコマンド1つで同じことができます。
+
+<CodeBlock label="Terminal" code={props.dockerRun} />
+
+## 設定 [#settings]
+
+設定は compose ファイルの `environment:` の下に書き、もう一度 `docker compose up -d` を実行します。
+
+| 名前 | 既定値 | 動作 |
+| --- | --- | --- |
+| `TELECAT_NAME` | TeleCat Server | ほかの人に表示される名前 |
+| `TELECAT_PASSWORD` | 空 | すべてのデバイス用のパスワード。アプリで設定したパスワードより優先されます |
+| `TELECAT_MDNS` | 0 | 1 にすると、サーバーをネットワークに通知します。[下](#mdns)を参照 |
+| `TELECAT_LOCAL_ID` | ランダム | mDNS を使う場合：`telecat4821.local` の4桁の数字 |
+| `DATABASE_URL` | `sqlite:///data/telecat.sqlite` | プロジェクトの保存先 |
+| `TELECAT_PORT` | 4000 | コンテナ内のポート |
+| `TELECAT_OSC_PORT` | オフ | [OSC](/TeleCat/ja/docs/osc/#docker) 用の UDP ポート。通常は 8000 |
+| `TELECAT_OSC_FEEDBACK` | 空 | OSC が状態を通知する宛先。たとえば `192.168.1.20:9000` |
+| `RUST_LOG` | info | ログの詳しさ。たとえば `debug` |
+
+サーバーで別のポートを使うには、最初の数字だけを変えます。`"8080:4000"` のようにします。
+
+## Postgres を使う [#postgres]
+
+ほとんどの人には SQLite で十分です。すでに Postgres を動かしている場合や、そのバックアップツールを使いたい場合は、こちらの構成にします。
+
+<CodeBlock label="docker-compose.yml" code={props.composePostgres} />
+
+**最初に起動する前に**、同じフォルダーの `.env` というファイルに自分のパスワードを書きます。パスワードはアドレスの一部になるので、英字と数字を使ってください。
+
+<CodeBlock label=".env" code={"POSTGRES_PASSWORD=change-me\nTELECAT_PASSWORD=secret-for-your-devices"} />
+
+## アプリからサーバーを見つけられるようにする [#mdns]
+
+<DockerNetworkDiagram caption="ポート 4000 での検索は、どちらの場合も使えます。mDNS にはホストネットワークが必要です。" />
+
+デスクトップアプリは、ネットワーク内のすべてのアドレスにポート 4000 で問い合わせます。そのため、ポート 4000 のままで、両方が同じネットワークにあれば、通常の Docker サーバーも見つかります。別のポートを使う場合は、アプリの「[**検索するポート**](/TeleCat/ja/docs/network/#find)」に追加してください。
+
+サーバーが mDNS で自分を通知するようにしたい場合は、ホストネットワークが必要です。これは Linux で使えます。
+
+<CodeBlock label="docker-compose.yml" code={props.composeHost} />
+
+`network_mode: host` を使う場合、`ports:` のセクションはありません。ポートは `TELECAT_PORT` で変更します。このときサーバーには `telecat4821.local` のような名前も付きます。名前はログで確認できます。
+
+## アップデート [#update]
+
+```
+docker compose pull
+docker compose up -d
+```
+
+プロジェクトはボリュームに残ります。
+
+## バックアップ [#backup]
+
+**SQLite**：サーバーを止め、ボリュームを1つのファイルにまとめてから、もう一度起動します。compose ファイルのあるフォルダーで実行します。
+
+```
+docker compose stop
+docker run --rm -v telecat-data:/data -v "$PWD":/backup alpine tar czf /backup/telecat-backup.tgz -C /data .
+docker compose start
+```
+
+復元するには、ファイルをボリュームに展開します。
+
+```
+docker compose stop
+docker run --rm -v telecat-data:/data -v "$PWD":/backup alpine tar xzf /backup/telecat-backup.tgz -C /data
+docker compose start
+```
+
+**Postgres**：サーバーを動かしたまま実行できます。
+
+```
+docker compose exec -T db pg_dump -U telecat telecat > telecat.sql
+```

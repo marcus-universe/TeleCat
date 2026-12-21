@@ -1,0 +1,413 @@
+{
+	"ui": {
+		"skip": "Przejdź do treści",
+		"navLabel": "Główna",
+		"menu": "Menu",
+		"home": "Strona główna TeleCat",
+		"features": "Funkcje",
+		"download": "Pobierz",
+		"docs": "Dokumentacja",
+		"toDark": "Przełącz na ciemny motyw",
+		"toLight": "Przełącz na jasny motyw",
+		"language": "Język",
+		"copy": "Kopiuj",
+		"copied": "Skopiowano",
+		"copyFailed": "Nie udało się skopiować",
+		"footerMade": "Autor: Marcus Universe.",
+		"footerLicense": "Open source na licencji MIT.",
+		"footerSource": "Kod źródłowy",
+		"footerIssues": "Zgłoś problem",
+		"footerApp": "Aplikacja internetowa",
+		"notFoundTitle": "Nie znaleziono strony",
+		"notFoundText": "Kot zrzucił tę stronę ze stołu. Spróbuj jednej z tych.",
+		"docsNav": "Dokumentacja",
+		"docsMenu": "Wszystkie strony dokumentacji",
+		"docsClose": "Zamknij menu",
+		"onThisPage": "Na tej stronie",
+		"prev": "Poprzednia",
+		"next": "Następna",
+		"search": "Szukaj w dokumentacji",
+		"searchHint": "Wpisz szukane słowo, na przykład „projektor” lub „hasło”.",
+		"searchNone": "Nic nie znaleziono. Spróbuj krótszego słowa.",
+		"searchCount": "Wyniki: {n}",
+		"searchClose": "Zamknij wyszukiwanie",
+		"searchUnavailable": "Wyszukiwanie działa tylko na opublikowanej stronie.",
+		"editPage": "Edytuj tę stronę na GitHubie"
+	},
+	"landing": {
+		"title": "TeleCat – teleprompter open source dla ciebie i twojego kota",
+		"description": "Darmowy teleprompter open source dla systemów Windows, macOS, Linux, Android i dla przeglądarki. Pisz scenariusz, wyświetlaj go, synchronizuj i steruj nim zdalnie.",
+		"hero": {
+			"h1": "Teleprompter open source dla ciebie i twojego kota.",
+			"script": [
+				"Napisz scenariusz.",
+				"Klik lub spacja: pauza.",
+				"Patrz w kamerę i mów.",
+				"Uciekł wiersz? Przewiń wstecz.",
+				"Czytasz przez szybę? Odbij tekst.",
+				"Twój telefon to pilot.",
+				"Mrrr."
+			],
+			"play": "Odtwórz",
+			"pause": "Pauza",
+			"screen": "Demo promptera",
+			"lede": "TeleCat jest darmowy i działa w systemach Windows, macOS, Linux, Android oraz w twojej przeglądarce.",
+			"download": "Pobierz TeleCat",
+			"demo": "Wypróbuj w przeglądarce"
+		},
+		"demo": {
+			"title": "Nie kupuj kota w worku",
+			"text": "To jest prawdziwa aplikacja. Działa od razu tutaj, nie wymaga konta i przechowuje twoje scenariusze w tej przeglądarce.",
+			"start": "Uruchom TeleCat tutaj",
+			"open": "Otwórz w nowej karcie",
+			"frame": "Aplikacja internetowa TeleCat",
+			"alt": "Edytor TeleCat ze scenariuszem o kocie"
+		},
+		"features": {
+			"title": "Co potrafi TeleCat",
+			"write": {
+				"title": "Pisanie i prompter w jednym oknie",
+				"text": "Sformatuj scenariusz nagłówkami, wyróżnieniami i obrazami, potem przejdź do podglądu i naciśnij spację. Jeśli wolisz, pisz w Markdownie, a tekst od razu zamieni się w formatowanie.",
+				"alt": "Scenariusz w edytorze TeleCat z paskiem formatowania",
+				"alt2": "Ten sam scenariusz jako duży tekst promptera ze strzałką czytania"
+			},
+			"pages": {
+				"title": "Jeden projekt, wiele stron",
+				"text": "Daj każdej scenie lub osobie mówiącej stronę z własną prędkością i rozmiarem tekstu. Zakładki przenoszą cię prosto do miejsca, którego potrzebujesz.",
+				"alt": "Menu stron z kilkoma stronami projektu"
+			},
+			"sync": {
+				"title": "Każdy ekran w tym samym wierszu",
+				"text": "Udostępnij projekt w swojej sieci i edytujcie go razem. Ekrany, które pokazują tę samą stronę, przewijają się równo, więc przed kamerą i w reżyserce czyta się ten sam wiersz."
+			},
+			"remote": {
+				"title": "Twój telefon to pilot",
+				"text": "Otwórz TeleCat na telefonie i steruj odtwarzaniem, prędkością, pozycją i stronami. Wybierz jeden ekran albo wszystkie naraz.",
+				"demo": {
+					"label": "Pilot na telefonie. Kocia łapa dotyka, aby uruchomić, przesuwa w górę, aby przyspieszyć, dotyka dwa razy, aby zmienić kierunek, przesuwa w bok do następnej strony i dotyka, aby zatrzymać.",
+					"connected": "Połączono",
+					"all": "Wszystkie",
+					"targets": [
+						"Studio",
+						"Tablet"
+					],
+					"play": "Start",
+					"stop": "Stop",
+					"forwards": "Do przodu",
+					"backwards": "Do tyłu",
+					"pages": [
+						"Intro",
+						"Interview",
+						"Outro"
+					],
+					"hint": "Dotknięcie: start/stop · Dwa razy: kierunek · Góra/dół: prędkość · W bok: strona",
+					"more": "Więcej opcji sterowania",
+					"pause": "Wstrzymaj pokaz",
+					"resume": "Odtwórz pokaz",
+					"gestures": {
+						"tap": "Dotknięcie: start i stop",
+						"slide": "Przesuń w górę: szybciej",
+						"double": "Dwa dotknięcia: zmiana kierunku",
+						"swipe": "Przesuń w bok: następna strona"
+					}
+				}
+			},
+			"projector": {
+				"title": "Projektory na każdy monitor",
+				"text": "Pokaż scenariusz na pełnym ekranie na dowolnym podłączonym monitorze. Każdy projektor ma własną stronę, odbicie i obrót, czyli to, czego potrzebuje szyba promptera."
+			},
+			"controls": {
+				"title": "Naciskaj, co masz pod ręką",
+				"text": "Klawiatura, suwaki MIDI, kontrolery do gier, Stream Deck przez Bitfocus Companion i konsolety świetlne przez OSC. Każdy klawisz i przycisk można przypisać na nowo.",
+				"alt": "Ustawienia sterowania ze skrótami klawiszowymi dla odtwarzania, kierunku i prędkości",
+				"list": "Obsługiwane urządzenia wejściowe",
+				"items": [
+					"Klawiatura",
+					"MIDI",
+					"Kontroler do gier",
+					"Stream Deck",
+					"OSC"
+				]
+			},
+			"themes": {
+				"title": "27 motywów albo twój własny",
+				"text": "Od prostej czerni i bieli po Catppuccin, Nord i Synthwave. Zmień dowolny kolor i zapisz wynik jako własny motyw.",
+				"alt": "TeleCat w motywie {name}",
+				"stop": "Zatrzymaj przesuwanie motywów",
+				"go": "Wznów przesuwanie motywów",
+				"previous": "Poprzednie motywy",
+				"next": "Następne motywy"
+			},
+			"files": {
+				"title": "Przynieś scenariusz, zabierz go ze sobą",
+				"text": "Upuść pliki Word, PDF, Markdown lub TeleCat na pulpit TeleCat i gotowe. Eksportuj do formatu Word, PDF, ODT lub Markdown, po jednym pliku na stronę albo wszystko w jednym.",
+				"alt": "Okno eksportu z formatem dla każdej strony"
+			}
+		},
+		"closing": {
+			"title": "Gotowy, gdy tylko zechcesz. Kot już siedzi na klawiaturze.",
+			"download": "Pobierz TeleCat",
+			"github": "Zobacz na GitHubie"
+		},
+		"docsLink": {
+			"sync": "Jak działa synchronizacja",
+			"remote": "Połącz telefon",
+			"projector": "Skonfiguruj projektory",
+			"controls": "Wszystkie skróty i urządzenia",
+			"files": "Pliki i formaty"
+		}
+	},
+	"download": {
+		"title": "Pobierz TeleCat dla systemów Windows, macOS, Linux i Android",
+		"description": "Darmowe pliki do pobrania na każdą platformę, skrypty instalacyjne dla Linuksa i polecenia Dockera dla własnego serwera TeleCat.",
+		"h1": "Pobierz TeleCat",
+		"intro": "Za darmo, bez konta, bez okresu próbnego. Wybierz urządzenie i zaczynaj.",
+		"version": "Wersja {version} z dnia {date}",
+		"forYou": "Pobierz dla systemu {os}",
+		"toLinux": "Zainstaluj w Linuksie",
+		"all": "Wszystkie wydania",
+		"notes": "Informacje o wydaniu",
+		"missing": "Jeszcze nie ma w wersji {version}",
+		"desktop": "Na komputerze",
+		"mobile": "Na telefonie lub tablecie",
+		"platforms": {
+			"windows": {
+				"name": "Windows",
+				"text": "Windows 10 i 11, 64-bitowy. Instalator jest odpowiedni dla większości osób, plik MSI jest dla komputerów zarządzanych."
+			},
+			"macos": {
+				"name": "macOS",
+				"text": "Otwórz plik DMG i przeciągnij TeleCat do folderu Aplikacje."
+			},
+			"linux": {
+				"name": "Linux",
+				"text": "Pakiety i skrypty instalacyjne dla twojej dystrybucji są niżej."
+			},
+			"android": {
+				"name": "Android",
+				"text": "Pobierz plik APK na telefonie i dotknij go. Android zapyta raz, czy aplikacje z tego źródła są dozwolone."
+			}
+		},
+		"buttons": {
+			"exe": "Instalator",
+			"msi": "MSI",
+			"dmg": "DMG",
+			"apk": "APK",
+			"deb": "Pakiet deb",
+			"rpm": "Pakiet rpm",
+			"appimage": "AppImage",
+			"companion": "Moduł Companion"
+		},
+		"linux": {
+			"title": "Linux",
+			"text": "Wybierz dystrybucję, skopiuj wiersz do terminala i gotowe. Skrypt pobiera pakiet z wydania na GitHubie i go instaluje.",
+			"tabs": "Dystrybucja",
+			"distros": {
+				"auto": {
+					"label": "Dowolna dystrybucja",
+					"text": "Wykrywa twoją dystrybucję i wybiera pasujący pakiet albo AppImage, jeśli takiego pakietu nie ma."
+				},
+				"debian": {
+					"label": "Debian, Ubuntu, Mint",
+					"text": "Instaluje pakiet deb za pomocą apt."
+				},
+				"fedora": {
+					"label": "Fedora, RHEL",
+					"text": "Instaluje pakiet rpm za pomocą dnf."
+				},
+				"opensuse": {
+					"label": "openSUSE",
+					"text": "Instaluje pakiet rpm za pomocą zypper."
+				},
+				"arch": {
+					"label": "Arch",
+					"text": "Umieszcza AppImage w ~/.local/bin i dodaje go do menu aplikacji. Aktualizuje się sam i wymaga pakietu fuse2."
+				},
+				"other": {
+					"label": "AppImage",
+					"text": "Działa w prawie każdej dystrybucji, bez uprawnień roota. AppImage trafia do ~/.local/bin i aktualizuje się sam."
+				}
+			},
+			"read": "Najpierw przeczytaj skrypt",
+			"direct": "Albo pobierz pakiet samodzielnie:",
+			"warn": "Wersja {version} nie ma jeszcze pakietów dla Linuksa. Do następnego wydania skrypt kończy działanie z komunikatem i niczego nie zmienia.",
+			"terminal": "Terminal"
+		},
+		"docker": {
+			"title": "Własny serwer z Dockerem",
+			"text": "Jeden kontener z aplikacją internetową i serwerem synchronizacji. Każde urządzenie w twojej sieci otwiera go w przeglądarce, aplikacje desktopowe też mogą się połączyć.",
+			"tabs": "Sposób uruchomienia kontenera",
+			"compose": "Docker Compose",
+			"postgres": "Compose z Postgresem",
+			"run": "docker run",
+			"composeText": "Zapisz to jako docker-compose.yml i uruchom „docker compose up -d” w tym samym folderze. Projekty zostają w wolumenie telecat-data.",
+			"postgresText": "Ten sam serwer z bazą danych Postgres. Przed pierwszym uruchomieniem ustaw POSTGRES_PASSWORD w pliku .env obok.",
+			"runText": "Uruchamia serwer od razu. Projekty zostają w wolumenie telecat-data.",
+			"after": "Potem otwórz http://localhost:4000 albo, z dowolnego innego urządzenia, adres serwera.",
+			"docs": "Przewodnik po Dockerze: ustawienia, aktualizacje i kopie zapasowe"
+		},
+		"companion": {
+			"title": "Stream Deck",
+			"text": "Moduł dla Bitfocus Companion przypisuje start, prędkość, strony i zakładki do twoich przycisków.",
+			"docs": "Skonfiguruj Companion"
+		},
+		"next": {
+			"title": "Zainstalowane? Oto, co dalej",
+			"links": {
+				"getting-started": "Napisz i wyświetl swój pierwszy scenariusz",
+				"network": "Udostępniaj projekty w swojej sieci",
+				"remote-control": "Użyj telefonu jako pilota",
+				"projector": "Skonfiguruj projektory i szybę promptera"
+			}
+		}
+	},
+	"docs": {
+		"overview": "Przegląd",
+		"table": "Tabela",
+		"groups": {
+			"basics": "Podstawy",
+			"devices": "Więcej urządzeń",
+			"lookup": "Do sprawdzenia"
+		},
+		"home": {
+			"title": "Dokumentacja TeleCat",
+			"description": "Wszystko, od pierwszego scenariusza po trzy projektory i Stream Deck. Pierwszy raz tutaj? Zacznij od pierwszego rozdziału, zajmie to około pięciu minut.",
+			"caption": "Cały pomysł na jednym obrazku: jeden scenariusz i tyle ekranów, ile chcesz."
+		}
+	},
+	"releases": {
+		"arm": "Dla komputerów Mac z układem Apple (M1 i nowsze)",
+		"intel": "Dla komputerów Mac z procesorem Intel",
+		"universal": "Dla komputerów Mac z układem Apple i z procesorem Intel",
+		"testSigned": "Podpisane kluczem testowym. Zanim przejdziesz na późniejsze wydanie z kluczem docelowym, odinstaluj tę wersję."
+	},
+	"diagrams": {
+		"discovery": {
+			"label": "TeleCat znajduje serwery na dwa sposoby naraz: woła w sieci przez mDNS i odpytuje każdy adres w sieci lokalnej na porcie 4000.",
+			"you": "Twój komputer",
+			"one": "1. Woła w sieci (mDNS)",
+			"oneSub": "Odpowiadają serwery,",
+			"oneSub2": "które się ogłaszają",
+			"two": "2. Puka do portu 4000",
+			"twoSub": "Odpytuje każdy adres",
+			"twoSub2": "w twojej sieci",
+			"desk": "Aplikacja",
+			"dock": "Serwer Docker"
+		},
+		"docker": {
+			"label": "Przeglądarki i aplikacje desktopowe łączą się z kontenerem TeleCat na porcie 4000. Kontener udostępnia aplikację internetową i serwer synchronizacji, a projekty zapisuje w wolumenie albo w Postgresie.",
+			"host": "Twój host Docker",
+			"web": "Aplikacja WWW",
+			"sync": "Serwer sync",
+			"box": "kontener telecat",
+			"port": "Port 4000",
+			"browser": "Przeglądarka",
+			"app": "Aplikacja",
+			"phone": "Telefon",
+			"vol": "Wolumen",
+			"volSub": "Plik SQLite",
+			"or": "lub",
+			"pg": "Postgres",
+			"pgSub": "własny kontener"
+		},
+		"dockerNetwork": {
+			"label": "W zwykłej sieci Dockera kontener nie może ogłaszać się przez mDNS, ale port 4000 jest dostępny. Z siecią hosta w Linuksie działa jedno i drugie.",
+			"a": "Zwykła (bridge)",
+			"b": "Sieć hosta",
+			"bSub": "tylko Linux",
+			"m": "mDNS",
+			"p": "Port 4000",
+			"yes": "działa",
+			"no": "blokada"
+		},
+		"projector": {
+			"label": "Komputer z TeleCat obsługuje dwa projektory. Projektor 1 jest odbity: jego monitor leży pod szybą promptera przed kamerą, więc odbicie jest czytelne. Projektor 2 pokazuje zwykły tekst na monitorze scenicznym.",
+			"you": "TeleCat",
+			"p1": "Projektor 1",
+			"p1s": "odbity",
+			"p2": "Projektor 2",
+			"p2s": "bez odbicia",
+			"glass": "Szyba",
+			"cam": "Kamera",
+			"stage": "Scena",
+			"word": "MIAU"
+		},
+		"projectorMenu": {
+			"label": "Menu projektorów z pięcioma ponumerowanymi ustawieniami, objaśnionymi na liście poniżej.",
+			"title": "Projektor 1",
+			"live": "Na żywo",
+			"monitor": "Monitor",
+			"mon": "2: DELL U2720Q",
+			"page": "Strona",
+			"pageV": "Jak okno główne",
+			"mirror": "Odbicie i obrót",
+			"inherit": "Użyj ustawień projektu",
+			"x": "Odbicie X",
+			"y": "Odbicie Y",
+			"open": "Otwórz projektor pełnoekranowy",
+			"add": "Dodaj projektor"
+		},
+		"remote": {
+			"label": "Telefon wysyła start do komputera lub serwera TeleCat. Ten przekazuje polecenie do aktywnych wyjść. Wyjście, które nie jest aktywne, stoi w miejscu.",
+			"phone": "Telefon",
+			"play": "Start",
+			"server": "Komputer lub serwer",
+			"a": "Okno główne",
+			"b": "Projektor 1",
+			"c": "Tablet",
+			"on": "w ruchu",
+			"off": "stoi"
+		},
+		"remotePanel": {
+			"label": "Strona pilota z pięcioma ponumerowanymi obszarami, objaśnionymi na liście poniżej.",
+			"title": "Zdalne sterowanie",
+			"all": "Wszystkie",
+			"target": "Studio",
+			"other": "Tablet",
+			"play": "Start",
+			"more": "Więcej opcji sterowania",
+			"tabs": [
+				"Start",
+				"Zakładki",
+				"Cele",
+				"Ustawienia"
+			]
+		},
+		"storage": {
+			"label": "Trzy miejsca na projekty: ta przeglądarka, ten komputer albo serwer w sieci.",
+			"rows": {
+				"browser": {
+					"title": "Ta przeglądarka",
+					"line1": "Demo internetowe. Tylko tutaj",
+					"line2": "widać projekty."
+				},
+				"computer": {
+					"title": "Ten komputer",
+					"line1": "Aplikacja desktopowa. Działa offline,",
+					"line2": "można ją udostępnić w sieci."
+				},
+				"server": {
+					"title": "Serwer",
+					"line1": "Docker. Zawsze dla każdego",
+					"line2": "urządzenia w sieci."
+				}
+			}
+		},
+		"sync": {
+			"label": "Laptop udostępnia swoje projekty w sieci. Telefon, tablet i drugi komputer łączą się z nim i wszystkie pokazują ten sam wiersz.",
+			"host": "Twój komputer",
+			"hostSub": "udostępnia projekt",
+			"edit": "Drugi komputer",
+			"editSub": "edytuje z tobą",
+			"tablet": "Tablet",
+			"tabletSub": "śledzi",
+			"phone": "Telefon",
+			"phoneSub": "steruje",
+			"net": "Twoja sieć"
+		}
+	},
+	"example": {
+		"name": "Koci film, odcinek 12",
+		"html": "<h1>Dlaczego koty siadają na <mark>klawiaturach</mark></h1><p>Cześć i witajcie ponownie! Dziś wreszcie odpowiem na <strong>najważniejsze pytanie</strong> naszych czasów.</p><h2>Klawiatura jest ciepła</h2><p>Koty kochają ciepłe miejsca. A nic w tym pokoju nie jest cieplejsze niż laptop, który całą noc renderował wideo.</p><ul><li><p>Ciepłe klawisze</p></li><li><p>Twoja pełna uwaga</p></li><li><p>Idealny widok na myszkę</p></li></ul><h2>Ty na nią patrzysz</h2><p>Jeśli godzinami się w coś wpatrujesz, to musi być <mark>cenne</mark>. Dlatego twój kot na tym siada. To po prostu dobry interes.</p><p>A teraz oddaję głos ekspertce. Śpi na kanapie, więc proszę mówić ciszej.</p><h2>Dzięki za oglądanie</h2><p>Zostaw komentarz, nakarm kota i do zobaczenia za tydzień!</p>"
+	}
+}

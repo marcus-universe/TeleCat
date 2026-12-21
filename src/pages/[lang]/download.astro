@@ -1,0 +1,8 @@
+---
+import Download from "../../components/Download.astro";
+import { prefixed, type Lang } from "../../lib/site";
+
+export const getStaticPaths = () => prefixed.map(lang => ({ params: { lang } }));
+---
+
+<Download lang={Astro.params.lang as Lang} />

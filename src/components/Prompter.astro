@@ -1,5 +1,5 @@
 ---
-import { landing } from "../i18n/landing";
+import { landing } from "../i18n";
 import type { Lang } from "../lib/site";
 import CatHead from "./CatHead.astro";
 import Icon from "./Icon.astro";
@@ -104,6 +104,7 @@ const t = landing[Astro.props.lang].hero;
 			transition: color 0.3s;
 		}
 		& > h1, & > .headline { font-weight: 800; font-style: italic; }
+		& > :is(h1, .headline):is(:lang(ja), :lang(zh)) { font-style: normal; word-break: auto-phrase; overflow-wrap: anywhere; }
 		& > :global(.on), & > h1:not(:global(.seen)) { color: var(--paper); }
 	}
 	.arrow {
@@ -143,12 +144,16 @@ const t = landing[Astro.props.lang].hero;
 		inset-block-start: 0;
 		inset-inline-end: 12%;
 		inline-size: var(--cat);
+		cursor: pointer;
 
 		& > :global(.cat) {
 			overflow: visible;
 			translate: 0px;
 			rotate: 0deg;
 			transform-origin: 50% 90%;
+			/* The pointer asks for this small move, so it eases for everyone. With reduced motion it is shorter, not a jump. */
+			transition: translate 1.2s cubic-bezier(0.4, 0, 0.15, 1), rotate 1.2s cubic-bezier(0.4, 0, 0.15, 1);
+			@media (prefers-reduced-motion: reduce) { transition-duration: 0.5s; transition-timing-function: ease; }
 		}
 		&:hover > :global(.cat) { translate: 0 -8%; rotate: -3deg; }
 	}
@@ -171,7 +176,6 @@ const t = landing[Astro.props.lang].hero;
 	@media (prefers-reduced-motion: no-preference) {
 		.perch > :global(.cat) {
 			animation: peek 0.8s 0.25s cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
-			transition: translate 1.2s cubic-bezier(0.4, 0, 0.15, 1), rotate 1.2s cubic-bezier(0.4, 0, 0.15, 1);
 		}
 		.paws { animation: grab 0.35s 0.15s backwards; }
 		.perch :global(.eye) { animation: blink 5.5s 2s infinite; transform-box: fill-box; transform-origin: 50% 60%; }

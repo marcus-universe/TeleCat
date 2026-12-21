@@ -1,6 +1,6 @@
 ---
-import { ui } from "../i18n/ui";
-import { base, href, langs, switchLang, type Lang } from "../lib/site";
+import { ui } from "../i18n";
+import { href, langs, languages, switchLang, type Lang } from "../lib/site";
 import Icon from "./Icon.astro";
 import Logo from "./Logo.astro";
 import Wordmark from "./Wordmark.astro";
@@ -14,14 +14,13 @@ const links = [
 	{ label: t.download, to: href("download/", lang), current: here === href("download/", lang) },
 	{ label: t.docs, to: href("docs/", lang), current: here.startsWith(href("docs/", lang)) }
 ];
-const names: Record<Lang, string> = { en: "English", de: "Deutsch" };
-const languages = langs.map(l => ({ l, to: notFound ? href("", l) : switchLang(here, l) }));
+const menu = langs.map(l => ({ l, to: notFound ? href("", l) : switchLang(here, l) }));
 ---
 
 <header class="site-header">
 	<a class="skip visually-hidden" href="#content">{t.skip}</a>
 	<div class="header-inner">
-		<a class="brand" href={lang === "de" ? `${base}de/` : base} aria-label={t.home}>
+		<a class="brand" href={href("", lang)} aria-label={t.home}>
 			<Logo class="brand-mark" />
 			<Wordmark class="brand-word" />
 		</a>
@@ -35,12 +34,12 @@ const languages = langs.map(l => ({ l, to: notFound ? href("", l) : switchLang(h
 		</nav>
 		<nav aria-label={t.language}>
 			<button class="lang-button icon-btn" type="button" popovertarget="lang-menu" aria-controls="lang-menu">
-				<Icon name="translate" /><Icon name="chevron" class="chevron" /><span class="visually-hidden">{t.language}: {names[lang]}</span>
+				<Icon name="translate" /><Icon name="chevron" class="chevron" /><span class="visually-hidden">{t.language}: {languages[lang].name}</span>
 			</button>
 			<ul id="lang-menu" class="lang-menu" popover="auto" role="list">
-				{languages.map(({ l, to }) => l === lang
-					? <li><a href={to} lang={l} aria-current="true">{names[l]}<Icon name="check" /></a></li>
-					: <li><a href={to} lang={l} hreflang={l} data-lang-link>{names[l]}</a></li>)}
+				{menu.map(({ l, to }) => l === lang
+					? <li><a href={to} lang={l} aria-current="true">{languages[l].name}<Icon name="check" /></a></li>
+					: <li><a href={to} lang={l} hreflang={l} data-lang-link>{languages[l].name}</a></li>)}
 			</ul>
 		</nav>
 		<button class="theme icon-btn" type="button">
@@ -130,6 +129,9 @@ const languages = langs.map(l => ({ l, to: notFound ? href("", l) : switchLang(h
 		inset: var(--header) var(--gutter) auto auto;
 		inline-size: max-content;
 		min-inline-size: 11rem;
+		/* Nine languages are taller than a phone held sideways */
+		max-block-size: calc(100dvb - var(--header) - 1rem);
+		overflow-y: auto;
 		margin: 0.4rem 0 0;
 		padding: 0.5rem;
 		border: 2px solid var(--line);
@@ -256,9 +258,10 @@ const languages = langs.map(l => ({ l, to: notFound ? href("", l) : switchLang(h
 		if (event.key === KEY) meta.content = event.newValue ?? "light dark";
 	});
 
-	// Keep the section when switching the language (docs use the same anchors in both languages)
-	document.querySelector<HTMLAnchorElement>("[data-lang-link]")?.addEventListener("click", (event) => {
-		const link = event.currentTarget as HTMLAnchorElement;
-		if (location.hash && document.querySelector("[data-same-anchors]")) link.hash = location.hash;
-	});
+	// Keep the section when switching the language (docs use the same anchors in every language)
+	for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-lang-link]")) {
+		link.addEventListener("click", () => {
+			if (location.hash && document.querySelector("[data-same-anchors]")) link.hash = location.hash;
+		});
+	}
 </script>

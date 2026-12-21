@@ -1,0 +1,72 @@
+---
+title: Control remoto
+description: Convierte tu móvil en el control remoto de una pantalla o de todas.
+---
+
+<RemoteDiagram caption="Tú eliges las pantallas, el móvil envía la orden y el servidor la transmite." />
+
+## Qué necesitas [#requirements]
+
+- TeleCat con el [uso compartido en la red](/TeleCat/es/docs/network/#share) activado, o un [servidor Docker](/TeleCat/es/docs/docker/)
+- Un móvil o una tableta en la misma wifi
+- Un proyecto abierto en el ordenador que quieres controlar, o un dispositivo que espera [en el navegador como proyector](/TeleCat/es/docs/projector/#browser)
+
+La demo web pública no se puede controlar a distancia, porque no tiene servidor.
+
+## Conectar el móvil [#connect]
+
+1. Busca la dirección de tu TeleCat. En la aplicación de escritorio está en el panel, pestaña **Servidor**, en **Accesible en**.
+2. Escríbela en el navegador del móvil, por ejemplo `http://192.168.1.20:4000`.
+3. Introduce la contraseña si has definido una.
+4. Elige **Control remoto**. Desde el panel también lo abre el **icono del joystick**, arriba.
+
+La aplicación de TeleCat para Android también sirve: elige **URL personalizada…** en su panel, pestaña **Servidor**, e introduce la misma dirección. Un [segundo ordenador con la aplicación de escritorio](/TeleCat/es/docs/network/#join) también puede ser el control remoto.
+
+## Los botones [#panel]
+
+<RemotePanel />
+
+1. **Destinos activos.** Cada ventana y cada proyector tiene su propio botón arriba. Tócalo para activarlo o desactivarlo; **Todos** los cambia todos. Si no caben uno al lado del otro, desliza la fila hacia un lado. Un punto verde significa que está en marcha.
+2. **El trackpad.** La zona grande la controlas con [gestos](#gestures), incluso sin mirar.
+3. **Más controles.** Lo mismo en botones sueltos, además de ir al inicio o al final y desplazar un poco arriba o abajo. El móvil recuerda si están abiertos.
+4. **Las cuatro pestañas.**
+5. **Pantalla completa.** Oculta las barras del navegador. En un iPhone falta el botón, porque allí Safari no tiene pantalla completa para páginas web.
+
+El control remoto adopta el tema de la ventana principal.
+
+## Controlarlo sin mirar [#gestures]
+
+| Gesto | Qué pasa |
+| --- | --- |
+| Tocar una vez | Iniciar o parar |
+| Tocar dos veces seguidas | Cambiar la dirección |
+| Mantener y deslizar arriba o abajo | Más rápido o más lento |
+| Deslizar a la izquierda o a la derecha | Página siguiente o anterior |
+
+Mientras tanto, el centro muestra en letras grandes lo que está cambiando, por ejemplo la velocidad o el nombre de la página. Los móviles Android además vibran, de forma distinta con cada gesto.
+
+En un ordenador funciona igual con el ratón. Con el teclado: <kbd>Intro</kbd> para iniciar y parar, <kbd>↑</kbd> <kbd>↓</kbd> para la velocidad, <kbd>←</kbd> <kbd>→</kbd> para la página.
+
+## Qué se desplaza junto [#together]
+
+El control remoto solo mueve los destinos activos. Todos los demás se quedan donde están.
+
+- **Varios destinos activos en la misma página** se desplazan juntos en la misma dirección. El primero que llega al final espera. Solo cuando han llegado todos se detienen y dan la vuelta.
+- **Un solo proyector** se detiene y da la vuelta en su propio final.
+- **Los destinos en páginas distintas** funcionan de forma independiente.
+
+¿Quieres que el editor vaya siempre con ellos? En la pestaña **Destinos**, activa **La ventana principal se desplaza con los proyectores** para la ventana principal. El mismo interruptor está en el [menú de proyectores](/TeleCat/es/docs/projector/#several).
+
+## Las otras pestañas [#tabs]
+
+**Marcadores** muestra los marcadores de los destinos activos. Un toque salta allí.
+
+**Destinos** muestra cada destino con su proyecto y su página. Allí puedes cambiar los dos.
+
+## Cambiar el aspecto a distancia [#styling]
+
+<Shot name="remote-look" alt="La pestaña Ajustes del control remoto con deslizadores para los tamaños de texto, solo la tableta está activa" device="phone" />
+
+En la pestaña **Ajustes** cambias los tamaños de texto, el tema, el ajuste guardado, el espejo y la rotación. Esto solo afecta a los destinos activos. Así la tableta del teleprompter tiene el texto más grande sin que cambie nada en el editor.
+
+El proyecto en sí queda como está. **Usar el aspecto del proyecto** vuelve a quitar los ajustes propios de un destino.
